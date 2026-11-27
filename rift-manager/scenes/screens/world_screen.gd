@@ -20,15 +20,20 @@ signal league_opened(season: Season, label: String, format: Dictionary)
 signal world_changed
 ## Ein Hintergrund-Vorgang beginnt (true) oder ist vorbei (false).
 signal busy_changed(busy: bool)
+## Klick auf eine Turnier-Serie. main.gd zeigt sie im Match-Bildschirm.
+## ovr_a/ovr_b = Team-OVR zum Zeitpunkt des Spiels.
+signal series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String, ovr_a: float, ovr_b: float)
 
 const LEAGUE_CARD: PackedScene = preload("res://scenes/components/world_league_card.tscn")
 const SAVE_SLOT_ROW: PackedScene = preload("res://scenes/components/save_slot_row.tscn")
+const TOURNAMENT_CARD: PackedScene = preload("res://scenes/components/tournament_card.tscn")
 
 @onready var _info_label: Label = %InfoLabel
 @onready var _phase_chip: Label = %PhaseChip
 @onready var _seed_spin: SpinBox = %SeedSpin
 @onready var _timing_label: Label = %TimingLabel
 @onready var _card_flow: HFlowContainer = %CardFlow
+@onready var _tournaments_box: VBoxContainer = %TournamentsBox
 @onready var _save_name_edit: LineEdit = %SaveNameEdit
 @onready var _autosave_check: CheckBox = %AutosaveCheck
 @onready var _message_label: Label = %MessageLabel
@@ -426,8 +431,61 @@ func _refresh() -> void:
 	_info_label.text = "Jahr %d · Woche %d von %d · %s (Woche %d von %d)" % [
 		_world.year, _world.week + 1, World.weeks_per_year(), phase["name"],
 		_world.week_in_phase() + 1, int(phase["weeks"])]
-	_phase_chip.text = "Spielt: alle Tier-1-Ligen" if int(phase["split"]) > 0 else "Platzhalter-Wochen"
+	if int(phase["split"]) > 0:
+		_phase_chip.text = "Spielt: alle Tier-1-Ligen"
+	elif phase.has("tournament"):
+		_phase_chip.text = "Spielt: %s" % phase["name"]
+	else:
+		_phase_chip.text = "Platzhalter-Wochen"
 	var cards: Array[Node] = _card_flow.get_children()
 	for i: int in _world.leagues.size():
 		var card: WorldLeagueCard = cards[i]
 		card.setup(_world, _world.leagues[i])
+	_refresh_tournaments()
+
+
+## Turnierkarten: die Turniere des laufenden Jahres; gibt es noch keine, die des
+## Vorjahres (damit der letzte Sieger sichtbar bleibt).
+func _refresh_tournaments() -> void:
+	for child: Node in _tournaments_box.get_children():
+		_tournaments_box.remove_child(child)
+		child.queue_free()
+	var shown: Array[Tournament] = []
+	for y: int in [_world.year, _world.year - 1]:
+		for t: Tournament in _world.tournaments:
+			if t.year == y:
+				shown.append(t)
+		if not shown.is_empty():
+			break
+	for t: Tournament in shown:
+		var card: TournamentCard = TOURNAMENT_CARD.instantiate()
+		_tournaments_box.add_child(card)
+		card.setup(t)
+		card.series_pressed.connect(_on_tournament_series_pressed)
+
+
+## Klick auf eine Turnier-Serie: im Match-Bildschirm zeigen. Team-OVR zum Spielzeitpunkt
+## aus dem Verlauf der Turnier-Engine (Werte ändern sich nur am Wochenende).
+func _on_tournament_series_pressed(t: Tournament, series: Season.Series, label: String) -> void:
+	if is_busy():
+		return
+	var week_number: int = 1
+	for m: TournamentMatch in t.all_matches():
+		if m.series == series:
+			week_number = m.week
+	var result := SeriesResult.new()
+	result.games = series.games
+	result.wins_a = series.wins_a
+	result.wins_b = series.wins_b
+	var team_a: SeasonTeam = t.engine.get_team(series.a)
+	var team_b: SeasonTeam = t.engine.get_team(series.b)
+	series_opened.emit(result, team_a.team, team_b.team, "%s %d · %s" % [t.name, t.year, label],
+			_ovr_at(team_a, week_number), _ovr_at(team_b, week_number))
+
+
+static func _ovr_at(t: SeasonTeam, week_number: int) -> float:
+	var total: float = 0.0
+	for sp: SeasonPlayer in t.players:
+		var index: int = clampi(week_number - 1, 0, sp.history.size() - 1)
+		total += float(sp.history[index]["ovr"])
+	return total / 5.0

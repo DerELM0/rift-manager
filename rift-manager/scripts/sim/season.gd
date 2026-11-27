@@ -25,6 +25,7 @@ extends RefCounted
 ##                      (siehe PRESETS). Unbekannt = einfache Runde.
 ##   "bestOf": int      Spiele pro Serie in der regulären Saison (1, 3, 5).
 ##   "consts": Dictionary  Überschreibt einzelne Werte aus RiftSim.DEFAULTS.
+##   "international": bool  Neu: alle Spiele im Trait-Kontext "international" (Turniere).
 ##   "keepForm": bool   Neu (nicht im Original): Spieler behalten ihre Form, wenn sie
 ##                      schon eine haben. Für die Welt, die Teams von Split zu Split
 ##                      weiterreicht. Standard false = alle starten mit formCenter.
@@ -32,6 +33,10 @@ extends RefCounted
 ## Trainingsschwerpunkt je Rolle: Index des Stats, der voll trainiert wird
 ## (0 Mechanics, 1 Laning, 2 Macro, 3 Teamwork). Die anderen bekommen 30 %.
 const FOCUS: Dictionary = {"TOP": 1, "JGL": 2, "MID": 0, "ADC": 0, "SUP": 3}
+
+## Preset ohne Spielplan: Die Saison dient nur als Serien-Engine für ein Turnier
+## (Tournament). Gleiche Regeln für Serien, Form, Moral und Wochenentwicklung.
+const TOURNAMENT_PRESET: String = "tournament"
 
 ## Formate nach den echten Ligen 2026 (vereinfacht: Playoffs als Top-6-Bracket).
 ## Je Liga eine Liste möglicher Formate. bestOf ist nur ein Vorschlag für opt["bestOf"].
@@ -152,13 +157,17 @@ static func create(source_teams: Array[Team], options: Dictionary) -> Season:
 		var t := SeasonTeam.new(source, st._c["formCenter"], keep_form)
 		st.teams.append(t)
 		st._by_short[t.short()] = t
+	var preset: String = str(options.get("preset", ""))
+	if preset == TOURNAMENT_PRESET:
+		# Nur Serien-Engine für ein Turnier: kein Spielplan, kein Mischen.
+		st._seed_ctr = seed_value * 1000 + 1
+		return st
 	var shorts: Array[String] = []
 	for t: SeasonTeam in st.teams:
 		shorts.append(t.short())
 	var ids: Array[String] = st._shuffle(shorts)
 	st._seed_ctr = seed_value * 1000 + 1
 
-	var preset: String = str(options.get("preset", ""))
 	if preset == "lck":
 		st.weeks = _to_weeks(_double(_round_robin(ids)))
 		st.phase2_pending = true
@@ -370,6 +379,21 @@ func awards() -> Awards:
 	return result
 
 
+## Spielt eine einzelne Serie mit allen Folgen (Form, Statistik, Moral), wie in
+## der Liga. Für Turniere. elimination: Der Verlierer scheidet aus. Dann gelten wie
+## in Liga-Playoffs die Trait-Kontexte "druck" und "playoffs" in jedem Spiel;
+## sonst nur im Entscheidungsspiel einer Serie "druck" (wie reguläre Saison).
+func play_series(a: String, b: String, best_of: int, elimination: bool) -> Series:
+	return _play_series(a, b, best_of, elimination)
+
+
+## Wochenentwicklung aller Teams (Training, Formschwankung, Chemistry, Englisch),
+## wie nach jeder Ligawoche. Für Turniere: einmal je Turnierwoche. Zählt week hoch.
+func develop_week() -> void:
+	_weekly_development()
+	week += 1
+
+
 ## Team nach Kürzel, oder null.
 func get_team(short: String) -> SeasonTeam:
 	return _by_short.get(short, null)
@@ -493,7 +517,8 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 	var team_b: SeasonTeam = get_team(b)
 	_seed_ctr += 7919
 	var res: SeriesResult = MatchSim.simulate_series(team_a.team, team_b.team, best_of,
-			{"pressure": pressure, "playoffs": pressure, "consts": opt.get("consts", {})}, _seed_ctr & 0xFFFFFFFF)
+			{"pressure": pressure, "playoffs": pressure, "international": bool(opt.get("international", false)),
+			"consts": opt.get("consts", {})}, _seed_ctr & 0xFFFFFFFF)
 	for game: MatchResult in res.games:
 		_apply_game(team_a, team_b, game)
 	var winner: String = a if res.wins_a > res.wins_b else b

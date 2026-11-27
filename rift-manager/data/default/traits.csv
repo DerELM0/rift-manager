@@ -13,7 +13,7 @@ Tilt-Proof,positiv,schwankung|faktor=0.75;niederlage_form|faktor=0.5,"Mental-Sch
 Clutch Player,positiv,stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor=0.5|kontext=druck,"In Playoffs, Finals und im entscheidenden Spiel einer Serie: +5 Mechanics, Mental-Schwankung halbiert."
 Choker,negativ,stat_bonus|stat=men|wert=-5|kontext=druck,"In Playoffs, Finals und im entscheidenden Spiel einer Serie: −5 Mental."
 Bühnentier,positiv,stat_bonus|stat=mec|wert=3|kontext=playoffs/international,"In Playoffs, Finals und bei internationalen Turnieren: +3 Mechanics."
-Bühnenangst,negativ,stat_bonus|stat=mec|wert=-4|kontext=international,"Bei internationalen Turnieren: −4 Mechanics. Internationale Turniere gibt es im Prototyp noch nicht."
+Bühnenangst,negativ,stat_bonus|stat=mec|wert=-4|kontext=international,"Bei internationalen Turnieren: −4 Mechanics."
 Risikoarm,gemischt,todes_gewicht|faktor=0.7|phase=teamfight,"Stirbt in Teamfights 30 % seltener. −3 Mechanics bei Outplays: im Prototyp noch ohne Wirkung."
 Roamer,positiv,roam|bonus=3|eigene=-2|rolle=MID/SUP,"Nur Mid oder Support: +3 Laning in einer Nachbarlane, −2 in der eigenen."
 Weak-Side-Spezialist,positiv,weak_side|faktor=0.10|rolle=TOP/ADC,"Nur Top oder ADC: keine Laning-Strafe, wenn der eigene Jungler eine andere Lane fokussiert."

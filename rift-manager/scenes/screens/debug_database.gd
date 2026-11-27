@@ -13,6 +13,7 @@ func _ready() -> void:
 	_print_playoff_rounds_check()
 	_print_plausibility_check()
 	_print_world_check()
+	_print_tournament_checks()
 	_print_save_check()
 	_summary_label.text = "%d Teams, %d Spieler geladen" % [
 		Database.get_team_count(), Database.get_player_count()]
@@ -221,11 +222,11 @@ func _print_plausibility_check() -> void:
 func _print_world_check() -> void:
 	var expected: Dictionary = {
 		"LCK": "S1 GSS, S2 BYN, S3 DTS",
-		"LPL": "S1 HPT, S2 TQP, S3 HPT",
+		"LPL": "S1 HPT, S2 HPT, S3 TCW",
 		"LEC": "S1 BPS, S2 ALB, S3 BOS",
 		"LCS": "S1 C7, S2 COLA, S3 COLA",
-		"CBLOL": "S1 COPA, S2 TAI, S3 ONC",
-		"LCP": "S1 PHO, S2 PSS, S3 PSS",
+		"CBLOL": "S1 COPA, S2 TAI, S3 TAI",
+		"LCP": "S1 PHO, S2 PHO, S3 PSS",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -242,6 +243,11 @@ func _print_world_check() -> void:
 		var want: String = expected.get(wl.id(), "?")
 		print("Welt Seed 1, Jahr %d, %s: %s  [%s]" % [World.START_YEAR, wl.id(), got,
 				"OK" if got == want else "ABWEICHUNG, erwartet: " + want])
+	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
+	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
+	var fs_want: String = "Teilnehmer GSS (LCK 1), HPT (LPL 1), BPS (LEC 1), C7 (LCS 1), COPA (CBLOL 1), PHO (LCP 1), DTS (LCK 2), LTD (LPL 2) | Gruppe A HPT, C7, COPA, DTS -> DTS, HPT | Gruppe B GSS, BPS, PHO, LTD -> GSS, LTD | K.-o. DTS 3:0 LTD, GSS 1:3 HPT, DTS 3:2 HPT | Sieger DTS (Korea)"
+	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
+			"OK" if fs_got == fs_want else "ABWEICHUNG, erwartet: " + fs_want])
 	print("Welt: Jahr %d gespielt in %.2f s (%d Ligen, %d Wochen)" % [
 		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year()])
 
@@ -274,8 +280,47 @@ func _world_fingerprint(world: World) -> String:
 			parts.append("%s S%d %s/%s [%s] %s" % [wl.id(), r.split, r.champion, r.runner_up, ",".join(table), str(r.awards)])
 		for team: Team in wl.teams:
 			parts.append(_team_fingerprint(team))
-	return "
-".join(parts)
+	for t: Tournament in world.tournaments:
+		parts.append(_tournament_fingerprint(t))
+	return "\n".join(parts)
+
+
+## Ergebnis eines Turniers als Text: alle Paarungen mit Einzelspielen, Platzierung
+## und der Stand der Turnier-Teams.
+func _tournament_fingerprint(t: Tournament) -> String:
+	var parts: PackedStringArray = ["%s %d: Sieger %s, Platzierung %s" % [t.id, t.year, t.champion,
+		",".join(PackedStringArray(t.placements()))]]
+	for m: TournamentMatch in t.all_matches():
+		if m.series == null:
+			parts.append("%s %s-%s offen" % [m.label, m.team_a, m.team_b])
+			continue
+		var games: PackedStringArray = []
+		for g: MatchResult in m.series.games:
+			games.append("%s%d/%d" % [g.winner, g.duration, g.gold14])
+		parts.append("%s %s %d:%d %s [%s]" % [m.label, m.team_a, m.series.wins_a, m.series.wins_b, m.team_b, ",".join(games)])
+	for team: Team in t.teams():
+		parts.append(_team_fingerprint(team))
+	return "\n".join(parts)
+
+
+## First Stand kurz: Teilnehmer, Gruppen, K.-o.-Ergebnisse, Sieger.
+func _first_stand_text(t: Tournament) -> String:
+	var entries: PackedStringArray = []
+	for e: Tournament.Entry in t.entries:
+		entries.append("%s (%s)" % [e.short, e.label])
+	var parts: PackedStringArray = ["Teilnehmer " + ", ".join(entries)]
+	if t.stages.size() > 0 and t.stages[0] is GroupStage:
+		for g: TournamentStage in (t.stages[0] as GroupStage).groups:
+			parts.append("%s %s -> %s" % [g.name, ", ".join(PackedStringArray(g.seeds)),
+				", ".join(PackedStringArray(g.advancing()))])
+	if t.stages.size() > 1:
+		var ko: PackedStringArray = []
+		for m: TournamentMatch in t.stages[1].all_matches():
+			if m.series != null:
+				ko.append("%s %d:%d %s" % [m.team_a, m.series.wins_a, m.series.wins_b, m.team_b])
+		parts.append("K.-o. " + ", ".join(ko))
+	parts.append("Sieger %s (%s)" % [t.champion, t.champion_region()])
+	return " | ".join(parts)
 
 
 ## Stand aller Teams in der Database als Text.
@@ -283,8 +328,7 @@ func _database_fingerprint() -> String:
 	var parts: PackedStringArray = []
 	for team: Team in Database.get_all_teams():
 		parts.append(_team_fingerprint(team))
-	return "
-".join(parts)
+	return "\n".join(parts)
 
 
 func _team_fingerprint(team: Team) -> String:
@@ -388,6 +432,165 @@ func _print_save_error_checks() -> void:
 	for case: Array in cases:
 		var result: WorldSave.LoadResult = case[1]
 		var handled: bool = not result.ok() and not result.error.is_empty()
-		print("Spielstand-Fehlerfall %s: „%s“  [%s]" % [case[0], result.error.replace("
-", " "),
+		print("Spielstand-Fehlerfall %s: „%s“  [%s]" % [case[0], result.error.replace("\n", " "),
 				"OK" if handled else "ABWEICHUNG, Fehler nicht erkannt"])
+
+
+## Turnier-Bausteine (Teil 4a) mit festen Seeds: Double Elimination (8 Teams, Sollwert
+## aus dem Python-Spiegel), Swiss (16 Teams, Regeln), Single Elimination mit
+## Freilosen (6 Teams) und Speichern/Laden mitten im Turnier.
+func _print_tournament_checks() -> void:
+	_check_double_elim()
+	_check_swiss()
+	_check_single_elim_byes()
+	_check_tournament_save()
+
+
+## Die ersten count Teams einer Liga in der Reihenfolge von teams.csv.
+func _first_teams(league: String, count: int) -> Array[Team]:
+	var result: Array[Team] = []
+	for team: Team in Database.get_teams_in_league(league):
+		if result.size() < count:
+			result.append(team)
+	return result
+
+
+## Teilnehmer aus Database-Teams; Region aus leagues.csv.
+func _entries_for(teams: Array[Team]) -> Array[Tournament.Entry]:
+	var result: Array[Tournament.Entry] = []
+	for team: Team in teams:
+		var e := Tournament.Entry.new()
+		e.short = team.short
+		e.name = team.name
+		var league: League = Database.get_league_def(team.league)
+		e.region = league.region if league != null else team.league
+		e.league_id = team.league
+		e.label = team.league
+		result.append(e)
+	return result
+
+
+func _check_double_elim() -> void:
+	var teams: Array[Team] = _first_teams("LCK", 8)
+	var t: Tournament = Tournament.create("test_de", 2026, 4711, teams, _entries_for(teams),
+			{"stages": [{"type": "double_elim", "best_of": 3, "best_of_final": 5}]})
+	while t.play_step():
+		pass
+	var stage: BracketStage = t.stages[0]
+	var played: int = 0
+	var losses: Dictionary = {}
+	for m: TournamentMatch in stage.matches:
+		if m.series != null:
+			played += 1
+			losses[m.loser] = int(losses.get(m.loser, 0)) + 1
+	var final_match: TournamentMatch = stage.matches[stage.matches.size() - 1]
+	var rules_ok: bool = t.done and played == 14 and t.placements().size() == 8
+	for team: Team in teams:
+		var n: int = int(losses.get(team.short, 0))
+		if team.short == t.champion:
+			rules_ok = rules_ok and n <= 1
+		elif team.short == final_match.loser:
+			rules_ok = rules_ok and (n == 1 or n == 2)
+		else:
+			rules_ok = rules_ok and n == 2
+	var got: String = "Sieger %s, %d Serien, Grand Final %s %d:%d %s" % [t.champion, played,
+		final_match.team_a, final_match.series.wins_a, final_match.series.wins_b, final_match.team_b]
+	var want: String = "Sieger BYN, 14 Serien, Grand Final BYN 3:1 DTS"
+	print("Turnier Double Elimination 8 Teams, Seed 4711: %s, Regeln %s  [%s]" % [got,
+		"ok" if rules_ok else "VERLETZT", "OK" if rules_ok and got == want else "ABWEICHUNG, erwartet: " + want])
+
+
+func _check_swiss() -> void:
+	var teams: Array[Team] = []
+	for pair: Array in [["LCK", 3], ["LPL", 3], ["LEC", 3], ["LCS", 3], ["CBLOL", 2], ["LCP", 2]]:
+		teams.append_array(_first_teams(pair[0], pair[1]))
+	var t: Tournament = Tournament.create("test_swiss", 2026, 99, teams, _entries_for(teams),
+			{"stages": [{"type": "swiss", "wins": 3, "losses": 3, "best_of": 1, "best_of_decider": 3,
+				"avoid_same_region": true}]})
+	while t.play_step():
+		pass
+	var stage: SwissStage = t.stages[0]
+	var ends_ok: bool = true
+	for team: Team in teams:
+		var rec: Array = stage.records[team.short]
+		ends_ok = ends_ok and (int(rec[0]) == 3) != (int(rec[1]) == 3)
+	var seen: Dictionary = {}
+	var duplicates: int = 0
+	var same_region: int = 0
+	var bo_ok: bool = true
+	var wins: Dictionary = {}
+	var lost: Dictionary = {}
+	for m: TournamentMatch in stage.matches:
+		var key: String = SwissStage._key(m.team_a, m.team_b)
+		if seen.has(key):
+			duplicates += 1
+		seen[key] = true
+		if t.region_of(m.team_a) == t.region_of(m.team_b):
+			same_region += 1
+		var wa: int = int(wins.get(m.team_a, 0))
+		var la: int = int(lost.get(m.team_a, 0))
+		var wb: int = int(wins.get(m.team_b, 0))
+		var lb: int = int(lost.get(m.team_b, 0))
+		var decider: bool = wa == 2 or la == 2 or wb == 2 or lb == 2
+		bo_ok = bo_ok and m.best_of == (3 if decider else 1) and m.elimination == (la == 2 or lb == 2)
+		wins[m.winner] = int(wins.get(m.winner, 0)) + 1
+		lost[m.loser] = int(lost.get(m.loser, 0)) + 1
+	var got: String = "%d Runden, %d Serien, weiter %s" % [stage.steps_played, stage.matches.size(),
+		", ".join(PackedStringArray(stage.qualified))]
+	var want: String = "5 Runden, 33 Serien, weiter GSS, LTD, BYN, TQP, TAI, DTS, HPT, PSS"
+	var ok: bool = t.done and ends_ok and duplicates == 0 and same_region == 0 and bo_ok \
+			and stage.qualified.size() == 8 and stage.eliminated.size() == 8 and stage.steps_played <= 5
+	print("Turnier Swiss 16 Teams, Seed 99: %s; alle bei 3 Siegen oder 3 Niederlagen %s, doppelte Paarungen %d, Duelle derselben Region %d, Bo1/Bo3 und Ausscheiden richtig %s  [%s]" % [
+		got, "ja" if ends_ok else "NEIN", duplicates, same_region, "ja" if bo_ok else "NEIN",
+		"OK" if ok and got == want else "ABWEICHUNG, erwartet: " + want])
+
+
+func _check_single_elim_byes() -> void:
+	var teams: Array[Team] = _first_teams("LEC", 6)
+	var t: Tournament = Tournament.create("test_ko", 2026, 7, teams, _entries_for(teams),
+			{"stages": [{"type": "single_elim", "best_of": 3}]})
+	var first_round: PackedStringArray = []
+	t.play_step()
+	for m: TournamentMatch in t.stages[0].all_matches():
+		if m.round_number == 1 and m.series != null:
+			first_round.append("%s-%s" % [m.team_a, m.team_b])
+	while t.play_step():
+		pass
+	var played: int = 0
+	for m: TournamentMatch in t.stages[0].all_matches():
+		if m.series != null:
+			played += 1
+	# Setzplatz 1 und 2 haben Freilose: In Runde 1 spielen nur 3-6 und 4-5.
+	var s: Array[String] = t.stages[0].seeds
+	var expected_r1: String = "%s-%s,%s-%s" % [s[3], s[4], s[2], s[5]]
+	var ok: bool = t.done and played == 5 and ",".join(first_round) == expected_r1 and not t.champion.is_empty()
+	print("Turnier K.-o. 6 Teams mit Freilosen: Runde 1 %s, %d Serien, Sieger %s  [%s]" % [
+		",".join(first_round), played, t.champion, "OK" if ok else "ABWEICHUNG, Runde 1 erwartet: " + expected_r1])
+
+
+## Speichern/Laden mitten im Turnier: First-Stand-Format mit den Tier-1-Teams, nach
+## zwei Schritten (mitten in der Gruppenphase) als JSON gespeichert und geladen.
+## Beide spielen zu Ende; das Ergebnis muss gleich sein.
+func _check_tournament_save() -> void:
+	var teams: Array[Team] = []
+	for league: String in ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP", "LCK", "LPL"]:
+		for team: Team in Database.get_teams_in_league(league):
+			if not teams.has(team):
+				teams.append(team)
+				break
+	var original: Tournament = Tournament.create("first_stand", 2026, 12345, teams, _entries_for(teams))
+	original.play_step()
+	original.play_step()
+	var json: String = WorldSave.tournament_json(original)
+	var errors: PackedStringArray = []
+	var loaded: Tournament = WorldSave.tournament_from_json(json, errors)
+	if loaded == null:
+		print("Turnier speichern/laden: Laden fehlgeschlagen: %s  [ABWEICHUNG]" % "; ".join(errors))
+		return
+	var same_state: bool = WorldSave.tournament_json(loaded) == json
+	original.advance_week(1)
+	loaded.advance_week(1)
+	var same_end: bool = _tournament_fingerprint(original) == _tournament_fingerprint(loaded)
+	print("Turnier speichern/laden mitten in der Gruppenphase: Zustand gleich %s, zu Ende gespielt gleich %s, Sieger %s  [%s]" % [
+		"ja" if same_state else "NEIN", "ja" if same_end else "NEIN", original.champion,
+		"OK" if same_state and same_end else "ABWEICHUNG"])

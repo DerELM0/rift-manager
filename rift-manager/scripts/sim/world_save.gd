@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 1
+const VERSION: int = 2
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -226,6 +226,23 @@ static func world_json(world: World) -> String:
 	return JSON.stringify(_enc_world(world), "", false, true)
 
 
+## Ein Turnier allein als JSON-Text (für Prüfungen).
+static func tournament_json(t: Tournament) -> String:
+	return JSON.stringify(_enc_tournament(t), "", false, true)
+
+
+## Liest ein Turnier aus tournament_json(). null bei Fehlern (Meldung in errors).
+static func tournament_from_json(text: String, errors: PackedStringArray) -> Tournament:
+	var data: Variant = JSON.parse_string(text)
+	if not data is Dictionary:
+		errors.append("kein gültiges JSON")
+		return null
+	var reader := Reader.new()
+	var t: Tournament = _dec_tournament(reader, data)
+	errors.append_array(reader.errors)
+	return t if reader.errors.is_empty() else null
+
+
 ## Die ganze Welt als JSON-Text (eine Zeile, volle Genauigkeit).
 static func to_json(world: World, meta: Dictionary = {}) -> String:
 	var data: Dictionary = {
@@ -269,11 +286,53 @@ static func from_json(text: String) -> LoadResult:
 
 
 ## Baut ältere Speicherformate Schritt für Schritt auf VERSION um.
-## Noch leer, weil es erst Version 1 gibt. Beispiel für später:
-##   if from_version < 2:
-##       data["world"]["neues_feld"] = 0
-static func _migrate(data: Dictionary, _from_version: int) -> Dictionary:
+## Version 1 -> 2 (Turniere, 27.11.2026): Liste "tournaments" (leer) und je
+## Split-Ergebnis "final_ranking". Ist die Saison noch gespeichert, wird die
+## Platzierung genau berechnet (Halbfinal-Verlierer nach Tabelle), sonst
+## angenähert: Meister, Finalist, dann die Tabelle.
+static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
+	if from_version < 2:
+		var world: Variant = data.get("world")
+		if world is Dictionary:
+			if not (world as Dictionary).has("tournaments"):
+				world["tournaments"] = []
+			var leagues: Variant = world.get("leagues", [])
+			for league: Variant in (leagues if leagues is Array else []):
+				if not league is Dictionary:
+					continue
+				var records: Variant = league.get("records", [])
+				for record: Variant in (records if records is Array else []):
+					if record is Dictionary and not (record as Dictionary).has("final_ranking"):
+						record["final_ranking"] = _ranking_from_v1(record)
 	return data
+
+
+## Platzierung für ein Split-Ergebnis aus Version 1 (siehe _migrate).
+static func _ranking_from_v1(record: Dictionary) -> Array:
+	var order: Array = []
+	var table: Variant = record.get("table", [])
+	for row: Variant in (table if table is Array else []):
+		if row is Dictionary:
+			order.append(str(row.get("short", "")))
+	var result: Array = [str(record.get("champion", "")), str(record.get("runner_up", ""))]
+	var season: Variant = record.get("season")
+	if season is Dictionary and season.get("playoffs") is Dictionary:
+		var rounds: Variant = season["playoffs"].get("rounds", [])
+		if rounds is Array and rounds.size() >= 2:
+			for round_index: int in [1, 0]:
+				var losers: Array = []
+				var round_data: Variant = rounds[round_index]
+				var series_list: Variant = round_data.get("series", []) if round_data is Dictionary else []
+				for sr: Variant in (series_list if series_list is Array else []):
+					if sr is Dictionary:
+						var a: String = str(sr.get("a", ""))
+						losers.append(str(sr.get("b", "")) if str(sr.get("winner", "")) == a else a)
+				losers.sort_custom(func(x: String, y: String) -> bool: return order.find(x) < order.find(y))
+				result.append_array(losers)
+	for short: Variant in order:
+		if not result.has(short):
+			result.append(short)
+	return result
 
 
 # --- Kodieren (Welt -> Dictionary) ------------------------------------------
@@ -291,6 +350,9 @@ static func _meta_for(world: World, save_name: String) -> Dictionary:
 
 
 static func _enc_world(w: World) -> Dictionary:
+	var tournaments: Array = []
+	for t: Tournament in w.tournaments:
+		tournaments.append(_enc_tournament(t))
 	var leagues: Array = []
 	for wl: World.WorldLeague in w.leagues:
 		var records: Array = []
@@ -309,6 +371,7 @@ static func _enc_world(w: World) -> Dictionary:
 		"week": w.week,
 		"settings": _enc_settings(w.settings),
 		"leagues": leagues,
+		"tournaments": tournaments,
 	}
 
 
@@ -359,9 +422,61 @@ static func _enc_record(r: World.SplitRecord) -> Dictionary:
 	return {
 		"year": r.year, "split": r.split, "league_id": r.league_id, "format": r.format,
 		"champion": r.champion, "champion_name": r.champion_name, "runner_up": r.runner_up,
-		"table": r.table, "awards": _enc_awards(r.awards),
+		"table": r.table, "awards": _enc_awards(r.awards), "final_ranking": r.final_ranking,
 		"season": _enc_season(r.season) if r.season != null else null,
 	}
+
+
+static func _enc_tournament(t: Tournament) -> Dictionary:
+	var entries: Array = []
+	for e: Tournament.Entry in t.entries:
+		entries.append({"short": e.short, "name": e.name, "region": e.region, "league_id": e.league_id,
+			"label": e.label})
+	var stages: Array = []
+	for st: TournamentStage in t.stages:
+		stages.append(_enc_stage(t, st))
+	return {
+		"id": t.id, "name": t.name, "year": t.year, "seed": t.tournament_seed, "preset": t.preset,
+		"entries": entries, "engine": _enc_season(t.engine), "stages": stages,
+		"stage_index": t.stage_index, "weeks_played": t.weeks_played, "done": t.done,
+		"champion": t.champion,
+	}
+
+
+static func _enc_stage(t: Tournament, st: TournamentStage) -> Dictionary:
+	var d: Dictionary = {"type": str(st.config.get("type", "")), "name": st.name, "config": st.config,
+		"seeds": st.seeds, "steps_played": st.steps_played}
+	if st is BracketStage:
+		var b: BracketStage = st
+		d["matches"] = _enc_matches(t, b.matches)
+		d["advance_from"] = b.advance_from
+		d["out_step"] = b.out_step
+	elif st is SwissStage:
+		var sw: SwissStage = st
+		d["matches"] = _enc_matches(t, sw.matches)
+		d["records"] = sw.records
+		d["qualified"] = sw.qualified
+		d["eliminated"] = sw.eliminated
+		d["out_step"] = sw.out_step
+	elif st is GroupStage:
+		var groups: Array = []
+		for g: TournamentStage in (st as GroupStage).groups:
+			groups.append(_enc_stage(t, g))
+		d["groups"] = groups
+	return d
+
+
+static func _enc_matches(t: Tournament, matches: Array[TournamentMatch]) -> Array:
+	var result: Array = []
+	for m: TournamentMatch in matches:
+		result.append({
+			"id": m.id, "bracket": m.bracket, "round": m.round_number, "label": m.label,
+			"src_a": m.src_a, "src_b": m.src_b, "best_of": m.best_of, "elimination": m.elimination,
+			"team_a": m.team_a, "team_b": m.team_b, "winner": m.winner, "loser": m.loser,
+			"step": m.step, "week": m.week,
+			"series": _enc_series(t.engine, m.series) if m.series != null else null,
+		})
+	return result
 
 
 static func _enc_awards(awards: Dictionary) -> Dictionary:
@@ -559,7 +674,156 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		for rv: Variant in rd.arr(ld, "records", where):
 			wl.records.append(_dec_record(rd, rd.item(rv, where), where))
 		w.leagues.append(wl)
+	for tv: Variant in rd.arr(d, "tournaments", "Welt"):
+		w.tournaments.append(_dec_tournament(rd, rd.item(tv, "Turnier")))
 	return w
+
+
+static func _dec_tournament(rd: Reader, d: Dictionary) -> Tournament:
+	var t := Tournament.new()
+	t.id = rd.text(d, "id", "Turnier")
+	var where: String = "Turnier %s" % t.id
+	t.name = rd.text(d, "name", where)
+	t.year = rd.integer(d, "year", where)
+	where = "%s %d" % [where, t.year]
+	t.tournament_seed = rd.integer(d, "seed", where)
+	t.preset = _normalize_numbers(rd.dict(d, "preset", where))
+	for ev: Variant in rd.arr(d, "entries", where):
+		var ed: Dictionary = rd.item(ev, where)
+		var e := Tournament.Entry.new()
+		e.short = rd.text(ed, "short", where)
+		e.name = rd.text(ed, "name", where)
+		e.region = rd.text(ed, "region", where)
+		e.league_id = rd.text(ed, "league_id", where)
+		e.label = rd.text(ed, "label", where)
+		t.entries.append(e)
+	t.engine = _dec_season(rd, rd.dict(d, "engine", where), where)
+	for sv: Variant in rd.arr(d, "stages", where):
+		var st: TournamentStage = _dec_stage(rd, t, rd.item(sv, where), where)
+		if st != null:
+			t.stages.append(st)
+	t.stage_index = rd.integer(d, "stage_index", where)
+	t.weeks_played = rd.integer(d, "weeks_played", where)
+	t.done = rd.flag(d, "done", where)
+	t.champion = rd.text(d, "champion", where)
+	if not t.done and (t.stage_index < 0 or t.stage_index >= t.stages.size()):
+		rd.fail("%s: laufende Stufe %d gibt es nicht." % [where, t.stage_index])
+		t.done = true
+	return t
+
+
+static func _dec_stage(rd: Reader, t: Tournament, d: Dictionary, where: String) -> TournamentStage:
+	var type: String = rd.text(d, "type", where)
+	var st: TournamentStage = null
+	match type:
+		"single_elim", "double_elim":
+			st = BracketStage.new()
+		"swiss":
+			st = SwissStage.new()
+		"groups":
+			st = GroupStage.new()
+		_:
+			rd.fail("%s: unbekannter Turnier-Baustein '%s'." % [where, type])
+			return null
+	st.name = rd.text(d, "name", where)
+	where = "%s, %s" % [where, st.name]
+	st.config = _normalize_numbers(rd.dict(d, "config", where))
+	st.seeds = rd.strings(d, "seeds", where)
+	st.steps_played = rd.integer(d, "steps_played", where)
+	if st is BracketStage:
+		var b: BracketStage = st
+		b.matches = _dec_matches(rd, t, rd.arr(d, "matches", where), where)
+		b.advance_from = rd.ints(d, "advance_from", where)
+		b.out_step = _dec_int_map(rd.dict(d, "out_step", where))
+		for id: int in b.advance_from:
+			if id < 0 or id >= b.matches.size():
+				rd.fail("%s: ungültige Paarung %d." % [where, id])
+		for m: TournamentMatch in b.matches:
+			for src: Dictionary in [m.src_a, m.src_b]:
+				var ref: int = int(src.get("ref", -1))
+				if str(src.get("kind", "")) != "seed" and (ref < 0 or ref >= m.id):
+					rd.fail("%s: Paarung %d verweist auf eine ungültige Paarung." % [where, m.id])
+	elif st is SwissStage:
+		var sw: SwissStage = st
+		sw.matches = _dec_matches(rd, t, rd.arr(d, "matches", where), where)
+		var records: Dictionary = rd.dict(d, "records", where)
+		for short: String in st.seeds:
+			var rec: Variant = records.get(short)
+			if rec is Array and rec.size() == 2:
+				sw.records[short] = [_as_int(rec[0]), _as_int(rec[1])]
+			else:
+				rd.fail("%s: Bilanz von %s fehlt." % [where, short])
+				sw.records[short] = [0, 0]
+		sw.qualified = rd.strings(d, "qualified", where)
+		sw.eliminated = rd.strings(d, "eliminated", where)
+		sw.out_step = _dec_int_map(rd.dict(d, "out_step", where))
+	elif st is GroupStage:
+		for gv: Variant in rd.arr(d, "groups", where):
+			var g: TournamentStage = _dec_stage(rd, t, rd.item(gv, where), where)
+			if g != null:
+				(st as GroupStage).groups.append(g)
+	return st
+
+
+static func _dec_matches(rd: Reader, t: Tournament, list: Array, where: String) -> Array[TournamentMatch]:
+	var result: Array[TournamentMatch] = []
+	for mv: Variant in list:
+		var md: Dictionary = rd.item(mv, where)
+		var m := TournamentMatch.new()
+		m.id = rd.integer(md, "id", where)
+		m.bracket = rd.text(md, "bracket", where)
+		m.round_number = rd.integer(md, "round", where)
+		m.label = rd.text(md, "label", where)
+		m.src_a = _dec_source(md.get("src_a"))
+		m.src_b = _dec_source(md.get("src_b"))
+		m.best_of = rd.integer(md, "best_of", where)
+		m.elimination = rd.flag(md, "elimination", where)
+		m.team_a = rd.text(md, "team_a", where)
+		m.team_b = rd.text(md, "team_b", where)
+		m.winner = rd.text(md, "winner", where)
+		m.loser = rd.text(md, "loser", where)
+		m.step = rd.integer(md, "step", where)
+		m.week = rd.integer(md, "week", where)
+		var series_data: Variant = rd.dict_or_null(md, "series", where)
+		if series_data != null:
+			m.series = _dec_series(rd, t.engine, series_data, where)
+		if m.id != result.size():
+			rd.fail("%s: Paarungen sind nicht fortlaufend nummeriert." % where)
+		result.append(m)
+	return result
+
+
+## Quelle einer Paarung: {"kind": String, "ref": int}, leer bei Swiss.
+static func _dec_source(v: Variant) -> Dictionary:
+	if not v is Dictionary or (v as Dictionary).is_empty():
+		return {}
+	return {"kind": str(v.get("kind", "")), "ref": _as_int(v.get("ref", -1))}
+
+
+## Formate (Turnier-Presets, Stufen-Konfiguration) enthalten nur ganze Zahlen:
+## JSON liefert sie als Kommazahlen zurück, hier werden sie wieder ganz.
+static func _normalize_numbers(v: Variant) -> Variant:
+	if v is float and is_equal_approx(v, roundf(v)) and absf(v) < 1e15:
+		return int(v)
+	if v is Dictionary:
+		var result: Dictionary = {}
+		for key: Variant in v:
+			result[key] = _normalize_numbers(v[key])
+		return result
+	if v is Array:
+		var result: Array = []
+		for item: Variant in v:
+			result.append(_normalize_numbers(item))
+		return result
+	return v
+
+
+## Dictionary Text -> ganze Zahl (JSON liefert Kommazahlen).
+static func _dec_int_map(d: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for key: Variant in d:
+		result[str(key)] = _as_int(d[key])
+	return result
 
 
 ## Einstellungen sind tolerant: Fehlende oder falsche Werte bekommen den Standard.
@@ -682,6 +946,7 @@ static func _dec_record(rd: Reader, d: Dictionary, where: String) -> World.Split
 		"improved": str(aw.get("improved", "")),
 		"improved_gain": rd.num(aw, "improved_gain", where),
 	}
+	r.final_ranking = rd.strings(d, "final_ranking", where)
 	var season_data: Variant = rd.dict_or_null(d, "season", where)
 	if season_data != null:
 		r.season = _dec_season(rd, season_data, where)
@@ -694,6 +959,8 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	var od: Dictionary = rd.dict(d, "opt", where)
 	s.opt = {"seed": rd.integer(od, "seed", where), "preset": rd.text(od, "preset", where),
 		"bestOf": rd.integer(od, "bestOf", where), "keepForm": bool(od.get("keepForm", false))}
+	if od.has("international"):
+		s.opt["international"] = bool(od["international"])
 	if od.get("consts") is Dictionary:
 		s.opt["consts"] = od["consts"]
 	s._c = RiftSim.merge_consts(s.opt.get("consts", {}))
@@ -756,7 +1023,7 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	s._seed_ctr = rd.integer(d, "seed_ctr", where)
 	s._rng = RiftSim.make_rng(0)
 	s._rng.set_state(rd.integer(d, "rng_state", where))
-	if s.week < 0 or s.week > s.weeks.size():
+	if s.week < 0 or (s.week > s.weeks.size() and s.opt["preset"] != Season.TOURNAMENT_PRESET):
 		rd.fail("%s: Woche %d passt nicht zum Spielplan." % [where, s.week])
 
 	for wv: Variant in rd.arr(d, "results", where):

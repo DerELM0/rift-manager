@@ -12,6 +12,9 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 - [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), dazu ein einfacher Welt-Bildschirm (Tab „Welt“) – 27.11.2026, Sollwerte Welt Seed 1 in der Debug-Szene
 - [x] 3. Speichern/Laden (früh, weil der Weltzustand mit jedem weiteren Schritt wächst) – 27.11.2026, JSON mit gzip, Version 1, Autosave am Phasenende
 - [ ] 4. Internationale Turniere (First Stand, MSI, Worlds mit Swiss)
+  - [x] 4a. Turnier-Engine (Single/Double Elimination, Swiss, Gruppen, mehrstufig) und First Stand in der Welt – 27.11.2026, Speicherformat Version 2
+  - [ ] 4b. MSI (Play-In, Bracket Stage, Bonus für die First-Stand-Siegerregion)
+  - [ ] 4c. Worlds (Play-In, Swiss Stage, K.-o.)
 - [ ] 5. Originalgetreue Formate je Liga
 - [ ] 6. Offseason (Alterung, Rücktritte, Rookie-Generator)
 - [ ] 7. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
@@ -20,10 +23,10 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 ## Traits
 
 - [x] `traits.csv` einführen: Traits als Daten aus programmierten Effekt-Bausteinen (Wertebonus je Phase, Mental-Schwankung, Training, Chemistry, Bedingungen Rolle/Druck). Neue Traits ohne Code. Erledigt am 20.11.2026, ohne Verhaltensänderung.
-- [x] Kontext „international“ für Trait-Bausteine angelegt (27.11.2026); wird aktiv, sobald es internationale Turniere gibt (siehe Saison und Jahresablauf)
+- [x] Kontext „international“ für Trait-Bausteine angelegt (27.11.2026); aktiv seit First Stand (Teil 4a, 27.11.2026) (siehe Saison und Jahresablauf)
 - [x] Trait-Abgleich mit der GDD-Tabelle (27.11.2026), danach Prüfwerte der Debug-Szene neu erzeugt:
   - [x] Rollenbedingungen: Carry nur Mid/ADC, Engage Caller und Vision Master nur Support/Jungle
-  - [x] Bühnenangst nur bei internationalen Turnieren (wirkt vorerst nie)
+  - [x] Bühnenangst nur bei internationalen Turnieren (wirkt seit First Stand)
   - [x] Early-Game-Spezialist: +4 auf alle Werte bis Minute 14
   - [x] Invader: +3 J und mehr Kill-Anteil wie im GDD; der Extra-Kill aus dem Web-Simulator ist entfernt
   - [x] Weak-Side-Spezialist: keine Strafe (volle Fokus-Hilfe 0,10 × J)
@@ -66,6 +69,7 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 ## Training und Entwicklung
 
 - [ ] Wochenplan des Teams (Scrims, Solo Queue, VOD-Review, Pause) und Trainingsfokus pro Spieler statt fest pro Rolle
+- [ ] Alle Teams trainieren in jeder Woche, auch in Turnier- und Offseason-Wochen ohne eigenes Spiel (GDD-Wochenloop). Kommt mit dem Wochenplan. Bis dahin: Wochenentwicklung nur für Teams, die in der Woche spielen (Liga oder Turnier)
 - [ ] Altersfaktor A wie im GDD (26–27: 0,2; 28–30: 0,15; 31+: 0,1)
 - [ ] Alterung pro Saison (MEC und LAN sinken, MAC, TEA, MEN wachsen)
 - [ ] Burnout als Einstellung (Zuwachs, Wirkung ab 70, Alterszuschlag)
@@ -91,10 +95,14 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [ ] LEC Versus: 12 Teams (2 Gäste aus Tier 2), einfache Runde im Bo1, Top 8 in Double Elimination
 - [ ] LCS Lock-In: Swiss Stage im Bo3, Top 6 in Double Elimination
 - [ ] CBLOL Cup, LCP-Formate inklusive Swiss Stage in Split 3
-- [ ] Double-Elimination-Playoffs, wo das Format es vorsieht
+- [ ] Double-Elimination-Playoffs, wo das Format es vorsieht (Baustein `BracketStage` „double_elim“ gibt es seit 27.11.2026, Ligen nutzen ihn noch nicht)
+- [ ] Ligaformate auf die Turnier-Bausteine umstellen (LCS Lock-In Swiss, LEC Double Elimination usw.), dabei die Druck-Regel aus dem GDD (Verlierer scheidet aus) anwenden
+- [ ] Turniere: Grand Final mit Bracket-Reset als Option (heute ohne)
+- [ ] Turniere: Wer in einem mehrwöchigen Turnier ausgeschieden ist, bekommt bis zum Ende trotzdem die Wochenentwicklung der Turnier-Engine (wird mit MSI/Worlds relevant)
+- [ ] Qualifikation: echte Platzierungen je Ligaformat statt „Meister, Finalist, besserer Halbfinal-Verlierer“
 - [ ] Championship Points (LPL, LCP)
 - [ ] Preset „Einheitlich“ als Einstellung: Die Welt spielt seit 27.11.2026 immer „Einheitlich“ (`World.UNIFORM_FORMATS`); `GameSettings.formate` wirkt erst, wenn es originalgetreue Formate gibt
-- [ ] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen
+- [ ] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen (First Stand seit 27.11.2026)
 - [ ] Tier-1-Modell als Einstellung (Geschlossen, Wie 2026, Offen) (Einstellung `GameSettings.tier1_modell` und Spalten `tier1_modell`/`gastplaetze` in leagues.csv gibt es seit 27.11.2026, Wirkung fehlt)
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv` (Datei mit den Tier-1-Ligen gibt es seit 27.11.2026)
 - [ ] Offseason: Promotion-Turniere, Alterung, Verträge, Rücktritte, Rookies, Transferfenster

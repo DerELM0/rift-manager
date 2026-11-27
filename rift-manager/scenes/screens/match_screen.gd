@@ -84,10 +84,12 @@ func _on_simulate_button_pressed() -> void:
 ## season_label: Spielkontext, z. B. "LCK · Woche 3 · Spieltag 5". Ist er gesetzt,
 ## wird statt der Eingabeleiste die SeasonBar mit "Zurück zur Saison" gezeigt.
 ## ovr_a/ovr_b: Team-OVR zum Zeitpunkt des Spiels (negativ = nicht anzeigen).
+## back_text: Beschriftung des Zurück-Buttons (z. B. "Zurück zur Welt").
 func show_series(series: SeriesResult, team_a: Team, team_b: Team, season_label: String = "",
-		ovr_a: float = -1.0, ovr_b: float = -1.0) -> void:
+		ovr_a: float = -1.0, ovr_b: float = -1.0, back_text: String = "Zurück zur Saison") -> void:
 	var from_season: bool = not season_label.is_empty()
 	_set_season_mode(from_season)
+	(%BackToSeasonButton as Button).text = back_text
 	if from_season:
 		_season_context_label.text = season_label
 		if ovr_a >= 0.0 and ovr_b >= 0.0:

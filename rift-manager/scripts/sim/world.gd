@@ -28,11 +28,12 @@ signal phase_ended(ended_phase: int, ended_year: int)
 const START_YEAR: int = 2026
 
 ## Phasen eines Spieljahres laut GDD (Jahresablauf). split > 0: In dieser Phase
-## spielen die Ligen diesen Split. Die anderen Phasen sind vorerst leere Wochen
-## (internationale Turniere und Offseason kommen später).
+## spielen die Ligen diesen Split. "tournament": In dieser Phase läuft dieses
+## internationale Turnier (Id aus Tournament.PRESETS). Die übrigen Phasen sind
+## vorerst leere Wochen (MSI, Worlds und Offseason kommen später).
 const PHASES: Array[Dictionary] = [
 	{"id": "split1", "name": "Split 1", "weeks": 8, "split": 1},
-	{"id": "first_stand", "name": "First Stand", "weeks": 1, "split": 0},
+	{"id": "first_stand", "name": "First Stand", "weeks": 1, "split": 0, "tournament": "first_stand"},
 	{"id": "split2", "name": "Split 2", "weeks": 11, "split": 2},
 	{"id": "msi", "name": "MSI", "weeks": 2, "split": 0},
 	{"id": "split3", "name": "Split 3", "weeks": 10, "split": 3},
@@ -77,6 +78,12 @@ class SplitRecord extends RefCounted:
 	## {"mvp", "all_pro" (Array, TOP bis SUP), "rookie", "improved", "improved_gain"}.
 	## Spieler als "Name (KÜRZEL)", "" wenn es keinen gibt.
 	var awards: Dictionary = {}
+	## Platzierung nach dem Split: 1 Meister, 2 Finalist, 3 der in der regulären
+	## Saison besser platzierte Halbfinal-Verlierer, 4 der andere, dann die
+	## Viertelfinal-Verlierer und der Rest nach Tabelle. Grundlage für die
+	## Qualifikation zu internationalen Turnieren (vereinfacht, solange alle Ligen
+	## einheitlich spielen).
+	var final_ranking: Array[String] = []
 	## Die ganze Saison mit allen Spielen. Bleibt nur im laufenden Jahr erhalten,
 	## beim Jahreswechsel wird sie verworfen (siehe GDD Speicherregeln). Spielstände
 	## speichern genau das, was hier noch vorhanden ist.
@@ -134,6 +141,9 @@ var year: int = START_YEAR
 var week: int = 0
 ## Alle Ligen, die spielen (Tier 1), in der Reihenfolge aus leagues.csv.
 var leagues: Array[WorldLeague] = []
+## Alle internationalen Turniere, ältestes zuerst. Bleiben vollständig erhalten
+## (GDD Speicherregeln: internationale Turniere bleiben voll).
+var tournaments: Array[Tournament] = []
 
 
 # --- Welt anlegen -----------------------------------------------------------
@@ -204,6 +214,14 @@ func week_in_phase() -> int:
 	return week - start
 
 
+## Turnier eines Jahres nach Preset-Id (z. B. "first_stand"), oder null.
+func get_tournament(for_year: int, id: String) -> Tournament:
+	for t: Tournament in tournaments:
+		if t.year == for_year and t.id == id:
+			return t
+	return null
+
+
 ## Liga nach id, oder null.
 func get_league(id: String) -> WorldLeague:
 	for wl: WorldLeague in leagues:
@@ -232,6 +250,16 @@ func advance_week() -> void:
 			if week_in_phase() == 0:
 				_start_split(wl, split)
 			_play_league_week(wl, weeks_left)
+	elif phase.has("tournament"):
+		var weeks_left: int = int(phase["weeks"]) - week_in_phase()
+		var tournament_id: String = phase["tournament"]
+		if week_in_phase() == 0 and get_tournament(year, tournament_id) == null:
+			_start_tournament(tournament_id)
+		var t: Tournament = get_tournament(year, tournament_id)
+		if t != null and not t.done:
+			t.advance_week(weeks_left)
+			if t.done:
+				_finish_tournament(t)
 	week += 1
 	if week >= weeks_per_year():
 		_start_new_year()
@@ -323,6 +351,7 @@ func _finish_split(wl: WorldLeague) -> void:
 		"improved": _player_label(s, aw.improved),
 		"improved_gain": aw.improved_gain,
 	}
+	r.final_ranking = _final_ranking(s)
 	r.season = s
 	wl.records.append(r)
 
@@ -331,6 +360,98 @@ func _finish_split(wl: WorldLeague) -> void:
 		next_teams.append(t.team)
 	wl.teams = next_teams
 	wl.season = null
+
+
+## Platzierung nach dem Split (siehe SplitRecord.final_ranking).
+static func _final_ranking(s: Season) -> Array[String]:
+	var table: Array[SeasonTeam] = s.standings()
+	var order: Array[String] = []
+	for t: SeasonTeam in table:
+		order.append(t.short())
+	var by_table := func(x: String, y: String) -> bool: return order.find(x) < order.find(y)
+	var result: Array[String] = [s.playoffs.champion]
+	var final_series: Season.Series = s.playoffs.rounds[PLAYOFF_ROUNDS - 1].series[0]
+	result.append(final_series.b if final_series.winner == final_series.a else final_series.a)
+	for round_index: int in [1, 0]:  # Halbfinal-, dann Viertelfinal-Verlierer
+		var losers: Array[String] = []
+		for sr: Season.Series in s.playoffs.rounds[round_index].series:
+			losers.append(sr.b if sr.winner == sr.a else sr.a)
+		var sorted: Array = RiftSim.stable_sort(losers, by_table)
+		for short: Variant in sorted:
+			result.append(str(short))
+	for short: String in order:
+		if not result.has(short):
+			result.append(short)
+	return result
+
+
+## Startet ein internationales Turnier. Qualifiziert sind je Liga so viele Teams,
+## wie leagues.csv Plätze nennt (Spalte first_stand usw.), nach der Platzierung des
+## vorigen Splits. Setzliste: alle Ersten in der Reihenfolge von leagues.csv, dann
+## alle Zweiten usw.
+func _start_tournament(tournament_id: String) -> void:
+	var split: int = _qualifying_split(tournament_id)
+	var max_slots: int = 0
+	for wl: WorldLeague in leagues:
+		max_slots = maxi(max_slots, _slots(wl.league, tournament_id))
+	var entries: Array[Tournament.Entry] = []
+	var teams: Array[Team] = []
+	for place: int in range(1, max_slots + 1):
+		for wl: WorldLeague in leagues:
+			if _slots(wl.league, tournament_id) < place:
+				continue
+			var r: SplitRecord = wl.record_for(year, split)
+			if r == null or r.final_ranking.size() < place:
+				continue
+			var short: String = r.final_ranking[place - 1]
+			for team: Team in wl.teams:
+				if team.short == short:
+					var e := Tournament.Entry.new()
+					e.short = short
+					e.name = team.name
+					e.region = wl.league.region
+					e.league_id = wl.id()
+					e.label = "%s %d" % [wl.league.name, place]
+					entries.append(e)
+					teams.append(team)
+	if entries.size() < 2:
+		return
+	tournaments.append(Tournament.create(tournament_id, year,
+			sub_seed(world_seed, year, tournament_id, 0), teams, entries))
+
+
+## Welcher Split für ein Turnier qualifiziert.
+static func _qualifying_split(tournament_id: String) -> int:
+	match tournament_id:
+		"first_stand":
+			return 1
+		"msi":
+			return 2
+	return 3
+
+
+## Plätze einer Liga bei einem Turnier (aus leagues.csv).
+static func _slots(league: League, tournament_id: String) -> int:
+	match tournament_id:
+		"first_stand":
+			return league.slots_first_stand
+		"msi":
+			return league.slots_msi
+		"worlds":
+			return league.slots_worlds
+	return 0
+
+
+## Turnier vorbei: Die Turnier-Kopien der Teams (Werte, Form, Chemistry) gehen
+## zurück in ihre Ligen.
+func _finish_tournament(t: Tournament) -> void:
+	for team: Team in t.teams():
+		var wl: WorldLeague = get_league(team.league)
+		if wl == null:
+			continue
+		for i: int in wl.teams.size():
+			if wl.teams[i].short == team.short:
+				wl.teams[i] = team
 
 
 static func _player_label(s: Season, sp: SeasonPlayer) -> String:

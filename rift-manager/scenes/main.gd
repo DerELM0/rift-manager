@@ -15,6 +15,9 @@ extends PanelContainer
 @onready var _season_nav_button: Button = %SeasonNavButton
 @onready var _world_nav_button: Button = %WorldNavButton
 
+## Von welchem Bildschirm aus der Match-Bildschirm eine Serie zeigt („Zurück“).
+var _match_origin: Control = null
+
 
 func _ready() -> void:
 	_show_screen(_match_screen, _match_nav_button)
@@ -66,12 +69,27 @@ func _on_season_screen_series_opened(series: SeriesResult, team_a: Team, team_b:
 		ovr_a: float, ovr_b: float) -> void:
 	if not _screens_ready():
 		return
+	_match_origin = _season_screen
 	_match_screen.show_series(series, team_a, team_b, label, ovr_a, ovr_b)
 	_show_screen(_match_screen, _match_nav_button)
 
 
+## Klick auf eine Turnier-Serie im Welt-Bildschirm: zum Match-Bildschirm, „Zurück“
+## führt wieder zur Welt.
+func _on_world_screen_series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String,
+		ovr_a: float, ovr_b: float) -> void:
+	if not _screens_ready():
+		return
+	_match_origin = _world_screen
+	_match_screen.show_series(series, team_a, team_b, label, ovr_a, ovr_b, "Zurück zur Welt")
+	_show_screen(_match_screen, _match_nav_button)
+
+
 func _on_match_screen_back_to_season_requested() -> void:
-	_show_screen(_season_screen, _season_nav_button)
+	if _match_origin == _world_screen:
+		_show_screen(_world_screen, _world_nav_button)
+	else:
+		_show_screen(_season_screen, _season_nav_button)
 
 
 ## true, sobald main.gd seine Referenzen hat. Signale der Bildschirme können
