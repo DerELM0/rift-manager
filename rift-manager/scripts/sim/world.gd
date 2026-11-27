@@ -101,12 +101,17 @@ class YearRecord extends RefCounted:
 	var retired: Array[Dictionary] = []
 	## Neue Talente (Gamertags), in der Reihenfolge ihrer Erzeugung.
 	var rookies: Array[String] = []
-	## Nachrücker: {"name", "team", "role", "for"} (für wen er nachgerückt ist).
+	## Nachrücker und Verpflichtungen: {"name", "team", "role", "for" (für wen, leer =
+	## nur Kader aufgefüllt), "aus" ("Kader" = Ersatz aus dem eigenen Kader,
+	## "vereinslos" = verpflichtet)}.
 	var promoted: Array[Dictionary] = []
 	## Meister je Liga: Liga-Id -> [Kürzel Split 1, 2, 3].
 	var champions: Dictionary = {}
 	## Turniersieger: Turnier-Id -> Kürzel.
 	var tournament_winners: Dictionary = {}
+	## Bilanz je Team (Kürzel -> {"vorher", "sponsoren", "preisgeld", "gehaelter",
+	## "staff", "zuschuss", "entnahme", "nachher"}, alles in €). Siehe World._book_finances.
+	var finances: Dictionary = {}
 	## Schnappschuss je Spieler vor der Alterung:
 	## [Gamertag, Team ("" = vereinslos), Region, Rolle, Alter, OVR, MEC, LAN, MAC, TEA, MEN].
 	var snapshot: Array = []
@@ -195,6 +200,8 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 					% [def.id, wl.teams.size(), MIN_TEAMS])
 			continue
 		w.leagues.append(wl)
+	w.ensure_rosters(false)
+	w.init_market_data()
 	return w
 
 
@@ -631,6 +638,11 @@ func _run_offseason() -> void:
 			rec.tournament_winners[t.id] = t.champion
 	rec.snapshot = _snapshot()
 	year_records.append(rec)
+	# Finanzen und Reputation (Schritt V2) vor der Alterung: Grundlage ist die
+	# abgelaufene Spielzeit. Ohne Zufall, ohne Wirkung auf den Sport.
+	if MarketRules.is_ready():
+		_book_finances(rec)
+		_update_reputation()
 	if not PlayerGenerator.is_ready():
 		push_warning("World: Generator-Daten fehlen, Offseason ohne Alterung, Rücktritte und Rookies.")
 		return
@@ -649,19 +661,22 @@ func _run_offseason() -> void:
 		for p: Player in free_agents_in(region):
 			PlayerGenerator.age_player(p, aging_rng)
 
-	# 3. Rücktritte
-	var vacancies: Array[Dictionary] = []  # {"team": Team, "index": int, "region", "role", "name"}
+	# 3. Rücktritte (Spieler verlassen Kader bzw. Pool)
+	var vacancies: Array[Dictionary] = []  # {"team", "league", "role", "name", "starter"}
 	var retired_roles: Dictionary = {}  # Region -> Array[String]
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
-			for i: int in team.players.size():
+			var gone: Array[Player] = []
+			for p: Player in team.players:
 				rec.players_before += 1
-				var p: Player = team.players[i]
 				if _retires(p, retire_rng):
 					rec.retired.append(_retired_entry(p, team.short, wl.league.region))
-					vacancies.append({"team": team, "index": i, "region": wl.league.region, "role": p.role,
-						"name": p.display_name()})
+					vacancies.append({"team": team, "league": wl, "role": p.role, "name": p.display_name(),
+						"starter": team.is_starter(p)})
 					_add_role(retired_roles, wl.league.region, p.role)
+					gone.append(p)
+			for p: Player in gone:
+				_remove_from_team(team, p)
 	for region: String in regions():
 		var stay: Array[Player] = []
 		for p: Player in free_agents_in(region):
@@ -683,20 +698,31 @@ func _run_offseason() -> void:
 			var role: String = roles[i] if i < roles.size() else RiftSim.ROLES[rookie_rng.int_range(0, 4)]
 			_add_rookie(rec, region, role, false, allow_female, rookie_rng, name_rng, used)
 
-	# 5. Kader auffüllen (Behelf)
+	# 5. Kader (Behelf bis Schritt V5): Für jeden zurückgetretenen Spieler rückt zuerst
+	# der beste Ersatz derselben Rolle aus dem eigenen Kader nach, sonst der beste
+	# Vereinslose der Region auf dieser Rolle. Danach jeden Kader auf mindestens
+	# kader_min auffüllen (Rolle nach Bedarf, siehe _needed_role).
+	var kader_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:kader", 0))
 	for v: Dictionary in vacancies:
-		var region: String = v["region"]
-		var best: Player = null
-		for p: Player in free_agents_in(region):
-			if p.role == v["role"] and (best == null or p.overall() > best.overall()):
-				best = p
-		if best == null:  # sollte nicht vorkommen: dann ein Talent extra
-			best = _add_rookie(rec, region, v["role"], false, allow_female, rookie_rng, name_rng, used)
-		(free_agents[region] as Array).erase(best)
 		var team: Team = v["team"]
-		best.team_short = team.short
-		team.players[v["index"]] = best
-		rec.promoted.append({"name": best.display_name(), "team": team.short, "role": best.role, "for": v["name"]})
+		var wl: WorldLeague = v["league"]
+		var role: String = v["role"]
+		var own: Player = null
+		for p: Player in team.players:
+			if p.role == role and (own == null or p.overall() > own.overall()):
+				own = p
+		if own != null:
+			if v["starter"]:
+				team.lineup[role] = own
+			rec.promoted.append({"name": own.display_name(), "team": team.short, "role": role, "for": v["name"],
+				"aus": "Kader"})
+			continue
+		var signed: Player = _sign_free_agent(team, wl, role, rec, rookie_rng, name_rng, kader_rng, used, allow_female, year + 1)
+		rec.promoted.append({"name": signed.display_name(), "team": team.short, "role": role, "for": v["name"],
+			"aus": "vereinslos"})
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			_fill_roster(team, wl, rec, rookie_rng, name_rng, kader_rng, used, allow_female, year + 1)
 
 	# 6. Mindestzahl Spielerinnen je Rolle und Region (nach dem Auffüllen gezählt)
 	if allow_female:
@@ -707,6 +733,332 @@ func _run_offseason() -> void:
 				while women < minimum:
 					_add_rookie(rec, region, role, true, true, rookie_rng, name_rng, used)
 					women += 1
+
+	# 7. Markt (Schritt V1, eigener Zufall): neue Spieler bekommen REP, PRO und Residenz;
+	# auslaufende Verträge werden verlängert (Behelf bis V4); alle aktiven Spieler sind
+	# ein Jahr länger in ihrer Region.
+	_offseason_market()
+
+
+# --- Markt (Schritt V1) ---------------------------------------------------------
+
+## Erzeugt fehlende Markt-Werte (Reputation, Professionalität, Residenz, Verträge,
+## Team-Reputation, Budget, Vorstandsprofil) mit eigenem Zufall. Werte aus den CSVs
+## bleiben. Wird beim Anlegen der Welt und beim Laden alter Spielstände aufgerufen;
+## ändert nichts an der Simulation.
+func init_market_data() -> void:
+	if not MarketRules.is_ready():
+		push_warning("World: Markt-Daten fehlen (market.csv, boards.csv), keine Verträge erzeugt.")
+		return
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "markt:start", 0))
+	var min_years: int = int(MarketRules.param("vertrag_min", 1))
+	var max_years: int = int(MarketRules.param("vertrag_max", 3))
+	for wl: WorldLeague in leagues:
+		var region: String = wl.league.region
+		var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+		var league_avg: float = 0.0
+		for team: Team in wl.teams:
+			league_avg += team.overall()
+		league_avg /= maxi(1, wl.teams.size())
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				_fill_player_market(p, wl.league.tier, region, natives, rng)
+			if team.reputation < 0:
+				team.reputation = MarketRules.initial_team_reputation(team.overall(), league_avg, wl.league.tier)
+			if team.budget < 0:
+				team.budget = MarketRules.initial_budget(wl.league, team.reputation)
+			# Gestaffelte Laufzeiten: je Team 1, 2 und 3 Jahre, der Rest zufällig, gemischt
+			var lengths: Array[String] = []
+			for i: int in team.players.size():
+				var years: int = min_years + (i % (max_years - min_years + 1)) if i < (max_years - min_years + 1) \
+						else rng.int_range(min_years, max_years)
+				lengths.append(str(years))
+			lengths = Tournament.shuffled(lengths, rng)
+			for i: int in team.players.size():
+				var p: Player = team.players[i]
+				if p.contract == null:
+					p.contract = MarketRules.initial_contract(p, team.short, year, int(lengths[i]), rng)
+				else:
+					_complete_contract(p, team.short)
+		var budget_avg: float = 0.0
+		for team: Team in wl.teams:
+			budget_avg += team.budget
+		budget_avg /= maxi(1, wl.teams.size())
+		for team: Team in wl.teams:
+			if team.board.is_empty():
+				team.board = MarketRules.pick_board(team, budget_avg, rng)
+	for region: String in regions():
+		var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+		for p: Player in free_agents_in(region):
+			_fill_player_market(p, 0, region, natives, rng)
+
+
+## REP, PRO und Residenz für einen Spieler, nur wo sie fehlen. tier 0 = vereinslos.
+func _fill_player_market(p: Player, tier: int, region: String, natives: PackedStringArray, rng: RiftSim.Rng) -> void:
+	if p.reputation < 0:
+		p.reputation = MarketRules.initial_reputation(p, tier, rng)
+	if p.professionalism < 0:
+		p.professionalism = MarketRules.initial_professionalism(rng)
+	if p.region_years.is_empty():
+		var native: bool = false
+		for language: String in p.languages:
+			if natives.has(language):
+				native = true
+		p.region_years[region] = int(MarketRules.param("residenz_jahre", 4)) if native \
+				else int(MarketRules.param("residenz_import_start", 2))
+
+
+## Vertrag aus der CSV ergänzen (Startjahr, Gehalt, Buyout, wenn sie fehlen).
+func _complete_contract(p: Player, team_short: String) -> void:
+	var c: Contract = p.contract
+	c.team = team_short
+	if c.start_year <= 0:
+		c.start_year = year
+	if c.end_year < c.start_year:
+		c.end_year = c.start_year
+	if c.salary < 0:
+		c.salary = MarketRules.round_to(MarketRules.salary_demand(p), MarketRules.param("gehalt_runden", 1000))
+	if c.buyout < 0:
+		c.buyout = MarketRules.buyout_for(p, c.years())
+
+
+# --- Finanzen und Reputation (Schritt V2) -------------------------------------
+
+## Jährliche Buchung je Team (Entscheidung 5): Sponsoren + Preisgeld − Gehälter −
+## Staff (Head Coach). Preisgeld: Liga-Platz je Split (final_ranking), Platz bei
+## First Stand, MSI und Worlds. Kein Minus: Fällt das Budget unter 0, gleicht der
+## Vorstand bis 0 aus (Zuschuss). Rücklage-Obergrenze: Liegt das Budget danach über
+## ruecklage_faktor (je Vorstandsprofil) × Jahresausgaben, entnimmt der Vorstand den
+## Rest als Gewinn (Entnahme).
+func _book_finances(rec: YearRecord) -> void:
+	var tournament_prize: Dictionary = {}  # Kürzel -> €
+	for t: Tournament in tournaments:
+		if t.year != year or not t.done:
+			continue
+		var places: Array[String] = t.placements()
+		for i: int in places.size():
+			tournament_prize[places[i]] = int(tournament_prize.get(places[i], 0)) + MarketRules.prize(t.id, i + 1)
+	for wl: WorldLeague in leagues:
+		var league_prize: Dictionary = {}
+		for split: int in range(1, 4):
+			var r: SplitRecord = wl.record_for(year, split)
+			if r == null:
+				continue
+			for i: int in r.final_ranking.size():
+				league_prize[r.final_ranking[i]] = int(league_prize.get(r.final_ranking[i], 0)) \
+						+ MarketRules.league_prize(wl.league, i + 1)
+		for team: Team in wl.teams:
+			var before: int = team.budget
+			var sponsors: int = MarketRules.sponsor_income(team, wl.league)
+			var prize_money: int = int(league_prize.get(team.short, 0)) + int(tournament_prize.get(team.short, 0))
+			var salaries: int = 0
+			for p: Player in team.players:
+				if p.contract != null:
+					salaries += p.contract.salary
+			var staff: int = MarketRules.coach_cost(team.coach)
+			var after: int = before + sponsors + prize_money - salaries - staff
+			var subsidy: int = 0
+			if after < 0:
+				subsidy = -after
+				after = 0
+			var withdrawal: int = 0
+			var cap: int = roundi(MarketRules.reserve_factor(team.board) * (salaries + staff))
+			if after > cap:
+				withdrawal = after - cap
+				after = cap
+			team.budget = after
+			rec.finances[team.short] = {"vorher": before, "sponsoren": sponsors, "preisgeld": prize_money,
+				"gehaelter": salaries, "staff": staff, "zuschuss": subsidy, "entnahme": withdrawal, "nachher": after}
+
+
+## Reputation des Jahres (Entscheidung 6). Spieler: Leistungs-REP = Grundwert aus OVR,
+## Liga und Erfahrung + Erfolge des Jahres (Titel, Finale, Awards, internationale
+## Turniere, gedeckelt), Annäherung 30 %. Teams: Grundwert + Platzierungen der Splits
+## + internationale Erfolge. Erfolge zählen auch in der Karriere (honors).
+func _update_reputation() -> void:
+	var player_bonus: Dictionary = {}  # "Team|Gamertag" oder "Team|*" -> Bonus
+	var team_bonus: Dictionary = {}  # Kürzel -> Bonus
+	var honors: Dictionary = {}  # "Team|Gamertag" oder "Team|*" -> Array[String]
+	for wl: WorldLeague in leagues:
+		var place_bonus: Dictionary = {}
+		for split: int in range(1, 4):
+			var r: SplitRecord = wl.record_for(year, split)
+			if r == null:
+				continue
+			for i: int in r.final_ranking.size():
+				place_bonus[r.final_ranking[i]] = float(place_bonus.get(r.final_ranking[i], 0.0)) \
+						+ MarketRules.team_place_bonus(i + 1) / 3.0
+			_add_bonus(player_bonus, honors, r.champion + "|*", MarketRules.param("rep_bonus_liga_titel", 6), "liga_titel")
+			_add_bonus(player_bonus, honors, r.runner_up + "|*", MarketRules.param("rep_bonus_liga_finale", 2), "")
+			_add_award(player_bonus, honors, str(r.awards.get("mvp", "")), MarketRules.param("rep_bonus_mvp", 6), "mvp")
+			for label: Variant in r.awards.get("all_pro", []):
+				_add_award(player_bonus, honors, str(label), MarketRules.param("rep_bonus_all_pro", 3), "all_pro")
+			_add_award(player_bonus, honors, str(r.awards.get("rookie", "")), MarketRules.param("rep_bonus_rookie", 3), "")
+		for short: Variant in place_bonus:
+			team_bonus[short] = float(team_bonus.get(short, 0.0)) + float(place_bonus[short])
+	for t: Tournament in tournaments:
+		if t.year != year or not t.done:
+			continue
+		var places: Array[String] = t.placements()
+		for i: int in places.size():
+			var bonus: float = MarketRules.param("rep_bonus_teilnahme", 1)
+			var honor: String = ""
+			if i == 0:
+				honor = t.id
+				bonus += MarketRules.param("rep_bonus_%s_sieg" % ("fs" if t.id == "first_stand" else t.id), 0)
+			elif i == 1:
+				bonus += MarketRules.param("rep_bonus_%s_finale" % t.id, 0)
+			elif i <= 3 and t.id == "worlds":
+				bonus += MarketRules.param("rep_bonus_worlds_halbfinale", 0)
+			_add_bonus(player_bonus, honors, places[i] + "|*", bonus, honor)
+			team_bonus[places[i]] = float(team_bonus.get(places[i], 0.0)) + bonus
+
+	var cap: float = MarketRules.param("rep_bonus_max", 25)
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				var own: String = team.short + "|" + p.display_name()
+				var all: String = team.short + "|*"
+				for key: String in [all, own]:
+					for honor: Variant in honors.get(key, []):
+						p.honors[honor] = int(p.honors.get(honor, 0)) + 1
+				var bonus: float = minf(cap, float(player_bonus.get(all, 0.0)) + float(player_bonus.get(own, 0.0)))
+				var target: float = MarketRules.base_reputation(p, wl.league.tier) + bonus
+				p.reputation = MarketRules.next_reputation(maxi(0, p.reputation), clampf(target, 1.0, 99.0),
+						TraitRules.reputation_growth_factor(p), MarketRules.is_legend(p))
+			var team_target: float = MarketRules.param("team_rep_basis", 50) + (MarketRules.param("team_rep_tier1", 10)
+					if wl.league.tier == 1 else 0.0) + float(team_bonus.get(team.short, 0.0))
+			team.reputation = MarketRules.next_reputation(maxi(0, team.reputation), clampf(team_target, 1.0, 99.0), 1.0, false)
+	for region: String in regions():
+		for p: Player in free_agents_in(region):
+			p.reputation = MarketRules.next_reputation(maxi(0, p.reputation),
+					clampf(MarketRules.base_reputation(p, 0), 1.0, 99.0), TraitRules.reputation_growth_factor(p),
+					MarketRules.is_legend(p))
+
+
+static func _add_bonus(bonus: Dictionary, honors: Dictionary, key: String, value: float, honor: String) -> void:
+	bonus[key] = float(bonus.get(key, 0.0)) + value
+	if not honor.is_empty():
+		if not honors.has(key):
+			honors[key] = []
+		(honors[key] as Array).append(honor)
+
+
+## Auszeichnung aus einem Text "Gamertag (KÜRZEL)".
+static func _add_award(bonus: Dictionary, honors: Dictionary, label: String, value: float, honor: String) -> void:
+	var open: int = label.rfind(" (")
+	if open < 0 or not label.ends_with(")"):
+		return
+	var tag: String = label.substr(0, open)
+	var short: String = label.substr(open + 2, label.length() - open - 3)
+	_add_bonus(bonus, honors, short + "|" + tag, value, honor)
+
+
+## Offseason-Teil des Markts (siehe _run_offseason, Schritt 7).
+func _offseason_market() -> void:
+	if not MarketRules.is_ready():
+		return
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:markt", 0))
+	var extension: int = int(MarketRules.param("verlaengerung_behelf", 2))
+	for wl: WorldLeague in leagues:
+		var region: String = wl.league.region
+		var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				_fill_player_market(p, wl.league.tier, region, natives, rng)
+				if p.contract == null:
+					p.contract = MarketRules.contract_at_demand(p, team.short, year + 1, extension)
+				elif p.contract.end_year <= year:
+					# Behelf bis Schritt V4: Verlängerung zur aktuellen Forderung
+					p.contract = MarketRules.contract_at_demand(p, team.short, year + 1, extension)
+				p.region_years[region] = int(p.region_years.get(region, 0)) + 1
+	for region: String in regions():
+		var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+		for p: Player in free_agents_in(region):
+			_fill_player_market(p, 0, region, natives, rng)
+			p.region_years[region] = int(p.region_years.get(region, 0)) + 1
+
+
+# --- Kader (Schritt V3) ----------------------------------------------------------
+
+## Füllt alle Kader auf mindestens kader_min (market.csv). Beim Anlegen der Welt
+## (with_market = false) ohne Verträge, die erzeugt danach init_market_data; beim
+## Laden alter Spielstände (with_market = true) mit REP, PRO und Vertrag. Eigener
+## Zufall (fester Unter-Seed), damit sich nichts anderes verschiebt.
+func ensure_rosters(with_market: bool) -> void:
+	if not PlayerGenerator.is_ready():
+		return
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "kader:start", 0))
+	var name_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "kader:start:namen", 0))
+	var market_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "kader:start:markt", 0)) if with_market else null
+	var used: Dictionary = _used_names()
+	var allow_female: bool = settings == null or settings.spielerinnen
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			_fill_roster(team, wl, null, rng, name_rng, market_rng, used, allow_female, year)
+
+
+## Kader auf mindestens kader_min auffüllen. rec null: nichts in der Chronik.
+func _fill_roster(team: Team, wl: WorldLeague, rec: YearRecord, rng: RiftSim.Rng, name_rng: RiftSim.Rng,
+		market_rng: RiftSim.Rng, used: Dictionary, allow_female: bool, first_year: int) -> void:
+	var minimum: int = int(MarketRules.param("kader_min", 6))
+	var maximum: int = int(MarketRules.param("kader_max", 8))
+	while team.players.size() < mini(minimum, maximum):
+		var role: String = _needed_role(team)
+		var signed: Player = _sign_free_agent(team, wl, role, rec, rng, name_rng, market_rng, used, allow_female, first_year)
+		if rec != null:
+			rec.promoted.append({"name": signed.display_name(), "team": team.short, "role": role, "for": "",
+				"aus": "vereinslos"})
+
+
+## Rolle, auf der ein Team am dringendsten Ersatz braucht: die mit den wenigsten
+## Spielern; bei Gleichstand die, deren Starter am ältesten ist (wahrscheinlich der
+## nächste Rücktritt), dann die Reihenfolge TOP bis SUP.
+static func _needed_role(team: Team) -> String:
+	var best_role: String = ""
+	var best_count: int = 0
+	var best_age: int = -1
+	for role: String in RiftSim.ROLES:
+		var count: int = 0
+		for p: Player in team.players:
+			if p.role == role:
+				count += 1
+		var starter: Player = team.get_player(role)
+		var age: int = starter.age if starter != null else 99
+		if best_role.is_empty() or count < best_count or (count == best_count and age > best_age):
+			best_role = role
+			best_count = count
+			best_age = age
+	return best_role
+
+
+## Verpflichtet den besten Vereinslosen der Region auf einer Rolle (höchster OVR);
+## gibt es keinen, ein neues Talent. Mit market_rng bekommt er fehlende REP, PRO,
+## Residenz und einen Rookie-Vertrag zur Forderung (Behelf bis Schritt V5).
+func _sign_free_agent(team: Team, wl: WorldLeague, role: String, rec: YearRecord, rng: RiftSim.Rng,
+		name_rng: RiftSim.Rng, market_rng: RiftSim.Rng, used: Dictionary, allow_female: bool,
+		first_year: int) -> Player:
+	var region: String = wl.league.region
+	var best: Player = null
+	for p: Player in free_agents_in(region):
+		if p.role == role and (best == null or p.overall() > best.overall()):
+			best = p
+	if best == null:
+		best = _add_rookie(rec, region, role, false, allow_female, rng, name_rng, used)
+	(free_agents[region] as Array).erase(best)
+	best.team_short = team.short
+	if market_rng != null and MarketRules.is_ready():
+		_fill_player_market(best, wl.league.tier, region, PlayerGenerator.region_languages(region), market_rng)
+		best.contract = MarketRules.contract_at_demand(best, team.short, first_year, int(MarketRules.param("rookie_vertrag", 2)))
+	team.players.append(best)
+	return best
+
+
+static func _remove_from_team(team: Team, p: Player) -> void:
+	team.players.erase(p)
+	for role: Variant in team.lineup.keys():
+		if team.lineup[role] == p:
+			team.lineup.erase(role)
 
 
 func _retires(p: Player, rng: RiftSim.Rng) -> bool:
@@ -733,7 +1085,8 @@ func _add_rookie(rec: YearRecord, region: String, role: String, force_female: bo
 	if not free_agents.has(region):
 		free_agents[region] = []
 	(free_agents[region] as Array).append(p)
-	rec.rookies.append(p.display_name())
+	if rec != null:
+		rec.rookies.append(p.display_name())
 	return p
 
 

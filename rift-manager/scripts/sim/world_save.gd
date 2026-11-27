@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 4
+const VERSION: int = 7
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -281,6 +281,15 @@ static func from_json(text: String) -> LoadResult:
 	if not reader.errors.is_empty():
 		result.error = "Der Spielstand ist beschädigt:\n– " + "\n– ".join(reader.errors)
 		return result
+	# Version 5 (Verträge, Schritt V1): Ältere Stände haben keine Markt-Werte. Sie
+	# werden wie beim Anlegen einer Welt erzeugt (eigener Zufall, ohne Wirkung auf die
+	# Simulation).
+	if version < 5:
+		world.init_market_data()
+	# Version 7 (Kader 6–8, Schritt V3): Kader älterer Stände haben 5 Spieler und
+	# werden wie beim Anlegen einer Welt aufgefüllt (mit Vertrag zur Forderung).
+	if version < 7:
+		world.ensure_rosters(true)
 	result.world = world
 	return result
 
@@ -294,6 +303,15 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 6 -> 7 (Kader, Schritt V3, 27.11.2026): keine Umbauten. Neu ist die
+## Aufstellung je Team ("lineup", Rolle -> Index im Kader); fehlt sie, spielt je
+## Rolle der erste Spieler. from_json füllt Kader alter Stände auf 6 auf.
+## Version 5 -> 6 (Finanzen, Schritt V2, 27.11.2026): keine Umbauten. Neu sind die
+## Bilanz je Team in der Chronik ("finances") und die Karriere-Erfolge je Spieler
+## ("honors"); fehlen sie, bleiben sie leer.
+## Version 4 -> 5 (Verträge, Schritt V1, 27.11.2026): keine Umbauten im JSON. Die
+## neuen Felder (Reputation, Professionalität, Vertrag, Residenz, Budget, Vorstand,
+## Liga-Finanzen) fehlen in alten Ständen; from_json erzeugt sie nach dem Lesen.
 ## Version 3 -> 4 (Offseason, 27.11.2026): "free_agents" (leer) und "year_records"
 ## (leer, frühere Jahre haben keine Chronik).
 static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
@@ -453,6 +471,7 @@ static func _enc_league(l: League) -> Dictionary:
 		"formats": Array(l.formats), "slots_first_stand": l.slots_first_stand,
 		"slots_msi": l.slots_msi, "slots_worlds": l.slots_worlds,
 		"tier1_model": l.tier1_model, "guest_slots": l.guest_slots, "parent": l.parent,
+		"start_budget": l.start_budget, "sponsor_basis": l.sponsor_basis, "import_max": l.import_max,
 	}
 
 
@@ -464,6 +483,11 @@ static func _enc_teams(teams: Array[Team]) -> Array:
 
 
 static func _enc_team(t: Team) -> Dictionary:
+	var lineup: Dictionary = {}
+	for role: Variant in t.lineup:
+		var index: int = t.players.find(t.lineup[role])
+		if index >= 0:
+			lineup[role] = index
 	var players: Array = []
 	for p: Player in t.players:
 		players.append(_enc_player(p))
@@ -472,7 +496,8 @@ static func _enc_team(t: Team) -> Dictionary:
 		coach = {"name": t.coach.name, "drafting": t.coach.drafting, "development": t.coach.development,
 			"motivation": t.coach.motivation, "tactics": t.coach.tactics, "management": t.coach.management}
 	return {"short": t.short, "name": t.name, "league": t.league, "tier": t.tier,
-		"language": t.language, "chemistry": _f(t.chemistry), "coach": coach, "players": players}
+		"language": t.language, "chemistry": _f(t.chemistry), "coach": coach, "players": players,
+		"budget": t.budget, "reputation": t.reputation, "board": t.board, "lineup": lineup}
 
 
 static func _enc_player(p: Player) -> Dictionary:
@@ -483,7 +508,21 @@ static func _enc_player(p: Player) -> Dictionary:
 		"macro": _f(p.macro), "teamwork": _f(p.teamwork), "mental": _f(p.mental),
 		"charisma": p.charisma, "potential": p.potential, "form": _f(p.form),
 		"traits": Array(p.traits),
+		"reputation": p.reputation, "professionalism": p.professionalism,
+		"contract": _enc_contract(p.contract) if p.contract != null else null,
+		"region_years": p.region_years,
+		"honors": p.honors,
 	}
+
+
+static func _enc_contract(c: Contract) -> Dictionary:
+	return {"team": c.team, "salary": c.salary, "start_year": c.start_year, "end_year": c.end_year,
+		"buyout": c.buyout}
+
+
+static func _dec_contract(d: Dictionary) -> Contract:
+	return Contract.make(str(d.get("team", "")), _as_int(d.get("salary", 0)), _as_int(d.get("start_year", 0)),
+			_as_int(d.get("end_year", 0)), _as_int(d.get("buyout", 0)))
 
 
 ## Chronik eines Jahres. Kommazahlen über _f() (bitgenau, siehe oben).
@@ -501,7 +540,7 @@ static func _enc_year(r: World.YearRecord) -> Dictionary:
 		snapshot.append(out)
 	return {"year": r.year, "players_before": r.players_before, "retired": retired, "rookies": r.rookies,
 		"promoted": r.promoted, "champions": r.champions, "tournament_winners": r.tournament_winners,
-		"snapshot": snapshot}
+		"finances": r.finances, "snapshot": snapshot}
 
 
 static func _enc_record(r: World.SplitRecord) -> Dictionary:
@@ -790,14 +829,27 @@ static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 	r.rookies = rd.strings(d, "rookies", where)
 	for v: Variant in rd.arr(d, "promoted", where):
 		var e: Dictionary = rd.item(v, where)
-		r.promoted.append({"name": str(e.get("name", "")), "team": str(e.get("team", "")),
-			"role": str(e.get("role", "")), "for": str(e.get("for", ""))})
+		var entry: Dictionary = {"name": str(e.get("name", "")), "team": str(e.get("team", "")),
+			"role": str(e.get("role", "")), "for": str(e.get("for", ""))}
+		if e.has("aus"):
+			entry["aus"] = str(e["aus"])
+		r.promoted.append(entry)
 	var champions: Dictionary = rd.dict(d, "champions", where)
 	for key: Variant in champions:
 		r.champions[str(key)] = Array(champions[key]) if champions[key] is Array else []
 	var winners: Dictionary = rd.dict(d, "tournament_winners", where)
 	for key: Variant in winners:
 		r.tournament_winners[str(key)] = str(winners[key])
+	var finances: Variant = d.get("finances", {})
+	if finances is Dictionary:
+		for short: Variant in finances:
+			var row: Variant = finances[short]
+			if not row is Dictionary:
+				continue
+			var entry: Dictionary = {}
+			for key: Variant in row:
+				entry[str(key)] = _as_int(row[key])
+			r.finances[str(short)] = entry
 	for row: Variant in rd.arr(d, "snapshot", where):
 		if row is Array and row.size() == 11:
 			r.snapshot.append([str(row[0]), str(row[1]), str(row[2]), str(row[3]), _as_int(row[4]),
@@ -998,6 +1050,10 @@ static func _dec_league(rd: Reader, d: Dictionary) -> League:
 	l.tier1_model = rd.text(d, "tier1_model", where)
 	l.guest_slots = rd.integer(d, "guest_slots", where)
 	l.parent = rd.text(d, "parent", where)
+	# ab Version 5; fehlen sie in alten Ständen, gelten die Standardwerte
+	l.start_budget = _as_int(d.get("start_budget", 0))
+	l.sponsor_basis = _as_int(d.get("sponsor_basis", 0))
+	l.import_max = _as_int(d.get("import_max", 2))
 	return l
 
 
@@ -1027,6 +1083,10 @@ static func _dec_team(rd: Reader, d: Dictionary, where: String) -> Team:
 	t.tier = rd.integer(d, "tier", where)
 	t.language = rd.text(d, "language", where)
 	t.chemistry = rd.num(d, "chemistry", where)
+	# ab Version 5 (fehlt es, erzeugt from_json die Werte)
+	t.budget = _as_int(d.get("budget", -1))
+	t.reputation = _as_int(d.get("reputation", -1))
+	t.board = str(d.get("board", ""))
 	var coach_data: Variant = rd.dict_or_null(d, "coach", where)
 	if coach_data != null:
 		var c := Coach.new()
@@ -1039,6 +1099,12 @@ static func _dec_team(rd: Reader, d: Dictionary, where: String) -> Team:
 		t.coach = c
 	for v: Variant in rd.arr(d, "players", where):
 		t.players.append(_dec_player(rd, rd.item(v, where), where))
+	var lineup: Variant = d.get("lineup", {})
+	if lineup is Dictionary:
+		for role: Variant in lineup:
+			var index: int = _as_int(lineup[role])
+			if index >= 0 and index < t.players.size():
+				t.lineup[str(role)] = t.players[index]
 	return t
 
 
@@ -1061,6 +1127,20 @@ static func _dec_player(rd: Reader, pd: Dictionary, where: String) -> Player:
 	p.potential = rd.integer(pd, "potential", where)
 	p.form = rd.num(pd, "form", where)
 	p.traits = PackedStringArray(rd.strings(pd, "traits", where))
+	# ab Version 5 (fehlt es, erzeugt from_json die Werte)
+	p.reputation = _as_int(pd.get("reputation", -1))
+	p.professionalism = _as_int(pd.get("professionalism", -1))
+	var contract_data: Variant = pd.get("contract")
+	if contract_data is Dictionary:
+		p.contract = _dec_contract(contract_data)
+	var years: Variant = pd.get("region_years", {})
+	if years is Dictionary:
+		for region: Variant in years:
+			p.region_years[str(region)] = _as_int(years[region])
+	var honors: Variant = pd.get("honors", {})
+	if honors is Dictionary:
+		for key: Variant in honors:
+			p.honors[str(key)] = _as_int(honors[key])
 	return p
 
 

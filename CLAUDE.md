@@ -56,7 +56,7 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
   TraitRules ab und enthalten keine Trait-Namen. Die Zeilenreihenfolge in traits.csv ist die
   Anwendungsreihenfolge; Umsortieren ändert Ergebnisse bei gleichem Seed.
 - Teamwerte: Form, Chemistry, Coach (Coach hat eigene Stats).
-- 5 Spieler pro Team auf Top/Jungle/Mid/ADC/Support.
+- Kader 6–8 Spieler pro Team (in der Welt; die Standarddatenbank hat 5), je Rolle ein Starter auf Top/Jungle/Mid/ADC/Support. `Team.lineup` hält die Aufstellung, `Team.get_player(role)` liefert den Starter; die KI setzt sie vor jeder Serie (`Season._pick_lineup`).
 
 ## Architektur
 

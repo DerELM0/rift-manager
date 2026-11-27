@@ -1,0 +1,5 @@
+id,name,gewicht,bonus_hohe_rep,bonus_kleines_budget,bonus_einheitliche_sprache,ovr_ziel_zuschlag,unter_buyout_annahme,ruecklage_faktor,beschreibung
+titeljagd,Titeljagd,1,3,0,0,2,0.1,1.5,"Kauft fertige Stars, verkauft ungern unter Buyout"
+talentschmiede,Talentschmiede,1.5,0,0,0,-1,0.4,2.0,Setzt auf junge Spieler mit hohem Potential
+sparkurs,Sparkurs,1,0,3,0,-2,0.7,1.2,"Hält das Budget, verkauft Stars auch unter Buyout"
+heimatverein,Heimatverein,1,0,0,3,0,0.3,1.5,Bevorzugt Spieler der eigenen Sprache

@@ -35,6 +35,10 @@ func setup(index: int, sp: SeasonPlayer, is_selected: bool) -> void:
 	set_text(&"kda", "%.1f" % kda)
 	set_tooltip(&"kda", "K/D/A gesamt: %d / %d / %d" % [sp.kills, sp.deaths, sp.assists])
 	set_text(&"mvps", str(sp.mvps))
+	set_text(&"contract", str(p.contract.end_year) if p.contract != null else "–")
+	if p.contract != null:
+		set_tooltip(&"contract", "Vertrag bis %d · Gehalt %s/Jahr · Buyout %s" % [p.contract.end_year,
+				SeasonFormat.money(p.contract.salary), SeasonFormat.money(p.contract.buyout)])
 
 
 func _on_clicked() -> void:

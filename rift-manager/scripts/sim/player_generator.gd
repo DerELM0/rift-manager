@@ -55,6 +55,14 @@ static func has_region(region: String) -> bool:
 	return _regions.has(region)
 
 
+## Sprachen einer Region laut regions.csv (Muttersprachen der Region).
+static func region_languages(region: String) -> PackedStringArray:
+	var result: PackedStringArray = []
+	for pair: Array in (_regions.get(region, {}) as Dictionary).get("sprachen", []):
+		result.append(str(pair[0]))
+	return result
+
+
 # --- Alterung und Rücktritt -------------------------------------------------
 
 ## Saisonveränderung nach der Alterstabelle, danach Alter + 1. Die Stufe richtet sich

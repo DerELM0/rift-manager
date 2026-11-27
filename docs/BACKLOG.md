@@ -19,6 +19,13 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 - [x] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – vorgezogen und erledigt am 27.11.2026, Speicherformat Version 4
   - [ ] Weltentwicklung kalibrieren, erst nach Verträgen und Transfers: Rücktritte im Schnitt 4,3 % statt rund 8 %, Liga-Schnitt bis 5,2 OVR statt ±2 (Werte im GDD, Prüfung in der vollen Debug-Prüfung meldet [ABWEICHUNG])
 - [ ] 6. Verträge und Transfers mit KI-Managern (Plan: `docs/PLAN_VERTRAEGE.md`, Schritte P0, P1 und V1–V8; danach erste Kalibrierung der Weltentwicklung)
+  - [x] V3 Kader 6–8 mit Aufstellung vor jeder Serie, Ersatz trainiert mit, Offseason erst Ersatz aus dem Kader, dann Vereinslose; Speicherformat 7 – 27.11.2026 (Welt-Sollwerte aus dem ersten Godot-Lauf übernommen, 27.11.2026)
+  - [ ] Aufstellung genauer: Chemistry pro Paar, Rollenvertrautheit, Meta/Champion Pool, Rotation bei Burnout; Starter-Status (Spielzeit im Nutzen U) aus der Aufstellung ableiten
+  - [x] V2 Finanzen (Sponsoren, Preisgeld, Gehälter, Coach-Kosten, Bilanz in der Chronik) und Reputation pro Jahr; Speicherformat 6 – 27.11.2026, ohne Wirkung auf den Sport
+  - [ ] Kalibrierung V8: Defizit-Serien einzelner Teams (z. B. TQP, PSS) kommen von der Behelfs-Verlängerung zur steigenden Gehaltsforderung; das lösen V4 (Vertragsende/Verlängerung) und V6 (Wechsel). Danach Rücklage-Faktoren und Sponsor-Basis prüfen
+  - [ ] Recherche: Ligen wie die LEC haben so etwas wie einen Salary Cap und Mindestverträge (Mindestgehalt, Mindestlaufzeit?). Recherchieren und als Liga-Daten (leagues.csv) einplanen
+  - [ ] Kalibrierung V8: Die absoluten Geldbeträge sind niedriger als im echten LoL-Esport (Topspieler in LCK/LPL real siebenstellig); die Verhältnisse passen. Später ggf. alle Beträge per Faktor hochskalieren (Marktwert-Basis, Budgets, Sponsoren, Preisgeld, Staff-Kosten)
+  - [x] V1 Datenmodell (Reputation, Professionalität, Verträge mit Buyout, Residenz, Budget, Vorstand; Speicherformat 5) – 27.11.2026, ohne Wirkung auf die Simulation
   - [x] P0 Laufzeit: Messung nur Simulation, Log-Texte erst beim Anzeigen, Trait-Effekte zwischengespeichert, schnelleres Sortieren – 27.11.2026, Ergebnisse unverändert
   - [ ] P1 Ligen parallel in Threads (reproduzierbar, vor Tier 2/3)
   - [ ] Mit Tier 2: Teams mit Academy nutzen Ersatzspieler aus der Academy
@@ -53,7 +60,12 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 
 ## Spielerwerte
 
-- [ ] Reputation (REP) für Spieler in Daten und Modell
+- [x] Reputation (REP) für Spieler in Daten und Modell – 27.11.2026 (Schritt V1), Startwerte erzeugt
+- [x] Reputation verändert sich (jährliche Annäherung an die Leistungs-REP, Entscheidung 6) und wirkt auf Marktwert und Sponsoren – 27.11.2026 (Schritt V2)
+- [x] Legendenstatus bestätigt (27.11.2026)
+- [x] Defizit-Regel (Vorstand gleicht bis 0 aus) bestätigt (27.11.2026); mit Transfers sollen Teams mit Zuschuss sparen (V5/V6)
+- [x] Rücklage-Obergrenze 1,5 × Jahresausgaben je Vorstandsprofil (boards.csv), Rest wird entnommen – 27.11.2026
+- [ ] Team-Fans (Spalte `fans` in teams.csv) als Wert, wirkt auf Sponsoren (in V2 noch nicht gebaut; Sponsoren hängen bisher an Team-Reputation und Fan Favorites)
 - [ ] Rollenvertrautheit (FAM) pro Rolle, OVR_eff auf fremder Rolle
 - [ ] Charisma und Potential verdeckt, per Scouting als Spanne bzw. Sterne
 - [ ] Professionalität (PRO, 0–100, verdeckt, per Scouting als Spanne): bremst Alterung, senkt Burnout-Zuwachs und Rücktrittschance (Entscheidung im GDD; Formeln beim Bau festlegen)
@@ -141,7 +153,8 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 ## Markt und Geld
 
 - [ ] Marktwert und Gehaltsforderung
-- [ ] Verträge, Budget, Sponsoren, Preisgeld
+- [ ] Verträge, Budget, Sponsoren, Preisgeld (Daten und Startwerte seit 27.11.2026, Schritt V1; Verbuchung ab V2, Vertragsende ab V4)
+- [ ] Behelf „auslaufende Verträge verlängern sich um 2 Jahre“ (Schritt V1) durch Vertragsende und Verlängerung ersetzen (Schritt V4)
 
 ## Spielmodi
 

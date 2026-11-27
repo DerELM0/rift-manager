@@ -36,6 +36,21 @@ var potential: int = 0
 ## (wie "form == null" im Web-Simulator).
 var form: float = -1.0
 
+## Reputation 0–100 (Marktwert, Gehalt, Fans; nicht in der Simulation). −1 = noch
+## nicht gesetzt (wird beim Anlegen der Welt erzeugt).
+var reputation: int = -1
+## Professionalität 0–100, verdeckt (wie gut ein Spieler auf sich achtet). −1 = noch
+## nicht gesetzt. Wirkt erst ab Schritt V4 (Alterung, Rücktritt).
+var professionalism: int = -1
+## Vertrag, null = vereinslos.
+var contract: Contract = null
+## Jahre je Region (Region -> Jahre). Ab market.csv residenz_jahre gilt der
+## Spieler dort als Resident (Import-Regel).
+var region_years: Dictionary = {}
+## Erfolge der Karriere (für Reputation und Legendenstatus): "liga_titel",
+## "first_stand", "msi", "worlds", "mvp", "all_pro" -> Anzahl.
+var honors: Dictionary = {}
+
 ## Zwischenspeicher für TraitRules (Baustein-Typ -> Effekte dieses Spielers). Nicht
 ## gespeichert, wird bei neuen Traits und neu geladenen Traits geleert.
 var _trait_cache: Dictionary = {}
@@ -95,4 +110,9 @@ func copy() -> Player:
 	c.potential = potential
 	c.form = form
 	c.traits = traits.duplicate()
+	c.reputation = reputation
+	c.professionalism = professionalism
+	c.contract = contract.copy() if contract != null else null
+	c.region_years = region_years.duplicate()
+	c.honors = honors.duplicate()
 	return c

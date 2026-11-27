@@ -77,6 +77,8 @@ const BLOCKS: Dictionary = {
 	"niederlage_form": {"pflicht": [], "optional": ["faktor", "wert"], "eins_von": ["faktor", "wert"]},
 	"chemie_woche": {"pflicht": ["wert"], "optional": ["form_unter", "ab_anzahl"]},
 	"alterung": {"pflicht": ["jahre", "verlust"], "optional": []},
+	"sponsor": {"pflicht": ["faktor"], "optional": []},
+	"reputation": {"pflicht": ["faktor"], "optional": []},
 }
 
 ## Parameter, die Zahlen sind. Alle anderen sind Text.
@@ -358,6 +360,22 @@ static func training_age(p: Player) -> int:
 		if age <= e.num("bis_alter"):
 			age = mini(age, int(e.num("wie_alter")))
 	return age
+
+
+## sponsor: Faktor auf die Sponsoreinnahmen des Teams (Offseason, je Spieler im Kader).
+static func sponsor_factor(p: Player) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "sponsor"):
+		factor *= e.num("faktor")
+	return factor
+
+
+## reputation: Faktor auf das Wachstum der Reputation (Offseason).
+static func reputation_growth_factor(p: Player) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "reputation"):
+		factor *= e.num("faktor")
+	return factor
 
 
 ## alterung: Um so viele Jahre setzt die Alterung später ein (Offseason).

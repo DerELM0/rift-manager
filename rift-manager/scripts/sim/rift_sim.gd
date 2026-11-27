@@ -172,7 +172,7 @@ static func ovr_of(role: String, stats: Array) -> float:
 ## Wie im Original wird immer durch 5 geteilt, auch wenn Spieler fehlen.
 static func team_ovr(team: Team) -> float:
 	var total: float = 0.0
-	for player: Player in team.players:
+	for player: Player in team.starters():
 		total += ovr_of(player.role, player.stats())
 	return total / 5.0
 

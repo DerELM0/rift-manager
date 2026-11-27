@@ -16,19 +16,56 @@ var language: String = ""
 var chemistry: float = 0.0
 ## null, wenn das Team keinen Coach hat (Spalte coach_name leer).
 var coach: Coach = null
-## Spieler des Teams, nach Rolle sortiert (TOP, JGL, MID, ADC, SUP).
+## Kader: alle Spieler des Teams (Starter und Ersatz). In der Standarddatenbank nach
+## Rolle sortiert (TOP, JGL, MID, ADC, SUP); in der Welt 6 bis 8 Spieler.
 var players: Array[Player] = []
+## Aufstellung: Rolle -> Spieler aus players. Setzt die KI vor jeder Serie
+## (Season._pick_lineup). Fehlt eine Rolle, spielt der erste Spieler dieser Rolle.
+var lineup: Dictionary = {}
+## Kontostand in €. −1 = noch nicht gesetzt (wird beim Anlegen der Welt erzeugt).
+var budget: int = -1
+## Team-Reputation 0–100. −1 = noch nicht gesetzt.
+var reputation: int = -1
+## Vorstandsprofil (id aus boards.csv), leer = noch nicht gesetzt.
+var board: String = ""
 
 
-## Spieler auf einer Rolle (z. B. "MID"), oder null.
+## Starter auf einer Rolle (z. B. "MID"): laut Aufstellung, sonst der erste Spieler
+## dieser Rolle im Kader; null, wenn es keinen gibt.
 func get_player(role: String) -> Player:
+	var chosen: Variant = lineup.get(role)
+	if chosen != null and players.has(chosen):
+		return chosen
 	for player: Player in players:
 		if player.role == role:
 			return player
 	return null
 
 
-## Team-Overall: Durchschnitt der 5 Spieler (RiftSim.team_ovr).
+## Die 5 Starter in Rollenreihenfolge (TOP bis SUP).
+func starters() -> Array[Player]:
+	var result: Array[Player] = []
+	for role: String in RiftSim.ROLES:
+		var p: Player = get_player(role)
+		if p != null:
+			result.append(p)
+	return result
+
+
+## Ersatzspieler: alle im Kader, die gerade nicht starten.
+func bench() -> Array[Player]:
+	var result: Array[Player] = []
+	for p: Player in players:
+		if get_player(p.role) != p:
+			result.append(p)
+	return result
+
+
+func is_starter(p: Player) -> bool:
+	return get_player(p.role) == p
+
+
+## Team-Overall: Durchschnitt der 5 Starter (RiftSim.team_ovr).
 func overall() -> float:
 	return RiftSim.team_ovr(self)
 
@@ -44,6 +81,13 @@ func copy() -> Team:
 	c.language = language
 	c.chemistry = chemistry
 	c.coach = coach.copy() if coach != null else null
+	c.budget = budget
+	c.reputation = reputation
+	c.board = board
 	for player: Player in players:
 		c.players.append(player.copy())
+	for role: Variant in lineup:
+		var index: int = players.find(lineup[role])
+		if index >= 0:
+			c.lineup[role] = c.players[index]
 	return c

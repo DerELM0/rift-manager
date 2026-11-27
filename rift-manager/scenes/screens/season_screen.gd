@@ -65,6 +65,7 @@ const STAT_NAMES: Array[String] = ["Mechanics", "Laning", "Macro", "Teamwork", "
 @onready var _player_info_label: Label = %PlayerInfoLabel
 @onready var _stat_bars: VBoxContainer = %StatBars
 @onready var _languages_label: Label = %LanguagesLabel
+@onready var _contract_label: Label = %ContractLabel
 @onready var _form_info_label: Label = %FormInfoLabel
 @onready var _form_chart: SparkChart = %FormChart
 @onready var _ovr_chart: SparkChart = %OvrChart
@@ -481,12 +482,26 @@ func _refresh_roster() -> void:
 	if t == null:
 		return
 	_roster_title_label.text = "%s: Kader" % t.team.name
-	for i: int in t.players.size():
-		var sp: SeasonPlayer = t.players[i]
-		var row: RosterRow = ROSTER_ROW.instantiate()
-		_roster_rows.add_child(row)
-		row.setup(i, sp, sp == _selected_player)
-		row.selected.connect(_on_player_selected)
+	# Erst die Starter (aktuelle Aufstellung, TOP bis SUP), dann die Ersatzspieler.
+	var groups: Array = [["Starter", t.team.starters()], ["Ersatz", t.team.bench()]]
+	var index: int = 0
+	for group: Array in groups:
+		var group_players: Array = group[1]
+		if group_players.is_empty():
+			continue
+		if t.team.players.size() > 5:
+			var header: Label = TABLE_GROUP_HEADER.instantiate()
+			header.text = group[0]
+			_roster_rows.add_child(header)
+		for p: Player in group_players:
+			var sp: SeasonPlayer = t.record_of(p)
+			if sp == null:
+				continue
+			var row: RosterRow = ROSTER_ROW.instantiate()
+			_roster_rows.add_child(row)
+			row.setup(index, sp, sp == _selected_player)
+			row.selected.connect(_on_player_selected)
+			index += 1
 	var coach: Coach = t.team.coach
 	if coach != null:
 		_coach_label.text = "Coach: %s (DEV %d, MAN %d, MOT %d)" % [coach.name, coach.development, coach.management, coach.motivation]
@@ -520,6 +535,7 @@ func _refresh_player() -> void:
 		_add_stat_bar(STAT_NAMES[i], stats[i], sp.start_stats[i], float(weights[i]) >= 0.25)
 	_add_stat_bar("OVR", p.overall(), sp.start_ovr, false)
 	_languages_label.text = "Sprachen: %s · Englisch %d" % [", ".join(p.languages), roundi(p.english)]
+	_contract_label.text = _contract_text(p)
 
 	var consts: Dictionary = RiftSim.merge_consts(_season.opt.get("consts", {}))
 	var form_effect: float = clampf((p.form - consts["formCenter"]) / consts["formDiv"], -4.0, 4.0)
@@ -549,6 +565,24 @@ func _refresh_player() -> void:
 		var chip: TraitChip = TRAIT_CHIP.instantiate()
 		_traits_flow.add_child(chip)
 		chip.setup(trait_name)
+
+
+## Reputation, Vertrag, Gehalt, Buyout; Professionalität vorerst als Debug-Info
+## (später verdeckt, per Scouting als Spanne). Ohne Werte (Saison aus der Database
+## statt aus der Welt): Hinweis.
+static func _contract_text(p: Player) -> String:
+	var parts: PackedStringArray = []
+	if p.reputation >= 0:
+		parts.append("Reputation %d" % p.reputation)
+	if p.contract != null:
+		parts.append("Vertrag bis %d" % p.contract.end_year)
+		parts.append("Gehalt %s/Jahr" % SeasonFormat.money(p.contract.salary))
+		parts.append("Buyout %s" % SeasonFormat.money(p.contract.buyout))
+	if p.professionalism >= 0:
+		parts.append("PRO %d (Debug, später verdeckt)" % p.professionalism)
+	if parts.is_empty():
+		return "Vertrag und Reputation gibt es nur in der Welt (Tab Welt)."
+	return " · ".join(parts)
 
 
 func _add_stat_bar(stat_name: String, value: float, start_value: float, important: bool) -> void:

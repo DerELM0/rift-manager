@@ -30,3 +30,7 @@ name_kultur,0.3,Gewicht Namensmuster Kulturbegriff der Herkunft
 name_lehnwort,0.2,Gewicht Namensmuster Lehnwort
 name_realname,0.25,Gewicht Namensmuster Spielerei mit dem Realnamen
 name_englisch,0.25,Gewicht Namensmuster englisches Wort
+pro_mittel,60,Professionalität im Mittel (Entscheidung 7)
+pro_streuung,15,Streuung Professionalität (Normalverteilung)
+pro_min,10,Untergrenze Professionalität
+pro_max,95,Obergrenze Professionalität

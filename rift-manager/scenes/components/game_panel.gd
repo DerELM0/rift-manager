@@ -48,8 +48,9 @@ func setup(game: MatchResult, number: int, expanded: bool) -> void:
 	_drakes_chip.text = "Drachen %d : %d" % [game.drakes["A"], game.drakes["B"]]
 	_team_gold_chip.text = "Gold %.1fk : %.1fk" % [game.team_gold["A"] / 1000.0, game.team_gold["B"] / 1000.0]
 
-	_team_a_title.text = a.name
-	_team_b_title.text = b.name
+	# Die Bewertungen zeigen genau die fünf, die gespielt haben (Aufstellung der KI).
+	_team_a_title.text = "%s · Aufstellung: %s" % [a.name, _lineup_text(game.ratings["A"])]
+	_team_b_title.text = "%s · Aufstellung: %s" % [b.name, _lineup_text(game.ratings["B"])]
 	_fill_ratings(_ratings_list_a, game.ratings["A"])
 	_fill_ratings(_ratings_list_b, game.ratings["B"])
 
@@ -60,6 +61,13 @@ func setup(game: MatchResult, number: int, expanded: bool) -> void:
 
 	_header_button.set_pressed_no_signal(expanded)
 	_apply_expanded(expanded)
+
+
+static func _lineup_text(ratings: Array) -> String:
+	var names: PackedStringArray = []
+	for rating: MatchResult.PlayerRating in ratings:
+		names.append(rating.name)
+	return ", ".join(names)
 
 
 func _fill_ratings(list: VBoxContainer, ratings: Array) -> void:

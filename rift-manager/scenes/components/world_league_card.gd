@@ -16,6 +16,7 @@ const TABLE_ROWS: int = 6
 @onready var _table_rows: VBoxContainer = %TableRows
 @onready var _champions_label: Label = %ChampionsLabel
 @onready var _open_button: Button = %OpenButton
+@onready var _budget_label: Label = %BudgetLabel
 
 var _league_id: String = ""
 var _has_season: bool = false
@@ -54,6 +55,12 @@ func setup(world: World, wl: World.WorldLeague) -> void:
 			last_year.append("S%d %s" % [split, r.champion_name if r != null else "–"])
 		text += "\nMeister %d: %s" % [world.year - 1, " · ".join(last_year)]
 	_champions_label.text = text
+	var budgets: PackedStringArray = []
+	for team: Team in wl.teams:
+		if team.budget >= 0:
+			budgets.append("%s %s" % [team.short, SeasonFormat.money(team.budget)])
+	_budget_label.text = ("Budget: " + " · ".join(budgets)) if not budgets.is_empty() else ""
+	_budget_label.visible = not budgets.is_empty()
 	_has_season = season != null
 	_open_button.disabled = _locked or not _has_season
 

@@ -23,3 +23,12 @@ static func apply_delta(label: Label, value: float, decimals: int) -> void:
 		label.theme_type_variation = &"DeltaDownLabel"
 	else:
 		label.theme_type_variation = &"MutedLabel"
+
+
+## Geldbetrag kurz, z. B. "85 Tsd. €" oder "1,25 Mio. €".
+static func money(amount: int) -> String:
+	if amount >= 1000000:
+		return ("%.2f" % (amount / 1000000.0)).replace(".", ",") + " Mio. €"
+	if amount >= 1000:
+		return "%d Tsd. €" % roundi(amount / 1000.0)
+	return "%d €" % amount

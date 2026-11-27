@@ -541,6 +541,13 @@ theme_type_variation = &"MutedLabel"
 text = ""
 autowrap_mode = 3
 
+[node name="ContractLabel" type="Label" parent="Margin/Scroll/Layout/Columns/RightColumn/PlayerPanel/PlayerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = ""
+autowrap_mode = 3
+
 [node name="FormInfoLabel" type="Label" parent="Margin/Scroll/Layout/Columns/RightColumn/PlayerPanel/PlayerBox"]
 unique_name_in_owner = true
 layout_mode = 2

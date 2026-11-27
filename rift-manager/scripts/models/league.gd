@@ -30,6 +30,12 @@ var tier1_model: String = ""
 var guest_slots: int = 0
 ## Liga, in die Talente aufsteigen (id), leer bei Tier 1.
 var parent: String = ""
+## Startbudget eines Teams in € (vor dem Reputationsfaktor) und jährliche
+## Sponsor-Basis (GDD Markt und Geld). 0 = nicht angegeben.
+var start_budget: int = 0
+var sponsor_basis: int = 0
+## Höchstens so viele Nicht-Residenten im Line-up (Import-Regel).
+var import_max: int = 2
 
 
 ## Preset-Id für einen Split (1 bis 3) im originalgetreuen Format.

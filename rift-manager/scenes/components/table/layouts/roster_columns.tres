@@ -61,6 +61,14 @@ title = "MVP"
 width = 40
 align = 1
 
+[sub_resource type="Resource" id="Resource_contract"]
+script = ExtResource("2_column")
+key = &"contract"
+title = "Vertrag"
+width = 56
+muted = true
+align = 1
+
 [resource]
 script = ExtResource("1_layout")
-columns = Array[ExtResource("2_column")]([SubResource("Resource_role"), SubResource("Resource_name"), SubResource("Resource_ovr"), SubResource("Resource_form"), SubResource("Resource_games"), SubResource("Resource_grade"), SubResource("Resource_kda"), SubResource("Resource_mvps")])
+columns = Array[ExtResource("2_column")]([SubResource("Resource_role"), SubResource("Resource_name"), SubResource("Resource_ovr"), SubResource("Resource_form"), SubResource("Resource_games"), SubResource("Resource_grade"), SubResource("Resource_kda"), SubResource("Resource_mvps"), SubResource("Resource_contract")])

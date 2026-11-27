@@ -1,0 +1,67 @@
+schluessel,wert,beschreibung
+wert_basis,10000,Marktwert: Grundbetrag in € bei OVR 50 (GDD)
+wert_faktor,1.12,Marktwert: Faktor je OVR-Punkt über 50 (GDD)
+alter_mult_jung,1.3,AltersMult bis alter_jung_bis Jahre (GDD)
+alter_jung_bis,21,Grenze für alter_mult_jung
+alter_mult_mitte_bis,25,"Bis zu diesem Alter AltersMult 1,0 (GDD)"
+alter_mult_abzug,0.1,Danach sinkt der AltersMult um so viel pro Jahr (GDD)
+alter_mult_min,0.3,Untergrenze AltersMult (Annahme)
+gehalt_anteil,0.25,Gehaltsforderung = Anteil am Marktwert pro Jahr (GDD)
+gehalt_streuung,0.1,"Startverträge: Gehalt = Forderung × (1 ± so viel), gleichverteilt (Annahme)"
+gehalt_runden,1000,Gehalt und Buyout auf so viele € runden
+buyout_faktor_1,1.0,Buyout = Marktwert × Faktor bei 1 Jahr Laufzeit (Annahme)
+buyout_faktor_2,1.5,Buyout-Faktor bei 2 Jahren (Annahme)
+buyout_faktor_3,2.0,Buyout-Faktor bei 3 Jahren (Annahme)
+vertrag_min,1,Kürzeste Laufzeit in Jahren (Entscheidung)
+vertrag_max,3,Längste Laufzeit in Jahren (Entscheidung)
+rookie_vertrag,2,Laufzeit von Rookie-Verträgen (Entscheidung)
+verlaengerung_behelf,2,Behelf bis V4: auslaufende Verträge werden in der Offseason um so viele Jahre verlängert
+residenz_jahre,4,Ab so vielen Jahren in einer Region gilt ein Spieler dort als Resident (GDD)
+residenz_import_start,2,Importe der Standarddatenbank starten mit so vielen Jahren (Entscheidung)
+rep_basis,20,Spieler-REP am Start: Grundwert (Annahme)
+rep_je_ovr,2,Spieler-REP: + so viel je OVR-Punkt über rep_ovr_null (Annahme)
+rep_ovr_null,60,"Spieler-REP: OVR, ab dem REP über dem Grundwert liegt (Annahme)"
+rep_tier1,10,Spieler-REP: Zuschlag in Tier 1 (Annahme)
+rep_tier2,0,Spieler-REP: Zuschlag in Tier 2 (Annahme)
+rep_tier3,-10,Spieler-REP: Zuschlag in Tier 3 (Annahme)
+rep_vereinslos,-10,"Spieler-REP: Zuschlag für Vereinslose, z. B. Rookies (Annahme)"
+rep_je_jahr,1,"Spieler-REP: + so viel je Jahr Erfahrung über 17, höchstens rep_erfahrung_max (Annahme)"
+rep_erfahrung_max,8,Höchster Erfahrungszuschlag
+rep_streuung,5,Spieler-REP: Normalverteilte Streuung (Annahme)
+team_rep_basis,50,Team-REP am Start: Grundwert (Annahme)
+team_rep_je_ovr,3,Team-REP: + so viel je OVR-Punkt über dem Liga-Schnitt (Annahme)
+team_rep_tier1,10,Team-REP: Zuschlag in Tier 1 (Annahme)
+budget_rep_min,0.6,"Startbudget = Liga-Startbudget × (budget_rep_min + budget_rep_faktor × Team-REP/100) (Annahme, wie Sponsor-Formel)"
+budget_rep_faktor,0.8,siehe budget_rep_min
+budget_runden,10000,Budget auf so viele € runden
+vorstand_hohe_rep,70,Ab dieser Team-REP zählt der Bonus für Titeljagd (Entscheidung 15)
+vorstand_kleines_budget,0.8,Unter diesem Anteil am Liga-Schnitt der Budgets zählt der Bonus für Sparkurs (Entscheidung 15)
+start_budget_standard,600000,"Startbudget, wenn eine Liga keins angibt (z. B. Spielstände vor Version 5)"
+sponsor_rep_min,0.6,Sponsoren = Sponsor-Basis der Liga × (sponsor_rep_min + sponsor_rep_faktor × Team-REP/100) (Entscheidung 5)
+sponsor_rep_faktor,0.8,siehe sponsor_rep_min
+preisgeld_referenz_sponsor,480000,"Liga-Preisgeld aus prize_money.csv × Sponsor-Basis der Liga / diesen Wert (kleinere Ligen zahlen weniger, Annahme)"
+coach_kosten_basis,20000,Staff-Kosten Head Coach pro Jahr: Basis × Faktor^(Schnitt der Coach-Werte − 50) (GDD Mitarbeitermarkt)
+coach_kosten_faktor,1.08,siehe coach_kosten_basis
+rep_annaeherung,0.3,Reputation nähert sich pro Jahr um diesen Anteil der Leistungs-REP (Entscheidung 6)
+rep_bonus_max,25,Höchstens so viel Leistungs-REP durch Erfolge eines Jahres (Annahme)
+rep_bonus_liga_titel,6,Leistungs-REP: Meistertitel in einem Split (Annahme)
+rep_bonus_liga_finale,2,Leistungs-REP: Finalist in einem Split (Annahme)
+rep_bonus_mvp,6,Leistungs-REP: Split-MVP (Annahme)
+rep_bonus_all_pro,3,Leistungs-REP: All-Pro in einem Split (Annahme)
+rep_bonus_rookie,3,Leistungs-REP: Rookie des Splits (Annahme)
+rep_bonus_teilnahme,1,Leistungs-REP: Teilnahme an einem internationalen Turnier (Annahme)
+rep_bonus_fs_sieg,5,Leistungs-REP: Sieg First Stand (Annahme)
+rep_bonus_msi_sieg,8,Leistungs-REP: Sieg MSI (Annahme)
+rep_bonus_msi_finale,4,Leistungs-REP: Finalist MSI (Annahme)
+rep_bonus_worlds_sieg,15,Leistungs-REP: Weltmeister (Annahme)
+rep_bonus_worlds_finale,8,Leistungs-REP: Finalist Worlds (Annahme)
+rep_bonus_worlds_halbfinale,4,Leistungs-REP: Halbfinalist Worlds (Annahme)
+rep_legende_titel,3,"Vorschlag Legendenstatus: ab so vielen großen Titeln (Liga-Splits, First Stand, MSI, Worlds; Worlds zählt doppelt)"
+rep_legende_faktor,0.5,Vorschlag Legendenstatus: Reputation sinkt nur mit diesem Anteil der normalen Annäherung
+team_rep_platz_1,20,"Team-Leistungs-REP: Zuschlag für Platz 1 in einem Split (Mittel über die 3 Splits, Annahme)"
+team_rep_platz_2,12,Team-Leistungs-REP: Platz 2
+team_rep_platz_3_4,6,Team-Leistungs-REP: Platz 3–4
+team_rep_platz_5_6,2,Team-Leistungs-REP: Platz 5–6
+team_rep_platz_rest,-6,Team-Leistungs-REP: ab Platz 7
+kader_min,6,"Kader: mindestens so viele Spieler (5 Starter + mindestens 1 Ersatz, Entscheidung 1)"
+kader_max,8,Kader: höchstens so viele Spieler (Entscheidung 1)

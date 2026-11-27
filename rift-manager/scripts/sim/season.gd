@@ -515,6 +515,8 @@ func _playoff_round(round_name: String, series: Array[Series]) -> PlayoffRound:
 func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 	var team_a: SeasonTeam = get_team(a)
 	var team_b: SeasonTeam = get_team(b)
+	_pick_lineup(team_a)
+	_pick_lineup(team_b)
 	_seed_ctr += 7919
 	var res: SeriesResult = MatchSim.simulate_series(team_a.team, team_b.team, best_of,
 			{"pressure": pressure, "playoffs": pressure, "international": bool(opt.get("international", false)),
@@ -532,6 +534,33 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 	s.games = res.games
 	s.winner = winner
 	return s
+
+
+## Aufstellung vor einer Serie (KI, Entscheidung „Kader“): je Rolle der Spieler mit
+## der besten Spielstärke = OVR + Formwirkung (wie im Match: (Form − 71)/12, ±4).
+## Bei Gleichstand bleibt der bisherige Starter. Teams mit 5 Spielern: nichts zu tun.
+func _pick_lineup(t: SeasonTeam) -> void:
+	if t.team.players.size() <= 5:
+		return
+	for role: String in RiftSim.ROLES:
+		var best: Player = t.team.get_player(role)
+		if best == null:
+			continue
+		var best_score: float = _lineup_score(best)
+		for p: Player in t.team.players:
+			if p.role == role and p != best:
+				var score: float = _lineup_score(p)
+				if score > best_score:
+					best = p
+					best_score = score
+		t.team.lineup[role] = best
+
+
+func _lineup_score(p: Player) -> float:
+	var form_effect: float = 0.0
+	if p.has_form():
+		form_effect = clampf((p.form - _c["formCenter"]) / _c["formDiv"], -4.0, 4.0)
+	return p.overall() + form_effect
 
 
 ## Wirkung eines Spiels auf Form und Statistik der Spieler (applyGame).
@@ -563,9 +592,10 @@ func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult) -> v
 func _series_morale(w_team: SeasonTeam, l_team: SeasonTeam) -> void:
 	w_team.streak = w_team.streak + 1 if w_team.streak > 0 else 1
 	l_team.streak = l_team.streak - 1 if l_team.streak < 0 else -1
-	for p: Player in w_team.team.players:
+	# Form durch Moral nur für die, die gespielt haben (Starter)
+	for p: Player in w_team.team.starters():
 		p.form = clampf(p.form + _c["morale"] + (1 if w_team.streak >= 3 else 0), 25.0, 99.0)
-	for p: Player in l_team.team.players:
+	for p: Player in l_team.team.starters():
 		# Trait-Baustein niederlage_form (z. B. Tilt-Proof, Perfektionist)
 		var streak_loss: float = 1.0 if l_team.streak <= -3 else 0.0
 		p.form = clampf(TraitRules.form_after_defeat(p, p.form, _c["morale"], streak_loss), 25.0, 99.0)
@@ -621,16 +651,18 @@ func _weekly_development() -> void:
 			p.macro = new_stats[2]
 			p.teamwork = new_stats[3]
 			p.mental = new_stats[4]
-			# Form driftet zufällig: kleine Krisen und Höhenflüge
-			p.form = clampf(p.form + _rng.gauss() * _c["formDrift"], 25.0, 99.0)
+			# Form driftet zufällig: kleine Krisen und Höhenflüge. Nur bei Startern;
+			# Ersatzspieler trainieren mit, ihre Form bewegt sich erst, wenn sie spielen.
+			if t.team.is_starter(p):
+				p.form = clampf(p.form + _rng.gauss() * _c["formDrift"], 25.0, 99.0)
 			sp.history.append({"week": week + 1, "form": p.form, "ovr": p.overall()})
 
-		# Chemistry wächst über alle Spielerpaare
-		var ps: Array[Player] = t.team.players
+		# Chemistry wächst über alle Paare der Starter
+		var ps: Array[Player] = t.team.starters()
 		var total: float = 0.0
 		var n: int = 0
-		for i: int in 5:
-			for j: int in range(i + 1, 5):
+		for i: int in ps.size():
+			for j: int in range(i + 1, ps.size()):
 				var a: Player = ps[i]
 				var b: Player = ps[j]
 				var shared: bool = false
@@ -647,9 +679,9 @@ func _weekly_development() -> void:
 						* (0.8 + 0.4 * coach.management / 100.0) * f
 				n += 1
 		var chem: float = t.team.chemistry
-		t.team.chemistry = clampf(chem + total / n * (1 - chem / 110.0), 0.0, 100.0)
+		t.team.chemistry = clampf(chem + total / maxi(1, n) * (1 - chem / 110.0), 0.0, 100.0)
 		# Trait-Baustein chemie_woche (z. B. Hot-Headed bei schwacher Form, zwei Shotcaller)
-		var trait_change: float = TraitRules.weekly_chemistry_change(t.team.players)
+		var trait_change: float = TraitRules.weekly_chemistry_change(t.team.starters())
 		if trait_change != 0.0:
 			t.team.chemistry = clampf(t.team.chemistry + trait_change, 0.0, 100.0)
 

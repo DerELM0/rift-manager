@@ -22,6 +22,10 @@ const AGING_PATH: String = "res://data/default/aging.csv"
 const REGIONS_PATH: String = "res://data/default/regions.csv"
 const NAMES_PATH: String = "res://data/default/names.csv"
 const ROOKIE_TRAITS_PATH: String = "res://data/default/rookie_traits.csv"
+## Daten für Verträge und Markt (siehe MarketRules).
+const MARKET_PATH: String = "res://data/default/market.csv"
+const BOARDS_PATH: String = "res://data/default/boards.csv"
+const PRIZE_MONEY_PATH: String = "res://data/default/prize_money.csv"
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -51,6 +55,7 @@ var _ovr_matching: int = 0
 func _ready() -> void:
 	load_traits(TRAITS_PATH)
 	load_generator()
+	load_market()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
 	check_team_leagues()
@@ -143,6 +148,12 @@ func load_leagues(path: String) -> void:
 		league.tier1_model = row.get("tier1_modell", "")
 		league.guest_slots = _optional_int(row, "gastplaetze", id)
 		league.parent = row.get("parent", "")
+		league.start_budget = _optional_int(row, "start_budget", id)
+		league.sponsor_basis = _optional_int(row, "sponsor_basis", id)
+		if not str(row.get("import_max", "")).is_empty():
+			league.import_max = _to_int(row, "import_max", id, 2)
+		if league.tier == 1 and league.start_budget <= 0:
+			push_warning("Database: Liga %s hat kein start_budget, Teams starten ohne Budget." % id)
 
 		if league.tier < 1 or league.tier > 3:
 			push_warning("Database: Liga %s hat Tier %d (erlaubt 1 bis 3)." % [id, league.tier])
@@ -303,6 +314,34 @@ func load_generator() -> void:
 			% [params.size(), aging.size(), regions.size(), names.size(), trait_rules.size()])
 
 
+## Lädt market.csv, boards.csv und prize_money.csv und gibt sie an MarketRules.
+func load_market() -> void:
+	var params: Dictionary = {}
+	for row: Dictionary in _read_csv(MARKET_PATH, ["schluessel", "wert"]):
+		var key: String = row.get("schluessel", "")
+		if not key.is_empty():
+			params[key] = _to_float(row, "wert", "market.csv " + key)
+	var boards: Array[Dictionary] = []
+	var board_columns: Array[String] = ["id", "name", "gewicht", "bonus_hohe_rep", "bonus_kleines_budget",
+		"bonus_einheitliche_sprache", "ovr_ziel_zuschlag", "unter_buyout_annahme", "ruecklage_faktor"]
+	for row: Dictionary in _read_csv(BOARDS_PATH, board_columns):
+		var id: String = row.get("id", "")
+		if id.is_empty():
+			continue
+		var board: Dictionary = {"id": id, "name": row.get("name", id)}
+		for column: String in board_columns.slice(2):
+			board[column] = _to_float(row, column, "boards.csv " + id)
+		boards.append(board)
+	var prizes: Array[Dictionary] = []
+	for row: Dictionary in _read_csv(PRIZE_MONEY_PATH, ["wettbewerb", "platz_von", "platz_bis", "betrag"]):
+		var context: String = "prize_money.csv %s" % row.get("wettbewerb", "?")
+		prizes.append({"wettbewerb": row.get("wettbewerb", ""), "von": _to_int(row, "platz_von", context),
+			"bis": _to_int(row, "platz_bis", context), "betrag": _to_int(row, "betrag", context)})
+	MarketRules.register(params, boards, prizes)
+	print("Database: Markt geladen (%d Parameter, %d Vorstandsprofile, %d Preisgeld-Zeilen)." % [
+		params.size(), boards.size(), prizes.size()])
+
+
 ## Meldet Traits eines Spielers, die es in traits.csv nicht gibt (sie wirken nicht).
 func _check_player_traits(player: Player) -> void:
 	for trait_name: String in player.traits:
@@ -375,6 +414,14 @@ func _team_from_row(row: Dictionary) -> Team:
 		coach.tactics = _to_int(row, "coach_tac", short)
 		coach.management = _to_int(row, "coach_man", short)
 		team.coach = coach
+	# Optionale Spalten (fehlen sie, erzeugt die Welt die Werte, siehe MarketRules)
+	team.budget = _optional_number(row, "budget", short)
+	team.reputation = _optional_number(row, "reputation", short)
+	team.board = str(row.get("vorstand", "")).strip_edges()
+	if not team.board.is_empty() and not MarketRules.board_ids().has(team.board):
+		push_warning("Database: Team %s hat unbekanntes Vorstandsprofil '%s' (erlaubt: %s), wird erzeugt."
+				% [short, team.board, ", ".join(MarketRules.board_ids())])
+		team.board = ""
 	return team
 
 
@@ -403,6 +450,13 @@ func _player_from_row(row: Dictionary) -> Player:
 	player.charisma = _to_int(row, "charisma", label)
 	player.potential = _to_int(row, "potential", label)
 	player.traits = _split_list(row.get("traits", ""))
+	# Optionale Spalten (fehlen sie, erzeugt die Welt die Werte, siehe MarketRules)
+	player.reputation = _optional_number(row, "reputation", label)
+	player.professionalism = _optional_number(row, "professionalism", label)
+	var contract_end: int = _optional_number(row, "contract_end", label)
+	if contract_end > 0:
+		player.contract = Contract.make(player.team_short, _optional_number(row, "salary", label), 0,
+				contract_end, _optional_number(row, "buyout", label))
 	_check_overall(player, row, label)
 	return player
 
@@ -435,6 +489,13 @@ func _check_roster(team: Team) -> void:
 
 
 # --- Hilfsfunktionen für Werte ----------------------------------------------
+
+## Wie _to_int, aber eine leere oder fehlende Zelle ergibt −1 (Wert wird erzeugt).
+func _optional_number(row: Dictionary, key: String, context: String) -> int:
+	if str(row.get(key, "")).is_empty():
+		return -1
+	return _to_int(row, key, context, -1)
+
 
 ## Wie _to_int, aber eine leere Zelle ist erlaubt und ergibt 0.
 func _optional_int(row: Dictionary, key: String, context: String) -> int:
