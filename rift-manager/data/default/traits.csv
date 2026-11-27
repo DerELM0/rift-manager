@@ -32,5 +32,5 @@ Champion Ocean,positiv,,"Neue Champions lernt er doppelt so schnell, Mastery-Ver
 Meta-Chaser,positiv,,"S- und A-Tier-Champions lernt er doppelt so schnell. Im Prototyp noch ohne Wirkung."
 Meta-Macher,positiv,,"Seine Top-3-Champions zählen im eigenen Team ein Meta-Tier höher. Im Prototyp noch ohne Wirkung."
 Ironman,positiv,,"Burnout steigt 50 % langsamer. Im Prototyp noch ohne Wirkung."
-Langlebig,positiv,,"Alterung setzt 3 Jahre später ein, Verluste bei Mechanics und Laning halbiert, Burnout-Zuschlag durch Alter halbiert. Im Prototyp noch ohne Wirkung."
+Langlebig,positiv,alterung|jahre=3|verlust=0.5,"Alterung setzt 3 Jahre später ein, Verluste bei Mechanics und Laning halbiert, Burnout-Zuschlag durch Alter halbiert. Den Burnout gibt es im Prototyp noch nicht."
 One-Trick,gemischt,,"Ein Champion mit Mastery 100, alle anderen höchstens 75. Im Prototyp noch ohne Wirkung."

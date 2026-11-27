@@ -1,0 +1,32 @@
+schluessel,wert,beschreibung
+rookie_alter_min,16,Jüngstes Alter neuer Talente
+rookie_alter_max,17,Ältestes Alter neuer Talente
+rookie_ovr_mittel,64,"Ziel-Overall eines Rookies im Mittel (Annahme, GDD nennt keinen Wert)"
+rookie_ovr_streuung,5,Streuung des Ziel-Overall (Normalverteilung)
+rookie_ovr_min,50,Untergrenze Ziel-Overall
+rookie_ovr_max,76,Obergrenze Ziel-Overall
+rookie_wert_streuung,4,Streuung jedes Einzelwerts um den Ziel-Overall
+rookie_fokus_bonus,3,"Zuschlag auf den Fokuswert der Rolle (Top LAN, Jungle MAC, Mid/ADC MEC, Support TEA)"
+rookie_pot_basis_min,72,Potential: Grundwert gleichverteilt ab hier
+rookie_pot_basis_max,80,Potential: Grundwert gleichverteilt bis hier
+rookie_pot_streuung,6,Potential: dazu gleichverteilt ± diese Streuung (realistisch 66–86)
+rookie_pot_min,60,Untergrenze Potential
+rookie_pot_max,99,Obergrenze Potential
+rookie_genie_chance,0.015,Anteil Generational Talents unter den Rookies (1–2 %)
+rookie_genie_pot_min,88,Generational Talent: Potential gleichverteilt ab hier
+rookie_genie_pot_max,99,Generational Talent: Potential gleichverteilt bis hier
+rookie_pot_abstand,8,Ziel-Overall liegt mindestens so weit unter dem Potential
+rookie_cha_mittel,55,Charisma im Mittel
+rookie_cha_streuung,15,Streuung Charisma
+rookie_cha_min,15,Untergrenze Charisma
+rookie_cha_max,95,Obergrenze Charisma
+rookie_extra,0.05,Je Region so viele Rookies wie Rücktritte plus dieser Anteil (aufgerundet)
+traits_zwei_chance,0.4,Chance auf 2 statt 1 Start-Trait
+spielerinnen_anteil,0.08,Anteil Spielerinnen unter neuen Spielern (Einstellung Spielerinnen)
+spielerinnen_min_je_rolle,3,Mindestens so viele Spielerinnen je Rolle und Region (Teams und vereinslos)
+ruecktritt_ab,27,Ab diesem Alter gibt es eine Rücktrittschance
+ruecktritt_je_jahr,0.04,Rücktrittschance pro Jahr über ruecktritt_ab minus 1 (GDD: 4 % pro Jahr über 26)
+name_kultur,0.3,Gewicht Namensmuster Kulturbegriff der Herkunft
+name_lehnwort,0.2,Gewicht Namensmuster Lehnwort
+name_realname,0.25,Gewicht Namensmuster Spielerei mit dem Realnamen
+name_englisch,0.25,Gewicht Namensmuster englisches Wort

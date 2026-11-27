@@ -29,8 +29,9 @@ const START_YEAR: int = 2026
 
 ## Phasen eines Spieljahres laut GDD (Jahresablauf). split > 0: In dieser Phase
 ## spielen die Ligen diesen Split. "tournament": In dieser Phase läuft dieses
-## internationale Turnier (Id aus Tournament.PRESETS). Die übrigen Phasen sind
-## vorerst leere Wochen (die Offseason kommt später).
+## internationale Turnier (Id aus Tournament.PRESETS). "offseason": In der ersten
+## Woche läuft die Offseason (Alterung, Rücktritte, Rookies, Kader auffüllen), die
+## übrigen Wochen sind vorerst leer.
 const PHASES: Array[Dictionary] = [
 	{"id": "split1", "name": "Split 1", "weeks": 8, "split": 1},
 	{"id": "first_stand", "name": "First Stand", "weeks": 1, "split": 0, "tournament": "first_stand"},
@@ -38,7 +39,7 @@ const PHASES: Array[Dictionary] = [
 	{"id": "msi", "name": "MSI", "weeks": 2, "split": 0, "tournament": "msi"},
 	{"id": "split3", "name": "Split 3", "weeks": 10, "split": 3},
 	{"id": "worlds", "name": "Worlds", "weeks": 5, "split": 0, "tournament": "worlds"},
-	{"id": "offseason", "name": "Offseason", "weeks": 6, "split": 0},
+	{"id": "offseason", "name": "Offseason", "weeks": 6, "split": 0, "offseason": true},
 ]
 
 ## Preset „Einheitlich“ aus dem GDD, je Split (Index 0 = Split 1): Split 1 einfache
@@ -88,6 +89,27 @@ class SplitRecord extends RefCounted:
 	## beim Jahreswechsel wird sie verworfen (siehe GDD Speicherregeln). Spielstände
 	## speichern genau das, was hier noch vorhanden ist.
 	var season: Season = null
+
+
+## Chronik eines Jahres, angelegt in der Offseason: wer aufgehört hat, wer neu
+## dazukam, die Titel und ein Schnappschuss aller Spieler vor der Alterung.
+class YearRecord extends RefCounted:
+	var year: int = 0
+	## Aktive Spieler vor den Rücktritten (Teams und vereinslos).
+	var players_before: int = 0
+	## Zurückgetreten: {"name", "team" ("" = vereinslos), "region", "role", "age", "ovr"}.
+	var retired: Array[Dictionary] = []
+	## Neue Talente (Gamertags), in der Reihenfolge ihrer Erzeugung.
+	var rookies: Array[String] = []
+	## Nachrücker: {"name", "team", "role", "for"} (für wen er nachgerückt ist).
+	var promoted: Array[Dictionary] = []
+	## Meister je Liga: Liga-Id -> [Kürzel Split 1, 2, 3].
+	var champions: Dictionary = {}
+	## Turniersieger: Turnier-Id -> Kürzel.
+	var tournament_winners: Dictionary = {}
+	## Schnappschuss je Spieler vor der Alterung:
+	## [Gamertag, Team ("" = vereinslos), Region, Rolle, Alter, OVR, MEC, LAN, MAC, TEA, MEN].
+	var snapshot: Array = []
 
 
 ## Eine Liga in der Welt: ihre Teams (aktueller Stand), die laufende Saison und
@@ -144,6 +166,11 @@ var leagues: Array[WorldLeague] = []
 ## Alle internationalen Turniere, ältestes zuerst. Bleiben vollständig erhalten
 ## (GDD Speicherregeln: internationale Turniere bleiben voll).
 var tournaments: Array[Tournament] = []
+## Vereinslose Spieler je Region (Rookies und freie Spieler): Region -> Array[Player].
+## Grundlage für SoloQ und Transfers später.
+var free_agents: Dictionary = {}
+## Jahres-Chronik, ältestes Jahr zuerst (siehe YearRecord).
+var year_records: Array[YearRecord] = []
 
 
 # --- Welt anlegen -----------------------------------------------------------
@@ -222,6 +249,30 @@ func get_tournament(for_year: int, id: String) -> Tournament:
 	return null
 
 
+## Chronik eines Jahres, oder null (die Offseason des Jahres lief noch nicht).
+func get_year_record(for_year: int) -> YearRecord:
+	for r: YearRecord in year_records:
+		if r.year == for_year:
+			return r
+	return null
+
+
+## Regionen der Ligen in der Reihenfolge von leagues.csv (ohne Doppelte).
+func regions() -> Array[String]:
+	var result: Array[String] = []
+	for wl: WorldLeague in leagues:
+		if not result.has(wl.league.region):
+			result.append(wl.league.region)
+	return result
+
+
+## Vereinslose Spieler einer Region (Kopie der Liste).
+func free_agents_in(region: String) -> Array[Player]:
+	var result: Array[Player] = []
+	result.assign(free_agents.get(region, []))
+	return result
+
+
 ## Liga nach id, oder null.
 func get_league(id: String) -> WorldLeague:
 	for wl: WorldLeague in leagues:
@@ -260,6 +311,8 @@ func advance_week() -> void:
 			t.advance_week(weeks_left)
 			if t.done:
 				_finish_tournament(t)
+	elif phase.has("offseason") and week_in_phase() == 0 and get_year_record(year) == null:
+		_run_offseason()
 	week += 1
 	if week >= weeks_per_year():
 		_start_new_year()
@@ -355,9 +408,11 @@ func _finish_split(wl: WorldLeague) -> void:
 	r.season = s
 	wl.records.append(r)
 
+	# Kopien übernehmen: Die Saison bleibt als Historie gespeichert und darf sich
+	# später (Offseason, nächste Splits) nicht mitverändern.
 	var next_teams: Array[Team] = []
 	for t: SeasonTeam in s.teams:
-		next_teams.append(t.team)
+		next_teams.append(t.team.copy())
 	wl.teams = next_teams
 	wl.season = null
 
@@ -548,6 +603,192 @@ func _team_in_league(league_id: String, short: String) -> Team:
 	return null
 
 
+# --- Offseason ---------------------------------------------------------------
+
+## Offseason (erste Offseason-Woche), Reihenfolge laut GDD:
+## 1. Chronik und Schnappschuss aller Spieler (vor der Alterung).
+## 2. Alterung aller Spieler (Teams, dann Vereinslose), Alter + 1.
+## 3. Rücktritte (Chance nach Alter, siehe PlayerGenerator.retire_chance).
+## 4. Rookies je Region: so viele wie Rücktritte plus rookie_extra (aufgerundet); die
+##    ersten auf den Rollen der Zurückgetretenen, der Rest auf zufälligen Rollen.
+##    Alle kommen in den Pool der Vereinslosen.
+## 5. Behelf bis zu Transfers und KI-Managern: Für jeden zurückgetretenen
+##    Stammspieler rückt der beste Vereinslose seiner Region auf dieser Rolle nach.
+## 6. Spielerinnen: Hat eine Rolle in einer Region (Teams und vereinslos) weniger als
+##    spielerinnen_min_je_rolle, kommen Talente dazu (Einstellung Spielerinnen).
+## Jeder Schritt hat seinen eigenen Zufall (fester Unter-Seed je Jahr).
+func _run_offseason() -> void:
+	var rec := YearRecord.new()
+	rec.year = year
+	for wl: WorldLeague in leagues:
+		var champs: Array[String] = []
+		for split: int in range(1, 4):
+			var r: SplitRecord = wl.record_for(year, split)
+			champs.append(r.champion if r != null else "")
+		rec.champions[wl.id()] = champs
+	for t: Tournament in tournaments:
+		if t.year == year and t.done:
+			rec.tournament_winners[t.id] = t.champion
+	rec.snapshot = _snapshot()
+	year_records.append(rec)
+	if not PlayerGenerator.is_ready():
+		push_warning("World: Generator-Daten fehlen, Offseason ohne Alterung, Rücktritte und Rookies.")
+		return
+
+	var aging_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:aging", 0))
+	var retire_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:retire", 0))
+	var rookie_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:rookies", 0))
+	var name_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:names", 0))
+
+	# 2. Alterung
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				PlayerGenerator.age_player(p, aging_rng)
+	for region: String in regions():
+		for p: Player in free_agents_in(region):
+			PlayerGenerator.age_player(p, aging_rng)
+
+	# 3. Rücktritte
+	var vacancies: Array[Dictionary] = []  # {"team": Team, "index": int, "region", "role", "name"}
+	var retired_roles: Dictionary = {}  # Region -> Array[String]
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for i: int in team.players.size():
+				rec.players_before += 1
+				var p: Player = team.players[i]
+				if _retires(p, retire_rng):
+					rec.retired.append(_retired_entry(p, team.short, wl.league.region))
+					vacancies.append({"team": team, "index": i, "region": wl.league.region, "role": p.role,
+						"name": p.display_name()})
+					_add_role(retired_roles, wl.league.region, p.role)
+	for region: String in regions():
+		var stay: Array[Player] = []
+		for p: Player in free_agents_in(region):
+			rec.players_before += 1
+			if _retires(p, retire_rng):
+				rec.retired.append(_retired_entry(p, "", region))
+				_add_role(retired_roles, region, p.role)
+			else:
+				stay.append(p)
+		free_agents[region] = stay
+
+	# 4. Rookies
+	var used: Dictionary = _used_names()
+	var allow_female: bool = settings == null or settings.spielerinnen
+	for region: String in regions():
+		var roles: Array = retired_roles.get(region, [])
+		var count: int = ceili(roles.size() * (1.0 + PlayerGenerator.param("rookie_extra", 0.05)) - 1e-9)
+		for i: int in count:
+			var role: String = roles[i] if i < roles.size() else RiftSim.ROLES[rookie_rng.int_range(0, 4)]
+			_add_rookie(rec, region, role, false, allow_female, rookie_rng, name_rng, used)
+
+	# 5. Kader auffüllen (Behelf)
+	for v: Dictionary in vacancies:
+		var region: String = v["region"]
+		var best: Player = null
+		for p: Player in free_agents_in(region):
+			if p.role == v["role"] and (best == null or p.overall() > best.overall()):
+				best = p
+		if best == null:  # sollte nicht vorkommen: dann ein Talent extra
+			best = _add_rookie(rec, region, v["role"], false, allow_female, rookie_rng, name_rng, used)
+		(free_agents[region] as Array).erase(best)
+		var team: Team = v["team"]
+		best.team_short = team.short
+		team.players[v["index"]] = best
+		rec.promoted.append({"name": best.display_name(), "team": team.short, "role": best.role, "for": v["name"]})
+
+	# 6. Mindestzahl Spielerinnen je Rolle und Region (nach dem Auffüllen gezählt)
+	if allow_female:
+		var minimum: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
+		for region: String in regions():
+			for role: String in RiftSim.ROLES:
+				var women: int = _count_women(region, role)
+				while women < minimum:
+					_add_rookie(rec, region, role, true, true, rookie_rng, name_rng, used)
+					women += 1
+
+
+func _retires(p: Player, rng: RiftSim.Rng) -> bool:
+	var chance: float = PlayerGenerator.retire_chance(p.age)
+	if chance <= 0.0:
+		return false
+	return rng.next_float() < chance
+
+
+func _retired_entry(p: Player, team_short: String, region: String) -> Dictionary:
+	return {"name": p.display_name(), "team": team_short, "region": region, "role": p.role, "age": p.age,
+		"ovr": snappedf(p.overall(), 0.1)}
+
+
+static func _add_role(map: Dictionary, region: String, role: String) -> void:
+	if not map.has(region):
+		map[region] = []
+	(map[region] as Array).append(role)
+
+
+func _add_rookie(rec: YearRecord, region: String, role: String, force_female: bool, allow_female: bool,
+		rng: RiftSim.Rng, name_rng: RiftSim.Rng, used: Dictionary) -> Player:
+	var p: Player = PlayerGenerator.make_rookie(region, role, force_female, allow_female, rng, name_rng, used)
+	if not free_agents.has(region):
+		free_agents[region] = []
+	(free_agents[region] as Array).append(p)
+	rec.rookies.append(p.display_name())
+	return p
+
+
+## Spielerinnen einer Rolle in einer Region (Teams und vereinslos).
+func _count_women(region: String, role: String) -> int:
+	var n: int = 0
+	for wl: WorldLeague in leagues:
+		if wl.league.region != region:
+			continue
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if p.role == role and p.gender == "f":
+					n += 1
+	for p: Player in free_agents_in(region):
+		if p.role == role and p.gender == "f":
+			n += 1
+	return n
+
+
+## Alle vergebenen Gamertags (kleingeschrieben): aktive Spieler und alle früheren aus
+## der Chronik. Neue Talente bekommen keinen davon.
+func _used_names() -> Dictionary:
+	var used: Dictionary = {}
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				used[p.display_name().to_lower()] = true
+	for region: String in free_agents:
+		for p: Player in free_agents[region]:
+			used[p.display_name().to_lower()] = true
+	for r: YearRecord in year_records:
+		for row: Variant in r.snapshot:
+			used[str(row[0]).to_lower()] = true
+	return used
+
+
+## Schnappschuss aller aktiven Spieler (siehe YearRecord.snapshot).
+func _snapshot() -> Array:
+	var rows: Array = []
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				rows.append(_snapshot_row(p, team.short, wl.league.region))
+	for region: String in regions():
+		for p: Player in free_agents_in(region):
+			rows.append(_snapshot_row(p, "", region))
+	return rows
+
+
+static func _snapshot_row(p: Player, team_short: String, region: String) -> Array:
+	return [p.display_name(), team_short, region, p.role, p.age, snappedf(p.overall(), 0.1),
+		snappedf(p.mechanics, 0.1), snappedf(p.laning, 0.1), snappedf(p.macro, 0.1),
+		snappedf(p.teamwork, 0.1), snappedf(p.mental, 0.1)]
+
+
 ## Welcher Split für ein Turnier qualifiziert.
 static func _qualifying_split(tournament_id: String) -> int:
 	match tournament_id:
@@ -570,8 +811,8 @@ static func _slots(league: League, tournament_id: String) -> int:
 	return 0
 
 
-## Turnier vorbei: Die Turnier-Kopien der Teams (Werte, Form, Chemistry) gehen
-## zurück in ihre Ligen.
+## Turnier vorbei: Der Stand der Turnier-Teams (Werte, Form, Chemistry) geht als
+## Kopie zurück in die Ligen. Das Turnier bleibt als Historie unverändert.
 func _finish_tournament(t: Tournament) -> void:
 	for team: Team in t.teams():
 		var wl: WorldLeague = get_league(team.league)
@@ -579,7 +820,7 @@ func _finish_tournament(t: Tournament) -> void:
 			continue
 		for i: int in wl.teams.size():
 			if wl.teams[i].short == team.short:
-				wl.teams[i] = team
+				wl.teams[i] = team.copy()
 
 
 static func _player_label(s: Season, sp: SeasonPlayer) -> String:

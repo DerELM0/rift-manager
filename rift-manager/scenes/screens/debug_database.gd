@@ -1,20 +1,39 @@
 extends Control
-## Testscreen: zeigt, was das Autoload "Database" geladen hat.
+## Testscreen: zeigt, was das Autoload "Database" geladen hat, und gibt die Prüfungen
+## mit Sollwerten in der Ausgabe aus ([OK] / [ABWEICHUNG]).
 ## Alle Ligen (nach Tier sortiert) mit ihren Teams, absteigend nach Overall.
+##
+## Zwei Varianten:
+## - Schnelle Prüfung (Standard): alle Sollwerte, ein Welt-Jahr, Speichern/Laden im
+##   Speicher an mehreren Stellen dieses Jahres und über den Jahreswechsel.
+## - Volle Prüfung (full_check im Inspector an, oder Szene debug_database_full.tscn):
+##   dazu Plausibilität (2000 Spiele), wochenweise = am Stück, Speichern/Laden über
+##   Dateien an weiteren Stellen, Spielstandgröße, 10 Jahre Weltentwicklung und
+##   Speichern/Laden über zwei Jahre.
+
+## Volle Prüfung mit allen langen Läufen (siehe oben). Standard: aus.
+@export var full_check: bool = false
 
 @onready var _summary_label: Label = %SummaryLabel
 @onready var _league_tree: Tree = %LeagueTree
 
 
 func _ready() -> void:
+	var start_ms: int = Time.get_ticks_msec()
+	print("=== Prüfung: %s ===" % ("voll" if full_check else "schnell (volle Prüfung: full_check im Inspector)"))
 	_print_rng_check()
 	_print_match_check()
 	_print_season_check()
 	_print_playoff_rounds_check()
-	_print_plausibility_check()
-	_print_world_check()
+	if full_check:
+		_print_plausibility_check()
+	var reference: World = _print_world_check()
 	_print_tournament_checks()
-	_print_save_check()
+	_print_save_check(reference)
+	if full_check:
+		_print_offseason_check()
+	print("=== Prüfung %s fertig in %.1f s ===" % ["voll" if full_check else "schnell",
+			(Time.get_ticks_msec() - start_ms) / 1000.0])
 	_summary_label.text = "%d Teams, %d Spieler geladen" % [
 		Database.get_team_count(), Database.get_player_count()]
 
@@ -219,7 +238,11 @@ func _print_plausibility_check() -> void:
 ## aus dem Python-Spiegel berechnet). Dazu drei Prüfungen:
 ## wochenweise gespielt = "bis Jahresende" am Stück, Database danach unverändert,
 ## und die Laufzeit eines Jahres.
-func _print_world_check() -> void:
+## Festgehaltene Spielstände aus dem Referenz-Jahr: Bezeichnung -> {"json", "state", "where"}.
+var _captures: Dictionary = {}
+
+
+func _print_world_check() -> World:
 	var expected: Dictionary = {
 		# Split 3 seit Teil 4b (MSI): Die MSI-Teams kommen mit anderer Form, Chemistry
 		# und Entwicklung in Split 3 zurück, deshalb neue Meister in LCK, LPL, LEC, LCS.
@@ -232,9 +255,20 @@ func _print_world_check() -> void:
 	}
 	var database_before: String = _database_fingerprint()
 
+	# Referenz-Jahr Woche für Woche. Dabei wird an drei Stellen der Zustand im
+	# Speicher als Spielstand festgehalten (für _print_save_check, ohne Extra-Läufe).
 	var start_ms: int = Time.get_ticks_msec()
 	var at_once: World = _new_world(1)
-	at_once.advance_to_year_end()
+	_captures.clear()
+	var stops: Array = [["mitten in Playoffs", _stop_in_playoffs], ["mitten in der Worlds-Swiss-Stage", _stop_in_worlds_swiss],
+		["vor der Offseason", _stop_before_offseason]]
+	while at_once.year == World.START_YEAR:
+		for stop: Array in stops:
+			var label: String = stop[0]
+			if not _captures.has(label) and (stop[1] as Callable).call(at_once):
+				_captures[label] = {"json": WorldSave.to_json(at_once), "state": WorldSave.world_json(at_once),
+					"where": "Woche %d, %s" % [at_once.week + 1, at_once.current_phase()["name"]]}
+		at_once.advance_week()
 	var seconds: float = (Time.get_ticks_msec() - start_ms) / 1000.0
 
 	for wl: World.WorldLeague in at_once.leagues:
@@ -265,17 +299,17 @@ func _print_world_check() -> void:
 	print("Welt: Jahr %d gespielt in %.2f s (%d Ligen, %d Wochen)" % [
 		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year()])
 
-	var weekly: World = _new_world(1)
-	var weeks_played: int = 0
-	while weekly.year == World.START_YEAR:
-		weekly.advance_week()
-		weeks_played += 1
-	var same: bool = _world_fingerprint(weekly) == _world_fingerprint(at_once) and weeks_played == World.weeks_per_year()
-	print("Welt Seed 1: wochenweise (%d Wochen) = bis Jahresende am Stück  [%s]" % [weeks_played,
-			"OK" if same else "ABWEICHUNG"])
+	if full_check:
+		var in_one: World = _new_world(1)
+		in_one.advance_to_year_end()
+		var same: bool = _world_fingerprint(in_one) == _world_fingerprint(at_once) \
+				and WorldSave.world_json(in_one) == WorldSave.world_json(at_once)
+		print("Welt Seed 1: wochenweise (%d Wochen) = bis Jahresende am Stück  [%s]" % [World.weeks_per_year(),
+				"OK" if same else "ABWEICHUNG"])
 
 	print("Database nach dem Welt-Jahr unverändert  [%s]" % (
 			"OK" if _database_fingerprint() == database_before else "ABWEICHUNG, Database wurde verändert"))
+	return at_once
 
 
 func _new_world(seed_value: int) -> World:
@@ -296,6 +330,13 @@ func _world_fingerprint(world: World) -> String:
 			parts.append(_team_fingerprint(team))
 	for t: Tournament in world.tournaments:
 		parts.append(_tournament_fingerprint(t))
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			parts.append("frei %s: %s" % [region, _player_fingerprint(p)])
+	for r: World.YearRecord in world.year_records:
+		parts.append("Jahr %d: vorher %d, Rücktritte %s, Rookies %s, Nachrücker %s, Meister %s, Turniere %s, Schnappschuss %s" % [
+			r.year, r.players_before, str(r.retired), str(r.rookies), str(r.promoted), str(r.champions),
+			str(r.tournament_winners), str(r.snapshot)])
 	return "\n".join(parts)
 
 
@@ -436,7 +477,7 @@ func _database_fingerprint() -> String:
 func _team_fingerprint(team: Team) -> String:
 	var players: PackedStringArray = []
 	for p: Player in team.players:
-		players.append("%s %s %.6f %.6f" % [p.display_name(), str(p.stats()), p.form, p.english])
+		players.append(_player_fingerprint(p))
 	return "%s %.6f %s" % [team.short, team.chemistry, "; ".join(players)]
 
 
@@ -446,26 +487,47 @@ func _team_fingerprint(team: Team) -> String:
 const DEBUG_SAVE_ID: String = "_debug_pruefung"
 
 
-func _print_save_check() -> void:
-	var reference: World = _new_world(1)
-	reference.advance_to_year_end()
+## Speichern/Laden. Schnell: die im Referenz-Jahr festgehaltenen Stände laden, bis
+## Jahresende weiterspielen und mit der Referenz vergleichen (Fingerabdruck und der
+## komplette Weltzustand als JSON, also auch Vereinslose, Chronik und Turniere);
+## dazu die Referenz nach dem Jahreswechsel über eine Datei. Voll: zusätzlich
+## Datei-Spielstände an weiteren Stellen und Größe des größten Stands im Jahr.
+func _print_save_check(reference: World) -> void:
 	var want: String = _world_fingerprint(reference)
-	_save_load_case("Woche 20", want, _stop_at_week_20)
-	_save_load_case("mitten in Playoffs", want, _stop_in_playoffs)
-	_save_load_case("mitten in der Worlds-Swiss-Stage", want, _stop_in_worlds_swiss)
+	var want_state: String = WorldSave.world_json(reference)
+	for label: String in _captures:
+		var capture: Dictionary = _captures[label]
+		var loaded: WorldSave.LoadResult = WorldSave.from_json(capture["json"])
+		if not loaded.ok():
+			print("Speichern/Laden %s: Laden fehlgeschlagen: %s  [ABWEICHUNG]" % [label, loaded.error])
+			continue
+		var same_state: bool = WorldSave.world_json(loaded.world) == capture["state"]
+		loaded.world.advance_to_year_end()
+		var same_end: bool = _world_fingerprint(loaded.world) == want and WorldSave.world_json(loaded.world) == want_state
+		print("Speichern/Laden %s (%s): Zustand gleich %s, bis Jahresende gleich wie ohne Speichern %s  [%s]" % [
+			label, capture["where"], "ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
+			"OK" if same_state and same_end else "ABWEICHUNG"])
 
-	# Größter Stand im Jahr: letzte Woche der Offseason, alle drei Splits voll gespeichert
-	var full: World = _new_world(1)
-	while full.week < World.weeks_per_year() - 1:
-		full.advance_week()
-	var saved: WorldSave.SaveResult = WorldSave.save(full, "Debug-Prüfung", DEBUG_SAVE_ID)
+	# Nach dem Jahreswechsel über eine echte Datei (gzip, Infodatei)
+	var saved: WorldSave.SaveResult = WorldSave.save(reference, "Debug-Prüfung", DEBUG_SAVE_ID)
+	var loaded_file: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
 	WorldSave.delete_save(DEBUG_SAVE_ID)
-	print("Spielstand Jahresende (3 volle Splits): Datei %.1f KB, JSON entpackt %.1f KB  [%s]" % [
-		saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, "OK" if saved.ok() else saved.error])
-	var new_year: WorldSave.SaveResult = WorldSave.save(reference, "Debug-Prüfung", DEBUG_SAVE_ID)
-	WorldSave.delete_save(DEBUG_SAVE_ID)
-	print("Spielstand neues Jahr (nur Zusammenfassungen): Datei %.1f KB, JSON entpackt %.1f KB  [%s]" % [
-		new_year.file_bytes / 1024.0, new_year.json_bytes / 1024.0, "OK" if new_year.ok() else new_year.error])
+	var file_ok: bool = saved.ok() and loaded_file.ok() and WorldSave.world_json(loaded_file.world) == want_state
+	print("Speichern/Laden nach dem Jahreswechsel über Datei (Jahr %d, Woche %d): Datei %.1f KB (JSON %.1f KB), Zustand gleich %s  [%s]" % [
+		reference.year, reference.week + 1, saved.file_bytes / 1024.0, saved.json_bytes / 1024.0,
+		"ja" if file_ok else "NEIN", "OK" if file_ok else "ABWEICHUNG " + saved.error + loaded_file.error])
+
+	if full_check:
+		_save_load_case("Woche 20", want, _stop_at_week_20)
+		_save_load_case("mitten in Playoffs (Datei)", want, _stop_in_playoffs)
+		# Größter Stand im Jahr: letzte Woche der Offseason, alle drei Splits voll gespeichert
+		var full: World = _new_world(1)
+		while full.week < World.weeks_per_year() - 1:
+			full.advance_week()
+		var big: WorldSave.SaveResult = WorldSave.save(full, "Debug-Prüfung", DEBUG_SAVE_ID)
+		WorldSave.delete_save(DEBUG_SAVE_ID)
+		print("Spielstand Jahresende (3 volle Splits): Datei %.1f KB, JSON entpackt %.1f KB  [%s]" % [
+			big.file_bytes / 1024.0, big.json_bytes / 1024.0, "OK" if big.ok() else big.error])
 
 	_print_save_error_checks()
 
@@ -704,4 +766,154 @@ func _check_tournament_save() -> void:
 	var same_end: bool = _tournament_fingerprint(original) == _tournament_fingerprint(loaded)
 	print("Turnier speichern/laden mitten in der Gruppenphase: Zustand gleich %s, zu Ende gespielt gleich %s, Sieger %s  [%s]" % [
 		"ja" if same_state else "NEIN", "ja" if same_end else "NEIN", original.champion,
+		"OK" if same_state and same_end else "ABWEICHUNG"])
+
+
+func _player_fingerprint(p: Player) -> String:
+	return "%s %d %s %.6f %.6f %d %d %s" % [p.display_name(), p.age, str(p.stats()), p.form, p.english,
+		p.potential, p.charisma, ",".join(p.traits)]
+
+
+## Offseason (Teil 5) und Prüfung aus dem GDD-Abschnitt Weltentwicklung: Welt Seed 1
+## über 10 Jahre. Pro Jahr Liga-Schnitt OVR, Rücktritte, Rookies, Weltmeister,
+## ältester Stammspieler und Stammspieler ab 30. Ziele aus dem GDD: Liga-Schnitt
+## bleibt innerhalb von ±2 OVR, rund 8 % Rücktritte pro Jahr (geprüft: Schnitt 6–10 %).
+## Dazu: keine doppelten Gamertags, Spielerinnen je Rolle und Region, Speichern/Laden
+## über den Jahreswechsel, Laufzeit und Spielstandgröße nach 10 Jahren.
+func _print_offseason_check() -> void:
+	var world: World = _new_world(1)
+	var base: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		base[wl.id()] = _league_average(wl)
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		parts.append("%s %.1f" % [wl.id(), base[wl.id()]])
+	print("Weltentwicklung Start: Liga-Schnitt OVR %s" % ", ".join(parts))
+
+	var start_ms: int = Time.get_ticks_msec()
+	var max_dev: float = 0.0
+	var rates: Array[float] = []
+	var after_two_years: String = ""
+	var after_two_years_state: String = ""
+	for i: int in 10:
+		var year: int = world.year
+		world.advance_to_year_end()
+		var rec: World.YearRecord = world.get_year_record(year)
+		var averages: PackedStringArray = []
+		for wl: World.WorldLeague in world.leagues:
+			var avg: float = _league_average(wl)
+			max_dev = maxf(max_dev, absf(avg - float(base[wl.id()])))
+			averages.append("%s %.1f" % [wl.id(), avg])
+		var rate: float = float(rec.retired.size()) / maxi(1, rec.players_before) if rec != null else 0.0
+		rates.append(rate)
+		var oldest: Player = null
+		var oldest_team: String = ""
+		var over_30: int = 0
+		for wl: World.WorldLeague in world.leagues:
+			for team: Team in wl.teams:
+				for p: Player in team.players:
+					if p.age >= 30:
+						over_30 += 1
+					if oldest == null or p.age > oldest.age:
+						oldest = p
+						oldest_team = team.short
+		var worlds: Tournament = world.get_tournament(year, "worlds")
+		var pool: int = 0
+		for region: String in world.regions():
+			pool += world.free_agents_in(region).size()
+		print("Weltentwicklung %d: %s | Rücktritte %d (%.1f %%), Rookies %d, Vereinslose %d | Weltmeister %s | ältester Stammspieler %s (%s, %d) | Stammspieler ab 30: %d" % [
+			year, ", ".join(averages), rec.retired.size() if rec != null else 0, rate * 100.0,
+			rec.rookies.size() if rec != null else 0, pool, worlds.champion if worlds != null else "-",
+			oldest.display_name(), oldest_team, oldest.age, over_30])
+		if i == 1:
+			after_two_years = _world_fingerprint(world)
+			after_two_years_state = WorldSave.world_json(world)
+	var seconds: float = (Time.get_ticks_msec() - start_ms) / 1000.0
+	var avg_rate: float = 0.0
+	for r: float in rates:
+		avg_rate += r
+	avg_rate /= rates.size()
+	print("Weltentwicklung Ziel Liga-Schnitt ±2 OVR: größte Abweichung %.2f  [%s]" % [max_dev,
+		"OK" if max_dev <= 2.0 else "ABWEICHUNG"])
+	print("Weltentwicklung Ziel rund 8 %% Rücktritte pro Jahr: Schnitt %.1f %%  [%s]" % [avg_rate * 100.0,
+		"OK" if avg_rate >= 0.06 and avg_rate <= 0.10 else "ABWEICHUNG"])
+
+	# Gamertags eindeutig (aktive Spieler und alle Schnappschüsse)
+	var seen: Dictionary = {}
+	var duplicates: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				_note_name(p.display_name(), seen, duplicates)
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			_note_name(p.display_name(), seen, duplicates)
+	print("Weltentwicklung: Gamertags der aktiven Spieler eindeutig (%d Spieler)  [%s]" % [seen.size(),
+		"OK" if duplicates.is_empty() else "ABWEICHUNG, doppelt: " + ", ".join(duplicates)])
+
+	# Spielerinnen: mindestens spielerinnen_min_je_rolle je Rolle und Region
+	var minimum: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
+	var missing: PackedStringArray = []
+	for region: String in world.regions():
+		for role: String in RiftSim.ROLES:
+			var n: int = world._count_women(region, role)
+			if n < minimum:
+				missing.append("%s %s %d" % [region, role, n])
+	print("Weltentwicklung: mindestens %d Spielerinnen je Rolle und Region  [%s]" % [minimum,
+		"OK" if missing.is_empty() else "ABWEICHUNG: " + ", ".join(missing)])
+
+	print("Weltentwicklung: 10 Jahre in %.1f s" % seconds)
+	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	print("Weltentwicklung: Spielstand nach 10 Jahren %.1f KB (JSON %.1f KB)  [%s]" % [
+		saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, "OK" if saved.ok() else saved.error])
+
+	_save_load_two_years("vor der Offseason", after_two_years, after_two_years_state, _stop_before_offseason)
+	_save_load_two_years("nach dem Jahreswechsel", after_two_years, after_two_years_state, _stop_after_new_year)
+
+
+func _league_average(wl: World.WorldLeague) -> float:
+	var total: float = 0.0
+	var n: int = 0
+	for team: Team in wl.teams:
+		for p: Player in team.players:
+			total += p.overall()
+			n += 1
+	return total / maxi(1, n)
+
+
+static func _note_name(name_text: String, seen: Dictionary, duplicates: PackedStringArray) -> void:
+	var key: String = name_text.to_lower()
+	if seen.has(key):
+		duplicates.append(name_text)
+	seen[key] = true
+
+
+func _stop_before_offseason(world: World) -> bool:
+	return world.current_phase().has("offseason") and world.week_in_phase() == 0
+
+
+func _stop_after_new_year(world: World) -> bool:
+	return world.year > World.START_YEAR
+
+
+## Speichern an einer Stelle im ersten Jahr (oder direkt danach), laden, bis Ende des
+## zweiten Jahres weiterspielen; muss dem Lauf ohne Speichern entsprechen.
+func _save_load_two_years(label: String, want: String, want_state: String, stop_at: Callable) -> void:
+	var world: World = _new_world(1)
+	while world.year <= World.START_YEAR and not stop_at.call(world):
+		world.advance_week()
+	var where: String = "Jahr %d, Woche %d, %s" % [world.year, world.week + 1, world.current_phase()["name"]]
+	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
+	var loaded: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	if not saved.ok() or not loaded.ok():
+		print("Speichern/Laden %s: fehlgeschlagen: %s%s  [ABWEICHUNG]" % [label, saved.error, loaded.error])
+		return
+	var same_state: bool = WorldSave.world_json(loaded.world) == WorldSave.world_json(world)
+	while loaded.world.year < World.START_YEAR + 2:
+		loaded.world.advance_week()
+	var same_end: bool = _world_fingerprint(loaded.world) == want and WorldSave.world_json(loaded.world) == want_state
+	print("Speichern/Laden %s (%s): Zustand gleich %s, nach zwei Jahren gleich wie ohne Speichern %s  [%s]" % [
+		label, where, "ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
 		"OK" if same_state and same_end else "ABWEICHUNG"])

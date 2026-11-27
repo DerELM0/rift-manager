@@ -16,6 +16,12 @@ const LEAGUE_COLUMNS: Array[String] = [
 	"tier1_modell", "gastplaetze", "parent",
 ]
 const TIER1_MODELS: Array[String] = ["franchise", "gast"]
+## Daten des Rookie-Generators und der Offseason (siehe PlayerGenerator).
+const GENERATOR_PATH: String = "res://data/default/generator.csv"
+const AGING_PATH: String = "res://data/default/aging.csv"
+const REGIONS_PATH: String = "res://data/default/regions.csv"
+const NAMES_PATH: String = "res://data/default/names.csv"
+const ROOKIE_TRAITS_PATH: String = "res://data/default/rookie_traits.csv"
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -44,6 +50,7 @@ var _ovr_matching: int = 0
 
 func _ready() -> void:
 	load_traits(TRAITS_PATH)
+	load_generator()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
 	check_team_leagues()
@@ -222,6 +229,78 @@ func load_traits(path: String) -> void:
 		traits.append(t)
 	TraitRules.register(traits)
 	print("Database: %d Traits geladen." % traits.size())
+
+
+## Lädt die Daten für Offseason und Rookie-Generator und gibt sie an PlayerGenerator.
+## Muss nach den Traits geladen werden (Start-Traits werden gegen traits.csv geprüft).
+func load_generator() -> void:
+	var params: Dictionary = {}
+	for row: Dictionary in _read_csv(GENERATOR_PATH, ["schluessel", "wert"]):
+		var key: String = row.get("schluessel", "")
+		if key.is_empty():
+			continue
+		params[key] = _to_float(row, "wert", "generator.csv " + key)
+
+	var aging: Array[Dictionary] = []
+	var aging_columns: Array[String] = ["alter_von", "alter_bis", "mec_min", "mec_max", "lan_min", "lan_max",
+		"reife_min", "reife_max"]
+	for row: Dictionary in _read_csv(AGING_PATH, aging_columns):
+		var context: String = "aging.csv %s-%s" % [row.get("alter_von", "?"), row.get("alter_bis", "?")]
+		aging.append({"von": _to_int(row, "alter_von", context), "bis": _to_int(row, "alter_bis", context),
+			"mec_min": _to_float(row, "mec_min", context), "mec_max": _to_float(row, "mec_max", context),
+			"lan_min": _to_float(row, "lan_min", context), "lan_max": _to_float(row, "lan_max", context),
+			"reife_min": _to_float(row, "reife_min", context), "reife_max": _to_float(row, "reife_max", context)})
+
+	var regions: Dictionary = {}
+	for row: Dictionary in _read_csv(REGIONS_PATH, ["region", "sprachen", "englisch_min", "englisch_max",
+			"englisch_anteil", "englisch_rest_min", "englisch_rest_max"]):
+		var region: String = row.get("region", "")
+		var languages: Array = []
+		for part: String in str(row.get("sprachen", "")).split(";", false):
+			var pieces: PackedStringArray = part.split(":")
+			var weight: float = pieces[1].to_float() if pieces.size() > 1 and pieces[1].is_valid_float() else 1.0
+			languages.append([pieces[0].strip_edges(), weight])
+		if languages.is_empty():
+			push_warning("Database: regions.csv, Region %s hat keine Sprachen." % region)
+			languages.append(["en", 1.0])
+		regions[region] = {"sprachen": languages,
+			"en_min": _to_float(row, "englisch_min", region), "en_max": _to_float(row, "englisch_max", region),
+			"en_anteil": _to_float(row, "englisch_anteil", region),
+			"rest_min": _to_float(row, "englisch_rest_min", region), "rest_max": _to_float(row, "englisch_rest_max", region)}
+
+	var names: Dictionary = {}
+	for row: Dictionary in _read_csv(NAMES_PATH, ["sprache", "art", "geschlecht", "wert"]):
+		var key: String = "%s|%s|%s" % [row.get("sprache", ""), row.get("art", ""), row.get("geschlecht", "")]
+		if not names.has(key):
+			names[key] = PackedStringArray()
+		var list: PackedStringArray = names[key]
+		list.append(row.get("wert", ""))
+		names[key] = list
+
+	var trait_rules: Array[Dictionary] = []
+	for row: Dictionary in _read_csv(ROOKIE_TRAITS_PATH, ["trait", "gewicht", "chance", "bedingung"]):
+		var trait_name: String = row.get("trait", "")
+		if TraitRules.get_trait(trait_name) == null:
+			push_warning("Database: rookie_traits.csv nennt unbekannten Trait '%s', übersprungen." % trait_name)
+			continue
+		var conditions: Array = []
+		for part: String in str(row.get("bedingung", "")).split(";", false):
+			part = part.strip_edges()
+			if part.begins_with("rolle="):
+				conditions.append({"art": "rolle", "rollen": Array(part.substr(6).split("/", false))})
+			else:
+				var op: String = ">=" if part.contains(">=") else ("<=" if part.contains("<=") else "")
+				var pieces: PackedStringArray = part.split(op) if not op.is_empty() else PackedStringArray()
+				if pieces.size() != 2 or not pieces[1].is_valid_float():
+					push_warning("Database: rookie_traits.csv, %s: Bedingung '%s' nicht verstanden." % [trait_name, part])
+					continue
+				conditions.append({"art": "wert", "wert": pieces[0].strip_edges(), "op": op, "zahl": pieces[1].to_float()})
+		trait_rules.append({"trait": trait_name, "gewicht": _to_float(row, "gewicht", trait_name),
+			"chance": _to_float(row, "chance", trait_name), "bedingungen": conditions})
+
+	PlayerGenerator.register(params, aging, regions, names, trait_rules)
+	print("Database: Generator geladen (%d Parameter, %d Altersstufen, %d Regionen, %d Namenslisten, %d Start-Traits)."
+			% [params.size(), aging.size(), regions.size(), names.size(), trait_rules.size()])
 
 
 ## Meldet Traits eines Spielers, die es in traits.csv nicht gibt (sie wirken nicht).

@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 3
+const VERSION: int = 4
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -294,7 +294,21 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 3 -> 4 (Offseason, 27.11.2026): "free_agents" (leer) und "year_records"
+## (leer, frühere Jahre haben keine Chronik).
 static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
+	data = _migrate_to_3(data, from_version)
+	if from_version < 4:
+		var world: Variant = data.get("world")
+		if world is Dictionary:
+			if not (world as Dictionary).has("free_agents"):
+				world["free_agents"] = {}
+			if not (world as Dictionary).has("year_records"):
+				world["year_records"] = []
+	return data
+
+
+static func _migrate_to_3(data: Dictionary, from_version: int) -> Dictionary:
 	data = _migrate_to_2(data, from_version)
 	if from_version < 3:
 		var world: Variant = data.get("world")
@@ -389,6 +403,15 @@ static func _meta_for(world: World, save_name: String) -> Dictionary:
 
 
 static func _enc_world(w: World) -> Dictionary:
+	var free_agents: Dictionary = {}
+	for region: String in w.free_agents:
+		var list: Array = []
+		for p: Player in w.free_agents[region]:
+			list.append(_enc_player(p))
+		free_agents[region] = list
+	var years: Array = []
+	for r: World.YearRecord in w.year_records:
+		years.append(_enc_year(r))
 	var tournaments: Array = []
 	for t: Tournament in w.tournaments:
 		tournaments.append(_enc_tournament(t))
@@ -411,6 +434,8 @@ static func _enc_world(w: World) -> Dictionary:
 		"settings": _enc_settings(w.settings),
 		"leagues": leagues,
 		"tournaments": tournaments,
+		"free_agents": free_agents,
+		"year_records": years,
 	}
 
 
@@ -441,20 +466,42 @@ static func _enc_teams(teams: Array[Team]) -> Array:
 static func _enc_team(t: Team) -> Dictionary:
 	var players: Array = []
 	for p: Player in t.players:
-		players.append({
-			"team_short": p.team_short, "real_name": p.real_name, "nickname": p.nickname,
-			"role": p.role, "age": p.age, "gender": p.gender, "languages": Array(p.languages),
-			"english": _f(p.english), "mechanics": _f(p.mechanics), "laning": _f(p.laning),
-			"macro": _f(p.macro), "teamwork": _f(p.teamwork), "mental": _f(p.mental),
-			"charisma": p.charisma, "potential": p.potential, "form": _f(p.form),
-			"traits": Array(p.traits),
-		})
+		players.append(_enc_player(p))
 	var coach: Variant = null
 	if t.coach != null:
 		coach = {"name": t.coach.name, "drafting": t.coach.drafting, "development": t.coach.development,
 			"motivation": t.coach.motivation, "tactics": t.coach.tactics, "management": t.coach.management}
 	return {"short": t.short, "name": t.name, "league": t.league, "tier": t.tier,
 		"language": t.language, "chemistry": _f(t.chemistry), "coach": coach, "players": players}
+
+
+static func _enc_player(p: Player) -> Dictionary:
+	return {
+		"team_short": p.team_short, "real_name": p.real_name, "nickname": p.nickname,
+		"role": p.role, "age": p.age, "gender": p.gender, "languages": Array(p.languages),
+		"english": _f(p.english), "mechanics": _f(p.mechanics), "laning": _f(p.laning),
+		"macro": _f(p.macro), "teamwork": _f(p.teamwork), "mental": _f(p.mental),
+		"charisma": p.charisma, "potential": p.potential, "form": _f(p.form),
+		"traits": Array(p.traits),
+	}
+
+
+## Chronik eines Jahres. Kommazahlen über _f() (bitgenau, siehe oben).
+static func _enc_year(r: World.YearRecord) -> Dictionary:
+	var retired: Array = []
+	for e: Dictionary in r.retired:
+		var row: Dictionary = e.duplicate()
+		row["ovr"] = _f(float(e["ovr"]))
+		retired.append(row)
+	var snapshot: Array = []
+	for row: Array in r.snapshot:
+		var out: Array = row.slice(0, 5)
+		for i: int in range(5, row.size()):
+			out.append(_f(float(row[i])))
+		snapshot.append(out)
+	return {"year": r.year, "players_before": r.players_before, "retired": retired, "rookies": r.rookies,
+		"promoted": r.promoted, "champions": r.champions, "tournament_winners": r.tournament_winners,
+		"snapshot": snapshot}
 
 
 static func _enc_record(r: World.SplitRecord) -> Dictionary:
@@ -718,7 +765,47 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		w.leagues.append(wl)
 	for tv: Variant in rd.arr(d, "tournaments", "Welt"):
 		w.tournaments.append(_dec_tournament(rd, rd.item(tv, "Turnier")))
+	var pools: Dictionary = rd.dict(d, "free_agents", "Welt")
+	for region: Variant in pools:
+		var list: Array[Player] = []
+		var raw: Variant = pools[region]
+		for pv: Variant in (raw if raw is Array else []):
+			list.append(_dec_player(rd, rd.item(pv, "Vereinslose"), "Vereinslose %s" % region))
+		w.free_agents[str(region)] = list
+	for yv: Variant in rd.arr(d, "year_records", "Welt"):
+		w.year_records.append(_dec_year(rd, rd.item(yv, "Chronik")))
 	return w
+
+
+static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
+	var r := World.YearRecord.new()
+	r.year = rd.integer(d, "year", "Chronik")
+	var where: String = "Chronik %d" % r.year
+	r.players_before = rd.integer(d, "players_before", where)
+	for v: Variant in rd.arr(d, "retired", where):
+		var e: Dictionary = rd.item(v, where)
+		r.retired.append({"name": str(e.get("name", "")), "team": str(e.get("team", "")),
+			"region": str(e.get("region", "")), "role": str(e.get("role", "")),
+			"age": _as_int(e.get("age", 0)), "ovr": WorldSave._to_float(e.get("ovr", 0.0))})
+	r.rookies = rd.strings(d, "rookies", where)
+	for v: Variant in rd.arr(d, "promoted", where):
+		var e: Dictionary = rd.item(v, where)
+		r.promoted.append({"name": str(e.get("name", "")), "team": str(e.get("team", "")),
+			"role": str(e.get("role", "")), "for": str(e.get("for", ""))})
+	var champions: Dictionary = rd.dict(d, "champions", where)
+	for key: Variant in champions:
+		r.champions[str(key)] = Array(champions[key]) if champions[key] is Array else []
+	var winners: Dictionary = rd.dict(d, "tournament_winners", where)
+	for key: Variant in winners:
+		r.tournament_winners[str(key)] = str(winners[key])
+	for row: Variant in rd.arr(d, "snapshot", where):
+		if row is Array and row.size() == 11:
+			r.snapshot.append([str(row[0]), str(row[1]), str(row[2]), str(row[3]), _as_int(row[4]),
+				_to_float(row[5]), _to_float(row[6]), _to_float(row[7]), _to_float(row[8]),
+				_to_float(row[9]), _to_float(row[10])])
+		else:
+			rd.fail("%s: Zeile im Spieler-Schnappschuss ist ungültig." % where)
+	return r
 
 
 static func _dec_tournament(rd: Reader, d: Dictionary) -> Tournament:
@@ -951,27 +1038,30 @@ static func _dec_team(rd: Reader, d: Dictionary, where: String) -> Team:
 		c.management = rd.integer(coach_data, "management", where)
 		t.coach = c
 	for v: Variant in rd.arr(d, "players", where):
-		var pd: Dictionary = rd.item(v, where)
-		var p := Player.new()
-		p.team_short = rd.text(pd, "team_short", where)
-		p.real_name = rd.text(pd, "real_name", where)
-		p.nickname = rd.text(pd, "nickname", where)
-		p.role = rd.text(pd, "role", where)
-		p.age = rd.integer(pd, "age", where)
-		p.gender = rd.text(pd, "gender", where)
-		p.languages = PackedStringArray(rd.strings(pd, "languages", where))
-		p.english = rd.num(pd, "english", where)
-		p.mechanics = rd.num(pd, "mechanics", where)
-		p.laning = rd.num(pd, "laning", where)
-		p.macro = rd.num(pd, "macro", where)
-		p.teamwork = rd.num(pd, "teamwork", where)
-		p.mental = rd.num(pd, "mental", where)
-		p.charisma = rd.integer(pd, "charisma", where)
-		p.potential = rd.integer(pd, "potential", where)
-		p.form = rd.num(pd, "form", where)
-		p.traits = PackedStringArray(rd.strings(pd, "traits", where))
-		t.players.append(p)
+		t.players.append(_dec_player(rd, rd.item(v, where), where))
 	return t
+
+
+static func _dec_player(rd: Reader, pd: Dictionary, where: String) -> Player:
+	var p := Player.new()
+	p.team_short = rd.text(pd, "team_short", where)
+	p.real_name = rd.text(pd, "real_name", where)
+	p.nickname = rd.text(pd, "nickname", where)
+	p.role = rd.text(pd, "role", where)
+	p.age = rd.integer(pd, "age", where)
+	p.gender = rd.text(pd, "gender", where)
+	p.languages = PackedStringArray(rd.strings(pd, "languages", where))
+	p.english = rd.num(pd, "english", where)
+	p.mechanics = rd.num(pd, "mechanics", where)
+	p.laning = rd.num(pd, "laning", where)
+	p.macro = rd.num(pd, "macro", where)
+	p.teamwork = rd.num(pd, "teamwork", where)
+	p.mental = rd.num(pd, "mental", where)
+	p.charisma = rd.integer(pd, "charisma", where)
+	p.potential = rd.integer(pd, "potential", where)
+	p.form = rd.num(pd, "form", where)
+	p.traits = PackedStringArray(rd.strings(pd, "traits", where))
+	return p
 
 
 static func _dec_record(rd: Reader, d: Dictionary, where: String) -> World.SplitRecord:
@@ -1021,6 +1111,9 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 		var team: Team = _dec_team(rd, rd.dict(td, "team", where), where)
 		# SeasonTeam kopiert das Team; keep_form = true behält die gespeicherte Form.
 		var t := SeasonTeam.new(team, 0.0, true)
+		# SeasonTeam setzt Spielern ohne Form eine Startform; gespeichert ist der echte Wert.
+		for i: int in mini(team.players.size(), t.team.players.size()):
+			t.team.players[i].form = team.players[i].form
 		var tw: String = "%s, Team %s" % [where, t.short()]
 		var players: Array = rd.arr(td, "players", tw)
 		if players.size() != t.players.size():

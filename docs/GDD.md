@@ -67,9 +67,10 @@ Jeder Spieler hat fünf Leistungswerte, die in die Simulation eingehen, und eine
 | Reputation | REP | Gehalt, Marktwert, Fans, Sponsoren. Nicht in der Simulation | ja |
 | Charisma | CHA | Chemistry-Wachstum, Shotcaller, Interviews, Fan-Wert | verdeckt, per Scouting als Spanne |
 | Potential | POT | Obergrenze der Entwicklung | verdeckt, per Scouting als Sterne |
+| Professionalität | PRO | Wie gut ein Spieler auf sich achtet (Schlaf, Fitness, mentale Gesundheit). Bremst die Alterung, senkt den Burnout-Zuwachs und die Rücktrittschance | verdeckt, per Scouting als Spanne |
 | Rollenvertrautheit | FAM | Pro Rolle 0–100, Hauptrolle = 100 | ja |
 
-> **Prototyp-Stand:** Reputation (Spieler und Coach) fehlt noch in Daten und Modell. Charisma und Potential sind exakte Werte ohne Scouting-Spanne.
+> **Prototyp-Stand:** Reputation (Spieler und Coach) fehlt noch in Daten und Modell. Charisma und Potential sind exakte Werte ohne Scouting-Spanne. Professionalität (Entscheidung vom 27.11.2026) gibt es noch nicht; ihre Formeln (wie stark sie Alterung, Burnout und Rücktritt bremst) werden beim Bau festgelegt. Ein Gesundheitswert mit Verletzungen ist optional für später.
 
 ### Overall pro Rolle
 
@@ -222,6 +223,7 @@ stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor=0.5|kontext=druck
 | sprache\_lernen | faktor | Sprach-Lernen × faktor |
 | niederlage\_form | [faktor], [wert] | Nach einer verlorenen Serie: Formverlust durch Moral × faktor, danach Form + wert (mindestens einer der beiden) |
 | chemie\_woche | wert, [form\_unter], [ab\_anzahl] | Team-Chemistry + wert pro Woche. Mit form\_unter je Spieler, dessen Form darunter liegt; mit ab\_anzahl einmal, wenn so viele Spieler im Team den Trait haben |
+| alterung | jahre, verlust | Offseason: Alterung setzt jahre später ein, Verluste bei MEC und LAN × verlust (Langlebig) |
 
 Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie), `kontext=playoffs` (nur Playoffs), `kontext=international` (internationales Turnier) oder `kontext=gold_vorne` (eigenes Team liegt in Gold vorn); mehrere Kontexte mit `/`, dann reicht einer. `rolle=MID/SUP` (mehrere Rollen mit `/`), `ab_minute=30`. Zahlen mit Punkt als Dezimaltrenner.
 
@@ -231,7 +233,7 @@ Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie), `kon
 
 **Reihenfolge:** Effekte werden in der Reihenfolge der Zeilen angewendet. Weil Kommazahlen je nach Reihenfolge minimal anders gerundet werden, ändert ein Umsortieren die Ergebnisse bei gleichem Seed. Danach müssen die Prüfwerte in der Debug-Szene neu erzeugt werden.
 
-> **Prototyp-Stand:** Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 bei First Stand, MSI und Worlds) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait.
+> **Prototyp-Stand:** Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 bei First Stand, MSI und Worlds) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, der Burnout-Teil von Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait. Langlebig wirkt seit 27.11.2026 auf die Alterung (Baustein alterung).
 
 ## Coach
 
@@ -595,7 +597,7 @@ Die anderen vier Leistungswerte steigen um 30 % davon. B sammelt die Boni: Mento
 
 **Wochenplan des Teams:** Scrims (Chemistry ×1,3), Solo Queue (Fokus MEC/LAN), VOD-Review (Fokus MAC), Pause (Burnout sinkt, Chemistry ×0,5).
 
-> **Prototyp-Stand:** Kein Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Alterung und Burnout fehlen noch.
+> **Prototyp-Stand:** Kein Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Burnout fehlt noch. Die Alterung läuft seit 27.11.2026 in der Offseason nach der Tabelle oben (siehe Offseason); der Trainingsfaktor A im Code ist dabei noch der alte.
 
 **Burnout (0–100):** Einstellung, standardmäßig an. Steigt pro Woche ohne Pause um 3 bis 5. Ab 70 gibt es −5 auf Form und mehr Konflikte. Grinder steigt 50 % schneller. Ältere Spieler brennen schneller aus: +10 % Burnout-Zuwachs pro Lebensjahr über 27 (Ironman und Langlebig halbieren den Zuschlag).
 
@@ -631,7 +633,7 @@ Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 un
 
 **Form, Chemistry und Training bei Turnieren:** Es gelten dieselben Regeln wie in der Liga: Form und Moral nach jeder Serie, Statistik je Spiel, nach jeder Turnierwoche einmal die Wochenentwicklung (Training, Formschwankung, Chemistry, Englisch) für die Teilnehmer. Nach dem Turnier spielen die Teams mit diesem Stand in ihrer Liga weiter.
 
-> **Prototyp-Stand (27.11.2026):** Gebaut ist die Turnier-Engine aus Bausteinen (`scripts/sim/tournament*.gd`, `bracket_stage.gd`, `swiss_stage.gd`, `group_stage.gd`): Single Elimination mit Freilosen, Double Elimination mit Upper/Lower Bracket und Grand Final (ohne Bracket-Reset) oder im Gruppenmodus (Sieger Upper- und Lower-Finale kommen weiter), Swiss mit Paarung nach Bilanz und Regionsregel, Gruppenphase mit Auslosung (Lostöpfe nach Setzliste, Regionen möglichst getrennt) und mehrstufige Turniere. Formate stehen als Presets in `Tournament.PRESETS`. In der Welt laufen First Stand, MSI und Worlds in ihren Wochen (Teil 4a und 4b). Teams können erst in einer späteren Stufe einsteigen (z. B. direkt in die MSI-Bracket-Stage); deren Setzliste ist dann „Direkteinsteiger, dahinter die Weitergekommenen der vorigen Stufe“. Qualifikation vereinfacht, solange alle Ligen einheitlich spielen: Platz 1 = Meister, 2 = Finalist, 3 = der in der regulären Saison besser platzierte Halbfinal-Verlierer, dann die übrigen Halbfinal- und Viertelfinal-Verlierer und der Rest nach Tabelle. Setzlisten jeweils in der Reihenfolge von leagues.csv. Internationale Turniere bleiben vollständig gespeichert (Speicherformat Version 3).
+> **Prototyp-Stand (27.11.2026):** Gebaut ist die Turnier-Engine aus Bausteinen (`scripts/sim/tournament*.gd`, `bracket_stage.gd`, `swiss_stage.gd`, `group_stage.gd`): Single Elimination mit Freilosen, Double Elimination mit Upper/Lower Bracket und Grand Final (ohne Bracket-Reset) oder im Gruppenmodus (Sieger Upper- und Lower-Finale kommen weiter), Swiss mit Paarung nach Bilanz und Regionsregel, Gruppenphase mit Auslosung (Lostöpfe nach Setzliste, Regionen möglichst getrennt) und mehrstufige Turniere. Formate stehen als Presets in `Tournament.PRESETS`. In der Welt laufen First Stand, MSI und Worlds in ihren Wochen (Teil 4a und 4b). Teams können erst in einer späteren Stufe einsteigen (z. B. direkt in die MSI-Bracket-Stage); deren Setzliste ist dann „Direkteinsteiger, dahinter die Weitergekommenen der vorigen Stufe“. Qualifikation vereinfacht, solange alle Ligen einheitlich spielen: Platz 1 = Meister, 2 = Finalist, 3 = der in der regulären Saison besser platzierte Halbfinal-Verlierer, dann die übrigen Halbfinal- und Viertelfinal-Verlierer und der Rest nach Tabelle. Setzlisten jeweils in der Reihenfolge von leagues.csv. Internationale Turniere bleiben vollständig gespeichert (seit Speicherformat Version 3; Version 4 ergänzt Vereinslose und Jahres-Chronik).
 >
 > - **First Stand:** Setzliste alle Ersten, dann die Zweiten.
 > - **MSI:** Direkt in der Bracket Stage alle Ersten und der Zweite der First-Stand-Siegerregion; die übrigen Zweiten spielen das Play-In. Setzliste der Bracket Stage: die Ersten, dann der Bonus-Zweite, zuletzt der Play-In-Sieger (Paarungen 1-8, 4-5, 2-7, 3-6).
@@ -688,6 +690,17 @@ Immer aktiv, aber je Region verschieden geregelt. Die Regeln liegen in `leagues.
 3. Verträge laufen aus, Rücktritte (siehe Weltentwicklung).
 4. Rookies: Jede Region erzeugt neue 16- bis 17-jährige Talente in der SoloQ. Dazu steigen starke SoloQ-Spieler über Tryouts in Tier-3-Teams auf.
 5. Hauptfenster für Transfers. Kleinere Fenster liegen vor Split 2 und vor Split 3.
+
+> **Prototyp-Stand (27.11.2026):** Die Offseason läuft in ihrer ersten Woche (`World._run_offseason`, Regeln in `scripts/sim/player_generator.gd`, Daten in `data/default/generator.csv`, `aging.csv`, `regions.csv`, `names.csv`, `rookie_traits.csv`):
+>
+> 1. Chronik des Jahres: Meister, Turniersieger und ein Schnappschuss aller aktiven Spieler (Team, Region, Rolle, Alter, OVR, alle Werte) vor der Alterung. Die Awards stehen weiter in den Split-Ergebnissen.
+> 2. Alterung aller Spieler (Teams und Vereinslose) nach der Tabelle im Abschnitt Training, je Wert ein Zufallswert in der Spanne; die Stufe richtet sich nach dem Alter in der abgelaufenen Saison, danach Alter + 1. Langlebig über den Trait-Baustein alterung.
+> 3. Rücktritte (siehe Weltentwicklung), ohne den Zuschlag „kein Vertragsangebot“ (es gibt noch keine Verträge).
+> 4. Rookies je Region: so viele wie Rücktritte plus 5 % (aufgerundet); die ersten auf den Rollen der Zurückgetretenen, der Rest auf zufälligen Rollen. Werte, Potential, Charisma, Sprache, Englisch und 1–2 Start-Traits nach den Daten (Annahmen, das GDD nennt keine Startwerte: Ziel-OVR 64 ± 5, Potential als Grundwert gleichverteilt 72–80 plus gleichverteilt ± 6 (also 66–86), mit 1,5 % Chance ein Generational Talent mit Potential 88–99, Ziel-OVR mindestens 8 unter dem Potential, Charisma 55 ± 15; Start-Traits gewichtet mit Bedingungen wie Shotcaller nur bei MAC ≥ 70 und CHA ≥ 60, Langlebig mit 5 % eigener Chance). Gamertags nach den vier Mustern des Namenspools, nie doppelt; Namen haben ihren eigenen Zufall und ändern keine Werte.
+> 5. **⚠ Behelf bis zu Transfers und KI-Managern:** Hört ein Stammspieler auf, rückt der beste Vereinslose seiner Region auf dieser Rolle nach (höchster OVR). Die Team-Chemistry bleibt dabei unverändert.
+> 6. Spielerinnen: Hat eine Rolle in einer Region weniger als 3 Spielerinnen (Teams und vereinslos), kommen weitere Talente dazu (Einstellung Spielerinnen).
+>
+> Vereinslose leben in einem Pool je Region (`World.free_agents`), trainieren noch nicht und spielen noch keine SoloQ. Es gibt noch keine Promotion-Turniere, Verträge und Transfers. Die übrigen Offseason-Wochen sind leer.
 
 Quellen (Stand November 2026): [LoL Esports Handbook 2026](https://lolesports.com/en-US/season/115547545029543948/handbook) · [MSI und Worlds 2026](https://lolesports.com/en-GB/news/msi-and-worlds-updates) · [First Stand 2026](https://lolesports.com/en-GB/season/115547545029543948/handbook/115548016979679444) · [Worlds 2026 Format](https://rft.gg/news/league-of-legends-worlds-2026-the-complete-guide) · [LCK 2026](https://www.esports.net/wiki/tournaments/lck/) · [LPL Split 1 2026](https://www.sheepesports.com/de/lol/articles/everything-to-know-about-the-lpl-split-1/en) · [LEC 2026](https://lolesports.com/en-GB/news/lec-2026-format-update) · [LCS 2026](https://lolesports.com/en-US/news/lcs-2026-updates) · [LCP 2026](https://lolesports.com/en-AU/news/lcp-2026-season-primer) · [CBLOL Promotion 2027](https://www.sheepesports.com/de/articles/cblol-2027-promotion-tournament-five-team-introduction/en) · [NACL 2025 Split 2](https://lolesports.com/news/2025-nacl-split-2-primer) · [FLASH Oceania](https://www.strafe.com/event/flash-oceania-4bf990/)
 
@@ -821,7 +834,11 @@ Alle Teile laufen von 0 bis 1. Junge Spieler gewichten Spielzeit doppelt, Spiele
 
 **Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26, plus 20 %, wenn kein Team ihm einen Vertrag anbietet. Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige SoloQ-Talente, wie Spieler zurückgetreten sind, plus 5 %.
 
+**Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
+
 **Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen.
+
+> **Prototyp-Stand (27.11.2026, Python-Spiegel, Welt Seed 1, nur Tier 1):** Rücktritte im Schnitt 4,3 % pro Jahr (Ziel rund 8 %): Die Standarddatenbank ist jung (Schnitt rund 22 Jahre), und der Zuschlag „kein Vertragsangebot“ fehlt noch. Die Quote steigt von 1 % im ersten auf 7 % im zehnten Jahr. Der Liga-Schnitt steigt in den ersten Jahren um bis zu 3–4 OVR (junge Spieler trainieren Richtung Potential) und sinkt danach, größte Abweichung 5,2 OVR (Ziel ±2; LPL nach 10 Jahren 73,7 statt 78,9). Beide Ziele werden erst nach Verträgen und Transfers kalibriert (Entscheidung vom 27.11.2026). Ohne Transfers behalten Teams ihre Spieler bis zum Rücktritt; nach 10 Jahren sind 76 von 300 Stammspielern 30 oder älter. Die Debug-Szene prüft beide Ziele und meldet sie derzeit als [ABWEICHUNG]. Der Starterwechsel pro Team und die Titelserien werden noch nicht geprüft.
 
 ### Historie
 
@@ -869,6 +886,8 @@ Nicht jedes Team hat einen vollen Staff. Titeljäger leisten sich bis zu fünf M
 Die übrigen Pool-Namen sind in den Tier-1-Kadern vergeben.
 
 Der Generator nutzt dieselben vier Muster für neue Spieler: Kulturbegriffe der Herkunftsregion, Lehnwörter, Spielereien mit dem Realnamen (Verdopplung, Kürzel, angehängte Buchstaben) und englische Wörter.
+
+> **Prototyp-Stand (27.11.2026):** Die Wörter und Namen dafür stehen in `data/default/names.csv` (je Sprache Vornamen, Nachnamen und Kulturbegriffe; Lehnwörter und englische Wörter für alle), die Gewichte der Muster in `generator.csv`. Begriffe, die schon Gamertags der Standarddatenbank sind, sind aus der Liste genommen; doppelte Gamertags verhindert der Generator zusätzlich. Ist die Einstellung Spielerinnen aus, erzeugt der Generator keine Spielerinnen; die Umwandlung der Spielerinnen der Standarddatenbank fehlt noch.
 
 Vor einer Veröffentlichung werden alle Namen mit Leaguepedia abgeglichen, damit kein fiktiver Spieler oder Coach wie ein echter heißt. Kurze englische Wörter wie Apex oder Echo sind dabei am anfälligsten.
 
@@ -1019,6 +1038,12 @@ Der erste Meilenstein ist kein Spiel, sondern ein Simulator: Zwei Teams aus CSV 
 | MSI-Bonus ohne zweiten Platz | Hat die First-Stand-Siegerregion keinen zweiten MSI-Platz (z. B. CBLOL), geht der Bonus an die Region des First-Stand-Finalisten (27.11.2026) |
 | Worlds-Teams je Region | Bis zu 5 Teams einer Region sind gewollt, wenn MSI-Sieger und Zusatzplatz an dieselbe Region gehen (27.11.2026) |
 | Roadmap | Offseason vor den originalgetreuen Ligaformaten (27.11.2026) |
+| Kaderregel (Behelf) | Bis es Transfers und KI-Manager gibt: Für einen zurückgetretenen Stammspieler rückt der beste Vereinslose seiner Region auf dieser Rolle nach (27.11.2026) |
+| Rookie-Startwerte | Annahme in generator.csv: Ziel-OVR 64 ± 5, Charisma 55 ± 15, 1–2 Start-Traits nach rookie_traits.csv (27.11.2026) |
+| Rookie-Potential | Grundwert gleichverteilt 72–80 plus gleichverteilt ± 6 (realistisch 66–86); 1–2 % Generational Talents mit Potential 88–99 (in generator.csv: 1,5 %). Sonderereignisse, die das Potential später erhöhen, kommen später (27.11.2026) |
+| Professionalität | Neuer verdeckter Spielerwert PRO (0–100): bremst Alterung, senkt Burnout-Zuwachs und Rücktrittschance, per Scouting als Spanne. Gesundheitswert mit Verletzungen optional für später (27.11.2026) |
+| Rücktritt nach Abstieg | Ehemalige Tier-1-Stammspieler oder Spieler mit hoher Reputation, die nur Angebote aus Tier 2/3 bekommen, treten häufiger zurück; kommt mit den Verträgen (27.11.2026) |
+| Weltentwicklung kalibrieren | Liga-Schnitt und Rücktrittsquote werden erst nach Verträgen und Transfers kalibriert; bis dahin meldet die Prüfung [ABWEICHUNG] (27.11.2026) |
 | Spielstände | JSON, mit gzip gepackt (`user://saves/<name>.json.gz`), daneben eine kleine Infodatei `<name>.meta.json` für die Liste. JSON statt Godot-Resource: robust gegen Umbenennungen im Code, kann beim Laden keinen Code ausführen, außerhalb von Godot lesbar. Versionsnummer im Spielstand; ältere Formate werden beim Laden migriert, neuere abgelehnt. Kommazahlen bitgenau, Zufallsgeneratoren mit Zustand, daher spielt eine geladene Welt exakt gleich weiter. Autosave am Ende jeder Phase als Einstellung, standardmäßig an (27.11.2026) |
 | Lange Vorgänge | Weiterspielen, Speichern, Laden und Neue Welt laufen in einem Hintergrund-Thread (WorkerThreadPool), nicht schrittweise pro Frame: Speichern und Laden sind je ein großer Block, der sich nicht aufteilen lässt. Ein Overlay zeigt Fortschritt und, wo sinnvoll, „Abbrechen“ (hält nach der laufenden Woche an). Während ein Vorgang läuft, gehört die Welt allein dem Thread; alle Buttons und die Navigation sind gesperrt. Gleiche Rechnung in gleicher Reihenfolge, daher gleiche Ergebnisse wie synchron (27.11.2026) |
 | Kalibrierte Formeln | Form, Chemistry als Teamwert, Notenstauchung 0,7, Teamfight-Kills und Fight-Takt wie im Simulator kalibriert; Ziele wie Chemistry pro Paar bleiben bestehen (20.11.2026) |

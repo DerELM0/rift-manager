@@ -1,0 +1,35 @@
+trait,gewicht,chance,bedingung
+Langlebig,0,0.05,
+Lane Bully,3,0,lan>=66
+Late-Game-Monster,2,0,
+Early-Game-Spezialist,2,0,
+Carry,3,0,rolle=MID/ADC
+Egoist,2,0,
+Teamplayer,3,0,tea>=64
+Lone Wolf,1,0,
+Arrogant,1,0,
+Hot-Headed,2,0,men<=64
+Tilt-Proof,2,0,men>=66
+Clutch Player,1,0,men>=66
+Choker,1,0,men<=62
+Bühnentier,1,0,
+Bühnenangst,1,0,
+Risikoarm,1,0,
+Roamer,2,0,rolle=MID/SUP
+Weak-Side-Spezialist,2,0,rolle=TOP/ADC
+Shotcaller,2,0,mac>=70;cha>=60
+Vision Master,2,0,rolle=SUP/JGL
+Engage Caller,2,0,rolle=SUP/JGL
+Invader,2,0,rolle=JGL
+Grinder,2,0,
+Faul,1,0,
+Perfektionist,1,0,
+Late Bloomer,1,0,
+Sprachtalent,2,0,
+Fan Favorite,1,0,cha>=65
+Medienprofi,1,0,cha>=65
+Champion Ocean,1,0,
+Meta-Chaser,1,0,
+Ironman,1,0,
+One-Trick,1,0,
+Meta-Macher,0.2,0,

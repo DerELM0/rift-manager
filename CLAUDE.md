@@ -82,6 +82,11 @@ godot --path rift-manager --headless --import            # Projekt importieren /
 godot --path rift-manager --headless --script res://<pfad>.gd   # einzelnes Skript ausführen (Skript muss SceneTree/MainLoop erweitern)
 ```
 
+**Prüfungen (Debug-Szene):** Die Sollwerte stehen in `scenes/screens/debug_database.gd` und erscheinen in der Ausgabe als `[OK]` oder `[ABWEICHUNG]`, am Ende mit der Gesamtlaufzeit.
+
+- Schnelle Prüfung (Standard): Szene `scenes/screens/debug_database.tscn` starten (im Editor F6). Alle Sollwerte, ein Welt-Jahr, Speichern/Laden an mehreren Stellen des Jahres (im Speicher) und nach dem Jahreswechsel (über eine Datei), Fehlerfälle der Spielstände.
+- Volle Prüfung: Szene `scenes/screens/debug_database_full.tscn` starten oder in `debug_database.tscn` im Inspector `Full Check` anhaken. Dazu: Plausibilität (2000 Spiele), wochenweise = am Stück, weitere Datei-Spielstände, Spielstandgröße, 10 Jahre Weltentwicklung mit den GDD-Zielen und Speichern/Laden über zwei Jahre. Dauert deutlich länger.
+
 ## Konventionen
 
 - Statische Typisierung in GDScript (`var x: int`, `func f() -> void`).

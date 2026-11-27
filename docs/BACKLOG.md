@@ -16,7 +16,8 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [x] 4b. MSI (Play-In, Bracket Stage, Bonus für die First-Stand-Siegerregion) und Worlds (Play-In, Swiss Stage, K.-o.) – 27.11.2026, Logik zuerst, Speicherformat Version 3
   - [x] MSI-Sonderfall: Bonus an die Region des First-Stand-Finalisten, wenn die Siegerregion keinen zweiten MSI-Platz hat – bestätigt 27.11.2026
   - [ ] Turnier-Oberfläche: Feinschliff (Swiss-Bilanzen in der Ansicht, Play-In und Hauptturnier übersichtlicher, Turnierhistorie früherer Jahre)
-- [ ] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – vorgezogen am 27.11.2026
+- [x] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – vorgezogen und erledigt am 27.11.2026, Speicherformat Version 4
+  - [ ] Weltentwicklung kalibrieren, erst nach Verträgen und Transfers: Rücktritte im Schnitt 4,3 % statt rund 8 %, Liga-Schnitt bis 5,2 OVR statt ±2 (Werte im GDD, Prüfung in der vollen Debug-Prüfung meldet [ABWEICHUNG])
 - [ ] 6. Originalgetreue Formate je Liga
 - [ ] 7. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
 - [ ] 8. Voller Welt-Bildschirm
@@ -42,7 +43,7 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 - [ ] Erste Prüfung in Godot: Sollwerte der Debug-Szene (aus dem Python-Spiegel berechnet) mit einem echten Godot-Lauf bestätigen, inklusive Welt Seed 1 und Speichern/Laden
 - [ ] Invader: „Kills und Tode in Phase 2 doppelt so häufig“ – braucht eine Mechanik, in der Jungler in der Laning-Phase sterben können
 - [ ] Risikoarm: „−3 MEC bei Outplays“ – braucht eine Outplay-Mechanik (z. B. Solo-Kills gegen den Lane-Favoriten)
-- [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi
+- [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig (nur noch der Burnout-Teil), Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi
 - [ ] Herkunft von Traits: Start-Traits passend zu Werten, Traits durch Ereignisse und Entscheidungen, Obergrenze 5, Mentor entfernt negative Traits
 
 ## Spielerwerte
@@ -50,6 +51,9 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 - [ ] Reputation (REP) für Spieler in Daten und Modell
 - [ ] Rollenvertrautheit (FAM) pro Rolle, OVR_eff auf fremder Rolle
 - [ ] Charisma und Potential verdeckt, per Scouting als Spanne bzw. Sterne
+- [ ] Professionalität (PRO, 0–100, verdeckt, per Scouting als Spanne): bremst Alterung, senkt Burnout-Zuwachs und Rücktrittschance (Entscheidung im GDD; Formeln beim Bau festlegen)
+- [ ] Optional: Gesundheitswert mit Verletzungen
+- [ ] Sonderereignisse, die das Potential eines Spielers später erhöhen (z. B. Durchbruch-Saison, Mentor, Wechsel in eine stärkere Liga)
 
 ## Champions, Meta und Draft
 
@@ -72,8 +76,8 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 - [ ] Wochenplan des Teams (Scrims, Solo Queue, VOD-Review, Pause) und Trainingsfokus pro Spieler statt fest pro Rolle
 - [ ] Alle Teams trainieren in jeder Woche, auch in Turnier- und Offseason-Wochen ohne eigenes Spiel (GDD-Wochenloop). Kommt mit dem Wochenplan. Bis dahin: Wochenentwicklung nur für Teams, die in der Woche spielen (Liga oder Turnier)
 - [ ] Altersfaktor A wie im GDD (26–27: 0,2; 28–30: 0,15; 31+: 0,1)
-- [ ] Alterung pro Saison (MEC und LAN sinken, MAC, TEA, MEN wachsen)
-- [ ] Burnout als Einstellung (Zuwachs, Wirkung ab 70, Alterszuschlag)
+- [x] Alterung pro Saison (MEC und LAN sinken, MAC, TEA, MEN wachsen) – 27.11.2026, in der Offseason nach aging.csv, Langlebig über den Baustein alterung
+- [ ] Burnout als Einstellung (Zuwachs, Wirkung ab 70, Alterszuschlag +10 % pro Lebensjahr über 27; Ironman und Langlebig halbieren den Zuschlag – Langlebig dafür um einen Burnout-Baustein ergänzen)
 - [ ] Sprachen lernen für jede fremde Teamsprache, nicht nur Englisch; Sprachwert je Sprache
 
 ## Coach und Staff
@@ -106,16 +110,22 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [x] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen (27.11.2026)
 - [ ] Tier-1-Modell als Einstellung (Geschlossen, Wie 2026, Offen) (Einstellung `GameSettings.tier1_modell` und Spalten `tier1_modell`/`gastplaetze` in leagues.csv gibt es seit 27.11.2026, Wirkung fehlt)
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv` (Datei mit den Tier-1-Ligen gibt es seit 27.11.2026)
-- [ ] Offseason: Promotion-Turniere, Alterung, Verträge, Rücktritte, Rookies, Transferfenster
+- [ ] Offseason: Promotion-Turniere, Verträge, Transferfenster (Alterung, Rücktritte und Rookies seit 27.11.2026)
 
 ## Welt
 
 - [ ] Sieben Regionen mit bis zu drei Ligastufen (rund 290 Teams, etwa 3.000 Spieler)
-- [ ] Generator für neue Spieler (Namensmuster, Sprache nach Herkunft, Spielerinnen als Einstellung)
+- [x] Generator für neue Spieler (Namensmuster, Sprache nach Herkunft, Spielerinnen als Einstellung) – 27.11.2026, Daten in generator.csv, regions.csv, names.csv, rookie_traits.csv
+- [ ] Einstellung Spielerinnen aus: Spielerinnen der Standarddatenbank als Spieler führen, Realnamen neu erzeugen
+- [ ] Vereinslose trainieren und spielen SoloQ (heute bleiben ihre Werte bis auf die Alterung stehen)
+- [ ] Kaderregel „bester Vereinsloser rückt nach“ durch Transfers und KI-Manager ersetzen (Behelf im GDD markiert)
+- [ ] Start-Traits auch durch Ereignisse und Entscheidungen; Rookie-Startwerte (Annahme in generator.csv) mit dem GDD abstimmen
 - [ ] KI-Manager mit Vorstandsprofil, Bedarf pro Rolle, Transfers, Import-Regeln
 - [ ] Spielerentscheidung bei Angeboten (Nutzen U)
-- [ ] Rücktritte und Rookies pro Jahr
-- [ ] Prüfung: zehn Saisons ohne menschlichen Spieler, Ziele aus dem GDD
+- [x] Rücktritte und Rookies pro Jahr – 27.11.2026
+- [ ] Rücktritte: Zuschlag +20 %, wenn kein Team einen Vertrag anbietet (braucht Verträge)
+- [ ] Rücktritte: erhöhte Chance für ehemalige Tier-1-Stammspieler oder Spieler mit hoher Reputation, die nur Angebote aus Tier 2/3 bekommen (Entscheidung im GDD, braucht Verträge)
+- [ ] Prüfung: zehn Saisons ohne menschlichen Spieler, Ziele aus dem GDD (Liga-Schnitt und Rücktritte seit 27.11.2026 in der Debug-Szene; Starterwechsel je Team und Titelserien fehlen, braucht Transfers bzw. mehrere Durchläufe)
 
 ## SoloQ und Scouting
 

@@ -76,11 +76,12 @@ const BLOCKS: Dictionary = {
 	"sprache_lernen": {"pflicht": ["faktor"], "optional": []},
 	"niederlage_form": {"pflicht": [], "optional": ["faktor", "wert"], "eins_von": ["faktor", "wert"]},
 	"chemie_woche": {"pflicht": ["wert"], "optional": ["form_unter", "ab_anzahl"]},
+	"alterung": {"pflicht": ["jahre", "verlust"], "optional": []},
 }
 
 ## Parameter, die Zahlen sind. Alle anderen sind Text.
 const NUMBER_PARAMS: Array[String] = ["wert", "faktor", "bonus", "eigene", "min_alter", "schueler_bis",
-	"bis_alter", "wie_alter", "ab_minute", "form_unter", "ab_anzahl"]
+	"bis_alter", "wie_alter", "ab_minute", "form_unter", "ab_anzahl", "jahre", "verlust"]
 ## Erlaubte Werte für Text-Parameter (rolle wird gegen RiftSim.ROLES geprüft).
 const TEXT_VALUES: Dictionary = {
 	"stat": ["mec", "lan", "mac", "tea", "men"],
@@ -354,6 +355,22 @@ static func training_age(p: Player) -> int:
 		if age <= e.num("bis_alter"):
 			age = mini(age, int(e.num("wie_alter")))
 	return age
+
+
+## alterung: Um so viele Jahre setzt die Alterung später ein (Offseason).
+static func aging_delay(p: Player) -> int:
+	var years: int = 0
+	for e: TraitEffect in _effects(p, "alterung"):
+		years += int(e.num("jahre"))
+	return years
+
+
+## alterung: Faktor auf die Alterungsverluste bei MEC und LAN (Offseason).
+static func aging_loss_factor(p: Player) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "alterung"):
+		factor *= e.num("verlust")
+	return factor
 
 
 ## chemie: Faktor auf das Chemistry-Wachstum eines Paares (für einen Spieler).
