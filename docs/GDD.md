@@ -705,6 +705,8 @@ Eine volle Match-Simulation kostet nur ein paar hundert Zufallszahlen. Bei rund 
 
 So bleibt ein Spielstand auch nach zehn Saisons bei wenigen MB.
 
+> **Prototyp-Stand (27.11.2026):** Spielstände gibt es (`scripts/sim/world_save.gd`, Format siehe Entscheidung „Spielstände“). Vereinfachung gegenüber den Regeln oben: Alle Splits des laufenden Jahres bleiben mit jedem Match vollständig gespeichert, beim Jahreswechsel werden sie komplett zur Zusammenfassung (Meister, Finalist, Tabelle, Auszeichnungen je Liga und Split). Finals, internationale Turniere und Spiele des eigenen Teams bleiben noch nicht dauerhaft vollständig; das kommt, sobald es internationale Turniere bzw. ein eigenes Team gibt (Entscheidung vom 27.11.2026); laufende Zähler pro Champion gibt es noch nicht. Größe (geschätzt mit dem Python-Spiegel, Tier 1): am Jahresende rund 8–9 MB JSON, gepackt unter 1 MB; danach wenige KB pro Jahr für die Zusammenfassungen.
+
 Der Schnellmodus ist nur eine Reserve, falls es auf schwächeren Geräten zu langsam wird. Dann wird ein Spiel ohne Phasen mit einer einzigen Formel entschieden:
 
 ```latex
@@ -997,6 +999,7 @@ Der erste Meilenstein ist kein Spiel, sondern ein Simulator: Zwei Teams aus CSV 
 | Datenquelle | Standarddaten werden in data/default/*.csv gepflegt; der Web-Simulator ist nur noch Referenz für Formeln (20.11.2026) |
 | Prüfwerte | Ab dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator |
 | Trait-Abgleich | Traits wirken wie in diesem Dokument; Auslegung: Niederlage = verlorene Serie, Weak-Side-Spezialist volle Fokus-Hilfe, Roamer nur Nachbarlane (27.11.2026) |
+| Spielstände | JSON, mit gzip gepackt (`user://saves/<name>.json.gz`), daneben eine kleine Infodatei `<name>.meta.json` für die Liste. JSON statt Godot-Resource: robust gegen Umbenennungen im Code, kann beim Laden keinen Code ausführen, außerhalb von Godot lesbar. Versionsnummer im Spielstand; ältere Formate werden beim Laden migriert, neuere abgelehnt. Kommazahlen bitgenau, Zufallsgeneratoren mit Zustand, daher spielt eine geladene Welt exakt gleich weiter. Autosave am Ende jeder Phase als Einstellung, standardmäßig an (27.11.2026) |
 | Kalibrierte Formeln | Form, Chemistry als Teamwert, Notenstauchung 0,7, Teamfight-Kills und Fight-Takt wie im Simulator kalibriert; Ziele wie Chemistry pro Paar bleiben bestehen (20.11.2026) |
 
 **Noch offen:**

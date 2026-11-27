@@ -4,12 +4,13 @@ extends Resource
 ##
 ## Standardwerte stehen in data/default/game_settings.tres. Die Datei im Godot-Editor
 ## per Doppelklick öffnen und im Inspector ändern. Später bekommt jeder Spielstand
-## seine eigenen Einstellungen (set_current).
+## seine eigenen Einstellungen: World.create() kopiert sie, der Spielstand speichert
+## die Kopie, und der Welt-Bildschirm setzt sie beim Laden mit set_current().
 ##
 ## Abfrage von überall, auch aus der Simulation (keine Nodes nötig):
 ##   if GameSettings.current().burnout: ...
 ##
-## Stand 27.11.2026: Die Einstellungen werden noch nirgends benutzt.
+## Stand 27.11.2026: Benutzt wird bisher nur autosave (Welt-Bildschirm).
 
 ## Wo die Standardwerte liegen.
 const DEFAULT_PATH: String = "res://data/default/game_settings.tres"
@@ -52,6 +53,8 @@ enum Draft {
 @export var draft: Draft = Draft.COACH
 ## Spielerinnen und Trainerinnen im Generator. Standard: an.
 @export var spielerinnen: bool = true
+## Automatisch speichern am Ende jeder Phase (Spielstand „Autosave“). Standard: an.
+@export var autosave: bool = true
 
 static var _current: GameSettings = null
 
@@ -75,9 +78,9 @@ static func set_current(settings: GameSettings) -> void:
 
 ## Kurze Beschreibung aller Einstellungen, z. B. für die Debug-Ausgabe.
 func describe() -> String:
-	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Burnout %s, Draft %s, Spielerinnen %s" % [
+	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Burnout %s, Draft %s, Spielerinnen %s, Autosave %s" % [
 		Tier1Modell.keys()[tier1_modell], Formate.keys()[formate], _on_off(lpl_16_teams),
-		_on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen)]
+		_on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen), _on_off(autosave)]
 
 
 static func _on_off(value: bool) -> String:

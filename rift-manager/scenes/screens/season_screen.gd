@@ -102,6 +102,13 @@ func _on_visibility_changed() -> void:
 		_refresh()
 
 
+## Die Welt wurde ersetzt (neu oder geladen): Zeigt der Bildschirm gerade eine
+## Saison der alten Welt, legt er stattdessen eine eigene neue Saison an.
+func forget_world_season() -> void:
+	if _from_world:
+		_new_season()
+
+
 ## Zeigt eine Saison aus der Welt (nur ansehen). label z. B. "LCK · Split 2 · 2026",
 ## format ist der Eintrag aus World.UNIFORM_FORMATS. „Neue Saison“ verlässt die Ansicht.
 func show_world_season(season: Season, label: String, format: Dictionary) -> void:

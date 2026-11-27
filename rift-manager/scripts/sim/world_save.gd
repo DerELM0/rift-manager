@@ -1,0 +1,917 @@
+class_name WorldSave
+extends RefCounted
+## Spielstände: speichert eine World komplett als JSON und lädt sie wieder.
+## Kennt keine Szenen oder Nodes.
+##
+## Format: JSON, mit gzip gepackt (Datei <id>.json.gz). Entpackt (z. B. mit 7-Zip)
+## ist es normales, lesbares JSON. Daneben liegt eine kleine, ungepackte Infodatei
+## <id>.meta.json (Name, Datum, Jahr, Woche) für die Liste der Spielstände.
+## Ablage: user://saves/ (unter Windows %APPDATA%/Godot/app_userdata/<Projekt>/saves).
+##
+## Warum JSON und nicht Godot-Resource (.tres/.res):
+## - Robust gegen Code-Änderungen: Felder werden über Namen gelesen. Benennt man
+##   Klassen oder Skripte um, bleiben alte Spielstände lesbar; neue Felder bekommen
+##   beim Laden Standardwerte, alte Formate werden in _migrate() umgebaut.
+## - Sicher: Resource-Dateien können Skripte enthalten, die beim Laden ausgeführt
+##   werden. Fremde Spielstände wären damit gefährlich. JSON ist nur Daten.
+## - Lesbar und prüfbar, auch außerhalb von Godot (z. B. mit Python).
+##
+## Exakt weiterspielen: Kommazahlen werden mit voller Genauigkeit geschrieben
+## (17 Stellen), die Zufallsgeneratoren mit ihrem Zustand. Godots Zahlen-Parser
+## liest 17 Stellen nicht in jedem Fall bitgenau zurück. Deshalb prüft _f() beim
+## Speichern jede Kommazahl: Kommt sie beim Zurücklesen exakt heraus, steht sie
+## als normale Zahl in der Datei, sonst als Text "f64:" plus die 8 Bytes in Hex.
+## Eine geladene Welt spielt dadurch exakt so weiter wie die gespeicherte.
+##
+## Was gespeichert wird: Seed, Jahr, Woche (die Phase ergibt sich daraus), die
+## Einstellungen, alle Ligen mit Team- und Spielerkopien, die laufenden Saisons
+## mit allen Spielen, Playoffs und Zufallszustand sowie alle Split-Ergebnisse.
+## Ganze Saisons gibt es nur fürs laufende Jahr (siehe World._start_new_year), ältere
+## Splits nur als Zusammenfassung. So bleibt die Datei auch nach vielen Jahren klein.
+
+## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
+## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
+const VERSION: int = 1
+## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
+const FORMAT_ID: String = "rift-manager-save"
+
+const SAVE_DIR: String = "user://saves/"
+const DATA_EXTENSION: String = ".json.gz"
+const META_EXTENSION: String = ".meta.json"
+## Id des automatischen Spielstands (wird jedes Mal überschrieben).
+const AUTOSAVE_ID: String = "autosave"
+const AUTOSAVE_NAME: String = "Autosave"
+## Kennung für Kommazahlen, die bitgenau als Hex gespeichert sind (siehe _f).
+const FLOAT_TAG: String = "f64:"
+## Die ersten zwei Bytes jeder gzip-Datei.
+const GZIP_MAGIC_1: int = 0x1F
+const GZIP_MAGIC_2: int = 0x8B
+const UNPACK_ERROR: String = "Der Spielstand „%s“ ist beschädigt: Die Datei lässt sich nicht entpacken."
+## Obergrenze beim Entpacken, schützt vor kaputten Dateien (256 MB).
+const MAX_UNPACKED_BYTES: int = 256 * 1024 * 1024
+
+
+## Ergebnis von save().
+class SaveResult extends RefCounted:
+	## Leer, wenn alles geklappt hat, sonst eine verständliche Fehlermeldung.
+	var error: String = ""
+	var id: String = ""
+	## Größe der Datei (gepackt) und des JSON-Textes (ungepackt) in Bytes.
+	var file_bytes: int = 0
+	var json_bytes: int = 0
+
+	func ok() -> bool:
+		return error.is_empty()
+
+
+## Ergebnis von load_save() und from_json().
+class LoadResult extends RefCounted:
+	## Die geladene Welt, oder null bei einem Fehler.
+	var world: World = null
+	## Leer, wenn alles geklappt hat, sonst eine verständliche Fehlermeldung.
+	var error: String = ""
+	## Version, mit der die Datei gespeichert wurde (0, wenn unbekannt).
+	var version: int = 0
+
+	func ok() -> bool:
+		return world != null and error.is_empty()
+
+
+## Ein Eintrag in der Liste der Spielstände.
+class SaveInfo extends RefCounted:
+	var id: String = ""
+	var name: String = ""
+	## Datum und Uhrzeit des Speicherns, z. B. "2026-11-27 14:05:12".
+	var saved_at: String = ""
+	var year: int = 0
+	## Woche im Jahr, ab 1 gezählt (wie im Welt-Bildschirm).
+	var week: int = 0
+	var phase: String = ""
+	var version: int = 0
+	var file_bytes: int = 0
+	## Nicht leer, wenn die Infodatei fehlt oder kaputt ist. Laden kann trotzdem gehen.
+	var problem: String = ""
+
+
+# --- Dateien ----------------------------------------------------------------
+
+## Speichert die Welt unter einem Namen. Gleicher Name = gleiche Datei, sie wird
+## überschrieben. id leer = aus dem Namen gebildet (id_from_name).
+## Geschrieben wird erst in eine Zwischendatei, die dann umbenannt wird: Stürzt das
+## Spiel beim Speichern ab, bleibt der alte Spielstand heil.
+static func save(world: World, save_name: String, id: String = "") -> SaveResult:
+	var result := SaveResult.new()
+	result.id = id if not id.is_empty() else id_from_name(save_name)
+	var dir_error: Error = DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	if dir_error != OK:
+		result.error = "Der Ordner für Spielstände (%s) lässt sich nicht anlegen (Fehler %d)." % [SAVE_DIR, dir_error]
+		return result
+
+	var meta: Dictionary = _meta_for(world, save_name)
+	var text: String = to_json(world, meta)
+	var raw: PackedByteArray = text.to_utf8_buffer()
+	var packed: PackedByteArray = raw.compress(FileAccess.COMPRESSION_GZIP)
+	result.json_bytes = raw.size()
+	result.file_bytes = packed.size()
+
+	var path: String = data_path(result.id)
+	var tmp_path: String = path + ".tmp"
+	var write_error: String = _write_bytes(tmp_path, packed)
+	if not write_error.is_empty():
+		result.error = write_error
+		return result
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	var rename_error: Error = DirAccess.rename_absolute(tmp_path, path)
+	if rename_error != OK:
+		result.error = "Der Spielstand konnte nicht abgelegt werden (Umbenennen fehlgeschlagen, Fehler %d)." % rename_error
+		return result
+	meta["file_bytes"] = result.file_bytes
+	var meta_error: String = _write_bytes(meta_path(result.id), JSON.stringify(meta, "  ").to_utf8_buffer())
+	if not meta_error.is_empty():
+		result.error = "Spielstand gespeichert, aber die Infodatei fehlt: " + meta_error
+	return result
+
+
+## Lädt einen Spielstand. Bei Problemen (Datei fehlt, kaputt, zu neu) steht in
+## LoadResult.error eine Meldung für den Spieler; es gibt keinen Absturz.
+static func load_save(id: String) -> LoadResult:
+	var path: String = data_path(id)
+	if not FileAccess.file_exists(path):
+		return _load_error("Den Spielstand „%s“ gibt es nicht (mehr)." % id)
+	var packed: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	if packed.is_empty():
+		return _load_error("Der Spielstand „%s“ lässt sich nicht lesen oder ist leer (Fehler %d)."
+				% [id, FileAccess.get_open_error()])
+	# Erst die gzip-Kennung prüfen (Bytes 1F 8B): Godot meldet beim Entpacken
+	# fremder Daten sonst selbst Fehler im Debugger, bevor wir sie abfangen.
+	if packed.size() < 2 or packed[0] != GZIP_MAGIC_1 or packed[1] != GZIP_MAGIC_2:
+		return _load_error(UNPACK_ERROR % id)
+	var raw: PackedByteArray = packed.decompress_dynamic(MAX_UNPACKED_BYTES, FileAccess.COMPRESSION_GZIP)
+	if raw.is_empty():
+		return _load_error(UNPACK_ERROR % id)
+	return from_json(raw.get_string_from_utf8())
+
+
+## Alle Spielstände, der neueste zuerst.
+static func list_saves() -> Array[SaveInfo]:
+	var result: Array[SaveInfo] = []
+	if not DirAccess.dir_exists_absolute(SAVE_DIR):
+		return result
+	for file_name: String in DirAccess.get_files_at(SAVE_DIR):
+		if not file_name.ends_with(DATA_EXTENSION):
+			continue
+		var info := SaveInfo.new()
+		info.id = file_name.trim_suffix(DATA_EXTENSION)
+		info.name = info.id
+		var file := FileAccess.open(data_path(info.id), FileAccess.READ)
+		if file != null:
+			info.file_bytes = file.get_length()
+		var meta: Variant = null
+		if FileAccess.file_exists(meta_path(info.id)):
+			meta = JSON.parse_string(FileAccess.get_file_as_string(meta_path(info.id)))
+		if meta is Dictionary:
+			info.name = str(meta.get("name", info.id))
+			info.saved_at = str(meta.get("saved_at", ""))
+			info.year = _as_int(meta.get("year", 0))
+			info.week = _as_int(meta.get("week", 0))
+			info.phase = str(meta.get("phase", ""))
+			info.version = _as_int(meta.get("version", 0))
+		else:
+			info.problem = "Infodatei fehlt oder ist beschädigt"
+		result.append(info)
+	result.sort_custom(func(x: SaveInfo, y: SaveInfo) -> bool: return x.saved_at > y.saved_at)
+	return result
+
+
+## Löscht einen Spielstand. Gibt eine Fehlermeldung zurück oder "".
+static func delete_save(id: String) -> String:
+	var path: String = data_path(id)
+	if FileAccess.file_exists(path):
+		var error: Error = DirAccess.remove_absolute(path)
+		if error != OK:
+			return "Der Spielstand „%s“ ließ sich nicht löschen (Fehler %d)." % [id, error]
+	if FileAccess.file_exists(meta_path(id)):
+		DirAccess.remove_absolute(meta_path(id))
+	return ""
+
+
+## Dateiname aus einem Namen: Kleinbuchstaben, Umlaute ausgeschrieben, alles
+## außer a–z, 0–9, - und _ wird zu _. Leerer Name ergibt "spielstand".
+static func id_from_name(save_name: String) -> String:
+	var text: String = save_name.strip_edges().to_lower()
+	for pair: Array in [["ä", "ae"], ["ö", "oe"], ["ü", "ue"], ["ß", "ss"]]:
+		text = text.replace(pair[0], pair[1])
+	var id: String = ""
+	for c: String in text:
+		var allowed: bool = (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "-" or c == "_"
+		id += c if allowed else "_"
+	id = id.strip_edges().left(60)
+	return id if not id.replace("_", "").is_empty() else "spielstand"
+
+
+static func data_path(id: String) -> String:
+	return SAVE_DIR + id + DATA_EXTENSION
+
+
+static func meta_path(id: String) -> String:
+	return SAVE_DIR + id + META_EXTENSION
+
+
+# --- Text (ohne Datei) ------------------------------------------------------
+
+## Nur der Weltzustand als JSON-Text, ohne Datum und Name. Gleicher Text =
+## gleiche Welt (für Prüfungen).
+static func world_json(world: World) -> String:
+	return JSON.stringify(_enc_world(world), "", false, true)
+
+
+## Die ganze Welt als JSON-Text (eine Zeile, volle Genauigkeit).
+static func to_json(world: World, meta: Dictionary = {}) -> String:
+	var data: Dictionary = {
+		"format": FORMAT_ID,
+		"version": VERSION,
+		"meta": meta if not meta.is_empty() else _meta_for(world, ""),
+		"world": _enc_world(world),
+	}
+	return JSON.stringify(data, "", false, true)
+
+
+## Liest eine Welt aus JSON-Text. Prüft Kennung, Version und alle Felder.
+static func from_json(text: String) -> LoadResult:
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		return _load_error("Der Spielstand ist beschädigt: kein gültiges JSON (Zeile %d: %s)."
+				% [json.get_error_line(), json.get_error_message()])
+	var data: Variant = json.data
+	if not data is Dictionary or data.get("format", "") != FORMAT_ID:
+		return _load_error("Das ist kein Spielstand von Rift Manager.")
+	var version_value: Variant = data.get("version", null)
+	if not (version_value is int or version_value is float) or int(version_value) < 1:
+		return _load_error("Der Spielstand ist beschädigt: Die Versionsnummer fehlt.")
+	var version: int = int(version_value)
+	if version > VERSION:
+		var too_new := _load_error(("Dieser Spielstand stammt aus einer neueren Version von Rift Manager "
+				+ "(Speicherformat %d). Diese Version kann Spielstände bis Format %d laden.") % [version, VERSION])
+		too_new.version = version
+		return too_new
+	data = _migrate(data, version)
+
+	var reader := Reader.new()
+	var world: World = _dec_world(reader, reader.dict(data, "world", "Datei"))
+	var result := LoadResult.new()
+	result.version = version
+	if not reader.errors.is_empty():
+		result.error = "Der Spielstand ist beschädigt:\n– " + "\n– ".join(reader.errors)
+		return result
+	result.world = world
+	return result
+
+
+## Baut ältere Speicherformate Schritt für Schritt auf VERSION um.
+## Noch leer, weil es erst Version 1 gibt. Beispiel für später:
+##   if from_version < 2:
+##       data["world"]["neues_feld"] = 0
+static func _migrate(data: Dictionary, _from_version: int) -> Dictionary:
+	return data
+
+
+# --- Kodieren (Welt -> Dictionary) ------------------------------------------
+
+static func _meta_for(world: World, save_name: String) -> Dictionary:
+	return {
+		"name": save_name,
+		"saved_at": Time.get_datetime_string_from_system(false, true),
+		"version": VERSION,
+		"year": world.year,
+		"week": world.week + 1,
+		"phase": world.current_phase()["name"],
+		"world_seed": world.world_seed,
+	}
+
+
+static func _enc_world(w: World) -> Dictionary:
+	var leagues: Array = []
+	for wl: World.WorldLeague in w.leagues:
+		var records: Array = []
+		for r: World.SplitRecord in wl.records:
+			records.append(_enc_record(r))
+		leagues.append({
+			"league": _enc_league(wl.league),
+			"teams": _enc_teams(wl.teams),
+			"season": _enc_season(wl.season) if wl.season != null else null,
+			"format": wl.format,
+			"records": records,
+		})
+	return {
+		"world_seed": w.world_seed,
+		"year": w.year,
+		"week": w.week,
+		"settings": _enc_settings(w.settings),
+		"leagues": leagues,
+	}
+
+
+static func _enc_settings(s: GameSettings) -> Dictionary:
+	return {
+		"tier1_modell": s.tier1_modell, "formate": s.formate, "lpl_16_teams": s.lpl_16_teams,
+		"burnout": s.burnout, "draft": s.draft, "spielerinnen": s.spielerinnen, "autosave": s.autosave,
+	}
+
+
+static func _enc_league(l: League) -> Dictionary:
+	return {
+		"id": l.id, "name": l.name, "region": l.region, "tier": l.tier,
+		"team_count": l.team_count, "team_count_setting": l.team_count_setting,
+		"formats": Array(l.formats), "slots_first_stand": l.slots_first_stand,
+		"slots_msi": l.slots_msi, "slots_worlds": l.slots_worlds,
+		"tier1_model": l.tier1_model, "guest_slots": l.guest_slots, "parent": l.parent,
+	}
+
+
+static func _enc_teams(teams: Array[Team]) -> Array:
+	var result: Array = []
+	for t: Team in teams:
+		result.append(_enc_team(t))
+	return result
+
+
+static func _enc_team(t: Team) -> Dictionary:
+	var players: Array = []
+	for p: Player in t.players:
+		players.append({
+			"team_short": p.team_short, "real_name": p.real_name, "nickname": p.nickname,
+			"role": p.role, "age": p.age, "gender": p.gender, "languages": Array(p.languages),
+			"english": _f(p.english), "mechanics": _f(p.mechanics), "laning": _f(p.laning),
+			"macro": _f(p.macro), "teamwork": _f(p.teamwork), "mental": _f(p.mental),
+			"charisma": p.charisma, "potential": p.potential, "form": _f(p.form),
+			"traits": Array(p.traits),
+		})
+	var coach: Variant = null
+	if t.coach != null:
+		coach = {"name": t.coach.name, "drafting": t.coach.drafting, "development": t.coach.development,
+			"motivation": t.coach.motivation, "tactics": t.coach.tactics, "management": t.coach.management}
+	return {"short": t.short, "name": t.name, "league": t.league, "tier": t.tier,
+		"language": t.language, "chemistry": _f(t.chemistry), "coach": coach, "players": players}
+
+
+static func _enc_record(r: World.SplitRecord) -> Dictionary:
+	return {
+		"year": r.year, "split": r.split, "league_id": r.league_id, "format": r.format,
+		"champion": r.champion, "champion_name": r.champion_name, "runner_up": r.runner_up,
+		"table": r.table, "awards": _enc_awards(r.awards),
+		"season": _enc_season(r.season) if r.season != null else null,
+	}
+
+
+static func _enc_awards(awards: Dictionary) -> Dictionary:
+	var result: Dictionary = awards.duplicate()
+	result["improved_gain"] = _f(float(awards.get("improved_gain", 0.0)))
+	return result
+
+
+static func _enc_season(s: Season) -> Dictionary:
+	var teams: Array = []
+	for t: SeasonTeam in s.teams:
+		var players: Array = []
+		for sp: SeasonPlayer in t.players:
+			var start_stats: Array = []
+			for x: float in sp.start_stats:
+				start_stats.append(_f(x))
+			var history: Array = []
+			for h: Dictionary in sp.history:
+				history.append({"week": h["week"], "form": _f(h["form"]), "ovr": _f(h["ovr"])})
+			players.append({
+				"start_stats": start_stats, "start_ovr": _f(sp.start_ovr), "start_form": _f(sp.start_form),
+				"games": sp.games, "grade_sum": sp.grade_sum, "mvps": sp.mvps, "kills": sp.kills,
+				"deaths": sp.deaths, "assists": sp.assists, "gold": sp.gold, "grades": sp.grades,
+				"history": history,
+			})
+		teams.append({
+			"team": _enc_team(t.team), "players": players, "chem_start": _f(t.chem_start),
+			"wins": t.wins, "losses": t.losses, "maps_won": t.maps_won, "maps_lost": t.maps_lost,
+			"last": t.last, "streak": t.streak, "group": t.group,
+		})
+	var results: Array = []
+	for w: Season.Week in s.results:
+		var days: Array = []
+		for day: Array in w.days:
+			var series: Array = []
+			for sr: Season.Series in day:
+				series.append(_enc_series(s, sr))
+			days.append(series)
+		results.append({"number": w.number, "phase": w.phase, "days": days})
+	var playoffs: Variant = null
+	if s.playoffs != null:
+		var rounds: Array = []
+		for r: Season.PlayoffRound in s.playoffs.rounds:
+			var series: Array = []
+			for sr: Season.Series in r.series:
+				series.append(_enc_series(s, sr))
+			rounds.append({"name": r.name, "series": series})
+		playoffs = {"seeds": s.playoffs.seeds, "rounds": rounds, "champion": s.playoffs.champion}
+	return {
+		"opt": s.opt, "teams": teams, "weeks": s.weeks, "week": s.week, "results": results,
+		"playoffs": playoffs, "done": s.done, "phase": s.phase, "phase2_pending": s.phase2_pending,
+		# interne Felder der Saison: Serien-Zähler und Zufallsgenerator
+		"seed_ctr": s._seed_ctr, "rng_state": s._rng.get_state(),
+	}
+
+
+static func _enc_series(s: Season, sr: Season.Series) -> Dictionary:
+	var games: Array = []
+	for g: MatchResult in sr.games:
+		games.append(_enc_game(s, sr, g))
+	return {"a": sr.a, "b": sr.b, "best_of": sr.best_of, "wins_a": sr.wins_a, "wins_b": sr.wins_b,
+		"winner": sr.winner, "games": games}
+
+
+## Ein Spiel. Der Spielverlauf steht kompakt als [Minute, Text, Seite, Art], die
+## Spieler der Bewertungen als Position im Kader (Rollenreihenfolge).
+static func _enc_game(s: Season, sr: Season.Series, g: MatchResult) -> Dictionary:
+	var log_entries: Array = []
+	for e: MatchResult.LogEntry in g.game_log:
+		log_entries.append([e.minute, e.text, e.side, e.kind])
+	var ratings: Dictionary = {}
+	for side: String in ["A", "B"]:
+		var team: Team = s.get_team(sr.a if side == "A" else sr.b).team
+		var list: Array = []
+		for r: MatchResult.PlayerRating in g.ratings[side]:
+			list.append({"player": team.players.find(r.player), "name": r.name, "role": r.role,
+				"kills": r.kills, "deaths": r.deaths, "assists": r.assists, "kda": _f(r.kda),
+				"grade": r.grade, "comm": _f(r.comm), "gold": r.gold})
+		ratings[side] = list
+	return {
+		"winner": g.winner, "duration": g.duration, "gold": g.gold, "gold14": g.gold14,
+		"leader14": g.leader14, "log": log_entries, "draft": g.draft, "plans": g.plans,
+		"ratings": ratings, "mvp": g.mvp, "drakes": g.drakes, "fights": g.fights,
+		"team_gold": g.team_gold, "kills": g.kills,
+	}
+
+
+# --- Dekodieren (Dictionary -> Welt) ----------------------------------------
+
+## Liest Felder und merkt sich Fehler, statt abzustürzen. Fehlt ein Feld oder hat
+## es den falschen Typ, kommt ein Standardwert zurück und ein Eintrag in errors.
+class Reader extends RefCounted:
+	const MAX_ERRORS: int = 8
+	var errors: PackedStringArray = []
+
+	func fail(message: String) -> void:
+		if errors.size() < MAX_ERRORS:
+			errors.append(message)
+
+	func dict(d: Dictionary, key: String, where: String) -> Dictionary:
+		var v: Variant = d.get(key)
+		if v is Dictionary:
+			return v
+		fail("%s: Feld „%s“ fehlt oder ist kein Objekt." % [where, key])
+		return {}
+
+	## Dictionary oder null (für Felder, die leer sein dürfen).
+	func dict_or_null(d: Dictionary, key: String, where: String) -> Variant:
+		var v: Variant = d.get(key)
+		if v == null or v is Dictionary:
+			return v
+		fail("%s: Feld „%s“ ist kein Objekt." % [where, key])
+		return null
+
+	func arr(d: Dictionary, key: String, where: String) -> Array:
+		var v: Variant = d.get(key)
+		if v is Array:
+			return v
+		fail("%s: Feld „%s“ fehlt oder ist keine Liste." % [where, key])
+		return []
+
+	func num(d: Dictionary, key: String, where: String) -> float:
+		var v: Variant = d.get(key)
+		if v is float or v is int or WorldSave._is_tagged_float(v):
+			return WorldSave._to_float(v)
+		fail("%s: Feld „%s“ fehlt oder ist keine Zahl." % [where, key])
+		return 0.0
+
+	func integer(d: Dictionary, key: String, where: String) -> int:
+		return int(num(d, key, where))
+
+	func text(d: Dictionary, key: String, where: String) -> String:
+		var v: Variant = d.get(key)
+		if v is String:
+			return v
+		fail("%s: Feld „%s“ fehlt oder ist kein Text." % [where, key])
+		return ""
+
+	func flag(d: Dictionary, key: String, where: String) -> bool:
+		var v: Variant = d.get(key)
+		if v is bool:
+			return v
+		fail("%s: Feld „%s“ fehlt oder ist nicht wahr/falsch." % [where, key])
+		return false
+
+	## Listeneintrag als Dictionary.
+	func item(v: Variant, where: String) -> Dictionary:
+		if v is Dictionary:
+			return v
+		fail("%s: Eintrag ist kein Objekt." % where)
+		return {}
+
+	func strings(d: Dictionary, key: String, where: String) -> Array[String]:
+		var result: Array[String] = []
+		for v: Variant in arr(d, key, where):
+			result.append(str(v))
+		return result
+
+	func ints(d: Dictionary, key: String, where: String) -> Array[int]:
+		var result: Array[int] = []
+		for v: Variant in arr(d, key, where):
+			result.append(WorldSave._as_int(v))
+		return result
+
+	func floats(d: Dictionary, key: String, where: String) -> Array[float]:
+		var result: Array[float] = []
+		for v: Variant in arr(d, key, where):
+			if v is float or v is int or WorldSave._is_tagged_float(v):
+				result.append(WorldSave._to_float(v))
+			else:
+				fail("%s: Feld „%s“ enthält etwas anderes als Zahlen." % [where, key])
+				result.append(0.0)
+		return result
+
+
+static func _dec_world(rd: Reader, d: Dictionary) -> World:
+	var w := World.new()
+	w.world_seed = rd.integer(d, "world_seed", "Welt")
+	w.year = rd.integer(d, "year", "Welt")
+	w.week = rd.integer(d, "week", "Welt")
+	if w.week < 0 or w.week >= World.weeks_per_year():
+		rd.fail("Welt: Woche %d liegt außerhalb des Jahres." % w.week)
+		w.week = 0
+	w.settings = _dec_settings(d.get("settings"))
+	for v: Variant in rd.arr(d, "leagues", "Welt"):
+		var ld: Dictionary = rd.item(v, "Liga")
+		var wl := World.WorldLeague.new()
+		wl.league = _dec_league(rd, rd.dict(ld, "league", "Liga"))
+		var where: String = "Liga %s" % wl.league.id
+		wl.teams = _dec_teams(rd, rd.arr(ld, "teams", where), where)
+		var season_data: Variant = rd.dict_or_null(ld, "season", where)
+		if season_data != null:
+			wl.season = _dec_season(rd, season_data, where)
+		wl.format = _dec_format(ld.get("format"))
+		for rv: Variant in rd.arr(ld, "records", where):
+			wl.records.append(_dec_record(rd, rd.item(rv, where), where))
+		w.leagues.append(wl)
+	return w
+
+
+## Einstellungen sind tolerant: Fehlende oder falsche Werte bekommen den Standard.
+## So bleiben Spielstände lesbar, wenn später neue Einstellungen dazukommen.
+static func _dec_settings(v: Variant) -> GameSettings:
+	var s := GameSettings.new()
+	if not v is Dictionary:
+		return s
+	var d: Dictionary = v
+	s.tier1_modell = clampi(_as_int(d.get("tier1_modell", s.tier1_modell)), 0, GameSettings.Tier1Modell.size() - 1) as GameSettings.Tier1Modell
+	s.formate = clampi(_as_int(d.get("formate", s.formate)), 0, GameSettings.Formate.size() - 1) as GameSettings.Formate
+	s.draft = clampi(_as_int(d.get("draft", s.draft)), 0, GameSettings.Draft.size() - 1) as GameSettings.Draft
+	s.lpl_16_teams = bool(d.get("lpl_16_teams", s.lpl_16_teams))
+	s.burnout = bool(d.get("burnout", s.burnout))
+	s.spielerinnen = bool(d.get("spielerinnen", s.spielerinnen))
+	s.autosave = bool(d.get("autosave", s.autosave))
+	return s
+
+
+static func _dec_league(rd: Reader, d: Dictionary) -> League:
+	var l := League.new()
+	var where: String = "Liga"
+	l.id = rd.text(d, "id", where)
+	where = "Liga %s" % l.id
+	l.name = rd.text(d, "name", where)
+	l.region = rd.text(d, "region", where)
+	l.tier = rd.integer(d, "tier", where)
+	l.team_count = rd.integer(d, "team_count", where)
+	l.team_count_setting = rd.integer(d, "team_count_setting", where)
+	l.formats = PackedStringArray(rd.strings(d, "formats", where))
+	l.slots_first_stand = rd.integer(d, "slots_first_stand", where)
+	l.slots_msi = rd.integer(d, "slots_msi", where)
+	l.slots_worlds = rd.integer(d, "slots_worlds", where)
+	l.tier1_model = rd.text(d, "tier1_model", where)
+	l.guest_slots = rd.integer(d, "guest_slots", where)
+	l.parent = rd.text(d, "parent", where)
+	return l
+
+
+## Format einer Saison (Eintrag wie in World.UNIFORM_FORMATS). bestOf als ganze Zahl.
+static func _dec_format(v: Variant) -> Dictionary:
+	if not v is Dictionary:
+		return {}
+	var f: Dictionary = (v as Dictionary).duplicate()
+	if f.has("bestOf"):
+		f["bestOf"] = _as_int(f["bestOf"])
+	return f
+
+
+static func _dec_teams(rd: Reader, list: Array, where: String) -> Array[Team]:
+	var result: Array[Team] = []
+	for v: Variant in list:
+		result.append(_dec_team(rd, rd.item(v, where), where))
+	return result
+
+
+static func _dec_team(rd: Reader, d: Dictionary, where: String) -> Team:
+	var t := Team.new()
+	t.short = rd.text(d, "short", where)
+	where = "%s, Team %s" % [where, t.short]
+	t.name = rd.text(d, "name", where)
+	t.league = rd.text(d, "league", where)
+	t.tier = rd.integer(d, "tier", where)
+	t.language = rd.text(d, "language", where)
+	t.chemistry = rd.num(d, "chemistry", where)
+	var coach_data: Variant = rd.dict_or_null(d, "coach", where)
+	if coach_data != null:
+		var c := Coach.new()
+		c.name = rd.text(coach_data, "name", where)
+		c.drafting = rd.integer(coach_data, "drafting", where)
+		c.development = rd.integer(coach_data, "development", where)
+		c.motivation = rd.integer(coach_data, "motivation", where)
+		c.tactics = rd.integer(coach_data, "tactics", where)
+		c.management = rd.integer(coach_data, "management", where)
+		t.coach = c
+	for v: Variant in rd.arr(d, "players", where):
+		var pd: Dictionary = rd.item(v, where)
+		var p := Player.new()
+		p.team_short = rd.text(pd, "team_short", where)
+		p.real_name = rd.text(pd, "real_name", where)
+		p.nickname = rd.text(pd, "nickname", where)
+		p.role = rd.text(pd, "role", where)
+		p.age = rd.integer(pd, "age", where)
+		p.gender = rd.text(pd, "gender", where)
+		p.languages = PackedStringArray(rd.strings(pd, "languages", where))
+		p.english = rd.num(pd, "english", where)
+		p.mechanics = rd.num(pd, "mechanics", where)
+		p.laning = rd.num(pd, "laning", where)
+		p.macro = rd.num(pd, "macro", where)
+		p.teamwork = rd.num(pd, "teamwork", where)
+		p.mental = rd.num(pd, "mental", where)
+		p.charisma = rd.integer(pd, "charisma", where)
+		p.potential = rd.integer(pd, "potential", where)
+		p.form = rd.num(pd, "form", where)
+		p.traits = PackedStringArray(rd.strings(pd, "traits", where))
+		t.players.append(p)
+	return t
+
+
+static func _dec_record(rd: Reader, d: Dictionary, where: String) -> World.SplitRecord:
+	var r := World.SplitRecord.new()
+	r.year = rd.integer(d, "year", where)
+	r.split = rd.integer(d, "split", where)
+	where = "%s, Split %d/%d" % [where, r.split, r.year]
+	r.league_id = rd.text(d, "league_id", where)
+	r.format = _dec_format(d.get("format"))
+	r.champion = rd.text(d, "champion", where)
+	r.champion_name = rd.text(d, "champion_name", where)
+	r.runner_up = rd.text(d, "runner_up", where)
+	for v: Variant in rd.arr(d, "table", where):
+		var row: Dictionary = rd.item(v, where)
+		r.table.append({"short": rd.text(row, "short", where), "name": rd.text(row, "name", where),
+			"wins": rd.integer(row, "wins", where), "losses": rd.integer(row, "losses", where),
+			"maps_won": rd.integer(row, "maps_won", where), "maps_lost": rd.integer(row, "maps_lost", where)})
+	var aw: Dictionary = rd.dict(d, "awards", where)
+	r.awards = {
+		"mvp": str(aw.get("mvp", "")),
+		"all_pro": Array(rd.strings(aw, "all_pro", where)),
+		"rookie": str(aw.get("rookie", "")),
+		"improved": str(aw.get("improved", "")),
+		"improved_gain": rd.num(aw, "improved_gain", where),
+	}
+	var season_data: Variant = rd.dict_or_null(d, "season", where)
+	if season_data != null:
+		r.season = _dec_season(rd, season_data, where)
+	return r
+
+
+static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
+	where += ", Saison"
+	var s := Season.new()
+	var od: Dictionary = rd.dict(d, "opt", where)
+	s.opt = {"seed": rd.integer(od, "seed", where), "preset": rd.text(od, "preset", where),
+		"bestOf": rd.integer(od, "bestOf", where), "keepForm": bool(od.get("keepForm", false))}
+	if od.get("consts") is Dictionary:
+		s.opt["consts"] = od["consts"]
+	s._c = RiftSim.merge_consts(s.opt.get("consts", {}))
+
+	for v: Variant in rd.arr(d, "teams", where):
+		var td: Dictionary = rd.item(v, where)
+		var team: Team = _dec_team(rd, rd.dict(td, "team", where), where)
+		# SeasonTeam kopiert das Team; keep_form = true behält die gespeicherte Form.
+		var t := SeasonTeam.new(team, 0.0, true)
+		var tw: String = "%s, Team %s" % [where, t.short()]
+		var players: Array = rd.arr(td, "players", tw)
+		if players.size() != t.players.size():
+			rd.fail("%s: %d Saisonspieler, aber %d Spieler im Kader." % [tw, players.size(), t.players.size()])
+		for i: int in mini(players.size(), t.players.size()):
+			var pd: Dictionary = rd.item(players[i], tw)
+			var sp: SeasonPlayer = t.players[i]
+			sp.start_stats = rd.floats(pd, "start_stats", tw)
+			sp.start_ovr = rd.num(pd, "start_ovr", tw)
+			sp.start_form = rd.num(pd, "start_form", tw)
+			sp.games = rd.integer(pd, "games", tw)
+			sp.grade_sum = rd.integer(pd, "grade_sum", tw)
+			sp.mvps = rd.integer(pd, "mvps", tw)
+			sp.kills = rd.integer(pd, "kills", tw)
+			sp.deaths = rd.integer(pd, "deaths", tw)
+			sp.assists = rd.integer(pd, "assists", tw)
+			sp.gold = rd.integer(pd, "gold", tw)
+			sp.grades = rd.ints(pd, "grades", tw)
+			sp.history.clear()
+			for hv: Variant in rd.arr(pd, "history", tw):
+				var h: Dictionary = rd.item(hv, tw)
+				sp.history.append({"week": rd.integer(h, "week", tw), "form": rd.num(h, "form", tw),
+					"ovr": rd.num(h, "ovr", tw)})
+		t.chem_start = rd.num(td, "chem_start", tw)
+		t.wins = rd.integer(td, "wins", tw)
+		t.losses = rd.integer(td, "losses", tw)
+		t.maps_won = rd.integer(td, "maps_won", tw)
+		t.maps_lost = rd.integer(td, "maps_lost", tw)
+		t.last = rd.strings(td, "last", tw)
+		t.streak = rd.integer(td, "streak", tw)
+		t.group = rd.text(td, "group", tw)
+		s.teams.append(t)
+		s._by_short[t.short()] = t
+
+	# Spielplan: Wochen > Spieltage > Paarungen [a, b]
+	for week_v: Variant in rd.arr(d, "weeks", where):
+		var week_days: Array = []
+		for day_v: Variant in (week_v if week_v is Array else []):
+			var pairs: Array = []
+			for pair_v: Variant in (day_v if day_v is Array else []):
+				if not pair_v is Array or pair_v.size() != 2 or not _has_teams(s, [str(pair_v[0]), str(pair_v[1])]):
+					rd.fail("%s: Spielplan enthält eine ungültige Paarung." % where)
+					continue
+				pairs.append([str(pair_v[0]), str(pair_v[1])])
+			week_days.append(pairs)
+		s.weeks.append(week_days)
+	s.week = rd.integer(d, "week", where)
+	s.done = rd.flag(d, "done", where)
+	s.phase = rd.integer(d, "phase", where)
+	s.phase2_pending = rd.flag(d, "phase2_pending", where)
+	s._seed_ctr = rd.integer(d, "seed_ctr", where)
+	s._rng = RiftSim.make_rng(0)
+	s._rng.set_state(rd.integer(d, "rng_state", where))
+	if s.week < 0 or s.week > s.weeks.size():
+		rd.fail("%s: Woche %d passt nicht zum Spielplan." % [where, s.week])
+
+	for wv: Variant in rd.arr(d, "results", where):
+		var wd: Dictionary = rd.item(wv, where)
+		var w := Season.Week.new()
+		w.number = rd.integer(wd, "number", where)
+		w.phase = rd.integer(wd, "phase", where)
+		for day_v: Variant in rd.arr(wd, "days", where):
+			var day: Array[Season.Series] = []
+			for sv: Variant in (day_v if day_v is Array else []):
+				var sr: Season.Series = _dec_series(rd, s, rd.item(sv, where), where)
+				if sr != null:
+					day.append(sr)
+			w.days.append(day)
+		s.results.append(w)
+
+	var po_data: Variant = rd.dict_or_null(d, "playoffs", where)
+	if po_data != null:
+		var po := Season.Playoffs.new()
+		po.seeds = rd.strings(po_data, "seeds", where)
+		if po.seeds.size() != 6 or not _has_teams(s, po.seeds):
+			rd.fail("%s: Playoff-Setzliste ist ungültig." % where)
+		po.champion = rd.text(po_data, "champion", where)
+		for rv: Variant in rd.arr(po_data, "rounds", where):
+			var rdict: Dictionary = rd.item(rv, where)
+			var pr := Season.PlayoffRound.new()
+			pr.name = rd.text(rdict, "name", where)
+			for sv: Variant in rd.arr(rdict, "series", where):
+				var sr: Season.Series = _dec_series(rd, s, rd.item(sv, where), where)
+				if sr != null:
+					pr.series.append(sr)
+			po.rounds.append(pr)
+		s.playoffs = po
+	return s
+
+
+static func _dec_series(rd: Reader, s: Season, d: Dictionary, where: String) -> Season.Series:
+	var sr := Season.Series.new()
+	sr.a = rd.text(d, "a", where)
+	sr.b = rd.text(d, "b", where)
+	if not _has_teams(s, [sr.a, sr.b]):
+		rd.fail("%s: Serie mit unbekanntem Team (%s gegen %s)." % [where, sr.a, sr.b])
+		return null
+	sr.best_of = rd.integer(d, "best_of", where)
+	sr.wins_a = rd.integer(d, "wins_a", where)
+	sr.wins_b = rd.integer(d, "wins_b", where)
+	sr.winner = rd.text(d, "winner", where)
+	var team_a: Team = s.get_team(sr.a).team
+	var team_b: Team = s.get_team(sr.b).team
+	for gv: Variant in rd.arr(d, "games", where):
+		var gd: Dictionary = rd.item(gv, where)
+		var g := MatchResult.new()
+		g.team_a = team_a
+		g.team_b = team_b
+		g.winner = rd.text(gd, "winner", where)
+		g.duration = rd.integer(gd, "duration", where)
+		g.gold = rd.ints(gd, "gold", where)
+		g.gold14 = rd.integer(gd, "gold14", where)
+		g.leader14 = rd.text(gd, "leader14", where)
+		for ev: Variant in rd.arr(gd, "log", where):
+			if ev is Array and ev.size() == 4:
+				g.game_log.append(MatchResult.LogEntry.new(_as_int(ev[0]), str(ev[1]), str(ev[2]), str(ev[3])))
+			else:
+				rd.fail("%s: Eintrag im Spielverlauf ist ungültig." % where)
+		var draft: Dictionary = rd.dict(gd, "draft", where)
+		for side: String in ["A", "B"]:
+			var dd: Dictionary = rd.dict(draft, side, where)
+			g.draft[side] = {"arch": rd.text(dd, "arch", where), "score": rd.integer(dd, "score", where)}
+		var plans: Dictionary = rd.dict(gd, "plans", where)
+		var ratings: Dictionary = rd.dict(gd, "ratings", where)
+		var drakes: Dictionary = rd.dict(gd, "drakes", where)
+		var team_gold: Dictionary = rd.dict(gd, "team_gold", where)
+		var kills: Dictionary = rd.dict(gd, "kills", where)
+		for side: String in ["A", "B"]:
+			g.plans[side] = rd.text(plans, side, where)
+			g.drakes[side] = rd.integer(drakes, side, where)
+			g.team_gold[side] = rd.integer(team_gold, side, where)
+			g.kills[side] = rd.integer(kills, side, where)
+			var team: Team = team_a if side == "A" else team_b
+			var list: Array[MatchResult.PlayerRating] = []
+			for rv: Variant in rd.arr(ratings, side, where):
+				var r: Dictionary = rd.item(rv, where)
+				var pr := MatchResult.PlayerRating.new()
+				var index: int = rd.integer(r, "player", where)
+				pr.player = team.players[index] if index >= 0 and index < team.players.size() else null
+				pr.name = rd.text(r, "name", where)
+				pr.role = rd.text(r, "role", where)
+				pr.kills = rd.integer(r, "kills", where)
+				pr.deaths = rd.integer(r, "deaths", where)
+				pr.assists = rd.integer(r, "assists", where)
+				pr.kda = rd.num(r, "kda", where)
+				pr.grade = rd.integer(r, "grade", where)
+				pr.comm = rd.num(r, "comm", where)
+				pr.gold = rd.integer(r, "gold", where)
+				list.append(pr)
+			g.ratings[side] = list
+		g.mvp = rd.text(gd, "mvp", where)
+		g.fights = rd.integer(gd, "fights", where)
+		sr.games.append(g)
+	return sr
+
+
+# --- Hilfsfunktionen --------------------------------------------------------
+
+## Kommazahl für die Datei: als normale Zahl, wenn sie beim Lesen exakt so
+## zurückkommt, sonst bitgenau als "f64:<16 Hex-Zeichen>".
+static func _f(x: float) -> Variant:
+	if JSON.stringify(x, "", false, true).to_float() == x:
+		return x
+	var bytes := PackedByteArray()
+	bytes.resize(8)
+	bytes.encode_double(0, x)
+	return FLOAT_TAG + bytes.hex_encode()
+
+
+static func _is_tagged_float(v: Variant) -> bool:
+	return v is String and (v as String).begins_with(FLOAT_TAG) and (v as String).length() == FLOAT_TAG.length() + 16
+
+
+## Liest eine Zahl aus der Datei (normale Zahl oder "f64:…", siehe _f).
+static func _to_float(v: Variant) -> float:
+	if _is_tagged_float(v):
+		var bytes: PackedByteArray = (v as String).substr(FLOAT_TAG.length()).hex_decode()
+		return bytes.decode_double(0) if bytes.size() == 8 else 0.0
+	return float(v)
+
+static func _has_teams(s: Season, shorts: Array) -> bool:
+	for short: Variant in shorts:
+		if s.get_team(str(short)) == null:
+			return false
+	return true
+
+
+## JSON kennt nur Kommazahlen: ganze Zahlen kommen als float zurück.
+static func _as_int(v: Variant) -> int:
+	if v is int or v is float:
+		return int(v)
+	if v is String and (v as String).is_valid_int():
+		return (v as String).to_int()
+	return 0
+
+
+static func _load_error(message: String) -> LoadResult:
+	var result := LoadResult.new()
+	result.error = message
+	return result
+
+
+static func _write_bytes(path: String, bytes: PackedByteArray) -> String:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return "Die Datei %s lässt sich nicht schreiben (Fehler %d)." % [path, FileAccess.get_open_error()]
+	file.store_buffer(bytes)
+	var error: Error = file.get_error()
+	file.close()
+	if error != OK:
+		return "Beim Schreiben von %s ist ein Fehler aufgetreten (Fehler %d)." % [path, error]
+	return ""

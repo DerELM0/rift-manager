@@ -19,6 +19,11 @@ extends RefCounted
 ## eigenen Zufall, die Reihenfolge der Ligen spielt keine Rolle. Ob man Woche für
 ## Woche oder am Stück spielt, ergibt exakt dieselbe Welt.
 
+## Eine Phase ist zu Ende (nach der letzten Woche der Phase). ended_phase ist der
+## Index in PHASES, ended_year das Jahr der Phase. Der Welt-Bildschirm macht hier
+## den Autosave. Kommt auch bei advance_to_year_end() für jede Phase einzeln.
+signal phase_ended(ended_phase: int, ended_year: int)
+
 ## Erstes Spieljahr.
 const START_YEAR: int = 2026
 
@@ -72,8 +77,9 @@ class SplitRecord extends RefCounted:
 	## {"mvp", "all_pro" (Array, TOP bis SUP), "rookie", "improved", "improved_gain"}.
 	## Spieler als "Name (KÜRZEL)", "" wenn es keinen gibt.
 	var awards: Dictionary = {}
-	## Die ganze Saison mit allen Spielen. Wird für ältere Jahre verworfen
-	## (laufendes und letztes Jahr bleiben voll erhalten, siehe GDD Speicherregeln).
+	## Die ganze Saison mit allen Spielen. Bleibt nur im laufenden Jahr erhalten,
+	## beim Jahreswechsel wird sie verworfen (siehe GDD Speicherregeln). Spielstände
+	## speichern genau das, was hier noch vorhanden ist.
 	var season: Season = null
 
 
@@ -137,7 +143,8 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 		seed_value: int) -> World:
 	var w := World.new()
 	w.world_seed = seed_value
-	w.settings = game_settings
+	# Eigene Kopie: Jede Welt (und jeder Spielstand) hat ihre eigenen Einstellungen.
+	w.settings = game_settings.duplicate() as GameSettings
 	for def: League in league_defs:
 		if def.tier != 1:
 			continue  # Tier 2/3 kommen in einem späteren Teil
@@ -215,6 +222,8 @@ func get_league(id: String) -> WorldLeague:
 ## Wochen“. Passt alles hinein, ist das ein Schritt pro Woche; die Liga ist dann
 ## eventuell vor Phasenende fertig und wartet.
 func advance_week() -> void:
+	var phase_before: int = phase_index()
+	var year_before: int = year
 	var phase: Dictionary = current_phase()
 	var split: int = int(phase["split"])
 	if split > 0:
@@ -226,6 +235,8 @@ func advance_week() -> void:
 	week += 1
 	if week >= weeks_per_year():
 		_start_new_year()
+	if year != year_before or phase_index() != phase_before:
+		phase_ended.emit(phase_before, year_before)
 
 
 ## Spielt bis zum Ende der aktuellen Phase (mindestens eine Woche).
@@ -328,12 +339,12 @@ static func _player_label(s: Season, sp: SeasonPlayer) -> String:
 	return "%s (%s)" % [sp.player.display_name(), s.team_of(sp).short()]
 
 
-## Neues Jahr: Woche 0, ganze Saisons älterer Jahre verwerfen (nur die
-## Zusammenfassung im SplitRecord bleibt).
+## Neues Jahr: Woche 0, ganze Saisons des alten Jahres verwerfen (nur die
+## Zusammenfassung im SplitRecord bleibt). Hält Speicher und Spielstände klein.
 func _start_new_year() -> void:
 	year += 1
 	week = 0
 	for wl: WorldLeague in leagues:
 		for r: SplitRecord in wl.records:
-			if r.year < year - 1:
+			if r.year < year:
 				r.season = null

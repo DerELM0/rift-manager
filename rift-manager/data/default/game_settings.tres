@@ -10,3 +10,4 @@ lpl_16_teams = false
 burnout = true
 draft = 0
 spielerinnen = true
+autosave = true

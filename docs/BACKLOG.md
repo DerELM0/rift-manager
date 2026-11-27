@@ -10,7 +10,7 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 
 - [x] 1. Ligen und Einstellungen als Daten (`leagues.csv`, `GameSettings`) – 27.11.2026, ohne Verhaltensänderung
 - [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), dazu ein einfacher Welt-Bildschirm (Tab „Welt“) – 27.11.2026, Sollwerte Welt Seed 1 in der Debug-Szene
-- [ ] 3. Speichern/Laden (früh, weil der Weltzustand mit jedem weiteren Schritt wächst)
+- [x] 3. Speichern/Laden (früh, weil der Weltzustand mit jedem weiteren Schritt wächst) – 27.11.2026, JSON mit gzip, Version 1, Autosave am Phasenende
 - [ ] 4. Internationale Turniere (First Stand, MSI, Worlds mit Swiss)
 - [ ] 5. Originalgetreue Formate je Liga
 - [ ] 6. Offseason (Alterung, Rücktritte, Rookie-Generator)
@@ -35,7 +35,7 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [x] Risikoarm: stirbt nur in Teamfights 30 % seltener (vorher in allen Phasen)
   - [x] Roamer nur auf einer Nachbarlane
   - [x] Tooltip-Texte und Art aus dem GDD
-- [ ] Erste Prüfung in Godot: Sollwerte der Debug-Szene (aus dem Python-Spiegel berechnet) mit einem echten Godot-Lauf bestätigen, inklusive Welt Seed 1
+- [ ] Erste Prüfung in Godot: Sollwerte der Debug-Szene (aus dem Python-Spiegel berechnet) mit einem echten Godot-Lauf bestätigen, inklusive Welt Seed 1 und Speichern/Laden
 - [ ] Invader: „Kills und Tode in Phase 2 doppelt so häufig“ – braucht eine Mechanik, in der Jungler in der Laning-Phase sterben können
 - [ ] Risikoarm: „−3 MEC bei Outplays“ – braucht eine Outplay-Mechanik (z. B. Solo-Kills gegen den Lane-Favoriten)
 - [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi
@@ -133,8 +133,10 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 ## Historie und Statistik
 
 - [ ] Schnappschüsse nach jedem Split, Turnier und jeder Saison; Hall of Fame, All-Time-Statistiken. Seit 27.11.2026: `World.SplitRecord` je Liga und Split (Meister, Finalist, Tabelle, Auszeichnungen)
-- [ ] Speicherregeln für Matches (laufende Saison voll, danach zusammengefasst)
-- [ ] Speicherstände
+- [ ] Speicherregeln für Matches (laufende Saison voll, danach zusammengefasst). Seit 27.11.2026 bewusst vereinfacht: laufendes Jahr voll, danach nur Split-Zusammenfassung. Die GDD-Regel „Finals, internationale Turniere und Spiele des eigenen Teams bleiben dauerhaft voll“ wird umgesetzt, sobald es internationale Turniere bzw. ein eigenes Team gibt. Offen außerdem: laufende Zähler pro Champion
+- [x] Speicherstände (27.11.2026): `WorldSave`, Tab „Welt“ mit Speichern, Laden, Löschen und Autosave
+- [ ] Spielstände: Migration schreiben, sobald sich das Speicherformat ändert (`WorldSave.VERSION` erhöhen, Schritt in `_migrate()`)
+- [ ] Spielstände: Laden prüft keine Querbezüge zwischen Liga-Teams und Saison-Teams (eine von Hand veränderte Datei kann unsinnige, aber lauffähige Welten ergeben)
 - [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht (Laufzeit eines Welt-Jahres gibt die Debug-Szene aus)
 - [ ] Welt-Bildschirm: „Bis Jahresende“ rechnet ohne Fortschrittsanzeige, das Fenster steht so lange still
 

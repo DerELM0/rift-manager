@@ -174,6 +174,13 @@ class Rng extends RefCounted:
 	func _init(seed_value: int) -> void:
 		_state = seed_value & MASK  # entspricht "seed >>> 0" in JS
 
+	## Aktueller Zustand (für Spielstände). Mit set_state() geht es exakt dort weiter.
+	func get_state() -> int:
+		return _state
+
+	func set_state(state: int) -> void:
+		_state = state & MASK
+
 	## Gleichverteilte Zahl in [0, 1) (r() bzw. u() in sim.js).
 	func next_float() -> float:
 		_state = (_state + 0x6D2B79F5) & MASK

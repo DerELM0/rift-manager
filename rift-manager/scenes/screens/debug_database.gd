@@ -13,6 +13,7 @@ func _ready() -> void:
 	_print_playoff_rounds_check()
 	_print_plausibility_check()
 	_print_world_check()
+	_print_save_check()
 	_summary_label.text = "%d Teams, %d Spieler geladen" % [
 		Database.get_team_count(), Database.get_player_count()]
 
@@ -291,3 +292,102 @@ func _team_fingerprint(team: Team) -> String:
 	for p: Player in team.players:
 		players.append("%s %s %.6f %.6f" % [p.display_name(), str(p.stats()), p.form, p.english])
 	return "%s %.6f %s" % [team.short, team.chemistry, "; ".join(players)]
+
+
+## Spielstände (Teil 3): Welt Seed 1 an zwei Stellen speichern, in eine neue Welt
+## laden und bis Jahresende weiterspielen. Muss exakt dasselbe ergeben wie ohne
+## Speichern. Dazu Dateigröße, Speicher- und Ladezeit und die Fehlerfälle.
+const DEBUG_SAVE_ID: String = "_debug_pruefung"
+
+
+func _print_save_check() -> void:
+	var reference: World = _new_world(1)
+	reference.advance_to_year_end()
+	var want: String = _world_fingerprint(reference)
+	_save_load_case("Woche 20", want, _stop_at_week_20)
+	_save_load_case("mitten in Playoffs", want, _stop_in_playoffs)
+
+	# Größter Stand im Jahr: letzte Woche der Offseason, alle drei Splits voll gespeichert
+	var full: World = _new_world(1)
+	while full.week < World.weeks_per_year() - 1:
+		full.advance_week()
+	var saved: WorldSave.SaveResult = WorldSave.save(full, "Debug-Prüfung", DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	print("Spielstand Jahresende (3 volle Splits): Datei %.1f KB, JSON entpackt %.1f KB  [%s]" % [
+		saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, "OK" if saved.ok() else saved.error])
+	var new_year: WorldSave.SaveResult = WorldSave.save(reference, "Debug-Prüfung", DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	print("Spielstand neues Jahr (nur Zusammenfassungen): Datei %.1f KB, JSON entpackt %.1f KB  [%s]" % [
+		new_year.file_bytes / 1024.0, new_year.json_bytes / 1024.0, "OK" if new_year.ok() else new_year.error])
+
+	_print_save_error_checks()
+
+
+func _stop_at_week_20(world: World) -> bool:
+	return world.week + 1 >= 20  # Anzeige "Woche 20" = 19 Wochen gespielt
+
+
+func _stop_in_playoffs(world: World) -> bool:
+	for wl: World.WorldLeague in world.leagues:
+		if wl.season != null and wl.season.playoffs != null and not wl.season.done:
+			return true
+	return false
+
+
+func _save_load_case(label: String, want: String, stop_at: Callable) -> void:
+	var world: World = _new_world(1)
+	while world.year == World.START_YEAR and not stop_at.call(world):
+		world.advance_week()
+	var where: String = "Woche %d, %s" % [world.week + 1, world.current_phase()["name"]]
+	for wl: World.WorldLeague in world.leagues:
+		if wl.season != null and wl.season.playoffs != null and not wl.season.done:
+			where += ", %s nach %d Playoff-Runde(n)" % [wl.id(), wl.season.playoffs.rounds.size()]
+			break
+
+	var start_us: int = Time.get_ticks_usec()
+	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
+	var save_ms: float = (Time.get_ticks_usec() - start_us) / 1000.0
+	if not saved.ok():
+		print("Speichern/Laden %s: Speichern fehlgeschlagen: %s  [ABWEICHUNG]" % [label, saved.error])
+		return
+	start_us = Time.get_ticks_usec()
+	var loaded: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
+	var load_ms: float = (Time.get_ticks_usec() - start_us) / 1000.0
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	if not loaded.ok():
+		print("Speichern/Laden %s: Laden fehlgeschlagen: %s  [ABWEICHUNG]" % [label, loaded.error])
+		return
+
+	var same_state: bool = WorldSave.world_json(loaded.world) == WorldSave.world_json(world)
+	loaded.world.advance_to_year_end()
+	var same_end: bool = _world_fingerprint(loaded.world) == want
+	print("Speichern/Laden %s (%s): Datei %.1f KB (JSON %.1f KB), Speichern %.0f ms, Laden %.0f ms, Zustand gleich %s, bis Jahresende gleich wie ohne Speichern %s  [%s]" % [
+		label, where, saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, save_ms, load_ms,
+		"ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
+		"OK" if same_state and same_end else "ABWEICHUNG"])
+
+
+## Kaputte, fremde und zu neue Dateien müssen eine Meldung ergeben, keinen Absturz.
+func _print_save_error_checks() -> void:
+	var cases: Array = [
+		["kein JSON", WorldSave.from_json("{kaputt")],
+		["fremde Datei", WorldSave.from_json("{\"hallo\": 1}")],
+		["zu neue Version", WorldSave.from_json("{\"format\": \"%s\", \"version\": 99, \"world\": {}}" % WorldSave.FORMAT_ID)],
+		["Feld fehlt", WorldSave.from_json("{\"format\": \"%s\", \"version\": 1, \"world\": {\"year\": 2026}}" % WorldSave.FORMAT_ID)],
+		["fehlender Spielstand", WorldSave.load_save("_gibt_es_nicht")],
+	]
+	# Datei mit Müll statt gzip
+	DirAccess.make_dir_recursive_absolute(WorldSave.SAVE_DIR)
+	var file := FileAccess.open(WorldSave.data_path(DEBUG_SAVE_ID), FileAccess.WRITE)
+	if file != null:
+		file.store_string("das ist kein Spielstand")
+		file.close()
+	cases.append(["nicht entpackbar", WorldSave.load_save(DEBUG_SAVE_ID)])
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+
+	for case: Array in cases:
+		var result: WorldSave.LoadResult = case[1]
+		var handled: bool = not result.ok() and not result.error.is_empty()
+		print("Spielstand-Fehlerfall %s: „%s“  [%s]" % [case[0], result.error.replace("
+", " "),
+				"OK" if handled else "ABWEICHUNG, Fehler nicht erkannt"])
