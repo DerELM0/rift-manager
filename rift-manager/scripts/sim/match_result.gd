@@ -8,19 +8,40 @@ extends RefCounted
 
 
 ## Ein Eintrag im Spielverlauf (log).
+## Der Text wird erst gebaut, wenn ihn jemand liest (Anzeige, Spielstand): Die
+## Simulation speichert nur die Vorlage und die Werte. Das spart Rechenzeit, weil
+## die meisten Spiele nie angesehen werden. Der fertige Text ist derselbe.
 class LogEntry extends RefCounted:
 	## Spielminute.
 	var minute: int = 0
 	## Text für die Anzeige, z. B. "First Blood! Thanos tötet Crest (Top)".
-	var text: String = ""
+	var text: String:
+		get:
+			if not _args.is_empty():
+				_text = _format % _args
+				_args = []
+			return _text
+		set(value):
+			_text = value
+			_args = []
 	## "A", "B" oder "" (betrifft beide Teams, z. B. Draft).
 	var side: String = ""
 	## Art des Ereignisses: "draft", "plan", "kill", "phase", "obj", "fight", "big", "end".
 	var kind: String = ""
 
-	func _init(p_minute: int, p_text: String, p_side: String, p_kind: String) -> void:
+	var _text: String = ""
+	var _format: String = ""
+	var _args: Array = []
+
+	## p_args leer: p_text ist der fertige Text. Sonst ist p_text eine Vorlage für
+	## p_text % p_args, gebaut beim ersten Lesen von text.
+	func _init(p_minute: int, p_text: String, p_side: String, p_kind: String, p_args: Array = []) -> void:
 		minute = p_minute
-		text = p_text
+		if p_args.is_empty():
+			_text = p_text
+		else:
+			_format = p_text
+			_args = p_args
 		side = p_side
 		kind = p_kind
 

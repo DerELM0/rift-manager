@@ -119,19 +119,40 @@ static func js_round(x: float) -> int:
 	return int(lower) + (1 if x - lower >= 0.5 else 0)
 
 
+## Bis zu dieser Länge sortiert stable_sort per Insertion Sort (bei kurzen Listen
+## schneller als die Godot-Sortierung mit Callable).
+const STABLE_SORT_SMALL: int = 12
+
+
 ## Stabile Sortierung: bei Gleichstand bleibt die ursprüngliche Reihenfolge erhalten,
 ## wie bei Array.sort in JavaScript. Godots sort_custom garantiert das nicht.
 ## before(a, b) gibt true zurück, wenn a vor b gehört. Gibt eine neue Liste zurück.
 static func stable_sort(items: Array, before: Callable) -> Array:
-	var result: Array = items.duplicate()
-	for i: int in range(1, result.size()):
-		var item: Variant = result[i]
-		var j: int = i - 1
-		while j >= 0 and before.call(item, result[j]):
-			result[j + 1] = result[j]
-			j -= 1
-		result[j + 1] = item
-	return result
+	if items.size() <= STABLE_SORT_SMALL:
+		var result: Array = items.duplicate()
+		for i: int in range(1, result.size()):
+			var item: Variant = result[i]
+			var j: int = i - 1
+			while j >= 0 and before.call(item, result[j]):
+				result[j + 1] = result[j]
+				j -= 1
+			result[j + 1] = item
+		return result
+	# Größere Listen: Godot-Sortierung, bei Gleichstand entscheidet die alte Position.
+	# Das ergibt genau dieselbe Reihenfolge wie die stabile Sortierung oben.
+	var keyed: Array = []
+	for i: int in items.size():
+		keyed.append([items[i], i])
+	keyed.sort_custom(func(x: Array, y: Array) -> bool:
+		if before.call(x[0], y[0]):
+			return true
+		if before.call(y[0], x[0]):
+			return false
+		return x[1] < y[1])
+	var out: Array = []
+	for pair: Array in keyed:
+		out.append(pair[0])
+	return out
 
 
 ## Overall aus Rolle und Stats [Mechanics, Laning, Macro, Teamwork, Mental]

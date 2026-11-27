@@ -18,9 +18,14 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [ ] Turnier-Oberfläche: Feinschliff (Swiss-Bilanzen in der Ansicht, Play-In und Hauptturnier übersichtlicher, Turnierhistorie früherer Jahre)
 - [x] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – vorgezogen und erledigt am 27.11.2026, Speicherformat Version 4
   - [ ] Weltentwicklung kalibrieren, erst nach Verträgen und Transfers: Rücktritte im Schnitt 4,3 % statt rund 8 %, Liga-Schnitt bis 5,2 OVR statt ±2 (Werte im GDD, Prüfung in der vollen Debug-Prüfung meldet [ABWEICHUNG])
-- [ ] 6. Originalgetreue Formate je Liga
-- [ ] 7. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
-- [ ] 8. Voller Welt-Bildschirm
+- [ ] 6. Verträge und Transfers mit KI-Managern (Plan: `docs/PLAN_VERTRAEGE.md`, Schritte P0, P1 und V1–V8; danach erste Kalibrierung der Weltentwicklung)
+  - [x] P0 Laufzeit: Messung nur Simulation, Log-Texte erst beim Anzeigen, Trait-Effekte zwischengespeichert, schnelleres Sortieren – 27.11.2026, Ergebnisse unverändert
+  - [ ] P1 Ligen parallel in Threads (reproduzierbar, vor Tier 2/3)
+  - [ ] Mit Tier 2: Teams mit Academy nutzen Ersatzspieler aus der Academy
+  - [ ] Manche Teams spielen bewusst mit größerem Kader und rotieren oder probieren Spieler aus
+- [ ] 7. Originalgetreue Formate je Liga
+- [ ] 8. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen; danach Weltentwicklung neu kalibrieren)
+- [ ] 9. Voller Welt-Bildschirm
 
 ## Traits
 
@@ -120,6 +125,7 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [ ] Vereinslose trainieren und spielen SoloQ (heute bleiben ihre Werte bis auf die Alterung stehen)
 - [ ] Kaderregel „bester Vereinsloser rückt nach“ durch Transfers und KI-Manager ersetzen (Behelf im GDD markiert)
 - [ ] Start-Traits auch durch Ereignisse und Entscheidungen; Rookie-Startwerte (Annahme in generator.csv) mit dem GDD abstimmen
+- [ ] Stärke der Rookies je Region einstellbar (z. B. Korea und China stärker), als Daten in regions.csv bzw. generator.csv
 - [ ] KI-Manager mit Vorstandsprofil, Bedarf pro Rolle, Transfers, Import-Regeln
 - [ ] Spielerentscheidung bei Angeboten (Nutzen U)
 - [x] Rücktritte und Rookies pro Jahr – 27.11.2026

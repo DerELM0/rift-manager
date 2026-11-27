@@ -786,6 +786,14 @@ Ein Spieler mit OVR 80 liegt damit bei rund 300.000 €, mit OVR 90 bei rund 930
 
 Das Teambudget kommt aus Sponsoren und Preisgeld. Sponsoreinnahmen wachsen mit Team-Reputation, Fans und Fan-Favorite-Spielern.
 
+**Verträge und Buyout (Entscheidung vom 27.11.2026):** Verträge laufen 1–3 Jahre (Rookies 2) und enden immer in der Offseason. Jeder Vertrag hat einen festen Buyout, der beim Abschluss aus Marktwert und Laufzeit berechnet wird (Faktoren als Daten). Zahlt ein Team den Buyout, darf der Spieler wechseln, wenn er will (Nutzen U). Darunter kann verhandelt werden: Ob das abgebende Team ein niedrigeres Angebot annimmt, hängt am Vorstandsprofil (Sparkurs eher ja, Titeljagd eher nein).
+
+**Finanzen (Entscheidung vom 27.11.2026):** Einnahmen und Ausgaben werden einmal pro Jahr in der Offseason verbucht. Startbudget und Sponsor-Basis stehen je Liga in den Daten; Sponsor = Basis × (0,6 + 0,8 × Team-REP/100); Preisgeld aus einer Tabelle je Wettbewerb und Platz. Die Gehaltssumme darf das Budget nicht überschreiten, ein Minus gibt es nicht.
+
+**Kader (Entscheidung vom 27.11.2026):** Jedes Team hat mindestens 6 Spieler (5 Starter und mindestens 1 Ersatz), höchstens 8. Die KI stellt je Rolle den besten auf; Ersatzspieler trainieren mit.
+
+> **Prototyp-Stand:** Verträge, Buyout, Finanzen, Reputation und Kader mit Ersatz gibt es noch nicht; Teams haben genau 5 Spieler. Umsetzungsplan: `docs/PLAN_VERTRAEGE.md`.
+
 ### Mitarbeitermarkt
 
 Neben Spielern gibt es einen kleinen Markt für Staff. Mitarbeiter haben Alter, Vertrag, Gehalt und Werte von 0 bis 100. Sie altern, wechseln Teams und gehen in Rente wie Spieler.
@@ -1043,6 +1051,21 @@ Der erste Meilenstein ist kein Spiel, sondern ein Simulator: Zwei Teams aus CSV 
 | Rookie-Potential | Grundwert gleichverteilt 72–80 plus gleichverteilt ± 6 (realistisch 66–86); 1–2 % Generational Talents mit Potential 88–99 (in generator.csv: 1,5 %). Sonderereignisse, die das Potential später erhöhen, kommen später (27.11.2026) |
 | Professionalität | Neuer verdeckter Spielerwert PRO (0–100): bremst Alterung, senkt Burnout-Zuwachs und Rücktrittschance, per Scouting als Spanne. Gesundheitswert mit Verletzungen optional für später (27.11.2026) |
 | Rücktritt nach Abstieg | Ehemalige Tier-1-Stammspieler oder Spieler mit hoher Reputation, die nur Angebote aus Tier 2/3 bekommen, treten häufiger zurück; kommt mit den Verträgen (27.11.2026) |
+| Kader | Mindestens 6 Spieler (5 Starter + mindestens 1 Ersatz), höchstens 8; die KI stellt je Rolle den besten auf (27.11.2026) |
+| Verträge | 1–3 Jahre (Rookies 2), Ende immer in der Offseason, gestaffelte Enden in der Standarddatenbank (27.11.2026) |
+| Buyout | Fester Buyout je Vertrag aus Marktwert und Laufzeit (Daten); mit Buyout darf der Spieler wechseln, wenn er will; darunter Verhandlung, Vorstandsprofil entscheidet mit (27.11.2026) |
+| Transferfenster | Kleine Fenster vor Split 2 und 3 nur für Vereinslose und Bankspieler, nicht für Teams im laufenden Turnier (27.11.2026) |
+| Finanzen | Jährliche Buchung in der Offseason; Startbudget und Sponsor-Basis je Liga als Daten, Sponsor = Basis × (0,6 + 0,8 × Team-REP/100), Preisgeld-Tabelle, kein Minus (27.11.2026) |
+| Reputation | Spieler-REP am Start aus OVR, Alter und Liga; jährlich 30 % Annäherung an die Leistungs-REP (OVR, Titel, Awards, internationale Erfolge); Team-REP aus den letzten Platzierungen; Coach-REP vorerst fest (27.11.2026) |
+| Professionalität (Formeln) | Start N(60; 15), begrenzt 10–95; Alterungsverluste × (1,25 − 0,5 × PRO/100); Rücktrittschance × (1,3 − 0,6 × PRO/100) (27.11.2026) |
+| Nutzen U (Normierung) | Gehalt = min(1, Angebot/Forderung); Teamstärke = (Team-OVR − 60)/30 begrenzt 0–1; Spielzeit 1 als Starter, 0,3 auf der Bank; Heimat 1/0,5/0; aktuelles Team +0,05 Treue-Bonus (27.11.2026) |
+| Importe | `import_max` je Liga in leagues.csv (Standard 2 im Line-up); Muttersprache passend zur Region = Resident; Importe der Standarddatenbank starten mit 2 Jahren Residenz (27.11.2026) |
+| Chemistry bei Wechseln | −8 Team-Chemistry je neuem Starter, bis Paar-Chemistry kommt (27.11.2026) |
+| Coaches | Bleiben bis zum Mitarbeitermarkt (eigener Schritt) fest bei ihren Teams (27.11.2026) |
+| Sollwerte bei neuen Systemen | Ab Vertragsende/Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus dem Python-Spiegel, abgesichert durch Speichern = ohne Speichern, wochenweise = am Stück und Regel-Prüfungen (27.11.2026) |
+| Titelserien-Prüfung | Eigene Langzeit-Szene (10 Durchläufe × 10 Jahre), nur bei Bedarf (27.11.2026) |
+| Rookies ohne Tier 2/3 | Wechseln auf Bankplätze von Tier-1-Teams, vor allem Talentschmieden; mit Tier 2/3 zuerst dorthin (27.11.2026) |
+| Vorstandsprofile verteilen | Spalte `vorstand` in teams.csv; fehlt sie: Titeljagd häufiger bei hoher Team-REP, Sparkurs bei kleinem Budget, Heimatverein bei einheitlicher Teamsprache (27.11.2026) |
 | Weltentwicklung kalibrieren | Liga-Schnitt und Rücktrittsquote werden erst nach Verträgen und Transfers kalibriert; bis dahin meldet die Prüfung [ABWEICHUNG] (27.11.2026) |
 | Spielstände | JSON, mit gzip gepackt (`user://saves/<name>.json.gz`), daneben eine kleine Infodatei `<name>.meta.json` für die Liste. JSON statt Godot-Resource: robust gegen Umbenennungen im Code, kann beim Laden keinen Code ausführen, außerhalb von Godot lesbar. Versionsnummer im Spielstand; ältere Formate werden beim Laden migriert, neuere abgelehnt. Kommazahlen bitgenau, Zufallsgeneratoren mit Zustand, daher spielt eine geladene Welt exakt gleich weiter. Autosave am Ende jeder Phase als Einstellung, standardmäßig an (27.11.2026) |
 | Lange Vorgänge | Weiterspielen, Speichern, Laden und Neue Welt laufen in einem Hintergrund-Thread (WorkerThreadPool), nicht schrittweise pro Frame: Speichern und Laden sind je ein großer Block, der sich nicht aufteilen lässt. Ein Overlay zeigt Fortschritt und, wo sinnvoll, „Abbrechen“ (hält nach der laufenden Woche an). Während ein Vorgang läuft, gehört die Welt allein dem Thread; alle Buttons und die Navigation sind gesperrt. Gleiche Rechnung in gleicher Reihenfolge, daher gleiche Ergebnisse wie synchron (27.11.2026) |

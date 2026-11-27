@@ -140,7 +140,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 
 	# ---- Phase 1: Draft ----
 	_draft = _make_draft()
-	_ev(0, "Draft: %s spielt %s (Comp %d), %s spielt %s (Comp %d)" % [
+	_ev(0, "Draft: %s spielt %s (Comp %d), %s spielt %s (Comp %d)", [
 		team_a.short, _draft["A"]["arch"], _draft["A"]["score"],
 		team_b.short, _draft["B"]["arch"], _draft["B"]["score"]], "", "draft")
 
@@ -154,7 +154,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 	_apply_roamers(_b, lb, la)
 	var plan_a: String = _plan(la, lb, ja, jb, str(opt.get("planA", "")))
 	var plan_b: String = _plan(lb, la, jb, ja, str(opt.get("planB", "")))
-	_ev(0, "Jungle-Plan: %s → %s, %s → %s" % [team_a.short, plan_a, team_b.short, plan_b], "", "plan")
+	_ev(0, "Jungle-Plan: %s → %s, %s → %s", [team_a.short, plan_a, team_b.short, plan_b], "", "plan")
 
 	var lane_eff: Dictionary = {}
 	var gold14: float = 0.0
@@ -239,7 +239,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 		timeline[e["min"]] += (1 if e["win_a"] else -1) * _c["kill"]
 		var fb: String = "First Blood! " if not first_blood else ""
 		first_blood = true
-		_ev(e["min"], "%s%s tötet %s (%s)" % [fb, e["killer"].p.display_name(), e["victim"].p.display_name(), e["lane"]],
+		_ev(e["min"], "%s%s tötet %s (%s)", [fb, e["killer"].p.display_name(), e["victim"].p.display_name(), e["lane"]],
 				"A" if e["win_a"] else "B", "kill")
 
 	# Golddifferenz-Verlauf
@@ -248,7 +248,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 		cum += timeline[m]
 		_gold_at[m] = RiftSim.js_round(base14 * m / 14.0 + cum)
 	_gd = _gold_at[14]
-	_ev(14, "Nach dem Laning: %s führt mit %d Gold" % [team_a.short if _gd >= 0 else team_b.short, int(absf(_gd))],
+	_ev(14, "Nach dem Laning: %s führt mit %d Gold", [team_a.short if _gd >= 0 else team_b.short, int(absf(_gd))],
 			"A" if _gd >= 0 else "B", "phase")
 	var leader14: String = "" if _gd == 0 else ("A" if _gd > 0 else "B")
 
@@ -296,7 +296,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 				x.assists += 1
 			_pay_kill(killer, assists)
 		_set_gold(m, _gd)
-		_ev(m, "%s sichert %s" % [team_a.short if win_a else team_b.short, obj_name], "A" if win_a else "B", "obj")
+		_ev(m, "%s sichert %s", [team_a.short if win_a else team_b.short, obj_name], "A" if win_a else "B", "obj")
 
 	# ---- Phase 4: Teamfights ----
 	var pressure: Dictionary = {"A": 0, "B": 0}
@@ -357,11 +357,11 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 		_gd += (1 if win_a else -1) * RiftSim.js_round(g)
 		_set_gold(mini(60, tm), _gd)
 		var tag: String = "Throw! " if thrown else ("Comeback-Fight! " if was_behind else "")
-		_ev(tm, "%s%s gewinnt den Teamfight %d:%d und holt %s" % [tag, w_team.team.short, nk, nb, obj_name],
+		_ev(tm, "%s%s gewinnt den Teamfight %d:%d und holt %s", [tag, w_team.team.short, nk, nb, obj_name],
 				side, "big" if obj_name == "Baron" or obj_name == "Elder Drache" else "fight")
 		if pressure[side] >= 4 or t >= 45:
 			winner = side
-			_ev(tm, "%s zerstört den Nexus" % w_team.team.short, side, "end")
+			_ev(tm, "%s zerstört den Nexus", [w_team.team.short], side, "end")
 
 	var dur: int = RiftSim.js_round(t)
 	for x: int in range(_minute + 1, mini(60, dur) + 1):
@@ -662,8 +662,9 @@ func _set_gold(m: int, value: float) -> void:
 	_minute = m
 
 
-func _ev(minute: int, text: String, side: String, kind: String) -> void:
-	_log.append(MatchResult.LogEntry.new(minute, text, side, kind))
+## Ereignis im Spielverlauf. Der Text (template % args) wird erst beim Lesen gebaut.
+func _ev(minute: int, template: String, args: Array, side: String, kind: String) -> void:
+	_log.append(MatchResult.LogEntry.new(minute, template, side, kind, args))
 
 
 func _team_gold(team: PreparedTeam) -> int:

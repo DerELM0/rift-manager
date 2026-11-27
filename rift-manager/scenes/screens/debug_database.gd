@@ -257,7 +257,10 @@ func _print_world_check() -> World:
 
 	# Referenz-Jahr Woche für Woche. Dabei wird an drei Stellen der Zustand im
 	# Speicher als Spielstand festgehalten (für _print_save_check, ohne Extra-Läufe).
-	var start_ms: int = Time.get_ticks_msec()
+	# Gemessen wird nur die Simulation (advance_week), aufgeteilt nach Phasenart; die
+	# Spielstände für die Prüfung werden extra gemessen.
+	var sim_us: Dictionary = {"Splits": 0, "Turniere": 0, "Offseason": 0, "leere Wochen": 0}
+	var capture_us: int = 0
 	var at_once: World = _new_world(1)
 	_captures.clear()
 	var stops: Array = [["mitten in Playoffs", _stop_in_playoffs], ["mitten in der Worlds-Swiss-Stage", _stop_in_worlds_swiss],
@@ -266,10 +269,22 @@ func _print_world_check() -> World:
 		for stop: Array in stops:
 			var label: String = stop[0]
 			if not _captures.has(label) and (stop[1] as Callable).call(at_once):
+				var capture_start: int = Time.get_ticks_usec()
 				_captures[label] = {"json": WorldSave.to_json(at_once), "state": WorldSave.world_json(at_once),
 					"where": "Woche %d, %s" % [at_once.week + 1, at_once.current_phase()["name"]]}
+				capture_us += Time.get_ticks_usec() - capture_start
+		var phase: Dictionary = at_once.current_phase()
+		var kind: String = "Splits" if int(phase["split"]) > 0 else ("Turniere" if phase.has("tournament")
+				else ("Offseason" if phase.has("offseason") and at_once.week_in_phase() == 0 else "leere Wochen"))
+		var week_start: int = Time.get_ticks_usec()
 		at_once.advance_week()
-	var seconds: float = (Time.get_ticks_msec() - start_ms) / 1000.0
+		sim_us[kind] = int(sim_us[kind]) + Time.get_ticks_usec() - week_start
+	var sim_total: int = 0
+	var breakdown: PackedStringArray = []
+	for kind: String in sim_us:
+		sim_total += int(sim_us[kind])
+		breakdown.append("%s %.2f s" % [kind, int(sim_us[kind]) / 1000000.0])
+	var seconds: float = sim_total / 1000000.0
 
 	for wl: World.WorldLeague in at_once.leagues:
 		var parts: PackedStringArray = []
@@ -296,8 +311,9 @@ func _print_world_check() -> World:
 			"OK" if worlds_got == worlds_want else "ABWEICHUNG, erwartet: " + worlds_want])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
 		_print_swiss_rules("Welt Seed 1, Worlds Swiss Stage", worlds, worlds.stages[1] as SwissStage)
-	print("Welt: Jahr %d gespielt in %.2f s (%d Ligen, %d Wochen)" % [
-		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year()])
+	print("Welt: Jahr %d gespielt in %.2f s, nur Simulation (%d Ligen, %d Wochen; %s). Dazu %.2f s für die Prüf-Spielstände (nicht Teil der Simulation)." % [
+		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year(), ", ".join(breakdown),
+		capture_us / 1000000.0])
 
 	if full_check:
 		var in_one: World = _new_world(1)

@@ -36,8 +36,18 @@ var potential: int = 0
 ## (wie "form == null" im Web-Simulator).
 var form: float = -1.0
 
+## Zwischenspeicher für TraitRules (Baustein-Typ -> Effekte dieses Spielers). Nicht
+## gespeichert, wird bei neuen Traits und neu geladenen Traits geleert.
+var _trait_cache: Dictionary = {}
+var _trait_cache_version: int = -1
+
+
 ## Eigenschaften à la Football Manager, z. B. ["Shotcaller", "Mentor"].
-var traits: PackedStringArray = []
+var traits: PackedStringArray = []:
+	set(value):
+		traits = value
+		_trait_cache.clear()
+
 
 
 ## Name für die Anzeige: Nickname, sonst echter Name.

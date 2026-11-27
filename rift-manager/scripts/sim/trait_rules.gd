@@ -98,6 +98,8 @@ static var _by_name: Dictionary = {}
 ## Baustein-Typ -> alle Effekte dieses Typs in CSV-Reihenfolge.
 static var _by_type: Dictionary = {}
 static var _loaded: bool = false
+## Zählt jedes register(); Spieler-Zwischenspeicher älterer Stände werden verworfen.
+static var _version: int = 0
 static var _warned_not_loaded: bool = false
 
 
@@ -115,6 +117,7 @@ static func register(traits: Array[TraitDef]) -> void:
 				_by_type[e.type] = []
 			_by_type[e.type].append(e)
 	_loaded = true
+	_version += 1
 
 
 static func is_loaded() -> bool:
@@ -424,11 +427,20 @@ static func weekly_chemistry_change(players: Array[Player]) -> float:
 # --- intern -------------------------------------------------------------------
 
 ## Effekte eines Typs, die der Spieler über seine Traits hat, in CSV-Reihenfolge.
+## Effekte eines Typs, die ein Spieler über seine Traits hat (Reihenfolge wie in
+## traits.csv). Je Spieler und Typ zwischengespeichert; die Liste nur lesen.
 static func _effects(p: Player, type: String) -> Array[TraitEffect]:
+	if p._trait_cache_version != _version:
+		p._trait_cache.clear()
+		p._trait_cache_version = _version
+	var cached: Variant = p._trait_cache.get(type)
+	if cached != null:
+		return cached
 	var result: Array[TraitEffect] = []
 	for e: TraitEffect in _all_of(type):
 		if p.has_trait(e.trait_name):
 			result.append(e)
+	p._trait_cache[type] = result
 	return result
 
 
