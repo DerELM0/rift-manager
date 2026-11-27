@@ -89,3 +89,4 @@ layout_mode = 1
 [connection signal="pressed" from="Layout/NavBar/NavRow/WorldNavButton" to="." method="_on_world_nav_button_pressed"]
 [connection signal="league_opened" from="Layout/ScreenArea/WorldScreen" to="." method="_on_world_screen_league_opened"]
 [connection signal="world_changed" from="Layout/ScreenArea/WorldScreen" to="." method="_on_world_screen_world_changed"]
+[connection signal="busy_changed" from="Layout/ScreenArea/WorldScreen" to="." method="_on_world_screen_busy_changed"]

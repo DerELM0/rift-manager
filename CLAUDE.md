@@ -64,6 +64,7 @@ Strikte Trennung von Daten, Simulation und Darstellung, damit Modelle und Simula
 
 - `scripts/models/` – reine Datenklassen (`extends RefCounted` oder `Resource`), keine UI-Logik.
 - `scripts/sim/` – Simulationslogik (Matches, Saison, Entwicklung); darf nichts von Szenen/Nodes wissen.
+- `scripts/util/` – allgemeine Hilfsklassen ohne Nodes, z. B. `BackgroundJob` (Vorgänge im Hintergrund-Thread, mit der Komponente `ProgressOverlay`). Im Hintergrund nie Nodes anfassen; der Hauptthread fasst die Daten des Vorgangs solange nicht an.
 - `scenes/` – nur Darstellung, holt Daten über Autoloads. `scenes/screens/` für Vollbild-Screens, `scenes/components/` für wiederverwendbare UI-Bausteine.
 - `autoload/` – globale Singletons: `GameState`, `Database` (CSV-Laden), `SimClock` (Zeitfortschritt). Im Editor als Autoload registrieren.
 - `data/default/` – Standard-Spieldaten als CSV.

@@ -30,11 +30,13 @@ text = "Datum · Jahr · Woche"
 text_overrun_behavior = 3
 
 [node name="LoadButton" type="Button" parent="Row"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 text = "Laden"
 
 [node name="DeleteButton" type="Button" parent="Row"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Spielstand löschen (mit Rückfrage)"

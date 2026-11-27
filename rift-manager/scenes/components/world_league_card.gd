@@ -18,6 +18,8 @@ const TABLE_ROWS: int = 6
 @onready var _open_button: Button = %OpenButton
 
 var _league_id: String = ""
+var _has_season: bool = false
+var _locked: bool = false
 
 
 func setup(world: World, wl: World.WorldLeague) -> void:
@@ -52,7 +54,14 @@ func setup(world: World, wl: World.WorldLeague) -> void:
 			last_year.append("S%d %s" % [split, r.champion_name if r != null else "–"])
 		text += "\nMeister %d: %s" % [world.year - 1, " · ".join(last_year)]
 	_champions_label.text = text
-	_open_button.disabled = season == null
+	_has_season = season != null
+	_open_button.disabled = _locked or not _has_season
+
+
+## Sperrt den Button, solange die Welt im Hintergrund rechnet.
+func set_locked(locked: bool) -> void:
+	_locked = locked
+	_open_button.disabled = _locked or not _has_season
 
 
 func _status_text(world: World, wl: World.WorldLeague) -> String:

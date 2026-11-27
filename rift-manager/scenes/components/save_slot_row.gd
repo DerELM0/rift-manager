@@ -9,6 +9,8 @@ signal delete_requested(id: String, save_name: String)
 
 @onready var _name_label: Label = %NameLabel
 @onready var _info_label: Label = %InfoLabel
+@onready var _load_button: Button = %LoadButton
+@onready var _delete_button: Button = %DeleteButton
 
 var _id: String = ""
 var _name: String = ""
@@ -28,6 +30,12 @@ func setup(index: int, info: WorldSave.SaveInfo) -> void:
 		parts.append("Jahr %d · Woche %d · %s" % [info.year, info.week, info.phase])
 	parts.append("%.0f KB" % (info.file_bytes / 1024.0))
 	_info_label.text = "   ·   ".join(parts)
+
+
+## Sperrt die Buttons, solange im Hintergrund ein Vorgang läuft.
+func set_locked(locked: bool) -> void:
+	_load_button.disabled = locked
+	_delete_button.disabled = locked
 
 
 func _on_load_button_pressed() -> void:

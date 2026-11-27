@@ -319,6 +319,41 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_dim"]
+bg_color = Color(0.02, 0.027, 0.043, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.086, 0.11, 0.153, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.357, 0.576, 1, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_bar_fill"]
+bg_color = Color(0.357, 0.576, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_bar_bg"]
+bg_color = Color(0.106, 0.133, 0.188, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [resource]
 default_font_size = 15
 AccentButton/base_type = &"Button"
@@ -458,3 +493,12 @@ BracketLines/colors/line_color = Color(0.227, 0.271, 0.376, 1)
 BracketLines/constants/line_width = 2
 ChampionBox/base_type = &"PanelContainer"
 ChampionBox/styles/panel = SubResource("StyleBoxFlat_champion_box")
+OverlayDim/base_type = &"PanelContainer"
+OverlayDim/styles/panel = SubResource("StyleBoxFlat_overlay_dim")
+OverlayPanel/base_type = &"PanelContainer"
+OverlayPanel/styles/panel = SubResource("StyleBoxFlat_overlay_panel")
+OverlayTitleLabel/base_type = &"Label"
+OverlayTitleLabel/font_sizes/font_size = 18
+OverlayProgressBar/base_type = &"ProgressBar"
+OverlayProgressBar/styles/background = SubResource("StyleBoxFlat_overlay_bar_bg")
+OverlayProgressBar/styles/fill = SubResource("StyleBoxFlat_overlay_bar_fill")

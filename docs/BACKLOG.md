@@ -138,7 +138,9 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [ ] Spielstände: Migration schreiben, sobald sich das Speicherformat ändert (`WorldSave.VERSION` erhöhen, Schritt in `_migrate()`)
 - [ ] Spielstände: Laden prüft keine Querbezüge zwischen Liga-Teams und Saison-Teams (eine von Hand veränderte Datei kann unsinnige, aber lauffähige Welten ergeben)
 - [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht (Laufzeit eines Welt-Jahres gibt die Debug-Szene aus)
-- [ ] Welt-Bildschirm: „Bis Jahresende“ rechnet ohne Fortschrittsanzeige, das Fenster steht so lange still
+- [x] Welt-Bildschirm: lange Vorgänge im Hintergrund mit Overlay, Fortschritt und Abbrechen (27.11.2026, `BackgroundJob` und Komponente `ProgressOverlay`)
+- [ ] Hintergrund-Vorgänge: Fortschritt beim Speichern und Laden ist nur ein unbestimmter Balken (JSON wird am Stück geschrieben bzw. gelesen)
+- [ ] Hintergrund-Vorgänge: Die erste Welt beim Start entsteht noch synchron (dauert nur Millisekunden); später auch Startbildschirm/Laden beim Start über das Overlay
 
 ## Darstellung
 

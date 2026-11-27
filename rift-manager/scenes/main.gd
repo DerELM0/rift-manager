@@ -44,6 +44,16 @@ func _on_world_screen_league_opened(season: Season, label: String, format: Dicti
 	_show_screen(_season_screen, _season_nav_button)
 
 
+## Der Welt-Bildschirm rechnet im Hintergrund: Navigation sperren, damit kein
+## anderer Bildschirm (z. B. eine Welt-Saison im Saison-Bildschirm) gleichzeitig
+## auf die Welt zugreift. Man bleibt solange im Welt-Bildschirm.
+func _on_world_screen_busy_changed(busy: bool) -> void:
+	if not _screens_ready():
+		return
+	for button: Button in [_match_nav_button, _season_nav_button, _world_nav_button]:
+		button.disabled = busy
+
+
 func _on_world_screen_world_changed() -> void:
 	if not _screens_ready():
 		return
