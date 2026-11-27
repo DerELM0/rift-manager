@@ -230,6 +230,17 @@ func standings() -> Array[SeasonTeam]:
 	return result
 
 
+## Alle bekannten Format-Ids (aus PRESETS plus "double1", das create ebenfalls kennt).
+## Wird beim Laden von leagues.csv zur Prüfung benutzt.
+static func preset_ids() -> PackedStringArray:
+	var ids: PackedStringArray = ["double1"]
+	for league: String in PRESETS:
+		for preset: Dictionary in PRESETS[league]:
+			if not ids.has(preset["id"]):
+				ids.append(preset["id"])
+	return ids
+
+
 ## Spielt die Playoffs komplett (startPlayoffs im Original): Top 6 der Tabelle, Bo5.
 ## Viertelfinale 3–6 und 4–5, Halbfinale gegen 1 und 2, dann Finale.
 ## Wurden schon Runden gespielt, werden nur die restlichen gespielt.

@@ -1,0 +1,84 @@
+class_name GameSettings
+extends Resource
+## Spieleinstellungen aus der Entscheidungstabelle im GDD.
+##
+## Standardwerte stehen in data/default/game_settings.tres. Die Datei im Godot-Editor
+## per Doppelklick öffnen und im Inspector ändern. Später bekommt jeder Spielstand
+## seine eigenen Einstellungen (set_current).
+##
+## Abfrage von überall, auch aus der Simulation (keine Nodes nötig):
+##   if GameSettings.current().burnout: ...
+##
+## Stand 27.11.2026: Die Einstellungen werden noch nirgends benutzt.
+
+## Wo die Standardwerte liegen.
+const DEFAULT_PATH: String = "res://data/default/game_settings.tres"
+
+## Wie offen die Tier-1-Ligen sind (GDD, Abschnitt „Tier-1-Modell“).
+enum Tier1Modell {
+	## Kein Team verlässt Tier 1, Gastteams gelten als feste Partner.
+	GESCHLOSSEN,
+	## LCK, LPL, LEC geschlossen; LCS, CBLOL, LCP verteidigen Gastplätze (Standard).
+	WIE_2026,
+	## In jeder Region steigt der Letzte der Tier-1-Liga ab, der Tier-2-Sieger auf.
+	OFFEN,
+}
+
+## Welche Saisonformate gespielt werden (GDD, Abschnitt „Formate“).
+enum Formate {
+	## Formate je Liga wie 2026 (Spalten format_split1–3 in leagues.csv).
+	ORIGINALGETREU,
+	## Alle Tier-1-Ligen gleich: Split 1 Bo1, Split 2 und 3 Bo3, Top 6 in Bo5-Playoffs.
+	EINHEITLICH,
+}
+
+## Wer im Match draftet (GDD, Abschnitt „Coach“).
+enum Draft {
+	## Der Coach draftet mit seiner DRA-Qualität.
+	COACH,
+	## Der Spieler draftet selbst und bekommt Notizen vom Coach.
+	SELBST,
+}
+
+## Tier-1-Modell. Standard: Wie 2026.
+@export var tier1_modell: Tier1Modell = Tier1Modell.WIE_2026
+## Formate. Standard: Originalgetreu.
+@export var formate: Formate = Formate.ORIGINALGETREU
+## LPL mit 16 statt 14 Teams (Ascend/Nirvana 8/8 wie im Web-Simulator). Standard: aus.
+@export var lpl_16_teams: bool = false
+## Burnout-System. Standard: an.
+@export var burnout: bool = true
+## Draft. Standard: Coach draftet.
+@export var draft: Draft = Draft.COACH
+## Spielerinnen und Trainerinnen im Generator. Standard: an.
+@export var spielerinnen: bool = true
+
+static var _current: GameSettings = null
+
+
+## Die aktuell gültigen Einstellungen. Beim ersten Aufruf aus DEFAULT_PATH geladen;
+## fehlt die Datei, gelten die Standardwerte aus diesem Skript.
+static func current() -> GameSettings:
+	if _current == null:
+		if ResourceLoader.exists(DEFAULT_PATH):
+			_current = load(DEFAULT_PATH)
+		if _current == null:
+			push_warning("GameSettings: %s fehlt, nehme Standardwerte." % DEFAULT_PATH)
+			_current = GameSettings.new()
+	return _current
+
+
+## Andere Einstellungen setzen (z. B. aus einem Spielstand).
+static func set_current(settings: GameSettings) -> void:
+	_current = settings
+
+
+## Kurze Beschreibung aller Einstellungen, z. B. für die Debug-Ausgabe.
+func describe() -> String:
+	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Burnout %s, Draft %s, Spielerinnen %s" % [
+		Tier1Modell.keys()[tier1_modell], Formate.keys()[formate], _on_off(lpl_16_teams),
+		_on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen)]
+
+
+static func _on_off(value: bool) -> String:
+	return "an" if value else "aus"

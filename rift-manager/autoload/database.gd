@@ -9,6 +9,13 @@ const TEAMS_PATH: String = "res://data/default/teams.csv"
 const PLAYERS_PATH: String = "res://data/default/players.csv"
 const TRAITS_PATH: String = "res://data/default/traits.csv"
 const TRAIT_COLUMNS: Array[String] = ["name", "art", "effekte", "tooltip"]
+const LEAGUES_PATH: String = "res://data/default/leagues.csv"
+const LEAGUE_COLUMNS: Array[String] = [
+	"id", "name", "region", "tier", "teams", "teams_einstellung",
+	"format_split1", "format_split2", "format_split3", "first_stand", "msi", "worlds",
+	"tier1_modell", "gastplaetze", "parent",
+]
+const TIER1_MODELS: Array[String] = ["franchise", "gast"]
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -21,6 +28,8 @@ const PLAYER_COLUMNS: Array[String] = [
 
 var _teams: Array[Team] = []
 var _teams_by_short: Dictionary[String, Team] = {}
+var _league_defs: Array[League] = []
+var _league_defs_by_id: Dictionary = {}
 var _player_count: int = 0
 
 ## Erlaubte Abweichung zwischen berechnetem Overall und CSV-Spalte ovr.
@@ -35,7 +44,10 @@ var _ovr_matching: int = 0
 
 func _ready() -> void:
 	load_traits(TRAITS_PATH)
+	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
+	check_team_leagues()
+	print("Einstellungen: %s" % GameSettings.current().describe())
 
 
 # --- Abfragen ---------------------------------------------------------------
@@ -43,6 +55,16 @@ func _ready() -> void:
 ## Alle geladenen Teams in der Reihenfolge der CSV.
 func get_all_teams() -> Array[Team]:
 	return _teams.duplicate()
+
+
+## Liga aus leagues.csv nach id (z. B. "LCK"), oder null.
+func get_league_def(id: String) -> League:
+	return _league_defs_by_id.get(id, null)
+
+
+## Alle Ligen aus leagues.csv in der Reihenfolge der CSV.
+func get_all_league_defs() -> Array[League]:
+	return _league_defs.duplicate()
 
 
 ## Team nach Kürzel (z. B. "C7"), oder null, wenn es das Kürzel nicht gibt.
@@ -84,6 +106,93 @@ func get_player_count() -> int:
 
 
 # --- Laden ------------------------------------------------------------------
+
+## Lädt die Ligen aus leagues.csv und prüft sie (Tier, Formate, Tier-1-Modell, parent).
+## Ob die Teams dazu passen, prüft check_team_leagues() nach dem Laden der Teams.
+func load_leagues(path: String) -> void:
+	_league_defs.clear()
+	_league_defs_by_id.clear()
+	var known_presets: PackedStringArray = Season.preset_ids()
+	for row: Dictionary in _read_csv(path, LEAGUE_COLUMNS):
+		var id: String = row.get("id", "")
+		if id.is_empty():
+			push_warning("Database: Liga ohne id in %s, übersprungen." % path)
+			continue
+		if _league_defs_by_id.has(id):
+			push_warning("Database: Liga '%s' ist doppelt, zweiter Eintrag übersprungen." % id)
+			continue
+		var league := League.new()
+		league.id = id
+		league.name = row.get("name", id)
+		league.region = row.get("region", "")
+		league.tier = _to_int(row, "tier", id, 1)
+		league.team_count = _to_int(row, "teams", id)
+		league.team_count_setting = _optional_int(row, "teams_einstellung", id)
+		for split: int in range(1, 4):
+			league.formats.append(row.get("format_split%d" % split, ""))
+		league.slots_first_stand = _to_int(row, "first_stand", id)
+		league.slots_msi = _to_int(row, "msi", id)
+		league.slots_worlds = _to_int(row, "worlds", id)
+		league.tier1_model = row.get("tier1_modell", "")
+		league.guest_slots = _optional_int(row, "gastplaetze", id)
+		league.parent = row.get("parent", "")
+
+		if league.tier < 1 or league.tier > 3:
+			push_warning("Database: Liga %s hat Tier %d (erlaubt 1 bis 3)." % [id, league.tier])
+		if league.team_count <= 0:
+			push_warning("Database: Liga %s hat keine gültige Teamzahl (Spalte teams)." % id)
+		for split: int in range(1, 4):
+			var format: String = league.format_for_split(split)
+			if format.is_empty():
+				push_warning("Database: Liga %s hat kein Format für Split %d." % [id, split])
+			elif league.is_planned(split):
+				if format.length() <= League.PLANNED_PREFIX.length():
+					push_warning("Database: Liga %s, Split %d: Platzhalter ohne Namen ('%s')." % [id, split, format])
+			elif not known_presets.has(format):
+				push_warning("Database: Liga %s, Split %d: unbekanntes Format '%s' (bekannt: %s; noch fehlende als geplant:name)."
+						% [id, split, format, ", ".join(known_presets)])
+		if league.tier == 1 and not TIER1_MODELS.has(league.tier1_model):
+			push_warning("Database: Liga %s: tier1_modell '%s' unbekannt (erlaubt: %s)."
+					% [id, league.tier1_model, ", ".join(PackedStringArray(TIER1_MODELS))])
+		if league.tier > 1 and not league.tier1_model.is_empty():
+			push_warning("Database: Liga %s ist nicht Tier 1, tier1_modell sollte leer sein." % id)
+		if league.tier1_model == "gast" and league.guest_slots <= 0:
+			push_warning("Database: Liga %s hat Gastplätze (tier1_modell gast), aber gastplaetze ist 0." % id)
+		if league.tier1_model != "gast" and league.guest_slots > 0:
+			push_warning("Database: Liga %s hat gastplaetze, ist aber nicht tier1_modell gast." % id)
+		_league_defs.append(league)
+		_league_defs_by_id[id] = league
+
+	for league: League in _league_defs:
+		if not league.parent.is_empty() and not _league_defs_by_id.has(league.parent):
+			push_warning("Database: Liga %s: parent '%s' gibt es nicht." % [league.id, league.parent])
+	print("Database: %d Ligen geladen." % _league_defs.size())
+
+
+## Prüft, ob teams.csv und leagues.csv zusammenpassen: Liga bekannt, Tier gleich,
+## Teamzahl stimmt (Standard oder mit Einstellung, z. B. LPL mit 16 Teams).
+func check_team_leagues() -> void:
+	var counts: Dictionary = {}
+	for team: Team in _teams:
+		var league: League = get_league_def(team.league)
+		if league == null:
+			push_warning("Database: Team %s spielt in Liga '%s', die es in leagues.csv nicht gibt."
+					% [team.short, team.league])
+			continue
+		counts[league.id] = int(counts.get(league.id, 0)) + 1
+		if team.tier != league.tier:
+			push_warning("Database: Team %s hat Tier %d, seine Liga %s aber Tier %d."
+					% [team.short, team.tier, league.id, league.tier])
+	for league: League in _league_defs:
+		var count: int = counts.get(league.id, 0)
+		if count == league.team_count:
+			continue
+		if league.team_count_setting > 0 and count == league.team_count_setting:
+			continue
+		var expected: String = str(league.team_count)
+		if league.team_count_setting > 0:
+			expected += " (mit Einstellung %d)" % league.team_count_setting
+		push_warning("Database: Liga %s hat %d Teams in teams.csv, erwartet %s." % [league.id, count, expected])
 
 ## Lädt die Traits aus traits.csv, prüft die Effekt-Bausteine und gibt sie an
 ## TraitRules weiter. Muss vor den Spielern geladen werden.
@@ -247,6 +356,13 @@ func _check_roster(team: Team) -> void:
 
 
 # --- Hilfsfunktionen für Werte ----------------------------------------------
+
+## Wie _to_int, aber eine leere Zelle ist erlaubt und ergibt 0.
+func _optional_int(row: Dictionary, key: String, context: String) -> int:
+	if str(row.get(key, "")).is_empty():
+		return 0
+	return _to_int(row, key, context)
+
 
 func _to_int(row: Dictionary, key: String, context: String, fallback: int = 0) -> int:
 	var raw: String = row.get(key, "")

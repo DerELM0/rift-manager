@@ -601,6 +601,8 @@ Die anderen vier Leistungswerte steigen um 30 % davon. B sammelt die Boni: Mento
 
 ### Jahresablauf (Stand 2026)
 
+> **Prototyp-Stand (27.11.2026):** Ligen stehen als Daten in `data/default/leagues.csv` (Region, Tier, Teamzahl, Format je Split, Plätze bei First Stand, MSI und Worlds, Tier-1-Modell, Gastplätze). Die Einstellungen aus der Entscheidungstabelle (Tier-1-Modell, Formate, LPL mit 16 Teams, Burnout, Draft, Spielerinnen) liegen als `GameSettings` mit Standardwerten in `data/default/game_settings.tres`. Beides wird geladen und geprüft, aber noch nicht benutzt: Es gibt noch keinen Weltkalender, die Saison läuft weiter einzeln pro Liga. Formate, die es noch nicht gibt, stehen in leagues.csv als `geplant:…`; LCK Split 2 nutzt vorerst das vorhandene Preset `lck` (Runden 1–4 am Stück). Die Gastplätze der LCS (1) sind eine Annahme, das GDD nennt dort keine Zahl.
+
 Ein Spieljahr folgt dem echten LoL-Esport-Kalender 2026: drei Splits pro Region, nach Split 1 First Stand, nach Split 2 MSI, nach Split 3 Worlds, danach die Offseason. Alle Ligen aller Stufen laufen parallel im selben Wochentakt. Jede Region spielt ihre Splits im eigenen Format. Die Formate liegen als Presets in den Daten.
 
 | Phase | Zeitraum (ca.) | Wochen | Inhalt |
@@ -887,7 +889,7 @@ Die gesamte Welt wird aus sieben CSV-Dateien geladen. Die Standarddatenbank mit 
 - Rollen sind `TOP`, `JGL`, `MID`, `ADC`, `SUP`. Jedes Team braucht mindestens einen Spieler pro Rolle und höchstens 8 Spieler.
 - Beim Import prüft das Spiel alles und zeigt eine Fehlerliste mit Zeilennummern, statt abzustürzen.
 
-> **Prototyp-Stand:** Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat des Web-Simulators: Teams über das Kürzel `short` verknüpft (`team_short` in players.csv), Coach-Werte als Spalten in teams.csv, Start-Chemistry `chem`, dazu `ovr` und `ovr_avg` nur zur Prüfung. Fehlende oder ungültige Zahlen werden als 0 übernommen und als Warnung gemeldet, nicht generiert. Jedes Team braucht genau 5 Spieler, einen pro Rolle; Abweichungen werden gemeldet. Dazu kommt `data/default/traits.csv` im Format unten (ohne `id`, Traits über den Namen verknüpft). staff.csv, champions.csv, leagues.csv und chemistry.csv gibt es noch nicht.
+> **Prototyp-Stand:** Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat des Web-Simulators: Teams über das Kürzel `short` verknüpft (`team_short` in players.csv), Coach-Werte als Spalten in teams.csv, Start-Chemistry `chem`, dazu `ovr` und `ovr_avg` nur zur Prüfung. Fehlende oder ungültige Zahlen werden als 0 übernommen und als Warnung gemeldet, nicht generiert. Jedes Team braucht genau 5 Spieler, einen pro Rolle; Abweichungen werden gemeldet. Dazu kommen `data/default/traits.csv` im Format unten (ohne `id`, Traits über den Namen verknüpft) und `data/default/leagues.csv` (seit 27.11.2026, Ligen über ihr Kürzel als `id` verknüpft; bisher nur die 6 Tier-1-Ligen und die Platzhalter-Liga `EMEA T3` für die zwei Tier-3-Teams der Standarddaten). staff.csv, champions.csv und chemistry.csv gibt es noch nicht.
 
 **teams.csv**
 
@@ -931,13 +933,15 @@ Clutch Player,positiv,stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor
 Lane Bully,positiv,stat_bonus|stat=lan|wert=5|phase=laning;gank_anteil|wer=killer|wert=-0.08,"+5 Laning in der Lane-Phase."
 ```
 
-**leagues.csv** (parent = Liga, in die Talente aufsteigen; slots = Plätze bei First Stand, MSI, Worlds)
+**leagues.csv** (teams = Teamzahl im Standard, teams\_einstellung = Teamzahl, wenn eine Einstellung sie ändert; format\_split1–3 = Format-Preset je Split im originalgetreuen Modus, noch nicht gebaute Formate als `geplant:name`; first\_stand, msi, worlds = feste Plätze ohne Zusatzplätze aus Turnieren; tier1\_modell = Verhalten im Modell „Wie 2026“: `franchise` (geschlossen) oder `gast` (Gastplätze werden in der Offseason verteidigt); gastplaetze = Zahl der Gastplätze; parent = Liga, in die Talente aufsteigen)
 
 ```csv
-id,name,region,tier,parent_id,format,slots
-L01,Nordic Champions League,EMEA,1,,double_rr_bo1,1;2;4
-L02,Bundesliga Esports,EMEA,2,L01,double_rr_bo1,0;0;0
+id,name,region,tier,teams,teams_einstellung,format_split1,format_split2,format_split3,first_stand,msi,worlds,tier1_modell,gastplaetze,parent
+LCK,LCK,Korea,1,10,,geplant:lck_cup,lck,geplant:lck_legend_rise,2,2,3,franchise,0,
+LPL,LPL,China,1,14,16,geplant:lpl_gruppen3,geplant:lpl_gruppen2,geplant:lpl_ascend_nirvana,2,2,3,franchise,0,
 ```
+
+Die Spalte `league` in teams.csv enthält die `id` der Liga. Beim Laden meldet das Spiel unbekannte Ligen, abweichende Tiers, falsche Teamzahlen, unbekannte Formate und ein unbekanntes `parent` als Warnung.
 
 **chemistry.csv** (optional; Start-Chemistry einzelner Paare, alle anderen starten nach den normalen Regeln)
 

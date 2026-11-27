@@ -4,6 +4,19 @@ Stand: 27.11.2026
 
 Offene Punkte zwischen dem aktuellen Godot-Stand und dem Design in `docs/GDD.md`, gruppiert nach System. Das GDD ist maßgeblich; die Hinweise „Prototyp-Stand“ dort beschreiben, was davon heute im Code steckt. Erledigte Punkte abhaken und im GDD den jeweiligen Prototyp-Hinweis anpassen oder entfernen.
 
+## Roadmap Weltbau
+
+Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpunkte stehen weiter unten in den Gruppen.
+
+- [x] 1. Ligen und Einstellungen als Daten (`leagues.csv`, `GameSettings`) – 27.11.2026, ohne Verhaltensänderung
+- [ ] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format)
+- [ ] 3. Internationale Turniere (First Stand, MSI, Worlds mit Swiss)
+- [ ] 4. Originalgetreue Formate je Liga
+- [ ] 5. Offseason (Alterung, Rücktritte, Rookie-Generator)
+- [ ] 6. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
+- [ ] 7. Speichern/Laden
+- [ ] 8. Welt-Bildschirm
+
 ## Traits
 
 - [x] `traits.csv` einführen: Traits als Daten aus programmierten Effekt-Bausteinen (Wertebonus je Phase, Mental-Schwankung, Training, Chemistry, Bedingungen Rolle/Druck). Neue Traits ohne Code. Erledigt am 20.11.2026, ohne Verhaltensänderung.
@@ -80,10 +93,10 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [ ] CBLOL Cup, LCP-Formate inklusive Swiss Stage in Split 3
 - [ ] Double-Elimination-Playoffs, wo das Format es vorsieht
 - [ ] Championship Points (LPL, LCP)
-- [ ] Preset „Einheitlich“ als Einstellung
+- [ ] Preset „Einheitlich“ als Einstellung (Einstellung `GameSettings.formate` gibt es seit 27.11.2026, Wirkung fehlt)
 - [ ] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen
-- [ ] Tier-1-Modell als Einstellung (Geschlossen, Wie 2026, Offen)
-- [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; `leagues.csv`
+- [ ] Tier-1-Modell als Einstellung (Geschlossen, Wie 2026, Offen) (Einstellung `GameSettings.tier1_modell` und Spalten `tier1_modell`/`gastplaetze` in leagues.csv gibt es seit 27.11.2026, Wirkung fehlt)
+- [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv` (Datei mit den Tier-1-Ligen gibt es seit 27.11.2026)
 - [ ] Offseason: Promotion-Turniere, Alterung, Verträge, Rücktritte, Rookies, Transferfenster
 
 ## Welt
@@ -113,7 +126,7 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 
 ## Daten und Import
 
-- [ ] CSV-Format wie im GDD: sieben Dateien mit `id`-Verknüpfung (teams, players, staff, champions, traits, leagues, chemistry); Standarddatenbank umstellen
+- [ ] CSV-Format wie im GDD: sieben Dateien mit `id`-Verknüpfung (teams, players, staff, champions, traits, leagues, chemistry); Standarddatenbank umstellen. Vorhanden: traits.csv, leagues.csv
 - [ ] Import-Regeln: fehlende Werte generieren statt 0, bis zu 8 Spieler pro Team (mindestens einer pro Rolle), Fehlerliste mit Zeilennummern in der Oberfläche
 - [ ] Gleiche `id` überschreibt, neue `id` ergänzt
 
