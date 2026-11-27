@@ -11,8 +11,10 @@ extends RefCounted
 ##   var result: MatchResult = MatchSim.simulate_game(team_a, team_b, {}, 42)
 ##
 ## Optionen (opt), wie im Original:
-##   "pressure": bool        Druckspiel (Playoffs, Entscheidungsspiel). Dann wirken
-##                           Clutch Player, Choker, Bühnentier und Bühnenangst.
+##   "pressure": bool        Druckspiel (Playoffs, Entscheidungsspiel). Dann gilt der
+##                           Trait-Kontext "druck" (z. B. Clutch Player, Choker).
+##   "international": bool   Internationales Turnier, Trait-Kontext "international"
+##                           (z. B. Bühnenangst). Wird noch nirgends gesetzt.
 ##   "planA", "planB": String Jungle-Plan erzwingen: "Top", "Mid", "Bot", "Objectives"
 ##                           oder "Auto" (= automatisch, wie wenn nichts angegeben ist).
 ##   "consts": Dictionary    Überschreibt einzelne Werte aus RiftSim.DEFAULTS.
@@ -27,6 +29,8 @@ const MACRO_WEIGHT: Dictionary = {"TOP": 1.0, "JGL": 1.5, "MID": 1.0, "ADC": 1.0
 const LANES: Array[String] = ["Top", "Mid", "Bot"]
 ## Eigene Lane je Rolle (für den Trait-Baustein roam).
 const OWN_LANE: Dictionary = {"TOP": "Top", "MID": "Mid", "ADC": "Bot", "SUP": "Bot"}
+## Nachbarlanes auf der Karte (Top und Bot grenzen an Mid).
+const NEIGHBOR_LANES: Dictionary = {"Top": ["Mid"], "Mid": ["Top", "Bot"], "Bot": ["Mid"]}
 ## Midgame-Objectives: [Minute, Name, Gold].
 const OBJECTIVES: Array = [
 	[15, "Herold", 600], [17, "Drache", 300], [20, "Turm", 550], [22, "Drache", 300], [24, "Turm", 550],
@@ -211,7 +215,8 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 			if victims.size() > 1:
 				var weights: Array[float] = []
 				for vp: PreparedPlayer in victims:
-					weights.append(TraitRules.death_weight(vp.p, 100 - vp.s[4]))
+					# Mental in der Laning-Phase inklusive Trait-Boni (stat_bonus phase laning)
+					weights.append(TraitRules.death_weight(vp.p, 100 - _laning_stats(vp)[4], "laning"))
 				victim = _rng.weighted(victims, weights)
 			killer.kills += 1
 			victim.deaths += 1
@@ -279,7 +284,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 			for x: PreparedPlayer in w_team.ps:
 				kw.append(maxf(1.0, x.s[0]))
 			var killer: PreparedPlayer = _rng.weighted(w_team.ps, kw)
-			var victim: PreparedPlayer = _rng.weighted(l_team.ps, _victim_weights(l_team))
+			var victim: PreparedPlayer = _rng.weighted(l_team.ps, _victim_weights(l_team, "midgame"))
 			killer.kills += 1
 			victim.deaths += 1
 			_gd += (1 if win_a else -1) * _c["kill"]
@@ -497,11 +502,9 @@ func _apply_roamers(team: PreparedTeam, mine: Dictionary, theirs: Dictionary) ->
 		if effect == null or not OWN_LANE.has(pp.role):
 			continue
 		var own: String = OWN_LANE[pp.role]
-		# Schwächste andere Lane; bei Gleichstand die zuerst genannte
+		# Schwächere Nachbarlane (GDD: "+3 L in einer Nachbarlane"); bei Gleichstand die zuerst genannte
 		var weakest: String = ""
-		for lane: String in LANES:
-			if lane == own:
-				continue
+		for lane: String in NEIGHBOR_LANES[own]:
 			if weakest.is_empty() or mine[lane] - theirs[lane] < mine[weakest] - theirs[weakest]:
 				weakest = lane
 		mine[weakest] += effect.num("bonus")
@@ -608,7 +611,7 @@ func _do_fight_kills(winners: PreparedTeam, losers: PreparedTeam, n: int) -> voi
 			var mec: float = maxf(1.0, x.s[0])
 			kw.append(mec * mec)
 		var killer: PreparedPlayer = _rng.weighted(winners.ps, kw)
-		var victim: PreparedPlayer = _rng.weighted(losers.ps, _victim_weights(losers))
+		var victim: PreparedPlayer = _rng.weighted(losers.ps, _victim_weights(losers, "teamfight"))
 		killer.kills += 1
 		victim.deaths += 1
 		var assists: Array[PreparedPlayer] = []
@@ -621,16 +624,18 @@ func _do_fight_kills(winners: PreparedTeam, losers: PreparedTeam, n: int) -> voi
 
 
 ## Opfer-Gewichte: wenig Mental = eher Opfer; Trait-Baustein todes_gewicht ändert das.
-func _victim_weights(team: PreparedTeam) -> Array[float]:
+## phase: "midgame" (Scharmützel bei Objectives) oder "teamfight".
+func _victim_weights(team: PreparedTeam, phase: String) -> Array[float]:
 	var weights: Array[float] = []
 	for x: PreparedPlayer in team.ps:
-		weights.append(TraitRules.death_weight(x.p, maxf(1.0, 100 - x.s[4])))
+		weights.append(TraitRules.death_weight(x.p, maxf(1.0, 100 - x.s[4]), phase))
 	return weights
 
 
 ## Kontext für Trait-Bedingungen: "druck" = Playoffs oder Entscheidungsspiel.
 func _trait_context() -> Dictionary:
-	return {"druck": bool(_opt.get("pressure", false))}
+	return {"druck": bool(_opt.get("pressure", false)), "playoffs": bool(_opt.get("playoffs", false)),
+			"international": bool(_opt.get("international", false))}
 
 
 # --- Gold, Log, Bewertung ---------------------------------------------------

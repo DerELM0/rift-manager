@@ -19,18 +19,20 @@ extends RefCounted
 ##   jungle_druck     (wert)            Jungle-Wert J + wert
 ##   fokus_lane_kills (wert)            + wert Kill-Ereignisse in der Lane, die der
 ##                                      Jungler fokussiert (einmal je Lane)
-##   gank_anteil      (wer, wert)       Anteil der Lane-Kills für den Jungler + wert;
+##   gank_anteil      (wer, wert, [rolle])  Anteil der Lane-Kills für den Jungler + wert;
 ##                                      wer: jungler (Trait beim Jungler) oder
 ##                                      killer (Trait beim Laner, der den Kill macht)
-##   todes_gewicht    (faktor)          Chance, als Opfer eines Kills gewählt zu werden × faktor
-##   roam             (bonus, eigene, [rolle])  + bonus Laning auf der schwächsten
-##                                      anderen Lane, + eigene auf der eigenen Lane
+##   todes_gewicht    (faktor, [phase]) Chance, als Opfer eines Kills gewählt zu werden
+##                                      × faktor; phase: laning, midgame (Scharmützel bei
+##                                      Objectives) oder teamfight, ohne phase: immer
+##   roam             (bonus, eigene, [rolle])  + bonus Laning auf der schwächeren
+##                                      Nachbarlane, + eigene auf der eigenen Lane
 ##   weak_side        (faktor, [rolle]) Jungle-Hilfe, wenn der Jungler eine andere
 ##                                      Lane fokussiert: faktor × J statt 0,025 × J
 ##   shotcaller       (wert)            Team-Macro + wert × CHA/100, nur der Shotcaller
 ##                                      mit dem höchsten Charisma zählt
-##   team_macro       (wert)            Team-Macro bei Objectives + wert (einmal je Team)
-##   team_fight       (wert)            Fight-Stärke des Teams + wert (einmal je Team)
+##   team_macro       (wert, [rolle])   Team-Macro bei Objectives + wert (einmal je Team)
+##   team_fight       (wert, [rolle])   Fight-Stärke des Teams + wert (einmal je Team)
 ##   training         (wert)            Trainingsfaktor B + wert (z. B. 0.10 = +10 %)
 ##   mentor           (wert, min_alter, schueler_bis)  Spieler bis schueler_bis
 ##                                      Jahre im Team trainieren + wert, wenn der
@@ -39,38 +41,51 @@ extends RefCounted
 ##                                      Spieler wie ein wie_alter-Jähriger
 ##   chemie           (faktor)          Chemistry-Wachstum seiner Paare × faktor
 ##   sprache_lernen   (faktor)          Englisch-Lernen × faktor
+##   niederlage_form  ([faktor], [wert]) Nach einer verlorenen Serie: Formverlust der
+##                                      Moral × faktor, danach Form + wert (mindestens
+##                                      einer der beiden Parameter)
+##   chemie_woche     (wert, [form_unter], [ab_anzahl])  Team-Chemistry + wert pro Woche.
+##                                      Mit form_unter: je Spieler, dessen Form darunter
+##                                      liegt. Mit ab_anzahl: einmal, wenn so viele
+##                                      Spieler im Team den Trait haben
 ##
-## Kontexte: druck (Playoffs und Entscheidungsspiel einer Serie),
+## Kontexte: druck (Playoffs und Entscheidungsspiel einer Serie), playoffs (nur Playoffs),
+## international (internationales Turnier, gibt es noch nicht),
 ## gold_vorne (eigenes Team liegt in Gold vorn, nur bei teamfight).
+## Mehrere Kontexte mit "/": kontext=druck/international wirkt, wenn einer zutrifft.
 ## Rollen: TOP, JGL, MID, ADC, SUP, mehrere mit "/" getrennt, z. B. rolle=MID/SUP.
 
 const BLOCKS: Dictionary = {
-	"stat_bonus": {"pflicht": ["stat", "wert"], "optional": ["phase", "kontext", "rolle", "ab_minute"]},
+	"stat_bonus": {"pflicht": ["stat", "wert"], "optional": ["phase", "kontext", "rolle", "ab_minute"],
+		"werte": {"phase": ["spiel", "laning", "teamfight"]}},
 	"schwankung": {"pflicht": ["faktor"], "optional": ["kontext", "rolle"]},
 	"jungle_druck": {"pflicht": ["wert"], "optional": []},
 	"fokus_lane_kills": {"pflicht": ["wert"], "optional": []},
-	"gank_anteil": {"pflicht": ["wer", "wert"], "optional": []},
-	"todes_gewicht": {"pflicht": ["faktor"], "optional": []},
+	"gank_anteil": {"pflicht": ["wer", "wert"], "optional": ["rolle"]},
+	"todes_gewicht": {"pflicht": ["faktor"], "optional": ["phase"],
+		"werte": {"phase": ["laning", "midgame", "teamfight"]}},
 	"roam": {"pflicht": ["bonus", "eigene"], "optional": ["rolle"]},
 	"weak_side": {"pflicht": ["faktor"], "optional": ["rolle"]},
 	"shotcaller": {"pflicht": ["wert"], "optional": []},
-	"team_macro": {"pflicht": ["wert"], "optional": []},
-	"team_fight": {"pflicht": ["wert"], "optional": []},
+	"team_macro": {"pflicht": ["wert"], "optional": ["rolle"]},
+	"team_fight": {"pflicht": ["wert"], "optional": ["rolle"]},
 	"training": {"pflicht": ["wert"], "optional": []},
 	"mentor": {"pflicht": ["wert", "min_alter", "schueler_bis"], "optional": []},
 	"spaetstarter": {"pflicht": ["bis_alter", "wie_alter"], "optional": []},
 	"chemie": {"pflicht": ["faktor"], "optional": []},
 	"sprache_lernen": {"pflicht": ["faktor"], "optional": []},
+	"niederlage_form": {"pflicht": [], "optional": ["faktor", "wert"], "eins_von": ["faktor", "wert"]},
+	"chemie_woche": {"pflicht": ["wert"], "optional": ["form_unter", "ab_anzahl"]},
 }
 
 ## Parameter, die Zahlen sind. Alle anderen sind Text.
 const NUMBER_PARAMS: Array[String] = ["wert", "faktor", "bonus", "eigene", "min_alter", "schueler_bis",
-	"bis_alter", "wie_alter", "ab_minute"]
+	"bis_alter", "wie_alter", "ab_minute", "form_unter", "ab_anzahl"]
 ## Erlaubte Werte für Text-Parameter (rolle wird gegen RiftSim.ROLES geprüft).
 const TEXT_VALUES: Dictionary = {
 	"stat": ["mec", "lan", "mac", "tea", "men"],
-	"phase": ["spiel", "laning", "teamfight"],
-	"kontext": ["druck", "gold_vorne"],
+	"phase": ["spiel", "laning", "midgame", "teamfight"],
+	"kontext": ["druck", "playoffs", "international", "gold_vorne"],
 	"wer": ["jungler", "killer"],
 }
 const ARTS: Array[String] = ["positiv", "gemischt", "negativ"]
@@ -149,7 +164,7 @@ static func parse_effects(source: String, trait_name: String, errors: PackedStri
 					continue
 				effect.numbers[key] = number
 			else:
-				if not _text_value_ok(key, value):
+				if not _text_value_ok(key, value, spec.get("werte", {})):
 					errors.append("%s: %s=%s ist nicht erlaubt" % [trait_name, key, value])
 					ok = false
 					continue
@@ -157,6 +172,14 @@ static func parse_effects(source: String, trait_name: String, errors: PackedStri
 		for key: String in spec["pflicht"]:
 			if not effect.has(key):
 				errors.append("%s: Baustein %s braucht den Parameter '%s'" % [trait_name, type, key])
+				ok = false
+		if spec.has("eins_von"):
+			var found: bool = false
+			for key: String in spec["eins_von"]:
+				found = found or effect.has(key)
+			if not found:
+				errors.append("%s: Baustein %s braucht mindestens einen dieser Parameter: %s"
+						% [trait_name, type, ", ".join(PackedStringArray(spec["eins_von"]))])
 				ok = false
 		if effect.has("ab_minute") and effect.text("phase", "spiel") != "teamfight":
 			errors.append("%s: ab_minute geht nur mit phase=teamfight" % trait_name)
@@ -170,7 +193,17 @@ static func is_valid_art(art: String) -> bool:
 	return ARTS.has(art)
 
 
-static func _text_value_ok(key: String, value: String) -> bool:
+static func _text_value_ok(key: String, value: String, block_values: Dictionary) -> bool:
+	if block_values.has(key):
+		return block_values[key].has(value)
+	if key == "kontext":
+		var contexts: PackedStringArray = value.split("/", false)
+		if contexts.is_empty():
+			return false
+		for context: String in contexts:
+			if not TEXT_VALUES["kontext"].has(context):
+				return false
+		return true
 	if key == "rolle":
 		var roles: PackedStringArray = value.split("/", false)
 		if roles.is_empty():
@@ -248,15 +281,17 @@ static func focus_lane_kills(p: Player) -> int:
 static func gank_share(share: float, jungler: Player, killer: Player) -> float:
 	for e: TraitEffect in _all_of("gank_anteil"):
 		var holder: Player = jungler if e.text("wer") == "jungler" else killer
-		if holder.has_trait(e.trait_name):
+		if holder.has_trait(e.trait_name) and _matches(e, holder, {}):
 			share += e.num("wert")
 	return share
 
 
-## todes_gewicht: Gewicht, als Opfer gewählt zu werden.
-static func death_weight(p: Player, weight: float) -> float:
+## todes_gewicht: Gewicht, als Opfer gewählt zu werden. phase: laning, midgame
+## oder teamfight (Effekte ohne phase gelten immer).
+static func death_weight(p: Player, weight: float, phase: String) -> float:
 	for e: TraitEffect in _effects(p, "todes_gewicht"):
-		weight *= e.num("faktor")
+		if e.text("phase", phase) == phase:
+			weight *= e.num("faktor")
 	return weight
 
 
@@ -290,7 +325,8 @@ static func team_bonus(players: Array[Player], type: String) -> float:
 	var bonus: float = 0.0
 	for p: Player in players:
 		for e: TraitEffect in _effects(p, type):
-			bonus = maxf(bonus, e.num("wert"))
+			if _matches(e, p, {}):
+				bonus = maxf(bonus, e.num("wert"))
 	return bonus
 
 
@@ -335,6 +371,39 @@ static func language_factor(p: Player) -> float:
 	return factor
 
 
+## niederlage_form: Formänderung nach einer verlorenen Serie. morale und streak_loss
+## sind der normale Formverlust (positiv). Gibt die neue Form vor dem Begrenzen zurück.
+static func form_after_defeat(p: Player, form: float, morale: float, streak_loss: float) -> float:
+	var effects: Array[TraitEffect] = _effects(p, "niederlage_form")
+	if effects.is_empty():
+		return form - morale - streak_loss
+	var factor: float = 1.0
+	var extra: float = 0.0
+	for e: TraitEffect in effects:
+		factor *= e.num("faktor", 1.0)
+		extra += e.num("wert", 0.0)
+	return form - (morale + streak_loss) * factor + extra
+
+
+## chemie_woche: Änderung der Team-Chemistry pro Woche durch Traits der Spieler.
+static func weekly_chemistry_change(players: Array[Player]) -> float:
+	var change: float = 0.0
+	for e: TraitEffect in _all_of("chemie_woche"):
+		var holders: int = 0
+		for p: Player in players:
+			if not p.has_trait(e.trait_name):
+				continue
+			if e.has("form_unter") and p.form >= e.num("form_unter"):
+				continue
+			holders += 1
+		if e.has("ab_anzahl"):
+			if holders >= int(e.num("ab_anzahl")):
+				change += e.num("wert")
+		else:
+			change += e.num("wert") * holders
+	return change
+
+
 # --- intern -------------------------------------------------------------------
 
 ## Effekte eines Typs, die der Spieler über seine Traits hat, in CSV-Reihenfolge.
@@ -358,8 +427,12 @@ static func _matches(e: TraitEffect, p: Player, ctx: Dictionary) -> bool:
 	if e.has("rolle") and not e.roles().has(p.role):
 		return false
 	var context: String = e.text("kontext")
-	if not context.is_empty() and not bool(ctx.get(context, false)):
-		return false
+	if not context.is_empty():
+		var active: bool = false
+		for c: String in context.split("/", false):
+			active = active or bool(ctx.get(c, false))
+		if not active:
+			return false
 	if e.has("ab_minute") and int(ctx.get("minute", 0)) < e.num("ab_minute"):
 		return false
 	return true

@@ -478,7 +478,7 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 	var team_b: SeasonTeam = get_team(b)
 	_seed_ctr += 7919
 	var res: SeriesResult = MatchSim.simulate_series(team_a.team, team_b.team, best_of,
-			{"pressure": pressure, "consts": opt.get("consts", {})}, _seed_ctr & 0xFFFFFFFF)
+			{"pressure": pressure, "playoffs": pressure, "consts": opt.get("consts", {})}, _seed_ctr & 0xFFFFFFFF)
 	for game: MatchResult in res.games:
 		_apply_game(team_a, team_b, game)
 	var winner: String = a if res.wins_a > res.wins_b else b
@@ -526,7 +526,9 @@ func _series_morale(w_team: SeasonTeam, l_team: SeasonTeam) -> void:
 	for p: Player in w_team.team.players:
 		p.form = clampf(p.form + _c["morale"] + (1 if w_team.streak >= 3 else 0), 25.0, 99.0)
 	for p: Player in l_team.team.players:
-		p.form = clampf(p.form - _c["morale"] - (1 if l_team.streak <= -3 else 0), 25.0, 99.0)
+		# Trait-Baustein niederlage_form (z. B. Tilt-Proof, Perfektionist)
+		var streak_loss: float = 1.0 if l_team.streak <= -3 else 0.0
+		p.form = clampf(TraitRules.form_after_defeat(p, p.form, _c["morale"], streak_loss), 25.0, 99.0)
 	var man_l: int = l_team.team.coach.management if l_team.team.coach != null else 30
 	var chem_l: float = l_team.team.chemistry
 	# unter 50 Chemistry bröckelt es langsamer
@@ -606,6 +608,10 @@ func _weekly_development() -> void:
 				n += 1
 		var chem: float = t.team.chemistry
 		t.team.chemistry = clampf(chem + total / n * (1 - chem / 110.0), 0.0, 100.0)
+		# Trait-Baustein chemie_woche (z. B. Hot-Headed bei schwacher Form, zwei Shotcaller)
+		var trait_change: float = TraitRules.weekly_chemistry_change(t.team.players)
+		if trait_change != 0.0:
+			t.team.chemistry = clampf(t.team.chemistry + trait_change, 0.0, 100.0)
 
 		# Englisch lernen, wenn die Teamsprache Englisch ist
 		for p: Player in t.team.players:

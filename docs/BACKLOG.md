@@ -1,26 +1,30 @@
 # Rift Manager – Backlog
 
-Stand: 20.11.2026
+Stand: 27.11.2026
 
 Offene Punkte zwischen dem aktuellen Godot-Stand und dem Design in `docs/GDD.md`, gruppiert nach System. Das GDD ist maßgeblich; die Hinweise „Prototyp-Stand“ dort beschreiben, was davon heute im Code steckt. Erledigte Punkte abhaken und im GDD den jeweiligen Prototyp-Hinweis anpassen oder entfernen.
 
 ## Traits
 
 - [x] `traits.csv` einführen: Traits als Daten aus programmierten Effekt-Bausteinen (Wertebonus je Phase, Mental-Schwankung, Training, Chemistry, Bedingungen Rolle/Druck). Neue Traits ohne Code. Erledigt am 20.11.2026, ohne Verhaltensänderung.
-- [ ] Kontext „international“ für Trait-Bausteine (braucht internationale Turniere)
-- [ ] Trait-Abgleich mit der GDD-Tabelle (danach ist der Godot-Stand Referenz für Prüfwerte, Debug-Szene neu kalibrieren):
-  - [ ] Rollenbedingungen: Carry nur Mid/ADC, Engage Caller und Vision Master nur Support/Jungle
-  - [ ] Bühnenangst nur bei internationalen Turnieren
-  - [ ] Early-Game-Spezialist: +4 auf alle Werte bis Minute 14
-  - [ ] Invader: Kills und Tode in Phase 2 doppelt so häufig
-  - [ ] Weak-Side-Spezialist: keine Strafe statt halber Strafe
-  - [ ] Late-Game-Monster ab Minute 30, inklusive Tooltip-Text (`scripts/models/trait_info.gd` sagt noch „ab Minute 35“)
-  - [ ] Tilt-Proof: Form sinkt nach Niederlagen nur halb so stark
-  - [ ] Perfektionist: nach jeder Niederlage −3 Form
-  - [ ] Hot-Headed: Chemistry −0,5 pro Woche bei Form < 45
-  - [ ] Shotcaller: zwei Shotcaller kosten Chemistry −1 pro Woche
-  - [ ] Risikoarm: −3 MEC bei Outplays
-  - [ ] Tooltip-Texte aus dem GDD statt aus dem Web-Simulator
+- [x] Kontext „international“ für Trait-Bausteine angelegt (27.11.2026); wird aktiv, sobald es internationale Turniere gibt (siehe Saison und Jahresablauf)
+- [x] Trait-Abgleich mit der GDD-Tabelle (27.11.2026), danach Prüfwerte der Debug-Szene neu erzeugt:
+  - [x] Rollenbedingungen: Carry nur Mid/ADC, Engage Caller und Vision Master nur Support/Jungle
+  - [x] Bühnenangst nur bei internationalen Turnieren (wirkt vorerst nie)
+  - [x] Early-Game-Spezialist: +4 auf alle Werte bis Minute 14
+  - [x] Invader: +3 J und mehr Kill-Anteil wie im GDD; der Extra-Kill aus dem Web-Simulator ist entfernt
+  - [x] Weak-Side-Spezialist: keine Strafe (volle Fokus-Hilfe 0,10 × J)
+  - [x] Late-Game-Monster ab Minute 30, inklusive Tooltip
+  - [x] Tilt-Proof: Form sinkt nach verlorenen Serien nur halb so stark
+  - [x] Perfektionist: nach jeder verlorenen Serie −3 Form
+  - [x] Hot-Headed: Chemistry −0,5 pro Woche bei Form < 45
+  - [x] Shotcaller: zwei Shotcaller kosten Chemistry −1 pro Woche
+  - [x] Risikoarm: stirbt nur in Teamfights 30 % seltener (vorher in allen Phasen)
+  - [x] Roamer nur auf einer Nachbarlane
+  - [x] Tooltip-Texte und Art aus dem GDD
+- [ ] Erste Prüfung in Godot: Sollwerte der Debug-Szene (aus dem Python-Spiegel berechnet) mit einem echten Godot-Lauf bestätigen
+- [ ] Invader: „Kills und Tode in Phase 2 doppelt so häufig“ – braucht eine Mechanik, in der Jungler in der Laning-Phase sterben können
+- [ ] Risikoarm: „−3 MEC bei Outplays“ – braucht eine Outplay-Mechanik (z. B. Solo-Kills gegen den Lane-Favoriten)
 - [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi
 - [ ] Herkunft von Traits: Start-Traits passend zu Werten, Traits durch Ereignisse und Entscheidungen, Obergrenze 5, Mentor entfernt negative Traits
 

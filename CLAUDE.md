@@ -40,9 +40,10 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
 - Die Standarddaten werden ab jetzt in `data/default/*.csv` gepflegt (Quelle der Wahrheit).
 - `web-sim/` (Repo-Root) ist nur noch Referenz für Formeln und wird nur gelesen.
   `web-sim/data.js` wird nicht mehr angepasst; Abweichungen zu den CSVs sind gewollt.
-- Prüfwerte: Bis zum Trait-Abgleich mit dem GDD stammen die Referenzwerte in der Debug-Szene
-  aus dem Web-Simulator. Ab dem Trait-Abgleich ist der Godot-Stand die Referenz: Die
-  Prüfwerte werden dann einmal mit Godot neu erzeugt und gelten danach als Sollwerte.
+- Prüfwerte: Seit dem Trait-Abgleich mit dem GDD (27.11.2026) ist der Godot-Stand die
+  Referenz, nicht mehr der Web-Simulator. Die Sollwerte in der Debug-Szene
+  (`scenes/screens/debug_database.gd`) gelten ab diesem Stand. Ändert sich das Verhalten
+  bewusst, werden sie neu erzeugt und die Änderung im GDD vermerkt.
 
 ## Datenmodell
 

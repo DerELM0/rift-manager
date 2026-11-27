@@ -11,6 +11,7 @@ func _ready() -> void:
 	_print_match_check()
 	_print_season_check()
 	_print_playoff_rounds_check()
+	_print_plausibility_check()
 	_summary_label.text = "%d Teams, %d Spieler geladen" % [
 		Database.get_team_count(), Database.get_player_count()]
 
@@ -46,13 +47,14 @@ func _print_rng_check() -> void:
 	print("RNG Seed 12345: ", ", ".join(numbers))
 
 
-## Vergleich der Match-Simulation mit Referenzwerten aus dem Web-Simulator
-## (Node, consts = DEFAULTS). Jede Zeile zeigt Godot-Ergebnis und Erwartung.
+## Sollwerte der Match-Simulation (consts = DEFAULTS). Seit dem Trait-Abgleich
+## (27.11.2026) ist der Godot-Stand die Referenz, nicht mehr der Web-Simulator.
+## Jede Zeile zeigt Godot-Ergebnis und Erwartung.
 func _print_match_check() -> void:
 	var cases: Array = [
-		["C7", "BYN", 1, "Sieger BYN, Dauer 35, Kills 12:17, MVP Zeph, Gold@14 2333"],
-		["C7", "BYN", 42, "Sieger BYN, Dauer 34, Kills 19:19, MVP Crest, Gold@14 198"],
-		["TAI", "DTS", 12345, "Sieger DTS, Dauer 34, Kills 7:14, MVP Gasi, Gold@14 -4077"],
+		["C7", "BYN", 1, "Sieger BYN, Dauer 34, Kills 14:16, MVP Zeph, Gold@14 2733"],
+		["C7", "BYN", 42, "Sieger BYN, Dauer 32, Kills 9:13, MVP Crest, Gold@14 598"],
+		["TAI", "DTS", 12345, "Sieger DTS, Dauer 35, Kills 10:23, MVP Gasi, Gold@14 -3481"],
 	]
 	for check: Array in cases:
 		var team_a: Team = Database.get_team(check[0])
@@ -69,11 +71,11 @@ func _print_match_check() -> void:
 		if MatchSim.simulate_game(c7, byn, {}, seed_value).winner == "A":
 			wins += 1
 	print("Match C7 vs BYN, Seeds 0-999: C7 gewinnt %d/1000  [%s]" % [wins,
-			"OK" if wins == 310 else "ABWEICHUNG, erwartet: 310/1000"])
+			"OK" if wins == 301 else "ABWEICHUNG, erwartet: 301/1000"])
 
 
-## Vergleich des Saison-Loops mit Referenzwerten aus dem Web-Simulator
-## (Node, consts = DEFAULTS). Kontrollspieler: Top-Laner des Tabellenersten,
+## Sollwerte des Saison-Loops (consts = DEFAULTS), Godot-Stand seit dem
+## Trait-Abgleich (27.11.2026). Kontrollspieler: Top-Laner des Tabellenersten,
 ## OVR und Form nach den Playoffs. Prüft danach, dass die Database unverändert ist.
 func _print_season_check() -> void:
 	var gasi: Player = Database.get_team("DTS").get_player("TOP")
@@ -82,9 +84,9 @@ func _print_season_check() -> void:
 	var dts_chem_before: float = Database.get_team("DTS").chemistry
 
 	var checks: Array = [
-		["LCK", "lck", 1, "Tabelle DTS 22-4, BYN 21-5, GSS 20-6 | Meister DTS | MVP Onyx | Wochen 14 | Gasi OVR 80.88, Form 87.82"],
-		["LEC", "single3", 7, "Tabelle NRD 7-2, FJH 7-2, BOS 7-2 | Meister BOS | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 69.77"],
-		["LPL", "lpl", 42, "Tabelle HPT 11-3, TQP 10-4, LTD 8-6 | Meister LTD | MVP Lotus | Wochen 7 | Windmill OVR 82.17, Form 71.02"],
+		["LCK", "lck", 1, "Tabelle BYN 24-2, DTS 18-8, ALS 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.97, Form 74.30"],
+		["LEC", "single3", 7, "Tabelle ALB 7-2, NRD 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Hailstorm OVR 82.04, Form 88.98"],
+		["LPL", "lpl", 42, "Tabelle HPT 12-2, LTD 11-3, KER 8-6 | Meister TQP | MVP Lotus | Wochen 7 | Windmill OVR 82.18, Form 63.55"],
 	]
 	for check: Array in checks:
 		var season: Season = Season.create(Database.get_teams_in_league(check[0]),
@@ -174,3 +176,36 @@ func _bracket_text(season: Season) -> String:
 			form_sum += sp.player.form
 	parts.append("Formsumme %.6f" % form_sum)
 	return " | ".join(parts)
+
+
+## Plausibilität der Balance: 1000 Spiele (Seeds 0–999) zwischen zwei gleich starken
+## Tier-1-Teams und zwischen zwei Tier-1-Teams mit 5 OVR Unterschied. Ausgewählt wird
+## automatisch das Paar mit dem kleinsten Abstand bzw. dem Abstand am nächsten an 5.
+## Kalibrierungsziel im GDD: gleich stark 50 %, 5 OVR rund 65 % für den Favoriten.
+## Ein einzelnes Paar streut je nach Traits, Chemistry und Coach um einige Prozent.
+func _print_plausibility_check() -> void:
+	var tier1: Array[Team] = []
+	for team: Team in Database.get_all_teams():  # Reihenfolge wie in teams.csv
+		if team.tier == 1:
+			tier1.append(team)
+	var equal_pair: Array = []
+	var five_pair: Array = []
+	for i: int in tier1.size():
+		for j: int in range(i + 1, tier1.size()):
+			var diff: float = absf(tier1[i].overall() - tier1[j].overall())
+			if equal_pair.is_empty() or diff < equal_pair[2]:
+				equal_pair = [tier1[i], tier1[j], diff]
+			if five_pair.is_empty() or absf(diff - 5.0) < absf(float(five_pair[2]) - 5.0):
+				five_pair = [tier1[i], tier1[j], diff]
+	var checks: Array = [["gleich stark", equal_pair, 577], ["5 OVR", five_pair, 606]]
+	for check: Array in checks:
+		var pair: Array = check[1]
+		var fav: Team = pair[0] if pair[0].overall() >= pair[1].overall() else pair[1]
+		var und: Team = pair[1] if fav == pair[0] else pair[0]
+		var wins: int = 0
+		for seed_value: int in 1000:
+			if MatchSim.simulate_game(fav, und, {}, seed_value).winner == "A":
+				wins += 1
+		print("Plausibilität %s: %s (%.2f) gegen %s (%.2f), Abstand %.2f: Favorit gewinnt %d/1000 = %.1f %%  [%s]" % [
+			check[0], fav.short, fav.overall(), und.short, und.overall(), pair[2], wins, wins / 10.0,
+			"OK" if wins == check[2] else "ABWEICHUNG, erwartet: %d/1000" % check[2]])

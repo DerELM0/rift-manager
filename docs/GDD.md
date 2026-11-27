@@ -204,30 +204,34 @@ stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor=0.5|kontext=druck
 
 | Baustein | Parameter | Wirkung |
 | --- | --- | --- |
-| stat_bonus | stat, wert, [phase], [kontext], [rolle], [ab_minute] | +wert auf MEC, LAN, MAC, TEA oder MEN. phase: spiel (ganzes Spiel, Standard), laning (Lane- und Jungle-Wert bis Minute 14), teamfight (Fight-Stärke); ab_minute nur bei teamfight |
+| stat_bonus | stat, wert, [phase], [kontext], [rolle], [ab_minute] | +wert auf MEC, LAN, MAC, TEA oder MEN. phase: spiel (ganzes Spiel, Standard), laning (bis Minute 14: Lane- und Jungle-Wert sowie Tode in der Lane), teamfight (Fight-Stärke); ab_minute nur bei teamfight |
 | schwankung | faktor, [kontext], [rolle] | Tagesform-Schwankung σ\_d × faktor |
 | jungle\_druck | wert | Jungle-Wert J + wert |
-| fokus\_lane\_kills | wert | + wert Kill-Ereignisse in der Lane, die der Jungler fokussiert |
-| gank\_anteil | wer, wert | Anteil der Lane-Kills für den Jungler + wert; wer: jungler oder killer (Trait beim Laner) |
-| todes\_gewicht | faktor | Chance, Opfer eines Kills zu werden × faktor |
-| roam | bonus, eigene, [rolle] | + bonus auf die schwächste andere Lane, + eigene auf die eigene Lane |
+| fokus\_lane\_kills | wert | + wert Kill-Ereignisse in der Lane, die der Jungler fokussiert (derzeit von keinem Trait genutzt) |
+| gank\_anteil | wer, wert, [rolle] | Anteil der Lane-Kills für den Jungler + wert; wer: jungler oder killer (Trait beim Laner) |
+| todes\_gewicht | faktor, [phase] | Chance, Opfer eines Kills zu werden × faktor; phase: laning, midgame (Scharmützel bei Objectives) oder teamfight, ohne phase immer |
+| roam | bonus, eigene, [rolle] | + bonus auf die schwächere Nachbarlane (Top und Bot grenzen an Mid), + eigene auf die eigene Lane |
 | weak\_side | faktor, [rolle] | Jungle-Hilfe bei Fokus auf eine andere Lane: faktor × J statt 0,025 × J |
 | shotcaller | wert | Team-Macro + wert × CHA/100, nur der Shotcaller mit dem höchsten CHA zählt |
-| team\_macro | wert | Team-Macro bei Objectives + wert, einmal je Team |
-| team\_fight | wert | Fight-Stärke + wert, einmal je Team |
+| team\_macro | wert, [rolle] | Team-Macro bei Objectives + wert, einmal je Team |
+| team\_fight | wert, [rolle] | Fight-Stärke + wert, einmal je Team |
 | training | wert | Trainingsfaktor B + wert (0.10 = +10 %) |
 | mentor | wert, min\_alter, schueler\_bis | Spieler bis schueler\_bis Jahre trainieren + wert, wenn der Mentor mindestens min\_alter ist |
 | spaetstarter | bis\_alter, wie\_alter | Bis bis\_alter Jahre trainiert der Spieler wie ein wie\_alter-Jähriger |
 | chemie | faktor | Chemistry-Wachstum seiner Paare × faktor |
 | sprache\_lernen | faktor | Sprach-Lernen × faktor |
+| niederlage\_form | [faktor], [wert] | Nach einer verlorenen Serie: Formverlust durch Moral × faktor, danach Form + wert (mindestens einer der beiden) |
+| chemie\_woche | wert, [form\_unter], [ab\_anzahl] | Team-Chemistry + wert pro Woche. Mit form\_unter je Spieler, dessen Form darunter liegt; mit ab\_anzahl einmal, wenn so viele Spieler im Team den Trait haben |
 
-Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie) oder `kontext=gold_vorne` (eigenes Team liegt in Gold vorn), `rolle=MID/SUP` (mehrere Rollen mit `/`), `ab_minute=30`. Zahlen mit Punkt als Dezimaltrenner.
+Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie), `kontext=playoffs` (nur Playoffs), `kontext=international` (internationales Turnier) oder `kontext=gold_vorne` (eigenes Team liegt in Gold vorn); mehrere Kontexte mit `/`, dann reicht einer. `rolle=MID/SUP` (mehrere Rollen mit `/`), `ab_minute=30`. Zahlen mit Punkt als Dezimaltrenner.
+
+**Auslegung einzelner Traits (27.11.2026):** „Niederlage“ heißt verlorene Serie (Tilt-Proof, Perfektionist). Weak-Side-Spezialist bekommt ohne Fokus des eigenen Junglers die volle Fokus-Hilfe (0,10 × J statt 0,025 × J). Roamer hilft auf einer Nachbarlane: Mid auf der schwächeren von Top und Bot, Support nur auf Mid. Early-Game-Spezialist bekommt +4 auf alle fünf Werte bis Minute 14; im Laning wirken davon LAN, MEC, MAC (Jungler) und MEN (Tode in der Lane). Clutch Player und Choker wirken im Kontext druck, also auch im Entscheidungsspiel einer Serie der regulären Saison; Bühnentier nur in Playoffs und international.
 
 **Neuen Trait anlegen:** Eine Zeile in traits.csv ergänzen und den Namen bei den Spielern in players.csv (Spalte traits) eintragen. Reichen die vorhandenen Bausteine nicht, braucht es einen neuen Baustein im Code (`scripts/sim/trait_rules.gd`). Beim Start prüft das Spiel alle Traits und meldet unbekannte Bausteine, fehlende oder falsche Parameter und Spieler mit unbekannten Traits als Warnung.
 
 **Reihenfolge:** Effekte werden in der Reihenfolge der Zeilen angewendet. Weil Kommazahlen je nach Reihenfolge minimal anders gerundet werden, ändert ein Umsortieren die Ergebnisse bei gleichem Seed. Danach müssen die Prüfwerte in der Debug-Szene neu erzeugt werden.
 
-> **Prototyp-Stand:** Die Traits stehen seit 20.11.2026 als Bausteine in traits.csv, bilden aber noch genau das Verhalten des Web-Simulators ab. Kontext „international“ gibt es noch nicht (es gibt keine internationalen Turniere). Abweichungen zu dieser Tabelle: Carry, Engage Caller und Vision Master wirken ohne Rollenbedingung; Bühnenangst wirkt in Playoffs und Entscheidungsspielen; Early-Game-Spezialist wirkt nur auf Laning- und Jungle-Werte; Invader gibt statt doppelter Kills und Tode ein zusätzliches Kill-Ereignis und mehr Kill-Anteil; Weak-Side-Spezialist halbiert die Strafe nur; Late-Game-Monster wirkt in allen Teamfights (ab Minute 25). Es fehlen: Tilt-Proof (Formverlust), Perfektionist (−3 Form), Hot-Headed (Chemistry), zwei Shotcaller (Chemistry), Risikoarm (−3 MEC) sowie alle Traits, die Burnout, Champions, Reputation oder Interviews brauchen. Die Tooltip-Texte stammen aus dem Web-Simulator. Der Abgleich mit dieser Tabelle steht im Backlog. Nur für einen Trait gebaut sind bisher die Bausteine fokus\_lane\_kills (Invader), roam (Roamer), weak\_side (Weak-Side-Spezialist), shotcaller und spaetstarter (Late Bloomer).
+> **Prototyp-Stand:** Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (es gibt keine internationalen Turniere, Bühnenangst wirkt also nie) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait.
 
 ## Coach
 
@@ -550,7 +554,7 @@ Dazu kommen Ziele für die Spieldauer (Schnitt 30–34 Minuten) und für Comebac
 | Shutdown-Anteil | 0,15 | 0,35 |
 | Anteil Lane-Kills für den Jungler | 0,3 | 0,2 |
 
-Ergebnis: 61 / 68 / 78 / 89 % Siegchance bei 3 / 5 / 10 / 15 OVR Differenz, Spieldauer 34 Minuten. Gold entscheidet Teamfights weniger, Shutdowns wiegen mehr. Dadurch sind Comebacks zwischen gleich starken Teams so häufig wie gewünscht:
+Ergebnis: 61 / 68 / 78 / 89 % Siegchance bei 3 / 5 / 10 / 15 OVR Differenz, Spieldauer 34 Minuten. Nach dem Trait-Abgleich (27.11.2026) unverändert: Über alle 170 Tier-1-Paare mit 4,5 bis 5,5 OVR Abstand gewinnt der Favorit 68,1 % (vorher 67,8 %), über 104 Paare mit höchstens 0,5 Abstand 50,7 % (je 200 Spiele pro Paar). Gold entscheidet Teamfights weniger, Shutdowns wiegen mehr. Dadurch sind Comebacks zwischen gleich starken Teams so häufig wie gewünscht:
 
 | Rückstand nach Minute 14 | Comeback-Ziel | Simuliert |
 | --- | --- | --- |
@@ -955,7 +959,7 @@ Der erste Meilenstein ist kein Spiel, sondern ein Simulator: Zwei Teams aus CSV 
 2. **Saison-Loop:** Liga mit 10 Teams, Wochentakt, Form, Chemistry, Training und Playoffs. Noch ohne Transfers. Erster Stand am 15.11.2026 im Simulator: alle Tier-1-Ligen spielbar, Formate nach den echten Ligen 2026: LCK mit Runden 1–2 (doppelte Runde aller Teams) und Runden 3–4 in Legend und Rise Group, LPL mit Ascend und Nirvana Group, LEC, LCS, CBLOL und LCP mit einfacher Runde im Bo3 (LEC Versus und CBLOL Cup im Bo1). Top 6 in Bo5-Playoffs, Auszeichnungen für Split-MVP, All-Pro-Team, Rookie und größte Steigerung. Form reagiert verstärkt auf Bewertungen, Siege und Serien (Spanne zwischen Teams rund 30 Punkte), wirkt aber nur mit 1 Wertepunkt je 12 Formpunkte. Chemistry sinkt nach verlorenen Serien (Man-Management dämpft das, unter 50 bröckelt sie langsamer). Werte schwanken wöchentlich leicht. Bewertungen sind nach oben gestaucht (Sieger rund 77, Verlierer 65). Spieleransicht mit Werteverlauf und Trait-Tooltips. Noch nicht enthalten: Burnout, Konflikte, Meta-Patches, Wochenplan pro Spieler.
 3. **GM-Modus:** Kader, Verträge, Coach, Transfermarkt und Vorstandsziele.
 4. **Career-Modus:** Eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote.
-5. **Port nach Godot 4:** Der Sim-Kern wird 1:1 in GDScript übertragen. Die CSV-Dateien bleiben unverändert. Danach kommen UI, Speicherstände und Feinschliff. Erledigt am 20.11.2026: Match-Simulation, Saison-Loop und Playoffs 1:1 portiert und gegen Referenz-Seeds geprüft, dazu Match- und Saison-Bildschirm mit Turnierbaum. Die Standarddaten werden seitdem in `data/default/*.csv` gepflegt. Ab dem Trait-Abgleich mit diesem Dokument ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Offene Punkte stehen in `docs/BACKLOG.md`.
+5. **Port nach Godot 4:** Der Sim-Kern wird 1:1 in GDScript übertragen. Die CSV-Dateien bleiben unverändert. Danach kommen UI, Speicherstände und Feinschliff. Erledigt am 20.11.2026: Match-Simulation, Saison-Loop und Playoffs 1:1 portiert und gegen Referenz-Seeds geprüft, dazu Match- und Saison-Bildschirm mit Turnierbaum. Die Standarddaten werden seitdem in `data/default/*.csv` gepflegt. Seit dem Trait-Abgleich am 27.11.2026 ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator: Die Sollwerte in der Debug-Szene gelten ab diesem Stand. Offene Punkte stehen in `docs/BACKLOG.md`.
 6. **Welt und Jahresablauf:** Alle Ligen parallel im Wochenkalender, drei Splits, First Stand, MSI, Worlds, Offseason mit Alterung, Rücktritten und Rookies, Auf- und Abstieg, Speicherstände.
 
 **Entscheidungen:**
@@ -985,7 +989,8 @@ Der erste Meilenstein ist kein Spiel, sondern ein Simulator: Zwei Teams aus CSV 
 | Late-Game-Monster | Wirkt ab Minute 30 (20.11.2026) |
 | LPL-Größe | Standard 14 Teams (Ascend/Perseverance/Nirvana 6/4/4 wie 2026), die 2 überzähligen Teams spielen in der LPL-Academy-Liga. Einstellung „LPL mit 16 Teams“ mit Ascend/Nirvana 8/8 wie im Web-Simulator (20.11.2026) |
 | Datenquelle | Standarddaten werden in data/default/*.csv gepflegt; der Web-Simulator ist nur noch Referenz für Formeln (20.11.2026) |
-| Prüfwerte | Ab dem Trait-Abgleich ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator (20.11.2026) |
+| Prüfwerte | Ab dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator |
+| Trait-Abgleich | Traits wirken wie in diesem Dokument; Auslegung: Niederlage = verlorene Serie, Weak-Side-Spezialist volle Fokus-Hilfe, Roamer nur Nachbarlane (27.11.2026) |
 | Kalibrierte Formeln | Form, Chemistry als Teamwert, Notenstauchung 0,7, Teamfight-Kills und Fight-Takt wie im Simulator kalibriert; Ziele wie Chemistry pro Paar bleiben bestehen (20.11.2026) |
 
 **Noch offen:**
