@@ -11,6 +11,9 @@ extends TournamentStage
 ##                            geht (ein Team bei wins-1 Siegen oder losses-1
 ##                            Niederlagen); Standard wie best_of
 ##   "avoid_same_region": bool  keine Duelle derselben Region, solange es anders geht
+##   "first_round": "pots"    erste Runde nach Lostöpfen: obere Hälfte der Setzliste
+##                            gegen die untere, Gegner zufällig (reproduzierbar)
+##                            gelost, möglichst ohne Duell derselben Region
 ##
 ## Paarung je Runde: Teams nach Bilanz (Siege absteigend, Niederlagen aufsteigend,
 ## dann Setzplatz). In jeder Bilanzgruppe spielt die obere gegen die untere Hälfte
@@ -29,15 +32,56 @@ var qualified: Array[String] = []
 var eliminated: Array[String] = []
 ## Kürzel -> Runde des Ausscheidens.
 var out_step: Dictionary = {}
+## Vorab geloste Paarungen der ersten Runde (bei "first_round": "pots"), sonst leer.
+var round_one: Array = []
+## Je gespielter Runde die Lockerungsstufe der Paarung (0 = alle Regeln eingehalten,
+## 1 = Regionsregel gelockert, 2/3 = über Bilanzgruppen, 4 = Wiederholung erlaubt).
+## Zeigt, ob ein Duell derselben Region unvermeidbar war.
+var pairing_levels: Array[int] = []
+## Lockerungsstufe der vorab gelosten ersten Runde (0 oder 1).
+var round_one_level: int = 0
 
 var _wins_needed: int = 3
 var _losses_needed: int = 3
 
 
-func setup(_tournament: Tournament, _index: int) -> void:
+func setup(tournament: Tournament, index: int) -> void:
 	_read_config()
 	for short: String in seeds:
 		records[short] = [0, 0]
+	if str(config.get("first_round", "")) == "pots":
+		round_one = _draw_round_one(tournament, RiftSim.make_rng(tournament.stage_seed(index)))
+
+
+## Erste Runde nach Lostöpfen: Die obere Hälfte der Setzliste bekommt in ihrer
+## Reihenfolge Gegner aus der gemischten unteren Hälfte, möglichst ohne Duell
+## derselben Region (sonst ohne diese Regel).
+func _draw_round_one(tournament: Tournament, rng: RiftSim.Rng) -> Array:
+	var half: int = seeds.size() / 2
+	var top: Array[String] = seeds.slice(0, half)
+	var bottom: Array[String] = Tournament.shuffled(seeds.slice(half, half * 2), rng)
+	for strict: bool in [true, false]:
+		var result: Array = []
+		if _assign(top, bottom, 0, strict, tournament, result):
+			round_one_level = 0 if strict else 1
+			return result
+	return []
+
+
+func _assign(top: Array[String], free: Array[String], i: int, strict: bool, tournament: Tournament,
+		result: Array) -> bool:
+	if i == top.size():
+		return true
+	for partner: String in free:
+		if strict and tournament.region_of(partner) == tournament.region_of(top[i]):
+			continue
+		var rest: Array[String] = free.duplicate()
+		rest.erase(partner)
+		result.append([top[i], partner])
+		if _assign(top, rest, i + 1, strict, tournament, result):
+			return true
+		result.pop_back()
+	return false
 
 
 func _read_config() -> void:
@@ -50,8 +94,13 @@ func play_step(tournament: Tournament) -> bool:
 	var active: Array[String] = _active_sorted()
 	if active.size() < 2:
 		return false
+	var pairs: Array = []
+	if steps_played == 0 and not round_one.is_empty():
+		pairs = round_one
+		pairing_levels.append(round_one_level)
+	else:
+		pairs = _pair(active, tournament)
 	steps_played += 1
-	var pairs: Array = _pair(active, tournament)
 	var best_of: int = int(config.get("best_of", 1))
 	var best_of_decider: int = int(config.get("best_of_decider", best_of))
 	var played_round: Array[TournamentMatch] = []
@@ -186,7 +235,9 @@ func _pair(active: Array[String], tournament: Tournament) -> Array:
 			continue
 		var result: Array = []
 		if _search(teams, level, played, tournament, result):
+			pairing_levels.append(level)
 			return result
+	pairing_levels.append(5)
 	return []  # nicht erreichbar: Stufe 4 findet immer eine Paarung
 
 

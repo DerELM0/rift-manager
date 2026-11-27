@@ -24,10 +24,21 @@ func setup(t: Tournament) -> void:
 	_title_label.text = "%s %d" % [t.name, t.year]
 	_status_chip.text = t.status_text()
 	_format_label.text = str(t.preset.get("note", ""))
-	var entries: PackedStringArray = []
-	for e: Tournament.Entry in t.entries:
-		entries.append("%s (%s)" % [e.name, e.label])
-	_entries_label.text = "Teilnehmer: " + ", ".join(entries)
+	# Steigen manche später ein (MSI, Worlds), die Teilnehmer nach Einstiegsstufe zeigen.
+	var configs: Array = t.preset.get("stages", [])
+	var lines: PackedStringArray = []
+	for index: int in configs.size():
+		var entries: PackedStringArray = []
+		for e: Tournament.Entry in t.entries:
+			if e.stage == index:
+				entries.append("%s (%s)" % [e.name, e.label])
+		if entries.is_empty():
+			continue
+		var stage_name: String = str((configs[index] as Dictionary).get("name", ""))
+		var prefix: String = "Teilnehmer" if index == 0 and lines.is_empty() and entries.size() == t.entries.size() \
+				else "Ab %s" % stage_name
+		lines.append("%s: %s" % [prefix, ", ".join(entries)])
+	_entries_label.text = "\n".join(lines)
 
 	for child: Node in _stages_box.get_children():
 		_stages_box.remove_child(child)
@@ -61,12 +72,23 @@ func setup(t: Tournament) -> void:
 			_add_view(stage, _stages_box)
 
 	if t.done:
-		var champion: Team = t.get_team(t.champion)
-		_champion_label.text = "Sieger: %s (%s)" % [champion.name if champion != null else t.champion,
-				t.champion_region()]
+		var text: String = "Sieger: %s (%s) · Finalist: %s (%s)" % [_team_name(t.champion), t.champion_region(),
+				_team_name(t.runner_up()), t.runner_up_region()]
+		var semis: Array[String] = t.semifinalists()
+		if t.id == "worlds" and not semis.is_empty():
+			var names: PackedStringArray = []
+			for short: String in semis:
+				names.append(_team_name(short))
+			text += " · Halbfinale: " + ", ".join(names)
+		_champion_label.text = text
 		_champion_label.visible = true
 	else:
 		_champion_label.visible = false
+
+
+func _team_name(short: String) -> String:
+	var team: Team = _tournament.get_team(short)
+	return team.name if team != null else short
 
 
 ## Hängt eine BracketView für die Stufe an parent (erst einhängen, dann füllen).

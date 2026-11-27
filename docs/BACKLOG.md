@@ -11,12 +11,13 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 - [x] 1. Ligen und Einstellungen als Daten (`leagues.csv`, `GameSettings`) – 27.11.2026, ohne Verhaltensänderung
 - [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), dazu ein einfacher Welt-Bildschirm (Tab „Welt“) – 27.11.2026, Sollwerte Welt Seed 1 in der Debug-Szene
 - [x] 3. Speichern/Laden (früh, weil der Weltzustand mit jedem weiteren Schritt wächst) – 27.11.2026, JSON mit gzip, Version 1, Autosave am Phasenende
-- [ ] 4. Internationale Turniere (First Stand, MSI, Worlds mit Swiss)
+- [x] 4. Internationale Turniere (First Stand, MSI, Worlds mit Swiss) – 27.11.2026
   - [x] 4a. Turnier-Engine (Single/Double Elimination, Swiss, Gruppen, mehrstufig) und First Stand in der Welt – 27.11.2026, Speicherformat Version 2
-  - [ ] 4b. MSI (Play-In, Bracket Stage, Bonus für die First-Stand-Siegerregion)
-  - [ ] 4c. Worlds (Play-In, Swiss Stage, K.-o.)
-- [ ] 5. Originalgetreue Formate je Liga
-- [ ] 6. Offseason (Alterung, Rücktritte, Rookie-Generator)
+  - [x] 4b. MSI (Play-In, Bracket Stage, Bonus für die First-Stand-Siegerregion) und Worlds (Play-In, Swiss Stage, K.-o.) – 27.11.2026, Logik zuerst, Speicherformat Version 3
+  - [x] MSI-Sonderfall: Bonus an die Region des First-Stand-Finalisten, wenn die Siegerregion keinen zweiten MSI-Platz hat – bestätigt 27.11.2026
+  - [ ] Turnier-Oberfläche: Feinschliff (Swiss-Bilanzen in der Ansicht, Play-In und Hauptturnier übersichtlicher, Turnierhistorie früherer Jahre)
+- [ ] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – vorgezogen am 27.11.2026
+- [ ] 6. Originalgetreue Formate je Liga
 - [ ] 7. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
 - [ ] 8. Voller Welt-Bildschirm
 
@@ -98,11 +99,11 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [ ] Double-Elimination-Playoffs, wo das Format es vorsieht (Baustein `BracketStage` „double_elim“ gibt es seit 27.11.2026, Ligen nutzen ihn noch nicht)
 - [ ] Ligaformate auf die Turnier-Bausteine umstellen (LCS Lock-In Swiss, LEC Double Elimination usw.), dabei die Druck-Regel aus dem GDD (Verlierer scheidet aus) anwenden
 - [ ] Turniere: Grand Final mit Bracket-Reset als Option (heute ohne)
-- [ ] Turniere: Wer in einem mehrwöchigen Turnier ausgeschieden ist, bekommt bis zum Ende trotzdem die Wochenentwicklung der Turnier-Engine (wird mit MSI/Worlds relevant)
+- [ ] Turniere: Wer in einem mehrwöchigen Turnier (MSI, Worlds) ausgeschieden ist oder erst später einsteigt, bekommt trotzdem jede Turnierwoche die Wochenentwicklung der Turnier-Engine; Ausgeschiedene kehren erst nach dem Turnier in ihre Liga zurück
 - [ ] Qualifikation: echte Platzierungen je Ligaformat statt „Meister, Finalist, besserer Halbfinal-Verlierer“
 - [ ] Championship Points (LPL, LCP)
 - [ ] Preset „Einheitlich“ als Einstellung: Die Welt spielt seit 27.11.2026 immer „Einheitlich“ (`World.UNIFORM_FORMATS`); `GameSettings.formate` wirkt erst, wenn es originalgetreue Formate gibt
-- [ ] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen (First Stand seit 27.11.2026)
+- [x] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen (27.11.2026)
 - [ ] Tier-1-Modell als Einstellung (Geschlossen, Wie 2026, Offen) (Einstellung `GameSettings.tier1_modell` und Spalten `tier1_modell`/`gastplaetze` in leagues.csv gibt es seit 27.11.2026, Wirkung fehlt)
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv` (Datei mit den Tier-1-Ligen gibt es seit 27.11.2026)
 - [ ] Offseason: Promotion-Turniere, Alterung, Verträge, Rücktritte, Rookies, Transferfenster

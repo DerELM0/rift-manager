@@ -221,10 +221,12 @@ func _print_plausibility_check() -> void:
 ## und die Laufzeit eines Jahres.
 func _print_world_check() -> void:
 	var expected: Dictionary = {
-		"LCK": "S1 GSS, S2 BYN, S3 DTS",
-		"LPL": "S1 HPT, S2 HPT, S3 TCW",
-		"LEC": "S1 BPS, S2 ALB, S3 BOS",
-		"LCS": "S1 C7, S2 COLA, S3 COLA",
+		# Split 3 seit Teil 4b (MSI): Die MSI-Teams kommen mit anderer Form, Chemistry
+		# und Entwicklung in Split 3 zurück, deshalb neue Meister in LCK, LPL, LEC, LCS.
+		"LCK": "S1 GSS, S2 BYN, S3 BYN",
+		"LPL": "S1 HPT, S2 HPT, S3 HPT",
+		"LEC": "S1 BPS, S2 ALB, S3 ALB",
+		"LCS": "S1 C7, S2 COLA, S3 C7",
 		"CBLOL": "S1 COPA, S2 TAI, S3 TAI",
 		"LCP": "S1 PHO, S2 PHO, S3 PSS",
 	}
@@ -248,6 +250,18 @@ func _print_world_check() -> void:
 	var fs_want: String = "Teilnehmer GSS (LCK 1), HPT (LPL 1), BPS (LEC 1), C7 (LCS 1), COPA (CBLOL 1), PHO (LCP 1), DTS (LCK 2), LTD (LPL 2) | Gruppe A HPT, C7, COPA, DTS -> DTS, HPT | Gruppe B GSS, BPS, PHO, LTD -> GSS, LTD | K.-o. DTS 3:0 LTD, GSS 1:3 HPT, DTS 3:2 HPT | Sieger DTS (Korea)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			"OK" if fs_got == fs_want else "ABWEICHUNG, erwartet: " + fs_want])
+	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
+	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
+	var msi_want: String = "Direkt BYN, HPT, ALB, COLA, TAI, PHO, GSS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, LUM, C7, NMK -> LTD | Sieger HPT (China), Finalist LTD (China)"
+	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
+			"OK" if msi_got == msi_want else "ABWEICHUNG, erwartet: " + msi_want])
+	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
+	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
+	var worlds_want: String = "MSI-Sieger HPT | Play-In SBD, FJH, GGG, PHO -> FJH | Zusatzplatz TCW (China) | Swiss weiter HPT, TCW, BYN, C7, LTD, DTS, TOR, FJH | Viertelfinale HPT-DTS, C7-LTD, TCW-FJH, BYN-TOR | Sieger BYN (Korea), Finalist DTS (Korea), Halbfinalisten LTD, FJH"
+	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
+			"OK" if worlds_got == worlds_want else "ABWEICHUNG, erwartet: " + worlds_want])
+	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
+		_print_swiss_rules("Welt Seed 1, Worlds Swiss Stage", worlds, worlds.stages[1] as SwissStage)
 	print("Welt: Jahr %d gespielt in %.2f s (%d Ligen, %d Wochen)" % [
 		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year()])
 
@@ -303,6 +317,94 @@ func _tournament_fingerprint(t: Tournament) -> String:
 	return "\n".join(parts)
 
 
+## MSI kurz: Direkteinsteiger, Play-In mit Sieger, Sieger und Finalist mit Region.
+func _msi_text(t: Tournament) -> String:
+	var direct: PackedStringArray = []
+	var play_in: PackedStringArray = []
+	for e: Tournament.Entry in t.entries:
+		if e.stage == 1:
+			direct.append(e.short if e.label.ends_with(" 1") else "%s (%s)" % [e.short, e.label])
+		else:
+			play_in.append(e.short)
+	var pi_winner: String = ", ".join(PackedStringArray(t.stages[0].advancing())) if t.stages.size() > 0 else ""
+	return "Direkt %s | Play-In %s -> %s | Sieger %s (%s), Finalist %s (%s)" % [", ".join(direct),
+		", ".join(play_in), pi_winner, t.champion, t.champion_region(), t.runner_up(), t.runner_up_region()]
+
+
+## Worlds kurz: MSI-Sieger, Play-In, Zusatzplatz, Swiss-Weitergekommene, Viertelfinale,
+## Sieger, Finalist und Halbfinalisten.
+func _worlds_text(t: Tournament) -> String:
+	var msi_winner: String = ""
+	var extra: String = ""
+	var play_in: PackedStringArray = []
+	for e: Tournament.Entry in t.entries:
+		if e.label.begins_with("MSI-Sieger"):
+			msi_winner = e.short
+		elif e.label.ends_with("(MSI-Zusatzplatz)"):
+			extra = "%s (%s)" % [e.short, e.region]
+		elif e.stage == 0:
+			play_in.append(e.short)
+	var parts: PackedStringArray = ["MSI-Sieger " + msi_winner]
+	if t.stages.size() > 0:
+		parts.append("Play-In %s -> %s" % [", ".join(play_in), ", ".join(PackedStringArray(t.stages[0].advancing()))])
+	parts.append("Zusatzplatz " + extra)
+	if t.stages.size() > 1:
+		parts.append("Swiss weiter " + ", ".join(PackedStringArray(t.stages[1].advancing())))
+	if t.stages.size() > 2:
+		var qf: PackedStringArray = []
+		for m: TournamentMatch in t.stages[2].all_matches():
+			if m.round_number == 1:
+				qf.append("%s-%s" % [m.team_a, m.team_b])
+		parts.append("Viertelfinale " + ", ".join(qf))
+	parts.append("Sieger %s (%s), Finalist %s (%s), Halbfinalisten %s" % [t.champion, t.champion_region(),
+		t.runner_up(), t.runner_up_region(), ", ".join(PackedStringArray(t.semifinalists()))])
+	return " | ".join(parts)
+
+
+## Swiss-Regeln an einer gespielten Swiss-Stufe: jedes Team bei 3 Siegen oder 3
+## Niederlagen, keine doppelten Paarungen, Duelle derselben Region nur in Runden, in
+## denen die Paarung die Regionsregel lockern musste, Bo1/Bo3 und Ausscheiden richtig,
+## erste Runde obere gegen untere Hälfte der Setzliste.
+func _print_swiss_rules(label: String, t: Tournament, stage: SwissStage) -> void:
+	var ends_ok: bool = true
+	for short: String in stage.seeds:
+		var rec: Array = stage.records[short]
+		ends_ok = ends_ok and (int(rec[0]) == 3) != (int(rec[1]) == 3)
+	var seen: Dictionary = {}
+	var duplicates: int = 0
+	var region_duels: PackedStringArray = []
+	var region_ok: bool = true
+	var bo_ok: bool = true
+	var pots_ok: bool = true
+	var wins: Dictionary = {}
+	var lost: Dictionary = {}
+	var half: int = stage.seeds.size() / 2
+	for m: TournamentMatch in stage.matches:
+		var key: String = SwissStage._key(m.team_a, m.team_b)
+		if seen.has(key):
+			duplicates += 1
+		seen[key] = true
+		if t.region_of(m.team_a) == t.region_of(m.team_b):
+			region_duels.append("R%d %s-%s" % [m.round_number, m.team_a, m.team_b])
+			var level: int = stage.pairing_levels[m.round_number - 1] if m.round_number <= stage.pairing_levels.size() else 0
+			region_ok = region_ok and level >= 1
+		if m.round_number == 1:
+			pots_ok = pots_ok and stage.seeds.find(m.team_a) < half and stage.seeds.find(m.team_b) >= half
+		var wa: int = int(wins.get(m.team_a, 0))
+		var la: int = int(lost.get(m.team_a, 0))
+		var wb: int = int(wins.get(m.team_b, 0))
+		var lb: int = int(lost.get(m.team_b, 0))
+		var decider: bool = wa == 2 or la == 2 or wb == 2 or lb == 2
+		bo_ok = bo_ok and m.best_of == (3 if decider else 1) and m.elimination == (la == 2 or lb == 2)
+		wins[m.winner] = int(wins.get(m.winner, 0)) + 1
+		lost[m.loser] = int(lost.get(m.loser, 0)) + 1
+	var ok: bool = ends_ok and duplicates == 0 and region_ok and bo_ok and pots_ok and stage.qualified.size() == 8
+	print("%s: %d Runden, %d Serien, Lockerung je Runde %s; alle bei 3 Siegen oder 3 Niederlagen %s, doppelte Paarungen %d, Duelle derselben Region %s, Bo1/Bo3 und Ausscheiden richtig %s, Runde 1 nach Lostöpfen %s  [%s]" % [
+		label, stage.steps_played, stage.matches.size(), str(stage.pairing_levels), "ja" if ends_ok else "NEIN",
+		duplicates, ", ".join(region_duels) if not region_duels.is_empty() else "keine",
+		"ja" if bo_ok else "NEIN", "ja" if pots_ok else "NEIN", "OK" if ok else "ABWEICHUNG"])
+
+
 ## First Stand kurz: Teilnehmer, Gruppen, K.-o.-Ergebnisse, Sieger.
 func _first_stand_text(t: Tournament) -> String:
 	var entries: PackedStringArray = []
@@ -350,6 +452,7 @@ func _print_save_check() -> void:
 	var want: String = _world_fingerprint(reference)
 	_save_load_case("Woche 20", want, _stop_at_week_20)
 	_save_load_case("mitten in Playoffs", want, _stop_in_playoffs)
+	_save_load_case("mitten in der Worlds-Swiss-Stage", want, _stop_in_worlds_swiss)
 
 	# Größter Stand im Jahr: letzte Woche der Offseason, alle drei Splits voll gespeichert
 	var full: World = _new_world(1)
@@ -369,6 +472,14 @@ func _print_save_check() -> void:
 
 func _stop_at_week_20(world: World) -> bool:
 	return world.week + 1 >= 20  # Anzeige "Woche 20" = 19 Wochen gespielt
+
+
+func _stop_in_worlds_swiss(world: World) -> bool:
+	var t: Tournament = world.get_tournament(world.year, "worlds")
+	if t == null or t.done or t.stage_index != 1:
+		return false
+	var steps: int = t.stages[1].steps_played
+	return steps > 0 and steps < 5
 
 
 func _stop_in_playoffs(world: World) -> bool:

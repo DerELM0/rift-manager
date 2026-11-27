@@ -30,14 +30,14 @@ const START_YEAR: int = 2026
 ## Phasen eines Spieljahres laut GDD (Jahresablauf). split > 0: In dieser Phase
 ## spielen die Ligen diesen Split. "tournament": In dieser Phase läuft dieses
 ## internationale Turnier (Id aus Tournament.PRESETS). Die übrigen Phasen sind
-## vorerst leere Wochen (MSI, Worlds und Offseason kommen später).
+## vorerst leere Wochen (die Offseason kommt später).
 const PHASES: Array[Dictionary] = [
 	{"id": "split1", "name": "Split 1", "weeks": 8, "split": 1},
 	{"id": "first_stand", "name": "First Stand", "weeks": 1, "split": 0, "tournament": "first_stand"},
 	{"id": "split2", "name": "Split 2", "weeks": 11, "split": 2},
-	{"id": "msi", "name": "MSI", "weeks": 2, "split": 0},
+	{"id": "msi", "name": "MSI", "weeks": 2, "split": 0, "tournament": "msi"},
 	{"id": "split3", "name": "Split 3", "weeks": 10, "split": 3},
-	{"id": "worlds", "name": "Worlds", "weeks": 5, "split": 0},
+	{"id": "worlds", "name": "Worlds", "weeks": 5, "split": 0, "tournament": "worlds"},
 	{"id": "offseason", "name": "Offseason", "weeks": 6, "split": 0},
 ]
 
@@ -385,39 +385,167 @@ static func _final_ranking(s: Season) -> Array[String]:
 	return result
 
 
-## Startet ein internationales Turnier. Qualifiziert sind je Liga so viele Teams,
-## wie leagues.csv Plätze nennt (Spalte first_stand usw.), nach der Platzierung des
-## vorigen Splits. Setzliste: alle Ersten in der Reihenfolge von leagues.csv, dann
-## alle Zweiten usw.
+## Startet ein internationales Turnier mit den Qualifizierten (siehe _entries_*).
+## Die Teams kommen als Kopien ins Turnier und nach dem Turnier zurück in ihre Ligen.
 func _start_tournament(tournament_id: String) -> void:
+	var entries: Array[Tournament.Entry] = []
+	match tournament_id:
+		"msi":
+			entries = _entries_msi()
+		"worlds":
+			entries = _entries_worlds()
+		_:
+			entries = _entries_by_slots(tournament_id)
+	if entries.size() < 2:
+		return
+	var teams: Array[Team] = []
+	for e: Tournament.Entry in entries:
+		teams.append(_team_in_league(e.league_id, e.short))
+	tournaments.append(Tournament.create(tournament_id, year,
+			sub_seed(world_seed, year, tournament_id, 0), teams, entries))
+
+
+## First Stand: je Liga so viele Teams, wie leagues.csv Plätze nennt, nach der
+## Platzierung des vorigen Splits. Setzliste: alle Ersten in der Reihenfolge von
+## leagues.csv, dann alle Zweiten usw.
+func _entries_by_slots(tournament_id: String) -> Array[Tournament.Entry]:
 	var split: int = _qualifying_split(tournament_id)
 	var max_slots: int = 0
 	for wl: WorldLeague in leagues:
 		max_slots = maxi(max_slots, _slots(wl.league, tournament_id))
 	var entries: Array[Tournament.Entry] = []
-	var teams: Array[Team] = []
 	for place: int in range(1, max_slots + 1):
 		for wl: WorldLeague in leagues:
 			if _slots(wl.league, tournament_id) < place:
 				continue
-			var r: SplitRecord = wl.record_for(year, split)
-			if r == null or r.final_ranking.size() < place:
+			var ranking: Array[String] = _ranking(wl, split)
+			if ranking.size() >= place:
+				entries.append(_entry(wl, ranking[place - 1], place, "%s %d" % [wl.league.name, place], 0))
+	return entries
+
+
+## MSI (nach Split 2): Alle Ersten und der Zweite der First-Stand-Siegerregion
+## steigen direkt in die Bracket Stage ein (Stufe 1), die übrigen Zweiten spielen
+## das Play-In (Stufe 0). Setzliste: Erste in der Reihenfolge von leagues.csv, dann
+## der Bonus-Zweite, dahinter der Play-In-Sieger.
+func _entries_msi() -> Array[Tournament.Entry]:
+	var bonus: WorldLeague = _msi_bonus_league()
+	var entries: Array[Tournament.Entry] = []
+	for wl: WorldLeague in leagues:
+		var ranking: Array[String] = _ranking(wl, 2)
+		if wl.league.slots_msi >= 1 and ranking.size() >= 1:
+			entries.append(_entry(wl, ranking[0], 1, "%s 1" % wl.league.name, 1))
+	if bonus != null:
+		var ranking: Array[String] = _ranking(bonus, 2)
+		if ranking.size() >= 2:
+			entries.append(_entry(bonus, ranking[1], 2, "%s 2 (First-Stand-Bonus)" % bonus.league.name, 1))
+	for wl: WorldLeague in leagues:
+		var ranking: Array[String] = _ranking(wl, 2)
+		if wl != bonus and wl.league.slots_msi >= 2 and ranking.size() >= 2:
+			entries.append(_entry(wl, ranking[1], 2, "%s 2" % wl.league.name, 0))
+	return entries
+
+
+## Liga, deren Zweiter beim MSI direkt in die Bracket Stage darf: die Region des
+## First-Stand-Siegers. Hat sie keinen zweiten MSI-Platz (z. B. CBLOL), geht der
+## Bonus an die Region des First-Stand-Finalisten (bestätigt, siehe GDD).
+## Gibt es in diesem Jahr kein First Stand (z. B. alter Spielstand), bekommt ihn die
+## erste Liga in leagues.csv mit zwei MSI-Plätzen.
+func _msi_bonus_league() -> WorldLeague:
+	var regions: Array[String] = []
+	var fs: Tournament = get_tournament(year, "first_stand")
+	if fs != null and fs.done:
+		regions.append(fs.champion_region())
+		regions.append(fs.runner_up_region())
+	for region: String in regions:
+		for wl: WorldLeague in leagues:
+			if wl.league.region == region and wl.league.slots_msi >= 2:
+				return wl
+	for wl: WorldLeague in leagues:
+		if wl.league.slots_msi >= 2:
+			return wl
+	return null
+
+
+## Worlds (nach Split 3): je Liga die Plätze aus leagues.csv, dazu der MSI-Sieger
+## (fest dabei, steigt direkt in die Swiss Stage ein) und ein Zusatzplatz für die
+## Region des MSI-Finalisten. Der MSI-Sieger zählt in seiner Liga nicht mit: Ist er
+## dort ohnehin qualifiziert, rückt der Nächste nach. Der Zusatzplatz geht an den
+## Nächstplatzierten der Zweitregion. Wer ins Play-In muss, steht im Preset
+## ("play_in": Liga -> Platz). Setzliste: MSI-Sieger, dann alle Ersten, Zweiten,
+## Dritten in der Reihenfolge von leagues.csv, dann der Zusatzplatz.
+func _entries_worlds() -> Array[Tournament.Entry]:
+	var play_in: Dictionary = (Tournament.PRESETS["worlds"] as Dictionary).get("play_in", {})
+	var msi: Tournament = get_tournament(year, "msi")
+	var msi_winner: String = ""
+	var extra_league: String = ""
+	var entries: Array[Tournament.Entry] = []
+	if msi != null and msi.done:
+		msi_winner = msi.champion
+		var we: Tournament.Entry = msi.entry_of(msi_winner)
+		var re: Tournament.Entry = msi.entry_of(msi.runner_up())
+		extra_league = re.league_id if re != null else ""
+		var wl_w: WorldLeague = get_league(we.league_id) if we != null else null
+		if wl_w != null:
+			entries.append(_entry(wl_w, msi_winner, 0, "MSI-Sieger (%s)" % wl_w.league.name, 1))
+	var qualified: Dictionary = {}  # Liga-Id -> Array[String]
+	var max_slots: int = 0
+	for wl: WorldLeague in leagues:
+		var list: Array[String] = _ranking(wl, 3)
+		list.erase(msi_winner)
+		qualified[wl.id()] = list.slice(0, wl.league.slots_worlds)
+		max_slots = maxi(max_slots, wl.league.slots_worlds)
+	for place: int in range(1, max_slots + 1):
+		for wl: WorldLeague in leagues:
+			var list: Array = qualified[wl.id()]
+			if list.size() < place:
 				continue
-			var short: String = r.final_ranking[place - 1]
-			for team: Team in wl.teams:
-				if team.short == short:
-					var e := Tournament.Entry.new()
-					e.short = short
-					e.name = team.name
-					e.region = wl.league.region
-					e.league_id = wl.id()
-					e.label = "%s %d" % [wl.league.name, place]
-					entries.append(e)
-					teams.append(team)
-	if entries.size() < 2:
-		return
-	tournaments.append(Tournament.create(tournament_id, year,
-			sub_seed(world_seed, year, tournament_id, 0), teams, entries))
+			var stage: int = 0 if int(play_in.get(wl.id(), 0)) == place else 1
+			entries.append(_entry(wl, list[place - 1], place, "%s %d" % [wl.league.name, place], stage))
+	var wl_extra: WorldLeague = get_league(extra_league)
+	if wl_extra != null:
+		var list: Array[String] = _ranking(wl_extra, 3)
+		list.erase(msi_winner)
+		var taken: Array = qualified[wl_extra.id()]
+		for short: String in list:
+			if not taken.has(short):
+				entries.append(_entry(wl_extra, short, taken.size() + 1,
+						"%s %d (MSI-Zusatzplatz)" % [wl_extra.league.name, taken.size() + 1], 1))
+				break
+	return entries
+
+
+## Platzierung einer Liga in einem Split dieses Jahres (leer, wenn nicht gespielt).
+func _ranking(wl: WorldLeague, split: int) -> Array[String]:
+	var r: SplitRecord = wl.record_for(year, split)
+	var result: Array[String] = []
+	if r != null:
+		result.assign(r.final_ranking)
+	return result
+
+
+func _entry(wl: WorldLeague, short: String, place: int, label: String, stage: int) -> Tournament.Entry:
+	var e := Tournament.Entry.new()
+	e.short = short
+	var team: Team = _team_in_league(wl.id(), short)
+	e.name = team.name if team != null else short
+	e.region = wl.league.region
+	e.league_id = wl.id()
+	e.label = label
+	e.place = place
+	e.stage = stage
+	return e
+
+
+## Aktueller Stand eines Teams in seiner Liga, oder null.
+func _team_in_league(league_id: String, short: String) -> Team:
+	var wl: WorldLeague = get_league(league_id)
+	if wl == null:
+		return null
+	for team: Team in wl.teams:
+		if team.short == short:
+			return team
+	return null
 
 
 ## Welcher Split für ein Turnier qualifiziert.

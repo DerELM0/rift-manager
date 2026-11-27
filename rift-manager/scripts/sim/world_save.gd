@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 2
+const VERSION: int = 3
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -290,7 +290,46 @@ static func from_json(text: String) -> LoadResult:
 ## Split-Ergebnis "final_ranking". Ist die Saison noch gespeichert, wird die
 ## Platzierung genau berechnet (Halbfinal-Verlierer nach Tabelle), sonst
 ## angenähert: Meister, Finalist, dann die Tabelle.
+## Version 2 -> 3 (MSI und Worlds, 27.11.2026): Teilnehmer bekommen "stage" (0,
+## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
+## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
+## "pairing_levels" (leer, unbekannt).
 static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
+	data = _migrate_to_2(data, from_version)
+	if from_version < 3:
+		var world: Variant = data.get("world")
+		var tournaments: Variant = world.get("tournaments", []) if world is Dictionary else []
+		for t: Variant in (tournaments if tournaments is Array else []):
+			if not t is Dictionary:
+				continue
+			var entries: Variant = t.get("entries", [])
+			for e: Variant in (entries if entries is Array else []):
+				if e is Dictionary:
+					if not (e as Dictionary).has("stage"):
+						e["stage"] = 0
+					if not (e as Dictionary).has("place"):
+						var parts: PackedStringArray = str(e.get("label", "")).split(" ")
+						e["place"] = parts[parts.size() - 1].to_int() if parts.size() > 0 else 0
+			var stages: Variant = t.get("stages", [])
+			for st: Variant in (stages if stages is Array else []):
+				_add_round_one(st)
+	return data
+
+
+## Version 2 -> 3: Swiss-Stufen (auch in Gruppen) bekommen ein leeres "round_one".
+static func _add_round_one(stage: Variant) -> void:
+	if not stage is Dictionary:
+		return
+	if str(stage.get("type", "")) == "swiss" and not (stage as Dictionary).has("round_one"):
+		stage["round_one"] = []
+	if str(stage.get("type", "")) == "swiss" and not (stage as Dictionary).has("pairing_levels"):
+		stage["pairing_levels"] = []
+	var groups: Variant = stage.get("groups", [])
+	for g: Variant in (groups if groups is Array else []):
+		_add_round_one(g)
+
+
+static func _migrate_to_2(data: Dictionary, from_version: int) -> Dictionary:
 	if from_version < 2:
 		var world: Variant = data.get("world")
 		if world is Dictionary:
@@ -431,7 +470,7 @@ static func _enc_tournament(t: Tournament) -> Dictionary:
 	var entries: Array = []
 	for e: Tournament.Entry in t.entries:
 		entries.append({"short": e.short, "name": e.name, "region": e.region, "league_id": e.league_id,
-			"label": e.label})
+			"label": e.label, "stage": e.stage, "place": e.place})
 	var stages: Array = []
 	for st: TournamentStage in t.stages:
 		stages.append(_enc_stage(t, st))
@@ -458,6 +497,9 @@ static func _enc_stage(t: Tournament, st: TournamentStage) -> Dictionary:
 		d["qualified"] = sw.qualified
 		d["eliminated"] = sw.eliminated
 		d["out_step"] = sw.out_step
+		d["round_one"] = sw.round_one
+		d["pairing_levels"] = sw.pairing_levels
+		d["round_one_level"] = sw.round_one_level
 	elif st is GroupStage:
 		var groups: Array = []
 		for g: TournamentStage in (st as GroupStage).groups:
@@ -696,6 +738,8 @@ static func _dec_tournament(rd: Reader, d: Dictionary) -> Tournament:
 		e.region = rd.text(ed, "region", where)
 		e.league_id = rd.text(ed, "league_id", where)
 		e.label = rd.text(ed, "label", where)
+		e.stage = rd.integer(ed, "stage", where)
+		e.place = rd.integer(ed, "place", where)
 		t.entries.append(e)
 	t.engine = _dec_season(rd, rd.dict(d, "engine", where), where)
 	for sv: Variant in rd.arr(d, "stages", where):
@@ -757,6 +801,13 @@ static func _dec_stage(rd: Reader, t: Tournament, d: Dictionary, where: String) 
 		sw.qualified = rd.strings(d, "qualified", where)
 		sw.eliminated = rd.strings(d, "eliminated", where)
 		sw.out_step = _dec_int_map(rd.dict(d, "out_step", where))
+		for pair: Variant in rd.arr(d, "round_one", where):
+			if pair is Array and pair.size() == 2 and st.seeds.has(str(pair[0])) and st.seeds.has(str(pair[1])):
+				sw.round_one.append([str(pair[0]), str(pair[1])])
+			else:
+				rd.fail("%s: ungültige Paarung in der ersten Runde." % where)
+		sw.pairing_levels = rd.ints(d, "pairing_levels", where)
+		sw.round_one_level = _as_int(d.get("round_one_level", 0))
 	elif st is GroupStage:
 		for gv: Variant in rd.arr(d, "groups", where):
 			var g: TournamentStage = _dec_stage(rd, t, rd.item(gv, where), where)
