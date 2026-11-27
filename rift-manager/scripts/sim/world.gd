@@ -1,0 +1,339 @@
+class_name World
+extends RefCounted
+## Die Spielwelt: ein Kalender mit Wochen und Phasen, in dem alle Tier-1-Ligen
+## parallel ihre Splits spielen. Reine Logik, kennt keine Szenen oder Nodes.
+##
+## Ablauf:
+##   var world: World = World.create(Database.get_all_teams(),
+##           Database.get_all_league_defs(), GameSettings.current(), 1)
+##   world.advance_week()          # eine Woche in allen Ligen
+##   world.advance_to_phase_end()  # bis die aktuelle Phase vorbei ist
+##   world.advance_to_year_end()   # bis das Jahr vorbei ist
+##
+## Die Welt arbeitet auf Kopien der Teams und Spieler. Die Database bleibt
+## unverändert. Von Split zu Split werden die Kopien weitergereicht: Werte
+## (Training), Form und Chemistry tragen sich weiter.
+##
+## Reproduzierbar: Aus dem Welt-Seed wird für jede Liga, jeden Split und jedes
+## Jahr ein fester Unter-Seed abgeleitet (sub_seed). Jede Liga hat damit ihren
+## eigenen Zufall, die Reihenfolge der Ligen spielt keine Rolle. Ob man Woche für
+## Woche oder am Stück spielt, ergibt exakt dieselbe Welt.
+
+## Erstes Spieljahr.
+const START_YEAR: int = 2026
+
+## Phasen eines Spieljahres laut GDD (Jahresablauf). split > 0: In dieser Phase
+## spielen die Ligen diesen Split. Die anderen Phasen sind vorerst leere Wochen
+## (internationale Turniere und Offseason kommen später).
+const PHASES: Array[Dictionary] = [
+	{"id": "split1", "name": "Split 1", "weeks": 8, "split": 1},
+	{"id": "first_stand", "name": "First Stand", "weeks": 1, "split": 0},
+	{"id": "split2", "name": "Split 2", "weeks": 11, "split": 2},
+	{"id": "msi", "name": "MSI", "weeks": 2, "split": 0},
+	{"id": "split3", "name": "Split 3", "weeks": 10, "split": 3},
+	{"id": "worlds", "name": "Worlds", "weeks": 5, "split": 0},
+	{"id": "offseason", "name": "Offseason", "weeks": 6, "split": 0},
+]
+
+## Preset „Einheitlich“ aus dem GDD, je Split (Index 0 = Split 1): Split 1 einfache
+## Runde im Bo1, Split 2 und 3 einfache Runde im Bo3, jeweils Top 6 in Bo5-Playoffs.
+## Nutzt die vorhandenen Season-Presets single1 und single3.
+const UNIFORM_FORMATS: Array[Dictionary] = [
+	{"id": "single1", "name": "Einheitlich: einfache Runde", "bestOf": 1,
+		"note": "Preset Einheitlich, Split 1: einfache Runde im Bo1, die Top 6 erreichen die Bo5-Playoffs."},
+	{"id": "single3", "name": "Einheitlich: einfache Runde", "bestOf": 3,
+		"note": "Preset Einheitlich, Split 2: einfache Runde im Bo3, die Top 6 erreichen die Bo5-Playoffs."},
+	{"id": "single3", "name": "Einheitlich: einfache Runde", "bestOf": 3,
+		"note": "Preset Einheitlich, Split 3: einfache Runde im Bo3, die Top 6 erreichen die Bo5-Playoffs."},
+]
+
+## Weniger Teams reichen nicht für die Top-6-Playoffs.
+const MIN_TEAMS: int = 6
+## Anzahl der Playoff-Runden (Viertelfinale, Halbfinale, Finale).
+const PLAYOFF_ROUNDS: int = 3
+
+
+## Ergebnis einer Liga in einem Split (Grundlage für die Historie).
+class SplitRecord extends RefCounted:
+	var year: int = 0
+	## 1 bis 3.
+	var split: int = 0
+	var league_id: String = ""
+	## Das gespielte Format (Eintrag aus UNIFORM_FORMATS).
+	var format: Dictionary = {}
+	## Kürzel und Name des Meisters und des Finalisten.
+	var champion: String = ""
+	var champion_name: String = ""
+	var runner_up: String = ""
+	## Abschlusstabelle der regulären Saison, Platz 1 zuerst. Je Eintrag:
+	## {"short", "name", "wins", "losses", "maps_won", "maps_lost"}.
+	var table: Array[Dictionary] = []
+	## Auszeichnungen als Text, damit sie ohne die Saison erhalten bleiben:
+	## {"mvp", "all_pro" (Array, TOP bis SUP), "rookie", "improved", "improved_gain"}.
+	## Spieler als "Name (KÜRZEL)", "" wenn es keinen gibt.
+	var awards: Dictionary = {}
+	## Die ganze Saison mit allen Spielen. Wird für ältere Jahre verworfen
+	## (laufendes und letztes Jahr bleiben voll erhalten, siehe GDD Speicherregeln).
+	var season: Season = null
+
+
+## Eine Liga in der Welt: ihre Teams (aktueller Stand), die laufende Saison und
+## die Ergebnisse aller gespielten Splits.
+class WorldLeague extends RefCounted:
+	var league: League = null
+	## Aktueller Stand der Teams (Kopien). Wird nach jedem Split durch die
+	## Teams aus der Saison ersetzt.
+	var teams: Array[Team] = []
+	## Laufende Saison des aktuellen Splits, sonst null.
+	var season: Season = null
+	## Format der laufenden Saison.
+	var format: Dictionary = {}
+	## Alle gespielten Splits, ältester zuerst.
+	var records: Array[SplitRecord] = []
+
+	func id() -> String:
+		return league.id
+
+	## Ergebnis eines Splits, oder null.
+	func record_for(year: int, split: int) -> SplitRecord:
+		for r: SplitRecord in records:
+			if r.year == year and r.split == split:
+				return r
+		return null
+
+	## Die zuletzt sichtbare Saison: die laufende, sonst die des letzten Splits.
+	func latest_season() -> Season:
+		if season != null:
+			return season
+		for i: int in range(records.size() - 1, -1, -1):
+			if records[i].season != null:
+				return records[i].season
+		return null
+
+	## Format zu latest_season().
+	func latest_format() -> Dictionary:
+		if season != null:
+			return format
+		for i: int in range(records.size() - 1, -1, -1):
+			if records[i].season != null:
+				return records[i].format
+		return {}
+
+
+## Welt-Seed, aus dem alle Unter-Seeds abgeleitet werden.
+var world_seed: int = 0
+var settings: GameSettings = null
+var year: int = START_YEAR
+## Woche im Jahr, beginnt bei 0 (= nächste zu spielende Woche).
+var week: int = 0
+## Alle Ligen, die spielen (Tier 1), in der Reihenfolge aus leagues.csv.
+var leagues: Array[WorldLeague] = []
+
+
+# --- Welt anlegen -----------------------------------------------------------
+
+## Legt eine Welt an. teams und league_defs (aus der Database) werden nur gelesen.
+static func create(teams: Array[Team], league_defs: Array[League], game_settings: GameSettings,
+		seed_value: int) -> World:
+	var w := World.new()
+	w.world_seed = seed_value
+	w.settings = game_settings
+	for def: League in league_defs:
+		if def.tier != 1:
+			continue  # Tier 2/3 kommen in einem späteren Teil
+		var wl := WorldLeague.new()
+		wl.league = def
+		for team: Team in teams:
+			if team.league == def.id:
+				wl.teams.append(team.copy())
+		if wl.teams.size() < MIN_TEAMS:
+			push_warning("World: Liga %s hat nur %d Teams (mindestens %d), spielt nicht mit."
+					% [def.id, wl.teams.size(), MIN_TEAMS])
+			continue
+		w.leagues.append(wl)
+	return w
+
+
+## Fester Unter-Seed für eine Liga in einem Split. FNV-1a (32 Bit) über den Text
+## "weltseed|jahr|liga|split", auf 31 Bit gekürzt (Season rechnet seed * 1000).
+static func sub_seed(base_seed: int, for_year: int, league_id: String, split: int) -> int:
+	var key: String = "%d|%d|%s|%d" % [base_seed, for_year, league_id, split]
+	var h: int = 0x811C9DC5
+	for b: int in key.to_utf8_buffer():
+		h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+	return h & 0x7FFFFFFF
+
+
+# --- Kalender ---------------------------------------------------------------
+
+## Wochen pro Jahr (Summe aller Phasen).
+static func weeks_per_year() -> int:
+	var total: int = 0
+	for phase: Dictionary in PHASES:
+		total += int(phase["weeks"])
+	return total
+
+
+## Index der aktuellen Phase in PHASES.
+func phase_index() -> int:
+	var start: int = 0
+	for i: int in PHASES.size():
+		start += int(PHASES[i]["weeks"])
+		if week < start:
+			return i
+	return PHASES.size() - 1
+
+
+## Die aktuelle Phase (Eintrag aus PHASES).
+func current_phase() -> Dictionary:
+	return PHASES[phase_index()]
+
+
+## Woche innerhalb der aktuellen Phase, beginnt bei 0.
+func week_in_phase() -> int:
+	var start: int = 0
+	for i: int in phase_index():
+		start += int(PHASES[i]["weeks"])
+	return week - start
+
+
+## Liga nach id, oder null.
+func get_league(id: String) -> WorldLeague:
+	for wl: WorldLeague in leagues:
+		if wl.id() == id:
+			return wl
+	return null
+
+
+# --- Spielen ----------------------------------------------------------------
+
+## Spielt eine Woche in allen Ligen (Playoffs inklusive).
+##
+## In einer Split-Phase startet in der ersten Woche jede Liga ihre Saison. Jede
+## Woche spielt eine Liga so viele Schritte (Spielwoche oder Playoff-Runde), dass
+## sie bis zum Phasenende fertig wird: aufgerundet „offene Schritte / offene
+## Wochen“. Passt alles hinein, ist das ein Schritt pro Woche; die Liga ist dann
+## eventuell vor Phasenende fertig und wartet.
+func advance_week() -> void:
+	var phase: Dictionary = current_phase()
+	var split: int = int(phase["split"])
+	if split > 0:
+		var weeks_left: int = int(phase["weeks"]) - week_in_phase()
+		for wl: WorldLeague in leagues:
+			if week_in_phase() == 0:
+				_start_split(wl, split)
+			_play_league_week(wl, weeks_left)
+	week += 1
+	if week >= weeks_per_year():
+		_start_new_year()
+
+
+## Spielt bis zum Ende der aktuellen Phase (mindestens eine Woche).
+func advance_to_phase_end() -> void:
+	var start_phase: int = phase_index()
+	var start_year: int = year
+	advance_week()
+	while year == start_year and phase_index() == start_phase:
+		advance_week()
+
+
+## Spielt bis zum Ende des Jahres (mindestens eine Woche). Danach steht die Welt
+## in Woche 1 des nächsten Jahres.
+func advance_to_year_end() -> void:
+	var start_year: int = year
+	while year == start_year:
+		advance_week()
+
+
+# --- Intern -----------------------------------------------------------------
+
+## Format einer Liga in einem Split. Vorerst gilt für alle Ligen „Einheitlich“,
+## egal was leagues.csv oder GameSettings.formate sagen (originalgetreue Formate
+## kommen in einem späteren Teil).
+func _format_for(_league: League, split: int) -> Dictionary:
+	return UNIFORM_FORMATS[split - 1]
+
+
+func _start_split(wl: WorldLeague, split: int) -> void:
+	wl.format = _format_for(wl.league, split)
+	wl.season = Season.create(wl.teams, {
+		"seed": sub_seed(world_seed, year, wl.id(), split),
+		"preset": wl.format["id"],
+		"bestOf": wl.format["bestOf"],
+		"keepForm": true,
+	})
+
+
+## Spielt die Schritte einer Liga in dieser Woche (siehe advance_week).
+func _play_league_week(wl: WorldLeague, weeks_left: int) -> void:
+	var s: Season = wl.season
+	if s == null:
+		return
+	var remaining: int = _remaining_steps(s)
+	var steps: int = ceili(float(remaining) / maxi(1, weeks_left))
+	for i: int in steps:
+		if not s.regular_done():
+			s.play_week()
+		else:
+			s.play_playoff_round()
+	if s.done:
+		_finish_split(wl)
+
+
+## Offene Schritte einer Saison: restliche Spielwochen plus offene Playoff-Runden.
+static func _remaining_steps(s: Season) -> int:
+	var playoff_rounds: int = 0 if s.playoffs == null else s.playoffs.rounds.size()
+	return (s.total_weeks() - s.week) + (PLAYOFF_ROUNDS - playoff_rounds)
+
+
+## Split vorbei: Ergebnis speichern und die Teams für den nächsten Split übernehmen.
+func _finish_split(wl: WorldLeague) -> void:
+	var s: Season = wl.season
+	var r := SplitRecord.new()
+	r.year = year
+	r.split = int(current_phase()["split"])
+	r.league_id = wl.id()
+	r.format = wl.format
+	r.champion = s.playoffs.champion
+	r.champion_name = s.get_team(r.champion).team.name
+	var final_series: Season.Series = s.playoffs.rounds[PLAYOFF_ROUNDS - 1].series[0]
+	r.runner_up = final_series.b if final_series.winner == final_series.a else final_series.a
+	for t: SeasonTeam in s.standings():
+		r.table.append({"short": t.short(), "name": t.team.name, "wins": t.wins, "losses": t.losses,
+				"maps_won": t.maps_won, "maps_lost": t.maps_lost})
+	var aw: Season.Awards = s.awards()
+	var all_pro: Array[String] = []
+	for sp: SeasonPlayer in aw.all_pro:
+		all_pro.append(_player_label(s, sp))
+	r.awards = {
+		"mvp": _player_label(s, aw.mvp),
+		"all_pro": all_pro,
+		"rookie": _player_label(s, aw.rookie),
+		"improved": _player_label(s, aw.improved),
+		"improved_gain": aw.improved_gain,
+	}
+	r.season = s
+	wl.records.append(r)
+
+	var next_teams: Array[Team] = []
+	for t: SeasonTeam in s.teams:
+		next_teams.append(t.team)
+	wl.teams = next_teams
+	wl.season = null
+
+
+static func _player_label(s: Season, sp: SeasonPlayer) -> String:
+	if sp == null:
+		return ""
+	return "%s (%s)" % [sp.player.display_name(), s.team_of(sp).short()]
+
+
+## Neues Jahr: Woche 0, ganze Saisons älterer Jahre verwerfen (nur die
+## Zusammenfassung im SplitRecord bleibt).
+func _start_new_year() -> void:
+	year += 1
+	week = 0
+	for wl: WorldLeague in leagues:
+		for r: SplitRecord in wl.records:
+			if r.year < year - 1:
+				r.season = null

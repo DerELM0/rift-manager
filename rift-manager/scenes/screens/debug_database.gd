@@ -12,6 +12,7 @@ func _ready() -> void:
 	_print_season_check()
 	_print_playoff_rounds_check()
 	_print_plausibility_check()
+	_print_world_check()
 	_summary_label.text = "%d Teams, %d Spieler geladen" % [
 		Database.get_team_count(), Database.get_player_count()]
 
@@ -209,3 +210,84 @@ func _print_plausibility_check() -> void:
 		print("Plausibilität %s: %s (%.2f) gegen %s (%.2f), Abstand %.2f: Favorit gewinnt %d/1000 = %.1f %%  [%s]" % [
 			check[0], fav.short, fav.overall(), und.short, und.overall(), pair[2], wins, wins / 10.0,
 			"OK" if wins == check[2] else "ABWEICHUNG, erwartet: %d/1000" % check[2]])
+
+
+## Weltkalender (Teil 2): Welt Seed 1, ein ganzes Jahr mit allen Tier-1-Ligen.
+## Sollwerte = Meister jeder Liga in Split 1, 2 und 3 (Godot-Stand seit 27.11.2026,
+## aus dem Python-Spiegel berechnet). Dazu drei Prüfungen:
+## wochenweise gespielt = "bis Jahresende" am Stück, Database danach unverändert,
+## und die Laufzeit eines Jahres.
+func _print_world_check() -> void:
+	var expected: Dictionary = {
+		"LCK": "S1 GSS, S2 BYN, S3 DTS",
+		"LPL": "S1 HPT, S2 TQP, S3 HPT",
+		"LEC": "S1 BPS, S2 ALB, S3 BOS",
+		"LCS": "S1 C7, S2 COLA, S3 COLA",
+		"CBLOL": "S1 COPA, S2 TAI, S3 ONC",
+		"LCP": "S1 PHO, S2 PSS, S3 PSS",
+	}
+	var database_before: String = _database_fingerprint()
+
+	var start_ms: int = Time.get_ticks_msec()
+	var at_once: World = _new_world(1)
+	at_once.advance_to_year_end()
+	var seconds: float = (Time.get_ticks_msec() - start_ms) / 1000.0
+
+	for wl: World.WorldLeague in at_once.leagues:
+		var parts: PackedStringArray = []
+		for r: World.SplitRecord in wl.records:
+			parts.append("S%d %s" % [r.split, r.champion])
+		var got: String = ", ".join(parts)
+		var want: String = expected.get(wl.id(), "?")
+		print("Welt Seed 1, Jahr %d, %s: %s  [%s]" % [World.START_YEAR, wl.id(), got,
+				"OK" if got == want else "ABWEICHUNG, erwartet: " + want])
+	print("Welt: Jahr %d gespielt in %.2f s (%d Ligen, %d Wochen)" % [
+		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year()])
+
+	var weekly: World = _new_world(1)
+	var weeks_played: int = 0
+	while weekly.year == World.START_YEAR:
+		weekly.advance_week()
+		weeks_played += 1
+	var same: bool = _world_fingerprint(weekly) == _world_fingerprint(at_once) and weeks_played == World.weeks_per_year()
+	print("Welt Seed 1: wochenweise (%d Wochen) = bis Jahresende am Stück  [%s]" % [weeks_played,
+			"OK" if same else "ABWEICHUNG"])
+
+	print("Database nach dem Welt-Jahr unverändert  [%s]" % (
+			"OK" if _database_fingerprint() == database_before else "ABWEICHUNG, Database wurde verändert"))
+
+
+func _new_world(seed_value: int) -> World:
+	return World.create(Database.get_all_teams(), Database.get_all_league_defs(), GameSettings.current(), seed_value)
+
+
+## Alles, was die Welt nach einem Jahr ausmacht, als Text: Ergebnisse jedes Splits
+## und der Stand aller Teams und Spieler.
+func _world_fingerprint(world: World) -> String:
+	var parts: PackedStringArray = ["%d/%d" % [world.year, world.week]]
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			var table: PackedStringArray = []
+			for row: Dictionary in r.table:
+				table.append("%s %d-%d %d:%d" % [row["short"], row["wins"], row["losses"], row["maps_won"], row["maps_lost"]])
+			parts.append("%s S%d %s/%s [%s] %s" % [wl.id(), r.split, r.champion, r.runner_up, ",".join(table), str(r.awards)])
+		for team: Team in wl.teams:
+			parts.append(_team_fingerprint(team))
+	return "
+".join(parts)
+
+
+## Stand aller Teams in der Database als Text.
+func _database_fingerprint() -> String:
+	var parts: PackedStringArray = []
+	for team: Team in Database.get_all_teams():
+		parts.append(_team_fingerprint(team))
+	return "
+".join(parts)
+
+
+func _team_fingerprint(team: Team) -> String:
+	var players: PackedStringArray = []
+	for p: Player in team.players:
+		players.append("%s %s %.6f %.6f" % [p.display_name(), str(p.stats()), p.form, p.english])
+	return "%s %.6f %s" % [team.short, team.chemistry, "; ".join(players)]

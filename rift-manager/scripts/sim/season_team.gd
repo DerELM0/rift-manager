@@ -31,11 +31,14 @@ var _by_player: Dictionary = {}
 
 
 ## Kopiert das Team und setzt bei allen Spielern die Startform.
-func _init(original: Team, start_form: float) -> void:
+## keep_form: Spieler, die schon eine Form haben (z. B. aus dem letzten Split der
+## Welt), behalten sie; nur Spieler ohne Form bekommen start_form.
+func _init(original: Team, start_form: float, keep_form: bool = false) -> void:
 	team = original.copy()
 	chem_start = team.chemistry
 	for player: Player in team.players:
-		player.form = start_form
+		if not keep_form or not player.has_form():
+			player.form = start_form
 		var sp := SeasonPlayer.new(player)
 		players.append(sp)
 		_by_player[player] = sp

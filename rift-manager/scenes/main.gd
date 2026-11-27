@@ -10,8 +10,10 @@ extends PanelContainer
 
 @onready var _match_screen: MatchScreen = %MatchScreen
 @onready var _season_screen: SeasonScreen = %SeasonScreen
+@onready var _world_screen: WorldScreen = %WorldScreen
 @onready var _match_nav_button: Button = %MatchNavButton
 @onready var _season_nav_button: Button = %SeasonNavButton
+@onready var _world_nav_button: Button = %WorldNavButton
 
 
 func _ready() -> void:
@@ -19,7 +21,7 @@ func _ready() -> void:
 
 
 func _screens() -> Array[Control]:
-	return [_match_screen, _season_screen]
+	return [_match_screen, _season_screen, _world_screen]
 
 
 func _on_match_nav_button_pressed() -> void:
@@ -27,6 +29,16 @@ func _on_match_nav_button_pressed() -> void:
 
 
 func _on_season_nav_button_pressed() -> void:
+	_show_screen(_season_screen, _season_nav_button)
+
+
+func _on_world_nav_button_pressed() -> void:
+	_show_screen(_world_screen, _world_nav_button)
+
+
+## Klick auf eine Liga im Welt-Bildschirm: ihre Saison im Saison-Bildschirm zeigen.
+func _on_world_screen_league_opened(season: Season, label: String, format: Dictionary) -> void:
+	_season_screen.show_world_season(season, label, format)
 	_show_screen(_season_screen, _season_nav_button)
 
 
@@ -48,5 +60,5 @@ func _on_match_screen_back_to_season_requested() -> void:
 func _show_screen(screen: Control, nav_button: Button) -> void:
 	for s: Control in _screens():
 		s.visible = s == screen
-	for button: Button in [_match_nav_button, _season_nav_button]:
+	for button: Button in [_match_nav_button, _season_nav_button, _world_nav_button]:
 		button.set_pressed_no_signal(button == nav_button)

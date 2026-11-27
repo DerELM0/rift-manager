@@ -9,13 +9,13 @@ Offene Punkte zwischen dem aktuellen Godot-Stand und dem Design in `docs/GDD.md`
 Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpunkte stehen weiter unten in den Gruppen.
 
 - [x] 1. Ligen und Einstellungen als Daten (`leagues.csv`, `GameSettings`) – 27.11.2026, ohne Verhaltensänderung
-- [ ] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format)
-- [ ] 3. Internationale Turniere (First Stand, MSI, Worlds mit Swiss)
-- [ ] 4. Originalgetreue Formate je Liga
-- [ ] 5. Offseason (Alterung, Rücktritte, Rookie-Generator)
-- [ ] 6. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
-- [ ] 7. Speichern/Laden
-- [ ] 8. Welt-Bildschirm
+- [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), dazu ein einfacher Welt-Bildschirm (Tab „Welt“) – 27.11.2026, Sollwerte Welt Seed 1 in der Debug-Szene
+- [ ] 3. Speichern/Laden (früh, weil der Weltzustand mit jedem weiteren Schritt wächst)
+- [ ] 4. Internationale Turniere (First Stand, MSI, Worlds mit Swiss)
+- [ ] 5. Originalgetreue Formate je Liga
+- [ ] 6. Offseason (Alterung, Rücktritte, Rookie-Generator)
+- [ ] 7. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen)
+- [ ] 8. Voller Welt-Bildschirm
 
 ## Traits
 
@@ -35,7 +35,7 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [x] Risikoarm: stirbt nur in Teamfights 30 % seltener (vorher in allen Phasen)
   - [x] Roamer nur auf einer Nachbarlane
   - [x] Tooltip-Texte und Art aus dem GDD
-- [ ] Erste Prüfung in Godot: Sollwerte der Debug-Szene (aus dem Python-Spiegel berechnet) mit einem echten Godot-Lauf bestätigen
+- [ ] Erste Prüfung in Godot: Sollwerte der Debug-Szene (aus dem Python-Spiegel berechnet) mit einem echten Godot-Lauf bestätigen, inklusive Welt Seed 1
 - [ ] Invader: „Kills und Tode in Phase 2 doppelt so häufig“ – braucht eine Mechanik, in der Jungler in der Laning-Phase sterben können
 - [ ] Risikoarm: „−3 MEC bei Outplays“ – braucht eine Outplay-Mechanik (z. B. Solo-Kills gegen den Lane-Favoriten)
 - [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Fan Favorite, Medienprofi
@@ -84,8 +84,8 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
 
 Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus Top-6-K.-o.-Playoffs im Bo5.
 
-- [ ] Jahresablauf mit drei Splits, First Stand, MSI, Worlds, Offseason; Split-Längen in Wochen wie im GDD (heute z. B. LCK 14 Wochen)
-- [ ] Alle Ligen aller Stufen parallel im selben Wochentakt
+- [ ] Jahresablauf mit drei Splits, First Stand, MSI, Worlds, Offseason; Split-Längen in Wochen wie im GDD. Seit 27.11.2026: Kalender in `World` mit allen Phasen; Turnier- und Offseason-Wochen sind noch leer
+- [ ] Alle Ligen aller Stufen parallel im selben Wochentakt (Tier 1 seit 27.11.2026, Tier 2/3 fehlen)
 - [ ] LCK: LCK Cup (Split 1), Road to MSI (Split 2), Runden 3–4 mit Play-In (Legend 5 und Rise 1–3)
 - [ ] LPL: Standard 14 Teams mit Ascend/Perseverance/Nirvana 6/4/4 und Knight's Road; überzählige Teams in die LPL-Academy-Liga; Einstellung „LPL mit 16 Teams“ (heute nur dieser Modus)
 - [ ] LEC Versus: 12 Teams (2 Gäste aus Tier 2), einfache Runde im Bo1, Top 8 in Double Elimination
@@ -93,7 +93,7 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [ ] CBLOL Cup, LCP-Formate inklusive Swiss Stage in Split 3
 - [ ] Double-Elimination-Playoffs, wo das Format es vorsieht
 - [ ] Championship Points (LPL, LCP)
-- [ ] Preset „Einheitlich“ als Einstellung (Einstellung `GameSettings.formate` gibt es seit 27.11.2026, Wirkung fehlt)
+- [ ] Preset „Einheitlich“ als Einstellung: Die Welt spielt seit 27.11.2026 immer „Einheitlich“ (`World.UNIFORM_FORMATS`); `GameSettings.formate` wirkt erst, wenn es originalgetreue Formate gibt
 - [ ] Internationale Turniere: First Stand, MSI, Worlds mit ihren Formaten und Plätzen
 - [ ] Tier-1-Modell als Einstellung (Geschlossen, Wie 2026, Offen) (Einstellung `GameSettings.tier1_modell` und Spalten `tier1_modell`/`gastplaetze` in leagues.csv gibt es seit 27.11.2026, Wirkung fehlt)
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv` (Datei mit den Tier-1-Ligen gibt es seit 27.11.2026)
@@ -132,10 +132,11 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 
 ## Historie und Statistik
 
-- [ ] Schnappschüsse nach jedem Split, Turnier und jeder Saison; Hall of Fame, All-Time-Statistiken
+- [ ] Schnappschüsse nach jedem Split, Turnier und jeder Saison; Hall of Fame, All-Time-Statistiken. Seit 27.11.2026: `World.SplitRecord` je Liga und Split (Meister, Finalist, Tabelle, Auszeichnungen)
 - [ ] Speicherregeln für Matches (laufende Saison voll, danach zusammengefasst)
 - [ ] Speicherstände
-- [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht
+- [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht (Laufzeit eines Welt-Jahres gibt die Debug-Szene aus)
+- [ ] Welt-Bildschirm: „Bis Jahresende“ rechnet ohne Fortschrittsanzeige, das Fenster steht so lange still
 
 ## Darstellung
 

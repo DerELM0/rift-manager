@@ -1,0 +1,57 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/components/world_league_card.gd" id="1_card"]
+
+[node name="WorldLeagueCard" type="PanelContainer"]
+custom_minimum_size = Vector2(340, 0)
+size_flags_horizontal = 3
+theme_type_variation = &"Card"
+script = ExtResource("1_card")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="Box/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionLabel"
+text = "Liga"
+
+[node name="RegionChip" type="Label" parent="Box/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ChipLabel"
+text = "Region"
+
+[node name="StatusLabel" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Status"
+autowrap_mode = 3
+
+[node name="TableRows" type="VBoxContainer" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ChampionsLabel" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Meister"
+autowrap_mode = 3
+
+[node name="OpenButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Im Saison-Bildschirm zeigen"
+
+[connection signal="pressed" from="Box/OpenButton" to="." method="_on_open_button_pressed"]

@@ -1,0 +1,138 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/world_screen.gd" id="1_screen"]
+[ext_resource type="Theme" path="res://themes/rift_dark.tres" id="2_theme"]
+
+[node name="WorldScreen" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"Background"
+script = ExtResource("1_screen")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Scroll" type="ScrollContainer" parent="Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Layout" type="VBoxContainer" parent="Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Margin/Scroll/Layout"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Welt"
+
+[node name="ControlPanel" type="PanelContainer" parent="Margin/Scroll/Layout"]
+layout_mode = 2
+theme_type_variation = &"Card"
+
+[node name="ControlBox" type="VBoxContainer" parent="Margin/Scroll/Layout/ControlPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="InfoRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+
+[node name="InfoLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/InfoRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SectionLabel"
+text = "Jahr 2026 · Woche 1"
+
+[node name="PhaseChip" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/InfoRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"ChipLabel"
+text = "Phase"
+
+[node name="ButtonRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+
+[node name="NextWeekButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "Nächste Woche"
+
+[node name="PhaseEndButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bis Phasenende"
+
+[node name="YearEndButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Bis Jahresende"
+
+[node name="ButtonSpacer" type="Control" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+
+[node name="SeedLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"MutedLabel"
+text = "Seed"
+
+[node name="SeedSpin" type="SpinBox" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+max_value = 2147483647.0
+value = 1.0
+rounded = true
+
+[node name="RandomSeedButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Zufälligen Seed setzen"
+text = "Zufall"
+
+[node name="NewWorldButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Neue Welt aus der Database mit diesem Seed anlegen"
+text = "Neue Welt"
+
+[node name="NoteLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Prototyp: Alle Tier-1-Ligen spielen vorerst das Preset „Einheitlich“ (Split 1 Bo1, Split 2 und 3 Bo3, Top 6 in Bo5-Playoffs). First Stand, MSI, Worlds und Offseason sind noch leere Wochen. Werte, Form und Chemistry tragen sich von Split zu Split weiter."
+autowrap_mode = 3
+
+[node name="TimingLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Rechenzeit"
+
+[node name="CardFlow" type="HFlowContainer" parent="Margin/Scroll/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+
+[connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/NextWeekButton" to="." method="_on_next_week_button_pressed"]
+[connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/PhaseEndButton" to="." method="_on_phase_end_button_pressed"]
+[connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/YearEndButton" to="." method="_on_year_end_button_pressed"]
+[connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/RandomSeedButton" to="." method="_on_random_seed_button_pressed"]
+[connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/NewWorldButton" to="." method="_on_new_world_button_pressed"]

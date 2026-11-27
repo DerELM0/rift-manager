@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="Theme" path="res://themes/rift_dark.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/screens/match_screen.tscn" id="3_match"]
 [ext_resource type="PackedScene" path="res://scenes/screens/season_screen.tscn" id="4_season"]
+[ext_resource type="PackedScene" path="res://scenes/screens/world_screen.tscn" id="5_world"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_nav"]
 
@@ -55,6 +56,14 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_nav")
 text = "Saison"
 
+[node name="WorldNavButton" type="Button" parent="Layout/NavBar/NavRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NavButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_nav")
+text = "Welt"
+
 [node name="ScreenArea" type="Control" parent="Layout"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -68,7 +77,14 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
+[node name="WorldScreen" parent="Layout/ScreenArea" instance=ExtResource("5_world")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [connection signal="pressed" from="Layout/NavBar/NavRow/MatchNavButton" to="." method="_on_match_nav_button_pressed"]
 [connection signal="pressed" from="Layout/NavBar/NavRow/SeasonNavButton" to="." method="_on_season_nav_button_pressed"]
 [connection signal="back_to_season_requested" from="Layout/ScreenArea/MatchScreen" to="." method="_on_match_screen_back_to_season_requested"]
 [connection signal="series_opened" from="Layout/ScreenArea/SeasonScreen" to="." method="_on_season_screen_series_opened"]
+[connection signal="pressed" from="Layout/NavBar/NavRow/WorldNavButton" to="." method="_on_world_nav_button_pressed"]
+[connection signal="league_opened" from="Layout/ScreenArea/WorldScreen" to="." method="_on_world_screen_league_opened"]

@@ -25,6 +25,9 @@ extends RefCounted
 ##                      (siehe PRESETS). Unbekannt = einfache Runde.
 ##   "bestOf": int      Spiele pro Serie in der regulären Saison (1, 3, 5).
 ##   "consts": Dictionary  Überschreibt einzelne Werte aus RiftSim.DEFAULTS.
+##   "keepForm": bool   Neu (nicht im Original): Spieler behalten ihre Form, wenn sie
+##                      schon eine haben. Für die Welt, die Teams von Split zu Split
+##                      weiterreicht. Standard false = alle starten mit formCenter.
 
 ## Trainingsschwerpunkt je Rolle: Index des Stats, der voll trainiert wird
 ## (0 Mechanics, 1 Laning, 2 Macro, 3 Teamwork). Die anderen bekommen 30 %.
@@ -144,8 +147,9 @@ static func create(source_teams: Array[Team], options: Dictionary) -> Season:
 	st._c = RiftSim.merge_consts(options.get("consts", {}))
 	var seed_value: int = int(options.get("seed", 0)) & 0xFFFFFFFF
 	st._rng = RiftSim.make_rng(seed_value)
+	var keep_form: bool = bool(options.get("keepForm", false))
 	for source: Team in source_teams:
-		var t := SeasonTeam.new(source, st._c["formCenter"])
+		var t := SeasonTeam.new(source, st._c["formCenter"], keep_form)
 		st.teams.append(t)
 		st._by_short[t.short()] = t
 	var shorts: Array[String] = []

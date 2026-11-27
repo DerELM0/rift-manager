@@ -82,6 +82,9 @@ var _league: String = ""
 var _preset: Dictionary = {}
 var _selected_team: String = ""
 var _selected_player: SeasonPlayer = null
+## true, wenn eine Saison aus der Welt angezeigt wird (show_world_season). Die
+## gehört der Welt und wird hier nur angesehen, nicht weitergespielt.
+var _from_world: bool = false
 
 
 func _ready() -> void:
@@ -90,6 +93,25 @@ func _ready() -> void:
 	_fill_leagues()
 	_fill_formats()
 	_new_season()
+	# Eine Welt-Saison läuft im Welt-Bildschirm weiter: beim Wiederanzeigen neu aufbauen.
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func _on_visibility_changed() -> void:
+	if visible and _from_world:
+		_refresh()
+
+
+## Zeigt eine Saison aus der Welt (nur ansehen). label z. B. "LCK · Split 2 · 2026",
+## format ist der Eintrag aus World.UNIFORM_FORMATS. „Neue Saison“ verlässt die Ansicht.
+func show_world_season(season: Season, label: String, format: Dictionary) -> void:
+	_season = season
+	_league = label
+	_preset = format
+	_from_world = true
+	_selected_team = season.standings()[0].short()
+	_selected_player = null
+	_refresh()
 
 
 # --- Auswahl oben -----------------------------------------------------------
@@ -151,6 +173,7 @@ func _new_season() -> void:
 	_preset = _selected_preset()
 	if _league.is_empty() or _preset.is_empty():
 		return
+	_from_world = false
 	_season = Season.create(Database.get_teams_in_league(_league), {
 		"seed": int(_seed_spin.value), "preset": _preset["id"], "bestOf": _preset["bestOf"]})
 	_selected_team = _season.standings()[0].short()
@@ -233,10 +256,12 @@ func _refresh_progress() -> void:
 		status = " · Playoffs laufen"
 	elif _season.regular_done():
 		status = " · Playoffs stehen an"
+	if _from_world:
+		status += " · aus der Welt, nur ansehen (gespielt wird im Welt-Bildschirm)"
 	_progress_label.text = "%s · Woche %d von %d%s%s" % [_league, _season.week, _season.total_weeks(), phase, status]
 	_preset_chip.text = "%s · Bo%d" % [_preset["name"], _preset["bestOf"]]
-	_next_week_button.disabled = _season.regular_done()
-	_finish_regular_button.disabled = _season.regular_done()
+	_next_week_button.disabled = _season.regular_done() or _from_world
+	_finish_regular_button.disabled = _season.regular_done() or _from_world
 
 
 func _refresh_table() -> void:
@@ -301,7 +326,7 @@ func _ovr_at(t: SeasonTeam, week_number: int) -> float:
 ## Turnierbaum: sichtbar, sobald die reguläre Saison vorbei ist. Vor dem Viertelfinale
 ## stehen die Setzplätze aus der Tabelle drin, offene Plätze als Platzhalter.
 func _refresh_playoffs() -> void:
-	var next_round: int = _season.next_playoff_round()
+	var next_round: int = -1 if _from_world else _season.next_playoff_round()
 	_quarter_button.disabled = next_round != 0
 	_semi_button.disabled = next_round != 1
 	_final_button.disabled = next_round != 2
