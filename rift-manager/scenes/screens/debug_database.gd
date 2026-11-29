@@ -855,9 +855,10 @@ func _print_offseason_check() -> void:
 		var money_parts: PackedStringArray = []
 		for wl: World.WorldLeague in world.leagues:
 			var m: Dictionary = money[wl.id()]
-			money_parts.append("%s Budget Ø %s, Spieler-REP Ø %.1f, Team-REP Ø %.1f" % [wl.id(),
-				SeasonFormat.money(int(m["budget"])), m["player_rep"], m["team_rep"]])
+			money_parts.append("%s Budget Ø %s, Gehalt Ø %s, Spieler-REP Ø %.1f, Team-REP Ø %.1f" % [wl.id(),
+				SeasonFormat.money(int(m["budget"])), SeasonFormat.money(int(m["salary"])), m["player_rep"], m["team_rep"]])
 		print("Finanzen %d: %s" % [year, " | ".join(money_parts)])
+		print("Verträge-Info %d: %s" % [year, _contract_info(world, year)])
 		if rec != null:
 			for short: Variant in rec.finances:
 				if int(rec.finances[short]["zuschuss"]) > 0:
@@ -1021,6 +1022,7 @@ func _print_market_check(after_year: World) -> void:
 	_print_finance_year(after_year, World.START_YEAR)
 	_check_rosters("Kader beim Start", start)
 	_check_rosters("Kader nach dem ersten Jahr", after_year)
+	print("Verträge-Info %d: %s" % [World.START_YEAR, _contract_info(after_year, World.START_YEAR)])
 
 	# Info je Liga (nicht bewertet)
 	var all_pro: Array[int] = []
@@ -1163,15 +1165,18 @@ func _league_money(world: World) -> Dictionary:
 		var budget: float = 0.0
 		var team_rep: float = 0.0
 		var player_rep: float = 0.0
+		var salary: float = 0.0
 		var players: int = 0
 		for team: Team in wl.teams:
 			budget += team.budget
 			team_rep += team.reputation
 			for p: Player in team.players:
 				player_rep += p.reputation
+				salary += p.contract.salary if p.contract != null else 0
 				players += 1
 		var n: int = maxi(1, wl.teams.size())
-		result[wl.id()] = {"budget": budget / n, "team_rep": team_rep / n, "player_rep": player_rep / maxi(1, players)}
+		result[wl.id()] = {"budget": budget / n, "team_rep": team_rep / n, "player_rep": player_rep / maxi(1, players),
+			"salary": salary / maxi(1, players)}
 	return result
 
 
@@ -1245,3 +1250,26 @@ func _bench_usage(world: World) -> String:
 	return "Ersatz-Einsätze %d von %d Spieler-Spielen (%.1f %%), %d Teams mit Ersatz-Einsatz, meiste Ersatz-Spiele in einem Wettbewerb: %s" % [
 		bench_games, all_games, 100.0 * bench_games / maxi(1, all_games), teams_with_bench.size(),
 		("%d, %s" % [top, top_name]) if top > 0 else "keine"]
+
+
+## Vertragsende eines Jahres (Schritt V4) als Info: auslaufende Verträge,
+## Verlängerungen, kein Angebot (Team), durch Vereinslose ersetzt (davon Starter, davon
+## mit schwacher Saison), abgelehnt (Spieler), neu vereinslos und die Nachrücker (aus
+## dem eigenen Kader bzw. verpflichtet).
+func _contract_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null or rec.contracts.is_empty():
+		return "keine Vertragsdaten"
+	var from_squad: int = 0
+	var signed: int = 0
+	for e: Dictionary in rec.promoted:
+		if str(e.get("aus", "")) == "Kader":
+			from_squad += 1
+		else:
+			signed += 1
+	var released: Array = rec.contracts.get("frei", [])
+	return "auslaufend %d, verlängert %d, kein Angebot (Team) %d, durch Vereinslose ersetzt %d (Wechsel Starter -> Vereinsloser %d, davon Starter mit schwacher Saison %d), abgelehnt (Spieler) %d, neu vereinslos %d; Nachrücker aus dem Kader %d, verpflichtet %d; Rücktritte %d" % [
+		int(rec.contracts.get("auslaufend", 0)), int(rec.contracts.get("verlaengert", 0)),
+		int(rec.contracts.get("kein_angebot", 0)), int(rec.contracts.get("ersetzt", 0)),
+		int(rec.contracts.get("starter_ersetzt", 0)), int(rec.contracts.get("starter_schwach", 0)),
+		int(rec.contracts.get("abgelehnt", 0)), released.size(), from_squad, signed, rec.retired.size()]

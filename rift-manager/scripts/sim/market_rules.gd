@@ -128,6 +128,128 @@ static func league_prize(league: League, place: int) -> int:
 	return roundi(prize("liga_split", place) * scale)
 
 
+# --- Vertragsende und Verlängerung (Schritt V4) -----------------------------------
+
+## Wert einer Spalte aus boards.csv für ein Profil.
+static func board_value(board_id: String, column: String, fallback: float) -> float:
+	for b: Dictionary in _boards:
+		if b["id"] == board_id:
+			return float(b.get(column, fallback))
+	return fallback
+
+
+## Gehaltsforderung mit Reputations- und Leistungsaufschlag: Spieler mit hoher
+## Reputation fordern mehr (linear ab rep_forderung_ab bis rep_forderung_aufschlag bei
+## REP 100); eine starke Saison (Leistung über 0,5) hebt die Forderung, eine schwache
+## senkt sie (bis ± leistung_forderung).
+static func demand_with_reputation(p: Player, performance: float = 0.5) -> float:
+	var start: float = param("rep_forderung_ab", 60)
+	var extra: float = 0.0
+	if p.reputation > start:
+		extra = param("rep_forderung_aufschlag", 0.25) * (p.reputation - start) / maxf(1.0, 100.0 - start)
+	extra += param("leistung_forderung", 0.15) * 2.0 * (clampf(performance, 0.0, 1.0) - 0.5)
+	return salary_demand(p) * maxf(0.1, 1.0 + extra)
+
+
+## Saisonleistung 0–1 (0,5 = wie für den OVR erwartet) aus den Ligaspielen des Jahres.
+## agg: {"games", "grade_sum", "expected_sum", "mvps", "form_sum", "form_n"}; zu wenige
+## Spiele = 0,5. Note: Notenschnitt gegen die Erwartung; MVP: MVP-Quote gegen den
+## Schnitt; Form: Ø-Form im Jahr gegen die Formmitte.
+static func season_performance(agg: Dictionary, form_center: float) -> float:
+	var games: int = int(agg.get("games", 0))
+	if games < int(param("leistung_min_spiele", 6)):
+		return 0.5
+	var diff: float = (float(agg["grade_sum"]) - float(agg["expected_sum"])) / games
+	var grade: float = _centered(diff, param("leistung_note_spanne", 5))
+	var mvp: float = _centered(float(agg["mvps"]) / games - param("leistung_mvp_schnitt", 0.1),
+			param("leistung_mvp_spanne", 0.15))
+	var form: float = 0.5
+	if int(agg.get("form_n", 0)) > 0:
+		form = _centered(float(agg["form_sum"]) / int(agg["form_n"]) - form_center, param("leistung_form_spanne", 10))
+	var w_g: float = param("leistung_w_note", 0.6)
+	var w_m: float = param("leistung_w_mvp", 0.2)
+	var w_f: float = param("leistung_w_form", 0.2)
+	return (w_g * grade + w_m * mvp + w_f * form) / maxf(0.001, w_g + w_m + w_f)
+
+
+## 0,5 + Abweichung / (2 · Spanne), begrenzt 0–1.
+static func _centered(deviation: float, span: float) -> float:
+	return clampf(0.5 + deviation / (2.0 * maxf(0.001, span)), 0.0, 1.0)
+
+
+## Spielerwert 0–1 aus Sicht eines Vorstands: OVR, Saisonleistung, Reputation und
+## Zukunft (Potential über OVR, ab spielerwert_alter_ab abnehmend), gewichtet nach
+## boards.csv (wert_ovr, wert_leistung, wert_rep, wert_zukunft).
+static func player_value(p: Player, performance: float, board_id: String) -> float:
+	var ovr: float = clampf((p.overall() - param("spielerwert_ovr_null", 50)) / maxf(1.0, param("spielerwert_ovr_spanne", 40)), 0.0, 1.0)
+	var rep: float = clampf(maxf(0.0, float(p.reputation)) / 100.0, 0.0, 1.0)
+	var future: float = (p.potential - p.overall()) / maxf(1.0, param("spielerwert_pot_spanne", 15)) \
+			- maxf(0.0, p.age - param("spielerwert_alter_ab", 27)) * param("spielerwert_alter_abzug", 0.1)
+	future = clampf(future, 0.0, 1.0)
+	var w_o: float = board_value(board_id, "wert_ovr", 0.4)
+	var w_l: float = board_value(board_id, "wert_leistung", 0.25)
+	var w_r: float = board_value(board_id, "wert_rep", 0.15)
+	var w_z: float = board_value(board_id, "wert_zukunft", 0.2)
+	return (w_o * ovr + w_l * clampf(performance, 0.0, 1.0) + w_r * rep + w_z * future) / maxf(0.001, w_o + w_l + w_r + w_z)
+
+
+## Bewertung eines Spielers zu einem Gehalt (Preis-Leistung): Spielerwert − preis_gewicht
+## des Vorstands × Gehalt / Durchschnittsgehalt der Liga.
+static func deal_score(p: Player, performance: float, board_id: String, salary: float, league_salary: float) -> float:
+	return player_value(p, performance, board_id) \
+			- board_value(board_id, "preis_gewicht", 0.06) * salary / maxf(1.0, league_salary)
+
+
+## Laufzeit einer Verlängerung nach Alter: jung 3, alt 1, sonst 2 Jahre.
+static func extension_years(p: Player) -> int:
+	if p.age <= int(param("laufzeit_jung_bis", 22)):
+		return 3
+	if p.age >= int(param("laufzeit_alt_ab", 28)):
+		return 1
+	return 2
+
+
+## Gehaltsangebot eines Teams: Grundforderung × Angebotsfaktor des Vorstands.
+static func offer_salary(p: Player, board_id: String) -> int:
+	return round_to(salary_demand(p) * board_value(board_id, "angebot_faktor", 1.0), param("gehalt_runden", 1000))
+
+
+## Nutzen U eines Angebots (GDD, Normierung Entscheidung 8), 0 bis etwa 1:
+## U = w_g · Gehalt + w_t · Teamstärke + w_s · Spielzeit + w_h · Heimat (+ Treue).
+## Gehalt = min(1, Angebot / Forderung mit Reputations- und Leistungsaufschlag); Teamstärke =
+## (Team-OVR − 60) / 30; Spielzeit 1 als Starter, sonst u_bank_spielzeit; Heimat 1
+## (Region passt und Teamsprache ist Muttersprache), 0,5 (Region passt), 0. Junge
+## gewichten Spielzeit doppelt, Ältere Heimat und Gehalt stärker; die Gewichte werden
+## danach wieder auf 1 gebracht.
+static func offer_utility(p: Player, team: Team, region: String, salary: int, starter: bool,
+		current_team: bool, performance: float = 0.5) -> float:
+	var w_g: float = param("u_gehalt", 0.35)
+	var w_t: float = param("u_team", 0.30)
+	var w_s: float = param("u_spielzeit", 0.20)
+	var w_h: float = param("u_heimat", 0.15)
+	if p.age <= int(param("u_jung_bis", 21)):
+		w_s *= 2.0
+	if p.age >= int(param("u_alt_ab", 28)):
+		w_h *= param("u_alt_faktor", 1.5)
+		w_g *= param("u_alt_faktor", 1.5)
+	var total: float = w_g + w_t + w_s + w_h
+	var demand: float = maxf(1.0, demand_with_reputation(p, performance))
+	var pay: float = minf(1.0, salary / demand)
+	var strength: float = clampf((team.overall() - param("u_team_null", 60)) / maxf(1.0, param("u_team_spanne", 30)), 0.0, 1.0)
+	var playtime: float = 1.0 if starter else param("u_bank_spielzeit", 0.3)
+	var home: float = 0.0
+	var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+	for language: String in p.languages:
+		if natives.has(language):
+			home = maxf(home, 0.5)
+		if language == team.language and natives.has(language):
+			home = 1.0
+	var u: float = (w_g * pay + w_t * strength + w_s * playtime + w_h * home) / total
+	if current_team:
+		u += param("u_treue", 0.05)
+	return u
+
+
 ## Rücklage-Obergrenze als Vielfaches der Jahresausgaben (boards.csv
 ## ruecklage_faktor, Standard 1,5). Was darüber liegt, entnimmt der Vorstand.
 static func reserve_factor(board_id: String) -> float:

@@ -15,7 +15,6 @@ buyout_faktor_3,2.0,Buyout-Faktor bei 3 Jahren (Annahme)
 vertrag_min,1,Kürzeste Laufzeit in Jahren (Entscheidung)
 vertrag_max,3,Längste Laufzeit in Jahren (Entscheidung)
 rookie_vertrag,2,Laufzeit von Rookie-Verträgen (Entscheidung)
-verlaengerung_behelf,2,Behelf bis V4: auslaufende Verträge werden in der Offseason um so viele Jahre verlängert
 residenz_jahre,4,Ab so vielen Jahren in einer Region gilt ein Spieler dort als Resident (GDD)
 residenz_import_start,2,Importe der Standarddatenbank starten mit so vielen Jahren (Entscheidung)
 rep_basis,20,Spieler-REP am Start: Grundwert (Annahme)
@@ -65,3 +64,42 @@ team_rep_platz_5_6,2,Team-Leistungs-REP: Platz 5–6
 team_rep_platz_rest,-6,Team-Leistungs-REP: ab Platz 7
 kader_min,6,"Kader: mindestens so viele Spieler (5 Starter + mindestens 1 Ersatz, Entscheidung 1)"
 kader_max,8,Kader: höchstens so viele Spieler (Entscheidung 1)
+gehalt_budget_anteil,0.8,Gehaltsrahmen fürs nächste Jahr = (Einnahmen des Jahres − Staff-Kosten) × dieser Anteil + Budget × gehalt_ruecklage_anteil (Annahme)
+gehalt_ruecklage_anteil,0.15,"Anteil des Budgets (Rücklage), der zusätzlich für Gehälter eingeplant werden darf (Annahme)"
+spar_faktor_zuschuss,0.85,"Hatte ein Team im Jahr einen Zuschuss, wird der Gehaltsrahmen damit multipliziert (muss sparen)"
+laufzeit_jung_bis,22,Verlängerung: bis zu diesem Alter 3 Jahre Laufzeit (Annahme)
+laufzeit_alt_ab,28,"Verlängerung: ab diesem Alter 1 Jahr, dazwischen 2 Jahre (Annahme)"
+ersatz_alter_grenze,31,Ersatzspieler ab diesem Alter bekommen kein Verlängerungsangebot (Annahme)
+talent_alter_bis,21,"Ersatzspieler bis zu diesem Alter gelten als Talent und werden verlängert, wenn ihr Potential weit genug über dem OVR liegt"
+talent_pot_abstand,8,Mindestabstand Potential − OVR für ein Talent
+rep_forderung_ab,60,Spieler mit Reputation über diesem Wert fordern mehr als die Grundforderung
+rep_forderung_aufschlag,0.25,"Aufschlag auf die Forderung bei Reputation 100, linear ab rep_forderung_ab (Annahme)"
+u_gehalt,0.35,Nutzen U: Gewicht Gehalt (GDD)
+u_team,0.3,Nutzen U: Gewicht Teamstärke (GDD)
+u_spielzeit,0.2,Nutzen U: Gewicht Spielzeit (GDD)
+u_heimat,0.15,Nutzen U: Gewicht Heimat (GDD)
+u_jung_bis,21,Bis zu diesem Alter zählt Spielzeit doppelt (GDD: junge Spieler)
+u_alt_ab,28,Ab diesem Alter zählen Heimat und Gehalt × u_alt_faktor (GDD)
+u_alt_faktor,1.5,siehe u_alt_ab (Annahme für „stärker“)
+u_team_null,60,"Teamstärke = (Team-OVR − u_team_null) / u_team_spanne, begrenzt 0–1 (Entscheidung 8)"
+u_team_spanne,30,siehe u_team_null
+u_bank_spielzeit,0.3,"Spielzeit-Wert auf der Bank (Starter = 1, Entscheidung 8)"
+u_treue,0.05,Treue-Bonus für das aktuelle Team (Entscheidung 8)
+u_schwelle,0.6,"Bis es fremde Angebote gibt (V5): Der Spieler nimmt eine Verlängerung an, wenn U mindestens so hoch ist (Annahme)"
+leistung_min_spiele,6,"Saisonleistung: unter so vielen Ligaspielen im Jahr gilt sie als neutral (0,5)"
+leistung_ovr_steigung,0.28,"Erwartete Spielnote = Ligaschnitt der Noten des Splits + Steigung × (OVR − Liga-Ø-OVR); 0,28 = 0,4 × 0,7 aus der Notenformel"
+leistung_note_spanne,5,"Notenschnitt so viele Punkte über der Erwartung = Note-Anteil 1 (darunter 0); genau erwartet = 0,5 (Annahme)"
+leistung_mvp_schnitt,0.1,"MVP je Spiel, die als normal gelten (1 von 10 Spielern)"
+leistung_mvp_spanne,0.15,MVP-Quote so weit über dem Schnitt = MVP-Anteil 1 (Annahme)
+leistung_form_spanne,10,Ø-Form im Jahr so weit über der Formmitte (71) = Form-Anteil 1 (Annahme)
+leistung_w_note,0.6,Saisonleistung: Gewicht Notenschnitt gegen Erwartung
+leistung_w_mvp,0.2,Saisonleistung: Gewicht MVP-Quote
+leistung_w_form,0.2,Saisonleistung: Gewicht Formverlauf (Ø-Form im Jahr)
+leistung_forderung,0.15,"Forderung bei Saisonleistung 1 um so viel höher, bei 0 um so viel niedriger (linear, Annahme)"
+leistung_schwach,0.45,Info: Saisonleistung darunter gilt als schwache Saison
+spielerwert_ovr_null,50,"Spielerwert: OVR-Anteil = (OVR − dieser Wert) / spielerwert_ovr_spanne, begrenzt 0–1"
+spielerwert_ovr_spanne,40,siehe spielerwert_ovr_null
+spielerwert_pot_spanne,15,Spielerwert: Zukunfts-Anteil = (Potential − OVR) / dieser Wert …
+spielerwert_alter_ab,27,"… minus spielerwert_alter_abzug je Jahr ab diesem Alter, begrenzt 0–1"
+spielerwert_alter_abzug,0.1,siehe spielerwert_alter_ab
+wechsel_schwelle,0.08,"Ein bezahlbarer Vereinsloser derselben Rolle ersetzt einen auslaufenden Spieler, wenn seine Bewertung (Spielerwert − Preis) um mindestens so viel höher ist (Annahme)"
