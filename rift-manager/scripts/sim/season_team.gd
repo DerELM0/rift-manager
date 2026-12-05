@@ -24,6 +24,9 @@ var maps_lost: int = 0
 var last: Array[String] = []
 ## Aktuelle Serie: positiv = Siege in Folge, negativ = Niederlagen in Folge.
 var streak: int = 0
+## Saisonform: Peaks und Crashouts in dieser Saison.
+var peaks: int = 0
+var crashouts: int = 0
 ## Gruppe: "" (keine), "Legend"/"Rise" (LCK Phase 2) oder "Ascend"/"Nirvana" (LPL).
 var group: String = ""
 

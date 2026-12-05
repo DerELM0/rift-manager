@@ -444,6 +444,7 @@ func _start_split(wl: WorldLeague, split: int) -> void:
 	wl.season.opt["trainScale"] = float(current_phase()["weeks"]) / maxi(1, wl.season.total_weeks()) \
 			* PlayerGenerator.param("training_faktor", 0.8)
 	_set_game_bonus(wl.season)
+	wl.season.opt["formSpan"] = PlayerGenerator.param("sf_spanne_split%d" % split, float(split))
 
 
 ## Spielt die Schritte einer Liga in dieser Woche (siehe advance_week).
@@ -503,6 +504,14 @@ func _finish_split(wl: WorldLeague) -> void:
 	var next_teams: Array[Team] = []
 	for t: SeasonTeam in s.teams:
 		next_teams.append(t.team.copy())
+	# Saisonform: Meister und Finalist gewinnen Moral, frühes Aus (erste Playoff-Runde)
+	# kostet Moral. Wirkt in den nächsten Split bzw. das nächste Turnier.
+	var first_round: Array[String] = []
+	if not s.playoffs.rounds.is_empty():
+		for ser: Season.Series in s.playoffs.rounds[0].series:
+			first_round.append(ser.b if ser.winner == ser.a else ser.a)
+	for team: Team in next_teams:
+		_morale_event(team, r.champion, r.runner_up, first_round)
 	wl.teams = next_teams
 	wl.season = null
 
@@ -549,6 +558,7 @@ func _start_tournament(tournament_id: String) -> void:
 	var t: Tournament = Tournament.create(tournament_id, year, sub_seed(world_seed, year, tournament_id, 0), teams, entries)
 	t.engine.opt["trainScale"] = PlayerGenerator.param("training_faktor", 0.8)
 	_set_game_bonus(t.engine)
+	t.engine.opt["formSpan"] = PlayerGenerator.param("sf_spanne_" + tournament_id, 2.0)
 	tournaments.append(t)
 
 
@@ -781,11 +791,13 @@ func _run_offseason() -> void:
 	rec.transfers["alterung_team_ovr10"] = roundi(team_delta * 10.0)
 	# Vereinslose (Schritt V6): Wer mindestens ein Jahr ohne Vertrag war, bekommt nur
 	# fa_reife_faktor der Reife und verliert Werte (PlayerGenerator.free_agent_decline).
-	# Form zur Hälfte zurück zur Mitte („neue Saison“), Teams und Vereinslose.
-	var form_rest: float = PlayerGenerator.param("form_offseason_rest", 0.5)
+	# Form zurück zur Mitte (Saisonform: Reset nach Worlds), Teams und Vereinslose; Team-
+	# Moral auf 0.
+	var form_rest: float = PlayerGenerator.param("form_offseason_rest", 0.0)
 	var form_center: float = float(RiftSim.DEFAULTS["formCenter"])
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
+			team.morale = 0.0
 			for p: Player in team.players:
 				if p.has_form():
 					p.form = form_center + (p.form - form_center) * form_rest
@@ -2545,6 +2557,17 @@ static func _slots(league: League, tournament_id: String) -> int:
 ## Turnier vorbei: Der Stand der Turnier-Teams (Werte, Form, Chemistry) geht als
 ## Kopie zurück in die Ligen. Das Turnier bleibt als Historie unverändert.
 func _finish_tournament(t: Tournament) -> void:
+	var first_out: Array[String] = []
+	if not t.stages.is_empty():
+		var places: Array[String] = t.placements()
+		# Erste Stufe: die Teams, die nur dort spielten (am Ende der Platzierung)
+		var later: Dictionary = {}
+		for i: int in range(1, t.stages.size()):
+			for short: String in t.stages[i].placements():
+				later[short] = true
+		for short: String in places:
+			if not later.has(short):
+				first_out.append(short)
 	for team: Team in t.teams():
 		var wl: WorldLeague = get_league(team.league)
 		if wl == null:
@@ -2552,6 +2575,20 @@ func _finish_tournament(t: Tournament) -> void:
 		for i: int in wl.teams.size():
 			if wl.teams[i].short == team.short:
 				wl.teams[i] = team.copy()
+				_morale_event(wl.teams[i], t.champion, t.runner_up(), first_out)
+
+
+## Saisonform: Moral nach einem Split oder Turnier (Titel + sf_moral_titel, Finalist die
+## Hälfte, frühes Aus − sf_moral_aus), begrenzt −1 bis 1.
+static func _morale_event(team: Team, champion: String, runner_up: String, early_out: Array[String]) -> void:
+	var change: float = 0.0
+	if team.short == champion:
+		change = PlayerGenerator.param("sf_moral_titel", 0.25)
+	elif team.short == runner_up:
+		change = PlayerGenerator.param("sf_moral_titel", 0.25) * 0.5
+	elif early_out.has(team.short):
+		change = -PlayerGenerator.param("sf_moral_aus", 0.15)
+	team.morale = clampf(team.morale + change, -1.0, 1.0)
 
 
 static func _player_label(s: Season, sp: SeasonPlayer) -> String:

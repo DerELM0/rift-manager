@@ -829,6 +829,7 @@ func _print_offseason_check() -> void:
 		print("Kader-Info %d: %s" % [year, _bench_usage(world)])
 		print("Trainings-Info %d: %s" % [year, _training_info(world)])
 		print("Entwicklungs-Info %d: %s" % [year, _development_info(world)])
+		print("Saisonform-Info %d: %s" % [year, _season_form_info(world)])
 		world.advance_to_year_end()
 		var rec: World.YearRecord = world.get_year_record(year)
 		var averages: PackedStringArray = []
@@ -1805,3 +1806,63 @@ static func _gap_share(g: Array) -> String:
 	return "; in %% des Abstands (Ø %.1f): Training %.1f %%, Spiel %.1f %%, gesamt %.1f %%" % [
 		float(g[4]) / maxi(1, int(g[0])), 100.0 * float(g[1]) / gap, 100.0 * float(g[2]) / gap,
 		100.0 * (float(g[1]) + float(g[2])) / gap]
+
+
+## Saisonform im laufenden Jahr (vor der Offseason): je Split die Verteilung des
+## Zuschlags aller Starter am Split-Ende (min/Ø/max in OVR), Peaks und Crashouts (Ligen
+## und Turniere), wie oft das Team mit der besten Saisonform am Split-Ende auch Meister
+## wurde, und die Teams mit der höchsten und niedrigsten Moral am Ende von Split 3.
+func _season_form_info(world: World) -> String:
+	var parts: PackedStringArray = []
+	var peaks: int = 0
+	var crashes: int = 0
+	var best_is_champion: int = 0
+	var splits: int = 0
+	var last_split: Array = []  # [Moral, Kürzel] am Ende von Split 3
+	for split: int in range(1, 4):
+		var lo: float = INF
+		var hi: float = -INF
+		var sum: float = 0.0
+		var n: int = 0
+		for wl: World.WorldLeague in world.leagues:
+			var r: World.SplitRecord = wl.record_for(world.year, split)
+			if r == null or r.season == null:
+				continue
+			var span: float = float(r.season.opt.get("formSpan", 0.0))
+			var best_short: String = ""
+			var best_avg: float = -INF
+			for t: SeasonTeam in r.season.teams:
+				peaks += t.peaks
+				crashes += t.crashouts
+				var team_sum: float = 0.0
+				for p: Player in t.team.starters():
+					var bonus: float = Season.season_form_bonus(p, t.team.morale, span)
+					lo = minf(lo, bonus)
+					hi = maxf(hi, bonus)
+					sum += bonus
+					n += 1
+					team_sum += bonus
+				if team_sum / 5.0 > best_avg:
+					best_avg = team_sum / 5.0
+					best_short = t.short()
+				if split == 3:
+					last_split.append([t.team.morale, t.short()])
+			splits += 1
+			if best_short == r.champion:
+				best_is_champion += 1
+		if n > 0:
+			parts.append("Split %d: min %+.2f, Ø %+.2f, max %+.2f" % [split, lo, sum / n, hi])
+	for t: Tournament in world.tournaments:
+		if t.year == world.year and t.engine != null:
+			for st: SeasonTeam in t.engine.teams:
+				peaks += st.peaks
+				crashes += st.crashouts
+	last_split.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	var top: PackedStringArray = []
+	var bottom: PackedStringArray = []
+	for i: int in mini(3, last_split.size()):
+		top.append("%s %+.2f" % [last_split[i][1], last_split[i][0]])
+		var j: int = last_split.size() - 1 - i
+		bottom.append("%s %+.2f" % [last_split[j][1], last_split[j][0]])
+	return "Zuschlag je Split (OVR, Starter am Split-Ende): %s | Peaks %d, Crashouts %d | beste Saisonform am Split-Ende = Meister: %d von %d | Moral Ende Split 3: Peak %s; Crashout %s" % [
+		", ".join(parts), peaks, crashes, best_is_champion, splits, ", ".join(top), ", ".join(bottom)]

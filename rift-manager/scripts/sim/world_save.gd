@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 13
+const VERSION: int = 14
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -303,6 +303,9 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 13 -> 14 (Saisonform, 05.12.2026): keine Umbauten. Teams haben "morale"
+## (fehlt sie, 0), Saison-Teams "peaks" und "crashouts" (fehlen sie, 0), Saisons die
+## Option "formSpan" (fehlt sie, wirkt die Form wie früher).
 ## Version 12 -> 13 (Spielbonus, 05.12.2026): keine Umbauten. Saisonspieler haben
 ## "train_gain" und "game_gain" (fehlen sie, 0); Saisons die Optionen "gameBonus" und
 ## "gameBonusMult" (fehlen sie, gibt die Saison keinen Spielbonus).
@@ -516,7 +519,8 @@ static func _enc_team(t: Team) -> Dictionary:
 			"motivation": t.coach.motivation, "tactics": t.coach.tactics, "management": t.coach.management}
 	return {"short": t.short, "name": t.name, "league": t.league, "tier": t.tier,
 		"language": t.language, "chemistry": _f(t.chemistry), "coach": coach, "players": players,
-		"budget": t.budget, "reputation": t.reputation, "board": t.board, "lineup": lineup}
+		"budget": t.budget, "reputation": t.reputation, "board": t.board, "lineup": lineup,
+		"morale": _f(t.morale)}
 
 
 static func _enc_player(p: Player) -> Dictionary:
@@ -653,7 +657,7 @@ static func _enc_season(s: Season) -> Dictionary:
 		teams.append({
 			"team": _enc_team(t.team), "players": players, "chem_start": _f(t.chem_start),
 			"wins": t.wins, "losses": t.losses, "maps_won": t.maps_won, "maps_lost": t.maps_lost,
-			"last": t.last, "streak": t.streak, "group": t.group,
+			"last": t.last, "streak": t.streak, "group": t.group, "peaks": t.peaks, "crashouts": t.crashouts,
 		})
 	var results: Array = []
 	for w: Season.Week in s.results:
@@ -1121,6 +1125,7 @@ static func _dec_team(rd: Reader, d: Dictionary, where: String) -> Team:
 	t.tier = rd.integer(d, "tier", where)
 	t.language = rd.text(d, "language", where)
 	t.chemistry = rd.num(d, "chemistry", where)
+	t.morale = _to_float(d.get("morale", 0.0))
 	# ab Version 5 (fehlt es, erzeugt from_json die Werte)
 	t.budget = _as_int(d.get("budget", -1))
 	t.reputation = _as_int(d.get("reputation", -1))
@@ -1224,7 +1229,7 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	if od.has("importMax"):
 		s.opt["importMax"] = _as_int(od["importMax"])
 		s.opt["region"] = str(od.get("region", ""))
-	for key: String in ["trainScale", "gameBonus", "gameBonusMult"]:
+	for key: String in ["trainScale", "gameBonus", "gameBonusMult", "formSpan"]:
 		if od.has(key):
 			s.opt[key] = _to_float(od[key])
 	if od.get("consts") is Dictionary:
@@ -1271,6 +1276,8 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 		t.maps_lost = rd.integer(td, "maps_lost", tw)
 		t.last = rd.strings(td, "last", tw)
 		t.streak = rd.integer(td, "streak", tw)
+		t.peaks = _as_int(td.get("peaks", 0))
+		t.crashouts = _as_int(td.get("crashouts", 0))
 		t.group = rd.text(td, "group", tw)
 		s.teams.append(t)
 		s._by_short[t.short()] = t
@@ -1404,7 +1411,7 @@ static func _dec_series(rd: Reader, s: Season, d: Dictionary, where: String) -> 
 ## Saison-Optionen; trainScale als Kommazahl bitgenau (_f).
 static func _enc_opt(opt: Dictionary) -> Dictionary:
 	var out: Dictionary = opt.duplicate()
-	for key: String in ["trainScale", "gameBonus", "gameBonusMult"]:
+	for key: String in ["trainScale", "gameBonus", "gameBonusMult", "formSpan"]:
 		if out.has(key):
 			out[key] = _f(float(out[key]))
 	return out

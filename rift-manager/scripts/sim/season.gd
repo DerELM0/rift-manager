@@ -520,11 +520,11 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 	_seed_ctr += 7919
 	var res: SeriesResult = MatchSim.simulate_series(team_a.team, team_b.team, best_of,
 			{"pressure": pressure, "playoffs": pressure, "international": bool(opt.get("international", false)),
-			"consts": opt.get("consts", {})}, _seed_ctr & 0xFFFFFFFF)
+			"consts": opt.get("consts", {}), "formSpan": float(opt.get("formSpan", 0.0))}, _seed_ctr & 0xFFFFFFFF)
 	for game: MatchResult in res.games:
 		_apply_game(team_a, team_b, game, pressure)
 	var winner: String = a if res.wins_a > res.wins_b else b
-	_series_morale(get_team(winner), get_team(b if winner == a else a))
+	_series_morale(get_team(winner), get_team(b if winner == a else a), pressure)
 	var s := Series.new()
 	s.a = a
 	s.b = b
@@ -560,6 +560,9 @@ func _pick_lineup(t: SeasonTeam) -> void:
 
 
 func _lineup_score(p: Player) -> float:
+	var span: float = float(opt.get("formSpan", 0.0))
+	if span > 0.0:
+		return p.overall() + season_form_bonus(p, 0.0, span)
 	var form_effect: float = 0.0
 	if p.has_form():
 		form_effect = clampf((p.form - _c["formCenter"]) / _c["formDiv"], -4.0, 4.0)
@@ -575,6 +578,7 @@ func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult, pres
 	var bonus: float = float(opt.get("gameBonus", 0.0))
 	if bonus > 0.0 and (pressure or bool(opt.get("international", false))):
 		bonus *= float(opt.get("gameBonusMult", 1.0))
+	var relative: Dictionary = _relative_grades(game) if float(opt.get("formSpan", 0.0)) > 0.0 else {}
 	for side: String in ["A", "B"]:
 		var t: SeasonTeam = team_a if side == "A" else team_b
 		var mot: int = t.team.coach.motivation if t.team.coach != null else 30
@@ -582,6 +586,8 @@ func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult, pres
 			var sp: SeasonPlayer = t.record_of(r.player)
 			var p: Player = sp.player
 			var target: float = _c["formCenter"] + _c["formAmp"] * (r.grade - _c["formCenter"])
+			if not relative.is_empty():
+				target = _c["formCenter"] + PlayerGenerator.param("sf_form_amp", 2.0) * float(relative[r])
 			if target < p.form:
 				target = p.form - (p.form - target) * (1 - 0.4 * mot / 100.0)
 			p.form = clampf((1 - _c["formWeight"]) * p.form + _c["formWeight"] * target, 25.0, 99.0)
@@ -596,6 +602,52 @@ func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult, pres
 			sp.grades.append(r.grade)
 			if r.name == game.mvp:
 				sp.mvps += 1
+
+
+## Saisonform (Welt): Note relativ zur Erwartung je Spieler. Erwartete Note = Note der
+## Bewertungsformel ohne Sieg, KDA und Zufall bei diesem Gegner (OVR gegen den Gegner
+## derselben Rolle); der Sieg-Anteil wird herausgerechnet, damit die Form die eigene
+## Leistung misst und das Teamergebnis in die Moral geht. Danach wird der Schnitt
+## aller zehn Spieler abgezogen. Ergebnis: PlayerRating -> Abweichung in Notenpunkten.
+func _relative_grades(game: MatchResult) -> Dictionary:
+	var raw: Dictionary = {}
+	var total: float = 0.0
+	var n: int = 0
+	var compress: float = _c["ratingCompress"]
+	for side: String in ["A", "B"]:
+		var other: String = "B" if side == "A" else "A"
+		var won: bool = game.winner == side
+		for r: MatchResult.PlayerRating in game.ratings[side]:
+			var opp_ovr: float = r.player.overall()
+			for o: MatchResult.PlayerRating in game.ratings[other]:
+				if o.role == r.role:
+					opp_ovr = o.player.overall()
+			var base: float = clampf(_c["ratingBase"] + 0.4 * (r.player.overall() - opp_ovr), 0.0, 100.0)
+			var expected: float = 100.0 - (100.0 - base) * compress
+			var value: float = r.grade - expected - compress * 5.0 * (1.0 if won else -1.0)
+			raw[r] = value
+			total += value
+			n += 1
+	var mean: float = total / maxi(1, n)
+	for key: Variant in raw:
+		raw[key] = float(raw[key]) - mean
+	return raw
+
+
+## Saisonform-Zuschlag eines Spielers in OVR (Welt): Spanne × (sf_gewicht_form ×
+## Spielerform + sf_gewicht_moral × Team-Moral), begrenzt auf ±Spanne. Spielerform =
+## (Form − 71) / sf_form_div, begrenzt ±1. Negative Team-Moral wirkt × Trait-Faktor
+## (niederlage_form, z. B. Tilt-Proof). Ersetzt die frühere Formwirkung (±4).
+static func season_form_bonus(p: Player, morale: float, span: float) -> float:
+	var form_part: float = 0.0
+	if p.has_form():
+		form_part = clampf((p.form - 71.0) / maxf(1.0, PlayerGenerator.param("sf_form_div", 15)), -1.0, 1.0)
+	var morale_part: float = morale
+	if morale < 0.0:
+		morale_part *= TraitRules.defeat_morale_factor(p)
+	var raw: float = PlayerGenerator.param("sf_gewicht_form", 0.5) * form_part \
+			+ PlayerGenerator.param("sf_gewicht_moral", 0.5) * morale_part
+	return clampf(raw, -1.0, 1.0) * span
 
 
 ## Spielbonus (Welt): wie eine Trainingswoche × bonus, ohne Form, Traits und Zufall.
@@ -622,9 +674,12 @@ func _game_development(t: SeasonTeam, sp: SeasonPlayer, bonus: float) -> void:
 
 ## Moral nach einer Serie (seriesMorale): Sieg hebt die Form, Niederlage drückt sie,
 ## Serien verstärken das. Niederlagen kosten Chemistry, Man-Management fängt das ab.
-func _series_morale(w_team: SeasonTeam, l_team: SeasonTeam) -> void:
+func _series_morale(w_team: SeasonTeam, l_team: SeasonTeam, pressure: bool = false) -> void:
 	w_team.streak = w_team.streak + 1 if w_team.streak > 0 else 1
 	l_team.streak = l_team.streak - 1 if l_team.streak < 0 else -1
+	if float(opt.get("formSpan", 0.0)) > 0.0:
+		_team_morale(w_team, l_team, pressure or bool(opt.get("international", false)))
+		return
 	# Form durch Moral nur für die, die gespielt haben (Starter)
 	for p: Player in w_team.team.starters():
 		p.form = clampf(p.form + _c["morale"] + (1 if w_team.streak >= 3 else 0), 25.0, 99.0)
@@ -638,6 +693,39 @@ func _series_morale(w_team: SeasonTeam, l_team: SeasonTeam) -> void:
 	l_team.team.chemistry = clampf(chem_l - _c["chemLoss"] * (1 - 0.4 * man_l / 100.0)
 			* (1.3 if l_team.streak <= -3 else 1.0) * minf(1.0, chem_l / 50.0), 15.0, 100.0)
 	w_team.team.chemistry = clampf(w_team.team.chemistry + _c["chemWin"], 0.0, 100.0)
+
+
+## Team-Moral nach einer Serie (Saisonform, Welt): Sieger + sf_moral_sieg × (1 − Moral),
+## Verlierer − sf_moral_niederlage × (1 + Moral) (abnehmend nahe ±1), in Playoffs und
+## international × sf_moral_druck. Verluste gedämpft durch Chemistry (sf_chem_puffer) und
+## Traits (moral_team). Ab sf_moral_serie Siegen in Folge einmal Peak (+sf_moral_peak),
+## ab so vielen Niederlagen einmal Crashout (−sf_moral_crash). Traits mit
+## niederlage_form/wert verändern die Form der Verlierer weiter direkt.
+func _team_morale(w_team: SeasonTeam, l_team: SeasonTeam, important: bool) -> void:
+	var imp: float = PlayerGenerator.param("sf_moral_druck", 1.5) if important else 1.0
+	var serie: int = int(PlayerGenerator.param("sf_moral_serie", 3))
+	var w: Team = w_team.team
+	var gain: float = PlayerGenerator.param("sf_moral_sieg", 0.06) * imp
+	if w_team.streak == serie:
+		gain += PlayerGenerator.param("sf_moral_peak", 0.12)
+		w_team.peaks += 1
+	w.morale = clampf(w.morale + gain * (1.0 - maxf(0.0, w.morale)), -1.0, 1.0)
+	var l: Team = l_team.team
+	var loss: float = PlayerGenerator.param("sf_moral_niederlage", 0.06) * imp
+	if l_team.streak == -serie:
+		loss += PlayerGenerator.param("sf_moral_crash", 0.2)
+		l_team.crashouts += 1
+	loss *= (1.0 - PlayerGenerator.param("sf_chem_puffer", 0.4) * l.chemistry / 100.0) \
+			* TraitRules.team_morale_loss_factor(l.starters())
+	l.morale = clampf(l.morale - loss * (1.0 - maxf(0.0, -l.morale)), -1.0, 1.0)
+	for p: Player in l.starters():
+		p.form = clampf(TraitRules.form_after_defeat(p, p.form, 0.0, 0.0), 25.0, 99.0)
+	# Chemistry wie bisher
+	var man_l: int = l.coach.management if l.coach != null else 30
+	var chem_l: float = l.chemistry
+	l.chemistry = clampf(chem_l - _c["chemLoss"] * (1 - 0.4 * man_l / 100.0)
+			* (1.3 if l_team.streak <= -3 else 1.0) * minf(1.0, chem_l / 50.0), 15.0, 100.0)
+	w.chemistry = clampf(w.chemistry + _c["chemWin"], 0.0, 100.0)
 
 
 # --- Training und Entwicklung -----------------------------------------------
@@ -693,6 +781,14 @@ func _weekly_development() -> void:
 			if t.team.is_starter(p):
 				p.form = clampf(p.form + _rng.gauss() * _c["formDrift"], 25.0, 99.0)
 			sp.history.append({"week": week + 1, "form": p.form, "ovr": p.overall()})
+
+		# Saisonform (Welt): wöchentlicher Zug zur Mitte für Form und Team-Moral
+		if float(opt.get("formSpan", 0.0)) > 0.0:
+			var pull: float = PlayerGenerator.param("sf_form_zug", 0.1)
+			for q: Player in t.team.players:
+				if q.has_form():
+					q.form += (_c["formCenter"] - q.form) * pull
+			t.team.morale *= 1.0 - PlayerGenerator.param("sf_moral_zug", 0.08)
 
 		# Chemistry wächst über alle Paare der Starter
 		var ps: Array[Player] = t.team.starters()

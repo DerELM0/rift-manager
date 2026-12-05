@@ -22,6 +22,9 @@ var players: Array[Player] = []
 ## Aufstellung: Rolle -> Spieler aus players. Setzt die KI vor jeder Serie
 ## (Season._pick_lineup). Fehlt eine Rolle, spielt der erste Spieler dieser Rolle.
 var lineup: Dictionary = {}
+## Team-Moral −1 bis 1 (Saisonform, 0 = neutral). Siegesserien, Titel und frühes
+## Ausscheiden bewegen sie; wöchentlicher Zug zur Mitte, Reset in der Offseason.
+var morale: float = 0.0
 ## Kontostand in €. −1 = noch nicht gesetzt (wird beim Anlegen der Welt erzeugt).
 var budget: int = -1
 ## Team-Reputation 0–100. −1 = noch nicht gesetzt.
@@ -80,6 +83,7 @@ func copy() -> Team:
 	c.tier = tier
 	c.language = language
 	c.chemistry = chemistry
+	c.morale = morale
 	c.coach = coach.copy() if coach != null else null
 	c.budget = budget
 	c.reputation = reputation

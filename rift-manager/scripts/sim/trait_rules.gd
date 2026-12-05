@@ -43,7 +43,10 @@ extends RefCounted
 ##   sprache_lernen   (faktor)          Englisch-Lernen × faktor
 ##   niederlage_form  ([faktor], [wert]) Nach einer verlorenen Serie: Formverlust der
 ##                                      Moral × faktor, danach Form + wert (mindestens
-##                                      einer der beiden Parameter)
+##                                      einer der beiden Parameter). Mit Saisonform: faktor
+##                                      wirkt auf den eigenen Anteil negativer Team-Moral
+##   moral_team       (faktor)          Moral-Verluste des Teams nach Niederlagen × faktor
+##                                      (je Starter mit dem Trait)
 ##   chemie_woche     (wert, [form_unter], [ab_anzahl])  Team-Chemistry + wert pro Woche.
 ##                                      Mit form_unter: je Spieler, dessen Form darunter
 ##                                      liegt. Mit ab_anzahl: einmal, wenn so viele
@@ -75,6 +78,7 @@ const BLOCKS: Dictionary = {
 	"chemie": {"pflicht": ["faktor"], "optional": []},
 	"sprache_lernen": {"pflicht": ["faktor"], "optional": []},
 	"niederlage_form": {"pflicht": [], "optional": ["faktor", "wert"], "eins_von": ["faktor", "wert"]},
+	"moral_team": {"pflicht": ["faktor"], "optional": []},
 	"chemie_woche": {"pflicht": ["wert"], "optional": ["form_unter", "ab_anzahl"]},
 	"alterung": {"pflicht": ["jahre", "verlust"], "optional": []},
 	"sponsor": {"pflicht": ["faktor"], "optional": []},
@@ -421,6 +425,24 @@ static func form_after_defeat(p: Player, form: float, morale: float, streak_loss
 		factor *= e.num("faktor", 1.0)
 		extra += e.num("wert", 0.0)
 	return form - (morale + streak_loss) * factor + extra
+
+
+## niederlage_form, faktor: wie stark negative Team-Moral auf den Spieler wirkt
+## (Saisonform; Produkt der Faktoren, ohne den Trait 1).
+static func defeat_morale_factor(p: Player) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "niederlage_form"):
+		factor *= e.num("faktor", 1.0)
+	return factor
+
+
+## moral_team: Faktor auf Moral-Verluste des Teams (Produkt über die Starter).
+static func team_morale_loss_factor(starters: Array[Player]) -> float:
+	var factor: float = 1.0
+	for p: Player in starters:
+		for e: TraitEffect in _effects(p, "moral_team"):
+			factor *= e.num("faktor")
+	return factor
 
 
 ## chemie_woche: Änderung der Team-Chemistry pro Woche durch Traits der Spieler.

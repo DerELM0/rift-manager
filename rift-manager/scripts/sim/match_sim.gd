@@ -419,7 +419,10 @@ func _prep_team(team: Team) -> PreparedTeam:
 		var d: float = _rng.gauss() * sd
 		var k: float = RiftSim.comm_k(p, team.language)
 		var fm: float = 0.0
-		if p.has_form():
+		var span: float = float(_opt.get("formSpan", 0.0))
+		if span > 0.0:
+			fm = Season.season_form_bonus(p, team.morale, span)  # Saisonform (Welt)
+		elif p.has_form():
 			fm = clampf((p.form - _c["formCenter"]) / _c["formDiv"], -4.0, 4.0)
 		var base: Array[float] = []
 		for x: float in [mec, lan, mac, tea, men]:

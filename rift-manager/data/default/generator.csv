@@ -47,7 +47,7 @@ reife_schub_anteil,0.05,"Reife-Schub: Anteil des Abstands zum Potential, um den 
 fa_jung_bis,21,"Junge Vereinslose bis zu diesem Alter (vor der Alterung) verlieren keine Werte, sondern wachsen über SoloQ"
 soloq_mec_anteil,0.12,SoloQ: Mechanics steigen um diesen Anteil des Abstands zum Potential (vor allem Mechanik)
 soloq_lan_anteil,0.06,"SoloQ: Laning steigt um diesen Anteil des Abstands zum Potential (Macro, Teamwork, Mental wachsen ohne Team nicht)"
-form_offseason_rest,0.5,"Offseason: Die Form geht auf die Mitte (71) zurück, dieser Anteil des Abstands bleibt (""neue Saison""); 0 = ganz zurück, 1 = bleibt"
+form_offseason_rest,0,"Offseason: Anteil des Abstands der Form zur Mitte (71), der bleibt; seit der Saisonform 0 = Reset nach Worlds"
 training_faktor,0.8,Welt: Basistraining × diesen Faktor (seit dem Spielbonus; ein Starter einer mittleren Liga entwickelt sich insgesamt wie vorher)
 spiel_bonus,0.1,Welt: Entwicklungsbonus je gespieltem Pro-Spiel (als Starter auf dem Feld) in Trainingswochen (Richtung Potential wie Training)
 spiel_bonus_druck,1.5,Spielbonus × diesen Faktor in Playoff- und internationalen Spielen
@@ -56,3 +56,24 @@ start_pot_abstand_basis,13,"Startwelt: Abstand Potential − OVR mit 17 Jahren (
 start_pot_abstand_jahr,1.5,… je Lebensjahr darüber um so viel weniger …
 start_pot_abstand_min,2,… mindestens so viel
 start_pot_streuung,2,Startwelt: dazu gleichverteilt ± diese Streuung; nie höher als das Potential aus players.csv; Generationstalente (rookie_genie_chance) behalten ihr Potential
+sf_spanne_split1,1.0,Saisonform: höchster Zuschlag (OVR) in Split 1 …
+sf_spanne_first_stand,1.5,… beim First Stand
+sf_spanne_split2,2.0,… in Split 2
+sf_spanne_msi,2.0,… beim MSI
+sf_spanne_split3,3.0,… in Split 3
+sf_spanne_worlds,3.0,… bei Worlds (harte Obergrenze)
+sf_gewicht_form,0.5,"Saisonform = Spanne × (Gewicht Form × Spielerform + Gewicht Moral × Team-Moral), begrenzt −1 bis 1"
+sf_gewicht_moral,0.5,siehe sf_gewicht_form
+sf_form_div,15,"Spielerform-Anteil = (Form − 71) / dieser Wert, begrenzt −1 bis 1"
+sf_form_amp,2.0,"Form-Ziel nach einem Spiel = 71 + dieser Wert × (Note − erwartete Note), relativ zu allen Spielern des Spiels"
+sf_form_zug,0.1,Form: wöchentlicher Zug zur Mitte (Anteil des Abstands)
+sf_moral_sieg,0.06,"Team-Moral nach einer gewonnenen Serie (abnehmend, je näher an +1)"
+sf_moral_niederlage,0.06,"Team-Moral nach einer verlorenen Serie (abnehmend, je näher an −1)"
+sf_moral_druck,1.5,Moral-Änderung × diesen Faktor in Playoffs und internationalen Serien
+sf_moral_serie,3,Ab so vielen Siegen bzw. Niederlagen in Folge: Peak bzw. Crashout (einmal je Serie)
+sf_moral_peak,0.12,Zusätzliche Moral beim Peak
+sf_moral_crash,0.2,Zusätzlicher Moral-Verlust beim Crashout
+sf_moral_titel,0.25,Moral für den Meister eines Splits bzw. Turniersieger (Finalist die Hälfte)
+sf_moral_aus,0.15,Moral-Verlust bei frühem Ausscheiden (erste Playoff-Runde bzw. erste Turnierstufe)
+sf_moral_zug,0.08,Team-Moral: wöchentlicher Zug zur Mitte (Anteil)
+sf_chem_puffer,0.4,Hohe Chemistry dämpft Moral-Verluste: × (1 − dieser Wert × Chemistry/100)

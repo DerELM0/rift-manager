@@ -29,7 +29,10 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [x] Training je Liga normiert (wie 29 Wochen im Jahr), Form in der Offseason zur Hälfte zur Mitte, Reife-Schub auf 5 % nachkalibriert – 05.12.2026
   - [x] Jahr-1-Sollwerte neu eingetragen (LPL, LEC, LCP, First Stand, MSI, Worlds; Training normiert, Spielbonus und Startwelt-Potential) – 05.12.2026
   - [x] V6d Spielbonus, Basistraining × 0,8, Rookie-Potential 74–82 ± 6, Startwelt-Potential gedämpft, Entwicklungs-Info – 05.12.2026
-  - [ ] V6e Saisonform (geplant, GDD): temporärer OVR-Zuschlag aus Form, Moral und Chemistry; baut auf der bestehenden Formwirkung auf
+  - [x] V6e Saisonform (Spielerform relativ zur Erwartung, Team-Moral, Spanne über das Jahr, Peaks/Crashouts, Reset in der Offseason; Baustein moral_team) – 05.12.2026
+  - [ ] Jahr-1-Sollwerte nach dem nächsten Lauf neu eintragen (Saisonform ändert Jahr 1)
+  - [ ] GDD-Ziel 65 % Siegchance bei 5 OVR Abstand (heute 60,6 %): Zufallsstreuung im Match (z. B. sigmaBase) als eigenen Schritt anpassen; die Saisonform allein erreicht das nicht
+  - [ ] Saisonform-Werte (Spannen, Moral, Zug zur Mitte) nach dem ersten Lauf prüfen: Ø Form junger Spieler darf nicht mehr sinken; Entwicklungs-Info (in % des Abstands) erneut ansehen, LPL-Starter sollten durch den Spielbonus vorne liegen
   - [ ] V8: C7 (Titeljagd) 3 Jahre in Folge im Defizit (Lauf 05.12.2026); Staff-Kosten 157 Tsd. € im Verhältnis zu den Einnahmen prüfen (Coach-Kosten 20 000 € × 1,08^(Schnitt − 50) und Sponsor-Basis abstimmen)
   - [ ] V8: Warnung Budgets LPL ×0,49 und LCP ×0,46 (Lauf 05.12.2026), HLB 3 Jahre in Folge im Defizit; Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Rahmen gemeinsam abstimmen
   - [x] Potential angenähert (Rookies 74–82 ± 6, Startwelt gedämpft) – 05.12.2026; Wirkung auf Überschwinger und Trend im nächsten Lauf prüfen
