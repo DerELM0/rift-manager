@@ -28,6 +28,8 @@ func setup(index: int, info: WorldSave.SaveInfo) -> void:
 	else:
 		parts.append(info.saved_at)
 		parts.append("Jahr %d · Woche %d · %s" % [info.year, info.week, info.phase])
+		if not info.user_team.is_empty():
+			parts.append("Team " + info.user_team)
 	parts.append("%.0f KB" % (info.file_bytes / 1024.0))
 	_info_label.text = "   ·   ".join(parts)
 

@@ -41,6 +41,8 @@ var _teams_by_short: Dictionary[String, Team] = {}
 var _league_defs: Array[League] = []
 var _league_defs_by_id: Dictionary = {}
 var _player_count: int = 0
+## Teamfarben aus der optionalen Spalte farbe (Kürzel -> Color). Nur für die Oberfläche.
+var _team_colors: Dictionary[String, Color] = {}
 
 ## Erlaubte Abweichung zwischen berechnetem Overall und CSV-Spalte ovr.
 ## Die CSV speichert ovr auf 1 Nachkommastelle gerundet, deshalb liegen Werte
@@ -357,6 +359,7 @@ func _check_player_traits(player: Player) -> void:
 func load_from_files(teams_path: String, players_path: String) -> void:
 	_teams.clear()
 	_teams_by_short.clear()
+	_team_colors.clear()
 	_player_count = 0
 	_ovr_checked = 0
 	_ovr_matching = 0
@@ -366,6 +369,7 @@ func load_from_files(teams_path: String, players_path: String) -> void:
 		if team != null:
 			_teams.append(team)
 			_teams_by_short[team.short] = team
+			_read_team_color(team.short, str(row.get("farbe", "")).strip_edges())
 
 	for row: Dictionary in _read_csv(players_path, PLAYER_COLUMNS):
 		var player: Player = _player_from_row(row)
@@ -425,6 +429,28 @@ func _team_from_row(row: Dictionary) -> Team:
 				% [short, team.board, ", ".join(MarketRules.board_ids())])
 		team.board = ""
 	return team
+
+
+## Liest die Teamfarbe (Hex wie #C8102E). Leer = keine Farbe, die Oberfläche erzeugt
+## dann eine aus dem Teamnamen (UiPalette.team_color).
+func _read_team_color(short: String, raw: String) -> void:
+	if raw.is_empty():
+		return
+	if not Color.html_is_valid(raw):
+		push_warning("Database: Team %s hat keine gültige Farbe '%s' (Spalte farbe, z. B. #C8102E), wird erzeugt."
+				% [short, raw])
+		return
+	_team_colors[short] = Color.html(raw)
+
+
+## true, wenn für das Team in teams.csv eine Farbe steht (Spalte farbe).
+func has_team_color(short: String) -> bool:
+	return _team_colors.has(short)
+
+
+## Teamfarbe aus teams.csv; ohne Eintrag Schwarz (vorher has_team_color prüfen).
+func get_team_color(short: String) -> Color:
+	return _team_colors.get(short, Color.BLACK)
 
 
 func _player_from_row(row: Dictionary) -> Player:

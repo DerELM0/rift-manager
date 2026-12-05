@@ -9,7 +9,7 @@ extends PanelContainer
 ## Per Code entstehen nur die wiederholten Zeilen (Komponenten in scenes/components/).
 ## Die Buttons und Dropdowns sind im Editor verbunden (Node-Dock > Signale).
 
-## Klick auf ein Ergebnis (Spieltag oder Playoffs). main.gd wechselt daraufhin
+## Klick auf ein Ergebnis (Spieltag oder Playoffs). dev_screens.gd wechselt daraufhin
 ## zum Match-Bildschirm. label z. B. "LCK · Woche 3 · Spieltag 5";
 ## ovr_a/ovr_b = Team-OVR zum Zeitpunkt des Spiels.
 signal series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String, ovr_a: float, ovr_b: float)

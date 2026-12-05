@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 15
+const VERSION: int = 16
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -87,6 +87,8 @@ class SaveInfo extends RefCounted:
 	## Woche im Jahr, ab 1 gezählt (wie im Welt-Bildschirm).
 	var week: int = 0
 	var phase: String = ""
+	## Kürzel von „dein Team“ (ab Format 16), sonst leer.
+	var user_team: String = ""
 	var version: int = 0
 	var file_bytes: int = 0
 	## Nicht leer, wenn die Infodatei fehlt oder kaputt ist. Laden kann trotzdem gehen.
@@ -176,6 +178,7 @@ static func list_saves() -> Array[SaveInfo]:
 			info.year = _as_int(meta.get("year", 0))
 			info.week = _as_int(meta.get("week", 0))
 			info.phase = str(meta.get("phase", ""))
+			info.user_team = str(meta.get("user_team", ""))
 			info.version = _as_int(meta.get("version", 0))
 		else:
 			info.problem = "Infodatei fehlt oder ist beschädigt"
@@ -303,6 +306,9 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 15 -> 16 (Oberfläche UI1, 05.12.2026): keine Umbauten. Die Welt hat "user_team"
+## (Kürzel von „dein Team“, nur Blickwinkel der Oberfläche; fehlt es, leer = kein Team
+## gewählt). Die Infodatei hat dasselbe Feld.
 ## Version 14 -> 15 (05.12.2026): keine Umbauten. Saisons haben "form_leader" (Team mit
 ## der besten Saisonform am Ende der regulären Saison, nur Info; fehlt es, leer).
 ## Version 13 -> 14 (Saisonform, 05.12.2026): keine Umbauten. Teams haben "morale"
@@ -440,6 +446,7 @@ static func _meta_for(world: World, save_name: String) -> Dictionary:
 		"week": world.week + 1,
 		"phase": world.current_phase()["name"],
 		"world_seed": world.world_seed,
+		"user_team": world.user_team,
 	}
 
 
@@ -478,6 +485,7 @@ static func _enc_world(w: World) -> Dictionary:
 		"free_agents": free_agents,
 		"year_records": years,
 		"window_stats": w.window_stats,
+		"user_team": w.user_team,
 	}
 
 
@@ -841,6 +849,7 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 	for yv: Variant in rd.arr(d, "year_records", "Welt"):
 		w.year_records.append(_dec_year(rd, rd.item(yv, "Chronik")))
 	_dec_counts(d.get("window_stats", {}), w.window_stats)
+	w.user_team = str(d.get("user_team", ""))
 	return w
 
 

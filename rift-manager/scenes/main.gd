@@ -1,110 +1,69 @@
-extends PanelContainer
-## Hauptszene: Navigationsleiste oben, darunter der gewählte Bildschirm.
-## Die Bildschirme sind im Editor unter ScreenArea eingehängt und bleiben die
-## ganze Zeit bestehen; umgeschaltet wird nur die Sichtbarkeit. So bleibt z. B.
-## eine laufende Saison erhalten, wenn man kurz zum Match wechselt.
+extends Control
+## Hauptszene (ab UI1): zeigt das Hauptmenü, den Spielrahmen oder die Entwicklungs-
+## Bildschirme (bisherige Bildschirme Match, Saison, Welt; nur Debug-Build).
 ##
-## Neuer Bildschirm: Szene unter ScreenArea einhängen (Layout auf "Full Rect"),
-## Button in NavRow mit derselben ButtonGroup anlegen und hier in _screens()
-## und einer _on_..._pressed-Funktion ergänzen.
+## Den Spielzustand hält der Autoload GameState (res://autoload/game_state.gd). Ist er
+## im Editor noch nicht registriert, legt App.ensure() ihn hier als Kind an.
+## Die Debug-Szenen (scenes/screens/debug_database*.tscn) startet man weiter mit F6.
 
-@onready var _match_screen: MatchScreen = %MatchScreen
-@onready var _season_screen: SeasonScreen = %SeasonScreen
-@onready var _world_screen: WorldScreen = %WorldScreen
-@onready var _match_nav_button: Button = %MatchNavButton
-@onready var _season_nav_button: Button = %SeasonNavButton
-@onready var _world_nav_button: Button = %WorldNavButton
+const DEV_SCENE_PATH: String = "res://scenes/dev/dev_screens.tscn"
 
-## Von welchem Bildschirm aus der Match-Bildschirm eine Serie zeigt („Zurück“).
-var _match_origin: Control = null
+var _menu: MainMenu = null
+var _frame: GameFrame = null
+var _dev: DevScreens = null
+## Ob seit dem letzten Betreten des Rahmens eine andere Welt aktiv wurde (dann startet
+## der Rahmen auf der Startseite mit leerem Verlauf).
+var _new_world_pending: bool = true
 
 
 func _ready() -> void:
-	_show_screen(_match_screen, _match_nav_button)
+	App.ensure(self)
+	_menu = MainMenu.new()
+	add_child(_menu)
+	_menu.game_ready.connect(_on_game_ready)
+	_menu.dev_requested.connect(_on_dev_requested)
+	_frame = GameFrame.new()
+	_frame.visible = false
+	add_child(_frame)
+	_frame.main_menu_requested.connect(_on_main_menu_requested)
+	App.state().world_changed.connect(_on_world_changed)
 
 
-func _screens() -> Array[Control]:
-	return [_match_screen, _season_screen, _world_screen]
+## Neue Welt oder geladene Welt mit Team: in den Spielrahmen.
+func _on_game_ready() -> void:
+	_menu.visible = false
+	_frame.visible = true
+	_frame.enter(_new_world_pending)
+	_new_world_pending = false
 
 
-func _on_match_nav_button_pressed() -> void:
-	_show_screen(_match_screen, _match_nav_button)
+func _on_world_changed() -> void:
+	if not _frame.visible:
+		_new_world_pending = true
 
 
-func _on_season_nav_button_pressed() -> void:
-	_show_screen(_season_screen, _season_nav_button)
+func _on_main_menu_requested() -> void:
+	_frame.visible = false
+	_menu.visible = true
+	_menu.refresh()
 
 
-func _on_world_nav_button_pressed() -> void:
-	_show_screen(_world_screen, _world_nav_button)
-
-
-## Klick auf eine Liga im Welt-Bildschirm: ihre Saison im Saison-Bildschirm zeigen.
-func _on_world_screen_league_opened(season: Season, label: String, format: Dictionary) -> void:
-	if not _screens_ready():
+func _on_dev_requested() -> void:
+	if _dev != null:
 		return
-	_season_screen.show_world_season(season, label, format)
-	_show_screen(_season_screen, _season_nav_button)
+	var scene: PackedScene = load(DEV_SCENE_PATH)
+	_dev = scene.instantiate()
+	_dev.exit_requested.connect(_on_dev_exit)
+	_menu.visible = false
+	add_child(_dev)
 
 
-## Der Welt-Bildschirm rechnet im Hintergrund: Navigation sperren, damit kein
-## anderer Bildschirm (z. B. eine Welt-Saison im Saison-Bildschirm) gleichzeitig
-## auf die Welt zugreift. Man bleibt solange im Welt-Bildschirm.
-func _on_world_screen_busy_changed(busy: bool) -> void:
-	if not _screens_ready():
-		return
-	for button: Button in [_match_nav_button, _season_nav_button, _world_nav_button]:
-		button.disabled = busy
-
-
-func _on_world_screen_world_changed() -> void:
-	if not _screens_ready():
-		return
-	_season_screen.forget_world_season()
-
-
-## Klick auf ein Saisonergebnis: zum Match-Bildschirm wechseln und die Serie zeigen.
-## Die Saison bleibt dabei unverändert im (unsichtbaren) Saison-Bildschirm.
-func _on_season_screen_series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String,
-		ovr_a: float, ovr_b: float) -> void:
-	if not _screens_ready():
-		return
-	_match_origin = _season_screen
-	_match_screen.show_series(series, team_a, team_b, label, ovr_a, ovr_b)
-	_show_screen(_match_screen, _match_nav_button)
-
-
-## Klick auf eine Turnier-Serie im Welt-Bildschirm: zum Match-Bildschirm, „Zurück“
-## führt wieder zur Welt.
-func _on_world_screen_series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String,
-		ovr_a: float, ovr_b: float) -> void:
-	if not _screens_ready():
-		return
-	_match_origin = _world_screen
-	_match_screen.show_series(series, team_a, team_b, label, ovr_a, ovr_b, "Zurück zur Welt")
-	_show_screen(_match_screen, _match_nav_button)
-
-
-func _on_match_screen_back_to_season_requested() -> void:
-	if _match_origin == _world_screen:
-		_show_screen(_world_screen, _world_nav_button)
-	else:
-		_show_screen(_season_screen, _season_nav_button)
-
-
-## true, sobald main.gd seine Referenzen hat. Signale der Bildschirme können
-## schon vorher kommen (Kinder sind vor dem Eltern-Node ready); dann wird nichts getan.
-func _screens_ready() -> bool:
-	return _match_screen != null and _season_screen != null and _world_screen != null
-
-
-## Zeigt einen Bildschirm und markiert genau seinen Navigations-Button.
-## Alle Buttons werden ausdrücklich gesetzt: set_pressed_no_signal() umgeht die
-## ButtonGroup, sonst blieben beim Wechsel per Code zwei Buttons markiert.
-func _show_screen(screen: Control, nav_button: Button) -> void:
-	if not _screens_ready():
-		return
-	for s: Control in _screens():
-		s.visible = s == screen
-	for button: Button in [_match_nav_button, _season_nav_button, _world_nav_button]:
-		button.set_pressed_no_signal(button == nav_button)
+## Zurück aus der Entwicklung. Der Welt-Bildschirm dort hat die aktiven Einstellungen
+## umgestellt; die des laufenden Spiels gelten wieder.
+func _on_dev_exit() -> void:
+	_dev.queue_free()
+	_dev = null
+	if App.state().has_world():
+		GameSettings.set_current(App.state().world.settings)
+	_menu.visible = true
+	_menu.refresh()

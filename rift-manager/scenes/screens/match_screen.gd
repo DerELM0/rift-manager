@@ -12,7 +12,7 @@ extends PanelContainer
 ## simulieren. Dann ist statt der Eingabeleiste (ControlsPanel) die SeasonBar
 ## sichtbar, mit Spielkontext und "Zurück zur Saison".
 
-## "Zurück zur Saison" gedrückt; main.gd wechselt zum Saison-Bildschirm.
+## "Zurück zur Saison" gedrückt; dev_screens.gd wechselt zum Saison-Bildschirm.
 signal back_to_season_requested
 
 const GAME_PANEL: PackedScene = preload("res://scenes/components/game_panel.tscn")

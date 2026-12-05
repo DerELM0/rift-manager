@@ -1,8 +1,8 @@
 # Rift Manager – Game Design Document
 
-Stand: 05.12.2026 (Schritt V6e, Saisonform)
+Stand: 05.12.2026 (Schritt UI1, Hauptmenü und Spielrahmen)
 
-> Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–14 beschreiben das Design, Kapitel 15 was noch kommt, Kapitel 16 den Stand im Code und Kapitel 17 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
+> Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
 ## Inhalt
 
@@ -69,47 +69,55 @@ Stand: 05.12.2026 (Schritt V6e, Saisonform)
   - [13.2 Namenspool](#132-namenspool)
   - [13.3 Namensabgleich mit Leaguepedia](#133-namensabgleich-mit-leaguepedia)
 - [14. CSV-Import](#14-csv-import)
-- [15. Ausblick: Was noch kommt](#15-ausblick-was-noch-kommt)
-  - [15.1 Nächste Schritte](#151-nächste-schritte)
-  - [15.2 Weltbau](#152-weltbau)
-  - [15.3 Spielsysteme](#153-spielsysteme)
-  - [15.4 Spielmodi und Darstellung](#154-spielmodi-und-darstellung)
-  - [15.5 Später und Ideen](#155-später-und-ideen)
-- [16. Prototyp-Stand: Umsetzung im Code](#16-prototyp-stand-umsetzung-im-code)
-  - [16.1 Spieler: Werte](#161-spieler-werte)
-  - [16.2 Spieler: Overall pro Rolle](#162-spieler-overall-pro-rolle)
-  - [16.3 Spieler: Champion Pool](#163-spieler-champion-pool)
-  - [16.4 Spieler: Sprache](#164-spieler-sprache)
-  - [16.5 Traits](#165-traits)
-  - [16.6 Teamwerte: Chemistry](#166-teamwerte-chemistry)
-  - [16.7 Match-Simulation: Phase 1: Draft](#167-match-simulation-phase-1-draft)
-  - [16.8 Training und Entwicklung: Training](#168-training-und-entwicklung-training)
-  - [16.9 Saison und Jahresablauf: Ligen und Weltkalender](#169-saison-und-jahresablauf-ligen-und-weltkalender)
-  - [16.10 Saison und Jahresablauf: LPL-Format](#1610-saison-und-jahresablauf-lpl-format)
-  - [16.11 Welt: Simulationstiefe](#1611-welt-simulationstiefe)
-  - [16.12 Standarddatenbank: Namenspool](#1612-standarddatenbank-namenspool)
-  - [16.13 CSV-Import](#1613-csv-import)
-  - [16.14 Saison und Jahresablauf: Offseason](#1614-saison-und-jahresablauf-offseason)
-  - [16.15 Markt, Verträge und Transfers](#1615-markt-verträge-und-transfers)
-  - [16.16 Training, Entwicklung und Saisonform](#1616-training-entwicklung-und-saisonform)
-  - [16.17 Welt: Weltentwicklung](#1617-welt-weltentwicklung)
-  - [16.18 Sollwerte und Prüfung](#1618-sollwerte-und-prüfung)
-  - [16.19 Bisheriger Weg](#1619-bisheriger-weg)
-- [17. Backlog](#17-backlog)
-  - [17.1 Roadmap Weltbau](#171-roadmap-weltbau)
-  - [17.2 Verträge und Weltentwicklung](#172-verträge-und-weltentwicklung)
-  - [17.3 Traits](#173-traits)
-  - [17.4 Spielerwerte](#174-spielerwerte)
-  - [17.5 Champions, Meta und Draft](#175-champions-meta-und-draft)
-  - [17.6 Teamwerte und Konflikte](#176-teamwerte-und-konflikte)
-  - [17.7 Training und Entwicklung](#177-training-und-entwicklung)
-  - [17.8 Saison, Formate und Jahresablauf](#178-saison-formate-und-jahresablauf)
-  - [17.9 Welt](#179-welt)
-  - [17.10 SoloQ und Scouting](#1710-soloq-und-scouting)
-  - [17.11 Spielmodi](#1711-spielmodi)
-  - [17.12 Daten und Import](#1712-daten-und-import)
-  - [17.13 Historie und Statistik](#1713-historie-und-statistik)
-  - [17.14 Darstellung](#1714-darstellung)
+- [15. Oberfläche](#15-oberfläche)
+  - [15.1 Hauptmenü](#151-hauptmenü)
+  - [15.2 Spielrahmen](#152-spielrahmen)
+  - [15.3 Spielerakte und Teamseite](#153-spielerakte-und-teamseite)
+  - [15.4 Bedienung](#154-bedienung)
+  - [15.5 Tooltips und Lexikon](#155-tooltips-und-lexikon)
+- [16. Ausblick: Was noch kommt](#16-ausblick-was-noch-kommt)
+  - [16.1 Nächste Schritte](#161-nächste-schritte)
+  - [16.2 Weltbau](#162-weltbau)
+  - [16.3 Spielsysteme](#163-spielsysteme)
+  - [16.4 Spielmodi und Darstellung](#164-spielmodi-und-darstellung)
+  - [16.5 Später und Ideen](#165-später-und-ideen)
+- [17. Prototyp-Stand: Umsetzung im Code](#17-prototyp-stand-umsetzung-im-code)
+  - [17.1 Spieler: Werte](#171-spieler-werte)
+  - [17.2 Spieler: Overall pro Rolle](#172-spieler-overall-pro-rolle)
+  - [17.3 Spieler: Champion Pool](#173-spieler-champion-pool)
+  - [17.4 Spieler: Sprache](#174-spieler-sprache)
+  - [17.5 Traits](#175-traits)
+  - [17.6 Teamwerte: Chemistry](#176-teamwerte-chemistry)
+  - [17.7 Match-Simulation: Phase 1: Draft](#177-match-simulation-phase-1-draft)
+  - [17.8 Training und Entwicklung: Training](#178-training-und-entwicklung-training)
+  - [17.9 Saison und Jahresablauf: Ligen und Weltkalender](#179-saison-und-jahresablauf-ligen-und-weltkalender)
+  - [17.10 Saison und Jahresablauf: LPL-Format](#1710-saison-und-jahresablauf-lpl-format)
+  - [17.11 Welt: Simulationstiefe](#1711-welt-simulationstiefe)
+  - [17.12 Standarddatenbank: Namenspool](#1712-standarddatenbank-namenspool)
+  - [17.13 CSV-Import](#1713-csv-import)
+  - [17.14 Saison und Jahresablauf: Offseason](#1714-saison-und-jahresablauf-offseason)
+  - [17.15 Markt, Verträge und Transfers](#1715-markt-verträge-und-transfers)
+  - [17.16 Training, Entwicklung und Saisonform](#1716-training-entwicklung-und-saisonform)
+  - [17.17 Welt: Weltentwicklung](#1717-welt-weltentwicklung)
+  - [17.18 Oberfläche](#1718-oberfläche)
+  - [17.19 Sollwerte und Prüfung](#1719-sollwerte-und-prüfung)
+  - [17.20 Bisheriger Weg](#1720-bisheriger-weg)
+- [18. Backlog](#18-backlog)
+  - [18.1 Roadmap Weltbau](#181-roadmap-weltbau)
+  - [18.2 Oberfläche (UI1–UI4, vor V7)](#182-oberfläche-ui1ui4-vor-v7)
+  - [18.3 Verträge und Weltentwicklung](#183-verträge-und-weltentwicklung)
+  - [18.4 Traits](#184-traits)
+  - [18.5 Spielerwerte](#185-spielerwerte)
+  - [18.6 Champions, Meta und Draft](#186-champions-meta-und-draft)
+  - [18.7 Teamwerte und Konflikte](#187-teamwerte-und-konflikte)
+  - [18.8 Training und Entwicklung](#188-training-und-entwicklung)
+  - [18.9 Saison, Formate und Jahresablauf](#189-saison-formate-und-jahresablauf)
+  - [18.10 Welt](#1810-welt)
+  - [18.11 SoloQ und Scouting](#1811-soloq-und-scouting)
+  - [18.12 Spielmodi](#1812-spielmodi)
+  - [18.13 Daten und Import](#1813-daten-und-import)
+  - [18.14 Historie und Statistik](#1814-historie-und-statistik)
+  - [18.15 Darstellung](#1815-darstellung)
 
 ## 1. Vision und Rahmen
 
@@ -1231,13 +1239,76 @@ In players.csv darf `language` eine Liste sein, zum Beispiel `en;ko`.
 
 Im LoL-Fanprojekt liefert die Standarddatenbank echte Champion-Namen. In der späteren eigenen Version wird nur champions.csv ausgetauscht.
 
-## 15. Ausblick: Was noch kommt
+## 15. Oberfläche
+
+Die Oberfläche zeigt die Welt, verändert aber nichts an der Simulation. Sie liest nur; Weiterspielen, Neues Spiel, Laden und Speichern laufen im Hintergrund-Thread mit Overlay. Ergebnisse und Prüfwerte bleiben dadurch gleich. Vorbilder sind Football Manager (Oberleiste, Spielerprofil, Form der letzten 5 Spiele), Teamfight Manager 2 (Werte-Balken mit Liga-Mitte, Taktik) und Crusader Kings 3 (Charakterseite, Tooltips mit Links). Der Bauplan steht in `docs/PLAN_UI.md` (Schritte UI1–UI4, vor V7; Entscheidung 05.12.2026).
+
+### 15.1 Hauptmenü
+
+- **Neues Spiel:** Modus wählen (GM; Career ausgegraut „kommt später“), dann Team wählen (Tier-1-Teams nach Liga), Seed optional (vorbelegt mit einem Zufallswert).
+- **Laden** (Liste der Spielstände; ältere Spielstände ohne „dein Team“ fragen nach dem Team), **Einstellungen** (Spieleinstellungen wie Tier-1-Modell, Formate, Burnout, Spielerinnen, Autosave; noch wirkungslose ausgegraut; dazu UI-Skalierung, später Tooltip-Zeiten), **Beenden**.
+- **Weiterspielen** erscheint, sobald ein Spiel geladen ist (zurück aus dem Spielrahmen).
+- **Entwicklung** (nur im Debug-Build): die bisherigen Bildschirme Match, Saison und Welt. Die Debug-Szenen bleiben unverändert erreichbar (F6).
+- Entscheidung 05.12.2026: UI-Einstellungen (Skalierung, später Tooltip-Zeiten) stehen in `user://ui.cfg`, nicht im Spielstand.
+
+### 15.2 Spielrahmen
+
+Eine Oberleiste wie im Football Manager mit Bereichen und Unterseiten:
+
+| Bereich | Unterseiten |
+| --- | --- |
+| Portal | Übersicht, Kalender |
+| Kader | Kader, Aufstellung |
+| Markt | Vereinslose, Transfers, Verträge |
+| Wettbewerbe | Tabellen je Liga, Playoffs, First Stand / MSI / Worlds |
+| Verein | Finanzen, Vorstand, Coach |
+| Welt | Ligen, Statistiken, Historie, Lexikon |
+
+Rechts stehen Datum, Woche und Phase und ein großer **Weiter**-Knopf (eine Woche oder bis Phasenende). Zurück und Vor funktionieren wie im Browser. Spätere Seiten (Training, Taktik, Scouting, Angebote) stehen ausgegraut im Menü. Das gewählte Team ist „dein Team“: Es bestimmt Startseite und Hervorhebung; Entscheidungen trifft vorerst weiter die KI. „Dein Team“ steht im Spielstand (Entscheidung 05.12.2026, Speicherformat 16).
+
+- **Tasten** (Entscheidung 05.12.2026): Leertaste = Weiter (eine Woche), Alt+Pfeil links/rechts und Maustasten 4/5 = Zurück/Vor. F-Tasten für Bereiche kommen, wenn die Seiten feststehen.
+- **Kalender** (Entscheidung 05.12.2026): eine Liste mit einer Zeile je Woche (Phase, Spiele deines Teams), die aktuelle Woche hervorgehoben.
+- **Match- und Saison-Bildschirm** werden in Wettbewerbe weiterverwendet und ans Theme angepasst (Entscheidung 05.12.2026).
+
+### 15.3 Spielerakte und Teamseite
+
+Jeder Spielername ist ein Link auf die Spielerakte:
+
+- **Kopf:** Name, Gamertag, Alter, Herkunft und Sprachen, Team, Rolle, Status (Starter, Ersatz, vereinslos), OVR groß, Potential als Sterne, Reputation. Das Potential steht für alle Spieler als Sterne mit dem Hinweis „Schätzung, Scouting kommt später“ (Entscheidung 05.12.2026).
+- **Werte** als Balken mit der Liga-Mitte (mittlere 50 % der Starter derselben Rolle) als grauem Band.
+- **Traits** mit Tooltip, **Saisonform** (Spielerform, Team-Moral, Zuschlag), **Form der letzten 5 Spiele** als Kurve, **Saisonstatistik**, **Vertrag** (Gehalt, Ende, Buyout, Marktwert), **Karriereverlauf** je Jahr.
+- Verdeckte Werte (Professionalität, Charisma, Potential als genaue Zahl) nur als Debug-Info mit dem Hinweis „Debug“; später über Scouting als Spanne.
+- **Porträts und Wappen:** vorerst Platzhalter, Initialen auf der Teamfarbe (Entscheidung 05.12.2026). Die Teamfarbe steht in teams.csv (Spalte `farbe`, Hex wie `#C8102E`); fehlt sie, wird sie aus dem Teamnamen erzeugt (gleicher Name, gleiche Farbe).
+
+Die Teamseite ist analog aufgebaut: Kopf mit Liga, Teamsprache, Vorstand, Reputation, Budget, Team-OVR, Chemistry und Moral; dazu Aufstellung, Kader, letzte Serien, Finanzen und Titel.
+
+### 15.4 Bedienung
+
+- **Einheitliches Theme:** dunkel, eine Akzentfarbe, dazu Signalfarben für Werte und Ergebnisse. Entscheidung 05.12.2026: Akzent vorerst Blau (#5B93FF) als ein zentraler Wert, aus dem alle Akzent-Töne abgeleitet werden.
+- **Schrift:** Inter (SIL Open Font License 1.1), Lizenzdatei im Repo; Ziffern gleich breit (Entscheidung 05.12.2026).
+- **Knöpfe** leuchten beim Hover auf und geben beim Klick kurzes Feedback (Tweens).
+- **Tabellen** sind sortierbar; Namen und Teams sind Links.
+- **Skalierung** für 1080p und 1440p, zusätzlich als Einstellung.
+
+### 15.5 Tooltips und Lexikon
+
+Tooltips verhalten sich wie in Crusader Kings 3:
+
+1. Sie erscheinen nach einer kurzen Pause (etwa 0,4 s).
+2. Bleibt die Maus länger (etwa 1,5 s), läuft unten rechts ein kleiner Ladebalken; danach ist der Tooltip fixiert.
+3. Im fixierten Tooltip sind Begriffe Links: Hover öffnet einen verschachtelten Tooltip mit demselben Verhalten, beliebig tief; Klick öffnet den Eintrag im Lexikon.
+4. Verlässt die Maus den Tooltip, schließt er nach einer kurzen Gnadenzeit; verschachtelte schließen von innen nach außen.
+
+Die Texte sind Daten (`data/default/lexikon.csv` mit id, kategorie, titel, text; Links als `[[id]]` oder `[[id|Text]]`). Traits, Werte, Vorstandsprofile und Ligen erzeugen ihre Einträge automatisch aus den vorhandenen CSV-Dateien. Die handgeschriebenen Einträge werden aus diesem Dokument kurz und spielerfreundlich vorformuliert und dann vom Designer gelesen (Entscheidung 05.12.2026).
+
+## 16. Ausblick: Was noch kommt
 
 Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme aus diesem Dokument noch fehlen. Die Einzelpunkte stehen als Checkliste im Kapitel Backlog.
 
-### 15.1 Nächste Schritte
+### 16.1 Nächste Schritte
 
-1. **V7 Rücktritte und Professionalität:**
+1. **Oberfläche UI2–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen ist gebaut): Spielerakte, Teamseite und Links; Tooltips und Lexikon; Seiten befüllen.
+2. **V7 Rücktritte und Professionalität:**
    - Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt.
    - Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3).
    - Vereinslose, die schon mindestens 2 Jahre ohne Vertrag sind, treten häufiger zurück.
@@ -1246,8 +1317,8 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
    - Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter, bis es Chemistry pro Paar gibt).
    - Info-Ausgaben: Rücktritte nach Grund (Alter, kein Angebot, nur schwächere Angebote, lange vereinslos), Ø Alter, Ø PRO, ältester Spieler.
    - Ziel: rund 8 % Rücktritte pro Jahr (heute 3,6–3,9 %).
-2. **Match-Kalibrierung:** Das Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %) über die Zufallsstreuung im Match einstellen (sigmaBase bzw. σ\_d). Eigener Schritt, ändert alle Ergebnisse; danach neue Sollwerte.
-3. **V8 Kalibrierung der Weltentwicklung** über mehrere Seeds (Ziele siehe Weltentwicklung):
+3. **Match-Kalibrierung:** Das Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %) über die Zufallsstreuung im Match einstellen (sigmaBase bzw. σ\_d). Eigener Schritt, ändert alle Ergebnisse; danach neue Sollwerte.
+4. **V8 Kalibrierung der Weltentwicklung** über mehrere Seeds (Ziele siehe Weltentwicklung):
    - Gehaltskurve (1,12^OVR) und Budgets so abstimmen, dass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme).
    - Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam abstimmen; Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten.
    - Starterwechsel (Ø 1,42 im Lauf nach V6e, Richtwert höchstens 1,3) über die Schwelle „abgegeben für einen besseren Vereinslosen“ (wechsel\_schwelle) und die Pokern-Werte einstellen.
@@ -1256,16 +1327,16 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
    - Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), im Markt und im Spiel gleich; Teamsprachen außer Englisch im Spiel lernbar.
    - Rookie-Stärke je Region als Anker für den Liga-Schnitt, falls nötig.
    - Ablösen als eigene Zeile in der Jahresbilanz.
-4. **V9 Mitarbeitermarkt:** Coach- und Staff-Verträge, Wechsel, Rente; Assistant Coach, Analyst, Scout, Sportpsychologe.
+5. **V9 Mitarbeitermarkt:** Coach- und Staff-Verträge, Wechsel, Rente; Assistant Coach, Analyst, Scout, Sportpsychologe.
 
-### 15.2 Weltbau
+### 16.2 Weltbau
 
 - Originalgetreue Ligaformate je Region (LCK Cup, LPL-Gruppen, LEC Versus, LCS Lock-In mit Swiss, Double-Elimination-Playoffs, Championship Points) auf den Turnier-Bausteinen.
 - Tier-2- und Tier-3-Ligen, Auf- und Abstieg, Promotion-Turniere, LPL mit 14 Teams und Academy-Liga; danach Weltentwicklung und Vereinslosen-Pool neu kalibrieren.
 - Ligen parallel in Threads (reproduzierbar), damit rund 290 Teams in Echtzeit laufen.
 - Voller Welt-Bildschirm.
 
-### 15.3 Spielsysteme
+### 16.3 Spielsysteme
 
 - **Champions, Meta und Draft:** Champion Pool mit Mastery, champions.csv, Meta-Patch pro Monat, Draft mit 5 Bans und 5 Picks, Comp-Identität und Comp-Score.
 - **Wochenplan und Burnout:** Scrims, Solo Queue, VOD-Review, Pause; Trainingsfokus je Spieler; alle Teams trainieren jede Woche; Burnout als Einstellung.
@@ -1273,7 +1344,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 - **SoloQ und Scouting:** Ladder je Region, Wertespannen, Scout-Berichte, Tryouts.
 - **Traits:** Traits aus Ereignissen und Entscheidungen, Obergrenze 5, Mentor entfernt negative Traits; Traits, die auf fehlende Systeme warten (Burnout, Champions, Interviews).
 
-### 15.4 Spielmodi und Darstellung
+### 16.4 Spielmodi und Darstellung
 
 - **GM-Modus:** eigenes Team, Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung.
 - **Career-Modus:** eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche.
@@ -1281,79 +1352,81 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 - **Darstellung:** Gold-Graph pro Spiel, Formeln über Tooltips, Form und Chemistry je Saisonspiel, später eine einfache 2D-Minimap.
 - **Daten:** CSV-Format mit sieben Dateien und `id`-Verknüpfung, Fehlerliste beim Import.
 
-### 15.5 Später und Ideen
+### 16.5 Später und Ideen
 
 - „Probleme“ und Skandale, die die Reputation senken (Stars mit Ruf-Problemen finden schwerer ein Team).
 - Sonderereignisse, die das Potential erhöhen; Gesundheitswert mit Verletzungen.
 - Manche Teams spielen bewusst mit größerem Kader und rotieren; mit Tier 2 holen Teams Ersatzspieler aus ihrer Academy.
 - Titelserien-Prüfung als eigene Langzeit-Szene (10 Durchläufe × 10 Jahre).
 - Ein eigenes MOBA-Universum mit eigenen Champions (nur die Daten werden getauscht).
+- Spielerentwicklung wie in Crusader Kings: viele Traits und Skilltrees, über die sich Spieler gezielt entwickeln.
+- Taktik-Bildschirm wie in Teamfight Manager 2 (Lane-Fokus, Jungle-Stil, Objectives, Siege, Closing Out), sobald der Draft und die Match-Pläne es tragen.
 
-## 16. Prototyp-Stand: Umsetzung im Code
+## 17. Prototyp-Stand: Umsetzung im Code
 
 Dieses Kapitel beschreibt, was vom Design oben im Code schon steckt und wo der Prototyp bewusst vereinfacht. Wird ein Punkt gebaut, wird der Hinweis hier angepasst und im Backlog abgehakt.
 
-### 16.1 Spieler: Werte
+### 17.1 Spieler: Werte
 
 Spieler-Reputation und Professionalität gibt es seit 27.11.2026 als Werte (Schritt V1), Professionalität noch ohne Wirkung; Reputation entwickelt sich seit Schritt V2 jährlich (siehe Kapitel 12) und wirkt auf Marktwert und Sponsoren, Professionalität ist im Spielerprofil vorerst als Debug-Info sichtbar. Coach-Reputation fehlt. Charisma und Potential sind exakte Werte ohne Scouting-Spanne. Ein Gesundheitswert mit Verletzungen ist optional für später.
 
-### 16.2 Spieler: Overall pro Rolle
+### 17.2 Spieler: Overall pro Rolle
 
 Keine Rollenvertrautheit. Jeder Spieler hat genau eine Rolle und spielt nur diese.
 
-### 16.3 Spieler: Champion Pool
+### 17.3 Spieler: Champion Pool
 
 Kein Champion Pool und keine Meta-Patches. Alle Spieler spielen mit einer festen Mastery von 85 (ChampMod 0,9775), MetaMod ist 0.
 
-### 16.4 Spieler: Sprache
+### 17.4 Spieler: Sprache
 
 Gelernt wird nur Englisch: Ist die Teamsprache Englisch, steigt der Englischwert um 1,5 pro Woche (≤ 21: 2,5, Sprachtalent doppelt). Bei einer anderen fremden Teamsprache bleibt K dauerhaft bei 10.
 
-### 16.5 Traits
+### 17.5 Traits
 
 Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 bei First Stand, MSI und Worlds) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, der Burnout-Teil von Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait. Langlebig wirkt seit 27.11.2026 auf die Alterung (Baustein alterung). Fan Favorite wirkt seit Schritt V2 auf Sponsoren (+5 %) und Reputationswachstum (+50 %) über die Bausteine sponsor und reputation.
 
-### 16.6 Teamwerte: Chemistry
+### 17.6 Teamwerte: Chemistry
 
 Chemistry ist noch ein einziger Teamwert (Startwert pro Team aus teams.csv, Spalte `chem`). Paare werden nicht gespeichert, Duos nicht doppelt gewichtet, es gibt keine Startwerte 20/40 und keinen Scrim-Faktor S. Die Formeln unten beschreiben den kalibrierten Teamwert, so wie er im Code läuft. Ziel bleibt die Chemistry pro Spielerpaar.
 
-### 16.7 Match-Simulation: Phase 1: Draft
+### 17.7 Match-Simulation: Phase 1: Draft
 
 Keine Picks und Bans. Per Zufall wird bestimmt, welches Team zuerst seinen Archetyp festlegt; es bekommt einen zufälligen Archetyp. Das andere Team wählt mit Chance p (DRA) den besten Counter, sonst ebenfalls einen zufälligen. Der Comp-Score ist round(Zufall × 3 + 2 × DRA/100), begrenzt auf 0 bis 5.
 
-### 16.8 Training und Entwicklung: Training
+### 17.8 Training und Entwicklung: Training
 
 Kein Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Burnout fehlt noch. Die Alterung läuft seit 27.11.2026 in der Offseason nach der Tabelle oben (siehe Offseason); der Trainingsfaktor A im Code ist dabei noch der alte.
 
-### 16.9 Saison und Jahresablauf: Ligen und Weltkalender
+### 17.9 Saison und Jahresablauf: Ligen und Weltkalender
 
 Ligen stehen als Daten in `data/default/leagues.csv` (Region, Tier, Teamzahl, Format je Split, Plätze bei First Stand, MSI und Worlds, Tier-1-Modell, Gastplätze). Die Einstellungen (Tier-1-Modell, Formate, LPL mit 16 Teams, Burnout, Draft, Spielerinnen) liegen als `GameSettings` mit Standardwerten in `data/default/game_settings.tres`; außer bei der Erzeugung der Welt werden sie noch nicht ausgewertet. Formate, die es noch nicht gibt, stehen in leagues.csv als `geplant:…`.
 
 **Weltkalender (Teil 2):** `World` (`scripts/sim/world.gd`) spielt das Jahr mit den Phasen und Wochenzahlen aus Kapitel 10 (43 Wochen, Start 2026). Nur die sechs Tier-1-Ligen spielen, alle parallel und vorerst im Preset „Einheitlich“ (Split 1 `single1` Bo1, Split 2 und 3 `single3` Bo3, Top 6 in Bo5-Playoffs), unabhängig von leagues.csv und `GameSettings.formate`. Die LPL spielt mit allen 16 Teams der Datenbank. First Stand, MSI und Worlds werden gespielt (siehe Internationale Turniere). Eine Liga spielt pro Woche aufgerundet „offene Schritte / offene Wochen der Phase“ (Schritt = Spielwoche oder Playoff-Runde); reicht die Phase, ist sie vor Phasenende fertig und wartet (die LPL mit 16 Teams spielt in Split 1 in einigen Wochen zwei Schritte). Werte, Form und Chemistry tragen sich von Split zu Split und ins nächste Jahr weiter. Seeds: je Liga, Split und Jahr ein fester Unter-Seed aus dem Welt-Seed (FNV-1a über „Weltseed|Jahr|Liga|Split“). Pro Liga und Split werden Meister, Finalist, Tabelle und Auszeichnungen gespeichert; die vollständige Saison bleibt für das laufende und das letzte Jahr erhalten. Bildschirm: einfacher Tab „Welt“ mit Karten je Liga; Klick zeigt die Saison im Saison-Bildschirm (nur ansehen).
 
-### 16.10 Saison und Jahresablauf: LPL-Format
+### 17.10 Saison und Jahresablauf: LPL-Format
 
 Gebaut ist nur der 16er-Modus (Preset `lpl` in Season.PRESETS).
 
-### 16.11 Welt: Simulationstiefe
+### 17.11 Welt: Simulationstiefe
 
 Spielstände gibt es (`scripts/sim/world_save.gd`, Format siehe Abschnitt Spielstände und lange Vorgänge). Vereinfachung gegenüber den Regeln oben: Alle Splits des laufenden Jahres bleiben mit jedem Match vollständig gespeichert, beim Jahreswechsel werden sie komplett zur Zusammenfassung (Meister, Finalist, Tabelle, Auszeichnungen je Liga und Split). Internationale Turniere bleiben dauerhaft vollständig (seit Teil 4a). Finals der Ligen und Spiele des eigenen Teams noch nicht; das kommt mit dem eigenen Team bzw. einer Finals-Regel (Entscheidung vom 27.11.2026); laufende Zähler pro Champion gibt es noch nicht. Größe (geschätzt mit dem Python-Spiegel, Tier 1): am Jahresende rund 8–9 MB JSON, gepackt unter 1 MB; danach wenige KB pro Jahr für die Zusammenfassungen.
 
-### 16.12 Standarddatenbank: Namenspool
+### 17.12 Standarddatenbank: Namenspool
 
 Die Wörter und Namen dafür stehen in `data/default/names.csv` (je Sprache Vornamen, Nachnamen und Kulturbegriffe; Lehnwörter und englische Wörter für alle), die Gewichte der Muster in `generator.csv`. Begriffe, die schon Gamertags der Standarddatenbank sind, sind aus der Liste genommen; doppelte Gamertags verhindert der Generator zusätzlich. Ist die Einstellung Spielerinnen aus, erzeugt der Generator keine Spielerinnen; die Umwandlung der Spielerinnen der Standarddatenbank fehlt noch.
 
-### 16.13 CSV-Import
+### 17.13 CSV-Import
 
-Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat des Web-Simulators: Teams über das Kürzel `short` verknüpft (`team_short` in players.csv), Coach-Werte als Spalten in teams.csv, Start-Chemistry `chem`, dazu `ovr` und `ovr_avg` nur zur Prüfung. Fehlende oder ungültige Zahlen werden als 0 übernommen und als Warnung gemeldet, nicht generiert. Jedes Team braucht genau 5 Spieler, einen pro Rolle; Abweichungen werden gemeldet. Dazu kommen `data/default/traits.csv` im Format unten (ohne `id`, Traits über den Namen verknüpft) und `data/default/leagues.csv` (seit 27.11.2026, Ligen über ihr Kürzel als `id` verknüpft; bisher nur die 6 Tier-1-Ligen und die Platzhalter-Liga `EMEA T3` für die zwei Tier-3-Teams der Standarddaten). staff.csv, champions.csv und chemistry.csv gibt es noch nicht. Seit 27.11.2026 (Schritt V1) gibt es optionale Spalten: teams.csv `budget`, `reputation`, `vorstand`; players.csv `reputation`, `professionalism`, `contract_end`, `salary`, `buyout`. Fehlen sie, erzeugt die Welt die Werte.
+Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat des Web-Simulators: Teams über das Kürzel `short` verknüpft (`team_short` in players.csv), Coach-Werte als Spalten in teams.csv, Start-Chemistry `chem`, dazu `ovr` und `ovr_avg` nur zur Prüfung. Fehlende oder ungültige Zahlen werden als 0 übernommen und als Warnung gemeldet, nicht generiert. Jedes Team braucht genau 5 Spieler, einen pro Rolle; Abweichungen werden gemeldet. Dazu kommen `data/default/traits.csv` im Format unten (ohne `id`, Traits über den Namen verknüpft) und `data/default/leagues.csv` (seit 27.11.2026, Ligen über ihr Kürzel als `id` verknüpft; bisher nur die 6 Tier-1-Ligen und die Platzhalter-Liga `EMEA T3` für die zwei Tier-3-Teams der Standarddaten). staff.csv, champions.csv und chemistry.csv gibt es noch nicht. Seit 27.11.2026 (Schritt V1) gibt es optionale Spalten: teams.csv `budget`, `reputation`, `vorstand`; players.csv `reputation`, `professionalism`, `contract_end`, `salary`, `buyout`. Fehlen sie, erzeugt die Welt die Werte. Seit 05.12.2026 (UI1) hat teams.csv die Spalte `farbe` (Teamfarbe für die Oberfläche, leer = aus dem Namen erzeugt).
 
-### 16.14 Saison und Jahresablauf: Offseason
+### 17.14 Saison und Jahresablauf: Offseason
 
 Die Offseason läuft in `World._run_offseason` (Woche 1), `_transfer_round` (Wochen 2–5) und `_close_window` (Woche 6); Regeln in `scripts/sim/player_generator.gd` und `scripts/sim/market_rules.gd`, Daten in `generator.csv`, `aging.csv`, `regions.csv`, `names.csv`, `rookie_traits.csv`, `market.csv`, `boards.csv`. Vereinslose leben in einem Pool je Region (`World.free_agents`). Promotion-Turniere fehlen noch. Rücktritte noch ohne die Zuschläge „kein Angebot“ und „nur Tier-2/3-Angebote“ (V7).
 
-### 16.15 Markt, Verträge und Transfers
+### 17.15 Markt, Verträge und Transfers
 
-Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VERTRAEGE.md`), Speicherformat bis Version 14. Vereinfachungen und offene Punkte:
+Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VERTRAEGE.md`), Speicherformat bis Version 15. Vereinfachungen und offene Punkte:
 
 - Fans (Spalte `fans`) wirken noch nicht auf Sponsoren; Sponsoren hängen an Team-REP und Fan Favorites.
 - Ablösen fließen direkt aufs Konto, nicht in die Jahresbilanz.
@@ -1366,7 +1439,7 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 
 **Messwerte (Läufe vom 05.12.2026, Welt Seed 1, 10 Jahre):** Starterwechsel je Team und Jahr Ø 1,42 im Lauf nach V6e (Ziel 1–2, Richtwert höchstens 1,3); Pokern nach der Eingrenzung 0–3 Fälle pro Jahr; Vereinslose ab OVR 88 meist 0–4. Die Diagnose bestätigte die Gehaltskurve gegen den Gehaltsrahmen als Hauptursache für unverpflichtete Stars (30–58 von 60 Teams konnten sie nicht bezahlen); mit dem Wertverlust Vereinsloser finden Stars nach 2–3 Jahren einen Verein. Budget-Warnungen (LPL ×0,49, LCP ×0,46 bzw. ×0,49 nach V6e) und einzelne Teams mit 3 Defizit-Jahren (TQP, C7, HLB) sind für V8 vermerkt.
 
-### 16.16 Training, Entwicklung und Saisonform
+### 17.16 Training, Entwicklung und Saisonform
 
 - Trainingsnormierung, Spielbonus und Saisonform gelten nur in der Welt. Einzelne Saisons und Turniere außerhalb der Welt (z. B. die Prüfungen mit Seed 42) rechnen wie früher: Form nach der reinen Note, Formwirkung (Form − 71)/12 bis ±4, Moral als ±2 Form nach jeder Serie.
 - **Messwerte Saisonform (Lauf nach V6e, 05.12.2026):** Zuschlag der Starter am Split-Ende im Mittel nahe 0 (+0,01 bis +0,10), Spanne Split 1 etwa −0,6 bis +0,8, Split 2 etwa −1,5 bis +1,7, Split 3 etwa −2,3 bis +2,6; je Jahr rund 100–140 Peaks und 100–120 Crashouts; das Team mit der besten Saisonform am Split-Ende wurde in 12–14 von 18 Splits Meister (gemessen nach den Playoffs, also mit Titel-Moral; seit 05.12.2026 misst die Info am Ende der regulären Saison). Der Form-Faktor junger Spieler bleibt stabil (1,02 → 0,99 statt vorher 1,03 → 0,89); die Rückkopplung über schwache Noten ist damit behoben. Die Saisonform-Werte gelten vorerst als passend.
@@ -1374,15 +1447,27 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 - **Messwerte Nachwuchs:** Vor dem Reife-Schub wuchsen Jahrgänge nur etwa halb so schnell wie gerechnet (Jahrgang 2027: 64,0 → 66,7 nach 5 Jahren), weil Ligen mit wenigen Teams nur 12–15 Trainingswochen hatten und Vereinslose gar nicht trainierten. Mit Reife-Schub und normiertem Training: Summe aller Ligen bis 2035 +5,7 statt −9,6; Jahrgang 2027 durchgehend im Team nach 5 Jahren 76,2.
 - **Welt nach V6e:** größte Abweichung des Liga-Schnitts 3,58 OVR, Rücktritte 3,9 %, Starterwechsel Ø 1,42. Die Welt-Sollwerte für Jahr 1 stammen aus diesem Lauf.
 
-### 16.17 Welt: Weltentwicklung
+### 17.17 Welt: Weltentwicklung
 
 Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft die Ziele. Stand der Läufe vom 05.12.2026: größte Abweichung des Liga-Schnitts 2,6–3,6 OVR (Ziel ±2, hängt bei einem Seed stark vom Zufall ab, daher in V8 über mehrere Seeds); Rücktritte im Schnitt 3,6–3,9 % (Ziel rund 8 %, die Datenbank ist jung und die Zuschläge aus V7 fehlen). Titelserien werden noch nicht geprüft.
 
-### 16.18 Sollwerte und Prüfung
+### 17.18 Oberfläche
+
+Gebaut ist Schritt UI1 (05.12.2026, Plan `docs/PLAN_UI.md`):
+
+- **Hauptszene** `scenes/main.tscn`: Hauptmenü (`scenes/menu/main_menu.gd`), Spielrahmen (`scenes/game/game_frame.gd`) und die bisherigen Bildschirme unter „Entwicklung“ (`scenes/dev/dev_screens.tscn`).
+- **GameState** (`autoload/game_state.gd`): Welt, „dein Team“, Name des Spielstands; Neues Spiel, Weiter, Laden und Speichern im Hintergrund-Thread mit Overlay. Weiterspielen und Autosave laufen wie im Welt-Bildschirm, die Ergebnisse sind dieselben. Die Oberfläche greift über `App.state()` zu, damit das Spiel auch startet, solange der Autoload noch nicht im Editor eingetragen ist.
+- **Theme:** Akzentfarbe zentral in `scripts/ui/ui_palette.gd`, Schrift Inter, neue Stile für Oberleiste, Reiter, Menüknöpfe und Weiter (`scripts/ui/ui_theme.gd`); Hover-Aufleuchten und Klick-Feedback für alle Knöpfe (`scripts/ui/button_fx.gd`).
+- **Navigation:** `scripts/ui/router.gd` mit Adressen wie `kader/aufstellung`, Zurück/Vor wie im Browser.
+- **Speicherformat 16:** Welt und Infodatei haben `user_team`. Ältere Stände laden ohne Team und fragen danach.
+
+Vereinfachungen: Die Seiten sind noch Platzhalter (bis auf ein paar Kacheln in der Übersicht); sie werden in UI2–UI4 befüllt. Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
+
+### 17.19 Sollwerte und Prüfung
 
 Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds.
 
-### 16.19 Bisheriger Weg
+### 17.20 Bisheriger Weg
 
 1. **Sim-Kern im Web** (15.11.2026): HTML-Seite mit JavaScript, lädt CSV, simuliert ein Match mit Gold-Graph, Event-Log und Bewertungen, Batch für die Kalibrierung.
 2. **Saison-Loop** (15.11.2026): alle Tier-1-Ligen im Simulator spielbar, Top 6 in Bo5-Playoffs, Auszeichnungen, Form, Chemistry, Training, Spieleransicht.
@@ -1390,12 +1475,13 @@ Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüf
 4. **Traits als Daten und Trait-Abgleich** (20.11. und 27.11.2026).
 5. **Weltbau** (27.11.2026): Ligen als Daten, Weltkalender, Speichern und Laden, internationale Turniere, Offseason.
 6. **Verträge, Transfers, Nachwuchs, Saisonform** (27.11. bis 05.12.2026): Schritte P0, V1–V6e.
+7. **Oberfläche UI1** (05.12.2026): Theme mit Schrift Inter, Hauptmenü, Spielrahmen mit Oberleiste und Weiter, „dein Team“ im Spielstand.
 
-## 17. Backlog
+## 18. Backlog
 
 Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppiert nach System. Erledigte Punkte werden abgehakt und das Kapitel Prototyp-Stand angepasst.
 
-### 17.1 Roadmap Weltbau
+### 18.1 Roadmap Weltbau
 
 - [x] 1. Ligen und Einstellungen als Daten (`leagues.csv`, `GameSettings`) – 27.11.2026
 - [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), einfacher Tab „Welt“ – 27.11.2026
@@ -1405,7 +1491,7 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
   - [x] 4b. MSI (Play-In, Bracket Stage, Bonus der First-Stand-Siegerregion) und Worlds (Play-In, Swiss Stage, K.-o.)
   - [ ] Turnier-Oberfläche: Feinschliff (Swiss-Bilanzen in der Ansicht, Play-In und Hauptturnier übersichtlicher, Turnierhistorie früherer Jahre)
 - [x] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – 27.11.2026
-- [ ] 6. Verträge und Transfers mit KI-Managern (Plan `docs/PLAN_VERTRAEGE.md`): P0 und V1–V6e erledigt, offen V7–V9 (siehe 17.2)
+- [ ] 6. Verträge und Transfers mit KI-Managern (Plan `docs/PLAN_VERTRAEGE.md`): P0 und V1–V6e erledigt, offen V7–V9 (siehe Verträge und Weltentwicklung im Backlog)
   - [x] P0 Laufzeit messen und senken – 27.11.2026
   - [ ] P1 Ligen parallel in Threads (reproduzierbar, vor Tier 2/3)
 - [ ] 7. Originalgetreue Formate je Liga
@@ -1415,7 +1501,18 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
   - [ ] Teams mit Academy holen Ersatzspieler aus der Academy
 - [ ] 9. Voller Welt-Bildschirm
 
-### 17.2 Verträge und Weltentwicklung
+### 18.2 Oberfläche (UI1–UI4, vor V7)
+
+Plan: `docs/PLAN_UI.md`.
+
+- [x] UI1 Theme, Hauptmenü, Spielrahmen: Autoload GameState, eine Akzentfarbe, Schrift Inter, Knopf-Verhalten, Neues Spiel (Modus, Team, Seed), Laden, Einstellungen, Oberleiste mit Bereichen und Unterseiten, Zurück/Vor, Weiter mit Overlay, „dein Team“ im Spielstand (Speicherformat 16), Teamfarbe in teams.csv – 05.12.2026
+  - [ ] Autoload `GameState` im Editor eintragen (`res://autoload/game_state.gd`)
+  - [ ] Teamfarben in teams.csv eintragen (Spalte `farbe`; bis dahin aus dem Namen erzeugt)
+- [ ] UI2 Spielerakte, Teamseite, Links: Werte mit Liga-Mitte, Form der letzten 5, Vertrag, Karriere; sortierbare Tabellen
+- [ ] UI3 Tooltips wie in Crusader Kings 3 (Verzögerung, Festhalten, verschachtelt, Links ins Lexikon) und Lexikon (`lexikon.csv`, automatische Einträge aus den CSV-Daten)
+- [ ] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt
+
+### 18.3 Verträge und Weltentwicklung
 
 **Laufende Prüfung**
 
@@ -1477,7 +1574,7 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [x] V6d Spielbonus, Basistraining × 0,8, Rookie-Potential 74–82 ± 6, Startwelt-Potential gedämpft; Speicherformat 13 – 05.12.2026
 - [x] V6e Saisonform (Spielerform relativ zur Erwartung, Team-Moral, Spanne über das Jahr, Peaks und Crashouts); Speicherformat 14 – 05.12.2026
 
-### 17.3 Traits
+### 18.4 Traits
 
 - [x] `traits.csv`: Traits als Daten aus Effekt-Bausteinen – 20.11.2026
 - [x] Kontext „international“, aktiv seit First Stand – 27.11.2026
@@ -1487,14 +1584,14 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig (Burnout-Teil), Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi
 - [ ] Herkunft von Traits: Traits durch Ereignisse und Entscheidungen, Obergrenze 5, Mentor entfernt negative Traits
 
-### 17.4 Spielerwerte
+### 18.5 Spielerwerte
 
 - [ ] Rollenvertrautheit (FAM) pro Rolle, OVR\_eff auf fremder Rolle
 - [ ] Charisma und Potential verdeckt, per Scouting als Spanne bzw. Sterne
 - [ ] Optional: Gesundheitswert mit Verletzungen
 - [ ] Sonderereignisse, die das Potential eines Spielers später erhöhen (Durchbruch-Saison, Mentor, Wechsel in eine stärkere Liga)
 
-### 17.5 Champions, Meta und Draft
+### 18.6 Champions, Meta und Draft
 
 - [ ] Champion Pool mit Mastery pro Spieler und Champion (ChampMod statt fester Mastery 85)
 - [ ] `champions.csv` mit Rollen, Archetypen und Gewichten
@@ -1503,7 +1600,7 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [ ] Draft mit 5 Bans und 5 Picks, PickWert, Comp-Identität und Comp-Score aus Archetyp-Summen
 - [ ] Draft-Einstellung: selbst draften mit Coach-Notizen oder Coach draftet
 
-### 17.6 Teamwerte und Konflikte
+### 18.7 Teamwerte und Konflikte
 
 - [ ] Chemistry pro Spielerpaar, Duos Jungle–Mid und ADC–Support doppelt gewichtet; Startwerte 20/40; `chemistry.csv`
 - [ ] Scrim-Faktor S aus dem Wochenplan
@@ -1511,14 +1608,14 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [ ] Manche Teams spielen bewusst mit größerem Kader und rotieren oder probieren Spieler aus
 - [ ] Konflikte: Typen, Entstehung, Schwere, Folgen, Reaktionen (Gespräch, Strafe, Bank, Ignorieren), Wechselwunsch
 
-### 17.7 Training und Entwicklung
+### 18.8 Training und Entwicklung
 
 - [ ] Wochenplan des Teams (Scrims, Solo Queue, VOD-Review, Pause) und Trainingsfokus pro Spieler statt fest pro Rolle
 - [ ] Alle Teams trainieren jede Woche, auch in Turnier- und Offseason-Wochen ohne eigenes Spiel (kommt mit dem Wochenplan; bis dahin gleicht die Trainingsnormierung die Spielwochen aus)
 - [ ] Altersfaktor A wie im GDD (26–27: 0,2; 28–30: 0,15; 31+: 0,1)
 - [ ] Burnout als Einstellung (Zuwachs, Wirkung ab 70, Alterszuschlag; Ironman und Langlebig halbieren den Zuschlag)
 
-### 17.8 Saison, Formate und Jahresablauf
+### 18.9 Saison, Formate und Jahresablauf
 
 - [x] Jahresablauf mit drei Splits, First Stand, MSI, Worlds und Offseason im Weltkalender – 27.11.2026
 - [ ] Alle Ligen aller Stufen parallel im selben Wochentakt (Tier 1 seit 27.11.2026, Tier 2/3 fehlen)
@@ -1537,7 +1634,7 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv`
 - [ ] Offseason: Promotion- und Relegationsturniere
 
-### 17.9 Welt
+### 18.10 Welt
 
 - [ ] Sieben Regionen mit bis zu drei Ligastufen (rund 290 Teams, etwa 3.000 Spieler)
 - [x] Generator für neue Spieler (Namensmuster, Sprache nach Herkunft, Spielerinnen als Einstellung) – 27.11.2026
@@ -1547,24 +1644,24 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [ ] Prüfung Titelserien: eigene Langzeit-Szene (10 Durchläufe × 10 Jahre)
 - [ ] Später: „Probleme“ und Skandale, die die Reputation senken; Stars mit Ruf-Problemen finden schwerer ein Team
 
-### 17.10 SoloQ und Scouting
+### 18.11 SoloQ und Scouting
 
 - [ ] SoloQ-Ladder pro Region mit MMR, Rang und LP (heute nur das pauschale SoloQ-Wachstum junger Vereinsloser)
 - [ ] Scouting mit Wertespannen, Scout-Berichte, Tryouts
 
-### 17.11 Spielmodi
+### 18.12 Spielmodi
 
 - [ ] Wochenloop mit Ereignissen (Mails, Angebote, Konflikte, Medien)
 - [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung
 - [ ] Career-Modus: eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche
 
-### 17.12 Daten und Import
+### 18.13 Daten und Import
 
 - [ ] CSV-Format wie im GDD: sieben Dateien mit `id`-Verknüpfung (teams, players, staff, champions, traits, leagues, chemistry); vorhanden sind traits.csv und leagues.csv
 - [ ] Import-Regeln: fehlende Werte generieren statt 0, bis zu 8 Spieler pro Team, Fehlerliste mit Zeilennummern in der Oberfläche
 - [ ] Gleiche `id` überschreibt, neue `id` ergänzt
 
-### 17.13 Historie und Statistik
+### 18.14 Historie und Statistik
 
 - [x] Speicherstände mit Tab „Welt“, Speichern, Laden, Löschen und Autosave – 27.11.2026
 - [x] Lange Vorgänge im Hintergrund mit Overlay, Fortschritt und Abbrechen – 27.11.2026
@@ -1574,7 +1671,7 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht
 - [ ] Hintergrund-Vorgänge: Fortschritt beim Speichern und Laden nur als unbestimmter Balken; erste Welt beim Start noch synchron
 
-### 17.14 Darstellung
+### 18.15 Darstellung
 
 - [ ] Gold-Graph pro Spiel im Match-Bildschirm
 - [ ] Formeln über Tooltips einsehbar

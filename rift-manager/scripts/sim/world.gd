@@ -191,6 +191,9 @@ var year_records: Array[YearRecord] = []
 ## Zahlen der kleinen Transferfenster des laufenden Jahres (Schritt V6); gehen mit der
 ## Offseason in die Chronik (YearRecord.transfers) und werden dann geleert.
 var window_stats: Dictionary = {}
+## Kürzel von „dein Team“ (Oberfläche, ab UI1). Nur der Blickwinkel der Oberfläche:
+## Die Simulation liest es nicht, Entscheidungen trifft weiter die KI. Leer = kein Team.
+var user_team: String = ""
 
 
 # --- Welt anlegen -----------------------------------------------------------

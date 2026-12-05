@@ -7,20 +7,20 @@ extends PanelContainer
 ## Lange Vorgänge (Weiterspielen, Speichern, Laden, Neue Welt) laufen im
 ## Hintergrund (BackgroundJob), das Fenster bleibt bedienbar. Solange ein Vorgang
 ## läuft, gehört die Welt allein dem Hintergrund-Thread: Overlay über dem
-## Bildschirm, alle Buttons gesperrt, main.gd sperrt die Navigation (busy_changed).
+## Bildschirm, alle Buttons gesperrt, dev_screens.gd sperrt die Navigation (busy_changed).
 ## Es läuft immer höchstens ein Vorgang.
 ##
 ## Layout und Texte in world_screen.tscn, Farben im Theme themes/rift_dark.tres.
 ## Die Buttons sind im Editor verbunden (Node-Dock > Signale).
 
-## Klick auf „Im Saison-Bildschirm zeigen“ einer Liga. main.gd zeigt daraufhin die
+## Klick auf „Im Saison-Bildschirm zeigen“ einer Liga. dev_screens.gd zeigt daraufhin die
 ## Saison im Saison-Bildschirm. label z. B. "LCK · Split 2 · 2026".
 signal league_opened(season: Season, label: String, format: Dictionary)
 ## Eine andere Welt ist jetzt aktiv (neu angelegt oder geladen).
 signal world_changed
 ## Ein Hintergrund-Vorgang beginnt (true) oder ist vorbei (false).
 signal busy_changed(busy: bool)
-## Klick auf eine Turnier-Serie. main.gd zeigt sie im Match-Bildschirm.
+## Klick auf eine Turnier-Serie. dev_screens.gd zeigt sie im Match-Bildschirm.
 ## ovr_a/ovr_b = Team-OVR zum Zeitpunkt des Spiels.
 signal series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String, ovr_a: float, ovr_b: float)
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	_overlay.cancel_requested.connect(_on_overlay_cancel_requested)
 	# Die erste Welt entsteht sofort (World.create kopiert nur Daten, das geht
 	# schnell) und meldet kein world_changed: Kinder sind vor dem Eltern-Node
-	# (main.gd) ready, dessen Referenzen wären noch leer. Es gibt auch noch keine
+	# (dev_screens.gd) ready, dessen Referenzen wären noch leer. Es gibt auch noch keine
 	# alte Welt, die andere Bildschirme vergessen müssten.
 	_set_world(World.create(Database.get_all_teams(), Database.get_all_league_defs(),
 			GameSettings.current(), int(_seed_spin.value)), false)

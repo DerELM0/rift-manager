@@ -27,16 +27,16 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
 ## Design-Dokument
 
 - `docs/GDD.md` (Repo-Root) ist die verbindliche Design-Grundlage. Vor größeren Features
-  das passende Kapitel lesen. Aufbau: Kapitel 1–14 Design, 15 Ausblick (was noch kommt),
-  16 Prototyp-Stand (was im Code steckt, bewusste Vereinfachungen), 17 Backlog
+  das passende Kapitel lesen. Aufbau: Kapitel 1–15 Design (15 Oberfläche), 16 Ausblick (was noch kommt),
+  17 Prototyp-Stand (was im Code steckt, bewusste Vereinfachungen), 18 Backlog
   (Checkliste der offenen Punkte). Kapitel und Abschnitte sind nummeriert, oben steht ein
   Inhaltsverzeichnis; beim Ergänzen von Abschnitten Nummern und Inhaltsverzeichnis anpassen.
 - Wird eine Design-Entscheidung getroffen oder geändert, wird sie im selben Schritt mit Datum
   im passenden Design-Kapitel eingetragen (es gibt keine Entscheidungstabelle mehr) und
   „Stand“ oben im GDD aktualisiert.
 - Weicht Code vom GDD ab: nicht stillschweigend anpassen, sondern den User darauf hinweisen.
-- Wird ein Punkt gebaut: im Backlog (Kapitel 17) abhaken und das Kapitel Prototyp-Stand
-  (16) anpassen. Eine eigene `docs/BACKLOG.md` gibt es nicht mehr.
+- Wird ein Punkt gebaut: im Backlog (Kapitel 18) abhaken und das Kapitel Prototyp-Stand
+  (17) anpassen. Eine eigene `docs/BACKLOG.md` gibt es nicht mehr.
 - PDF-Fassung: `docs/GDD.pdf` mit Inhaltsverzeichnis und Seitenzahlen. Nach jeder Änderung
   am GDD neu erzeugen mit `python tools/gdd_pdf/build_pdf.py` (Anleitung in
   `tools/gdd_pdf/README.md`; braucht Microsoft Edge, KaTeX für die Formeln wird beim Drucken
@@ -72,7 +72,8 @@ Strikte Trennung von Daten, Simulation und Darstellung, damit Modelle und Simula
 - `scripts/models/` – reine Datenklassen (`extends RefCounted` oder `Resource`), keine UI-Logik.
 - `scripts/sim/` – Simulationslogik (Matches, Saison, Entwicklung); darf nichts von Szenen/Nodes wissen.
 - `scripts/util/` – allgemeine Hilfsklassen ohne Nodes, z. B. `BackgroundJob` (Vorgänge im Hintergrund-Thread, mit der Komponente `ProgressOverlay`). Im Hintergrund nie Nodes anfassen; der Hauptthread fasst die Daten des Vorgangs solange nicht an.
-- `scenes/` – nur Darstellung, holt Daten über Autoloads. `scenes/screens/` für Vollbild-Screens, `scenes/components/` für wiederverwendbare UI-Bausteine.
+- `scenes/` – nur Darstellung, holt Daten über Autoloads. `scenes/main.tscn` ist das Hauptmenü mit Spielrahmen (`scenes/menu/`, `scenes/game/`), `scenes/dev/` die bisherigen Bildschirme Match/Saison/Welt („Entwicklung“), `scenes/screens/` für Vollbild-Screens und Debug-Szenen, `scenes/components/` für wiederverwendbare UI-Bausteine.
+- `scripts/ui/` – Oberflächen-Hilfen ohne Szenen: Farben (`UiPalette`, Akzentfarbe nur dort), Theme-Aufbau (`UiTheme`), Knopf-Effekte, Router, `App.state()` als Zugriff auf GameState (funktioniert auch, solange der Autoload nicht registriert ist). Die Oberfläche liest die Welt nur; ändern dürfen nur die Vorgänge in GameState (Neues Spiel, Weiter, Laden, Speichern) im Hintergrund-Thread.
 - `autoload/` – globale Singletons: `GameState`, `Database` (CSV-Laden), `SimClock` (Zeitfortschritt). Im Editor als Autoload registrieren.
 - `data/default/` – Standard-Spieldaten als CSV.
 - `themes/` – Godot-Themes für die UI; `assets/` – Grafiken, Fonts, Sounds.

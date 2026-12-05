@@ -1,0 +1,168 @@
+# Plan: Oberfläche (UI1–UI4)
+
+Stand: 05.12.2026 · eingeschoben vor V7 · Entscheidungen in Abschnitt 5 · UI1 gebaut
+
+Grundlage: GDD Kapitel 15 „Oberfläche“ (Backlog 18.2). Vorbilder (Bilder im Ordner `docs/referenz UI`, nicht im Repo): Football Manager (Oberleiste mit Bereichen und Unterseiten, Spielerprofil mit Kacheln, „Letzte 5 Spiele“ als Kurve), Teamfight Manager 2 (Spielerprofil mit Werte-Balken und grauem Band für die Liga-Mitte, Taktik-Bildschirm), Crusader Kings 3 (Charakterseite, Tooltips mit Links, die man festhalten kann).
+
+---
+
+## 1. Ausgangslage im Code
+
+| Was | Heute |
+| --- | --- |
+| Hauptszene | `scenes/main.tscn`: Navigationsleiste mit drei Bildschirmen (Match, Saison, Welt), umgeschaltet über Sichtbarkeit |
+| Welt | lebt im Welt-Bildschirm (`WorldScreen._world`); dort Neue Welt, Weiterspielen (Woche, Phasenende, Jahresende), Speichern, Laden, Autosave |
+| Hintergrund | `BackgroundJob` (Thread) mit `ProgressOverlay` (Fortschritt, Abbrechen); solange ein Vorgang läuft, gehört die Welt dem Thread |
+| Theme | `themes/rift_dark.tres`: dunkel, Akzent Blau (#5B93FF), Knöpfe mit Hover- und Pressed-Stil |
+| Komponenten | Tabellenzeilen (`table/`), Wertezeile (`stat_bar_row`), Trait-Chip, Mini-Kurve (`spark_chart`), Turnierbaum (`bracket_view`), Liga- und Turnierkarten |
+| Autoloads | nur `Database`. `GameState` und `SimClock` aus CLAUDE.md gibt es noch nicht |
+| Einstellungen | `GameSettings` (Tier-1-Modell, Formate, LPL 16, Burnout, Draft, Spielerinnen, Autosave); wirksam sind bisher nur Autosave und Spielerinnen |
+| Fenster | 1920 × 1080, Stretch `canvas_items`/`expand` |
+
+Die Debug-Szenen (`debug_database.tscn`, `debug_database_full.tscn`) bleiben, wie sie sind, und werden weiter im Editor mit F6 gestartet.
+
+---
+
+## 2. Aufbau
+
+### 2.1 Zustand und Datenfluss
+
+- **Neuer Autoload `GameState`** (aus CLAUDE.md vorgesehen): hält die aktuelle `World`, „dein Team“ (Kürzel), den Spielstand-Namen und ob gerade ein Vorgang läuft. Signale `world_changed`, `busy_changed`, `team_changed`.
+- **Die UI liest nur.** Seiten holen ihre Daten aus `GameState.world` und ändern nichts an der Simulation. Ändern dürfen nur die Aktionen Weiter, Neues Spiel, Laden und Speichern, und die laufen wie heute über `BackgroundJob`.
+- **Solange ein Vorgang läuft**, sind Seiten gesperrt (Overlay); danach bauen sie sich neu auf (`world_changed`).
+- **Ergebnisse und Sollwerte bleiben gleich**: Kein UI-Schritt verändert Simulation, Zufall oder Reihenfolge. Die Debug-Prüfung muss nach jedem Schritt unverändert [OK] sein.
+- **Lese-Hilfen** in `scripts/util/world_query.gd` (ohne Nodes): Spieler über Gamertag finden (Team oder Pool, Region), Team über Kürzel, Liga-Mitte je Wert, letzte Spiele eines Spielers, Karriere aus der Chronik. So bleibt die Logik testbar und die Seiten bleiben schlank.
+
+### 2.2 Navigation
+
+- **Router** (`scenes/ui/router.gd`): Seiten haben eine Adresse wie `kader/aufstellung`, `spieler/<Gamertag>`, `team/<Kürzel>`, `lexikon/<id>`. Zurück und Vor wie im Browser (zwei Stapel), Maus-Tasten 4/5 und Alt+Pfeile.
+- **Seiten** sind Szenen unter `scenes/pages/`, die der Router bei Bedarf lädt und für kurze Zeit im Speicher hält. Jede Seite bekommt ihre Parameter (`open(params)`) und baut sich aus `GameState` auf.
+- **Spätere Seiten** stehen als ausgegraute Einträge im Menü, mit Tooltip „kommt später“.
+
+### 2.3 Komponenten (wiederverwendbar)
+
+| Komponente | Aufgabe |
+| --- | --- |
+| `RiftButton` (bzw. gemeinsames Verhalten für alle Knöpfe) | Hover: Aufleuchten (Farbe/Rand per Tween, ca. 0,12 s); Klick: kurzes Eindrücken (Skalierung 0,97, ca. 0,08 s); deaktiviert: gedimmt |
+| `SortTable` | Tabelle mit Kopfzeile, Klick auf Spalte sortiert auf/ab, Spielernamen und Teams als Links; baut auf `table/` auf |
+| `StatBar` | Wert als Zahl, Balken mit Punkt, graues Band für die mittleren 50 % der Liga (wie TFM2), Farbe nach Stufe |
+| `PlayerLink`, `TeamLink` | Name als Link: Klick öffnet die Akte, Hover zeigt eine Kurzinfo als Tooltip |
+| `Stars` | Potential/Bewertung als halbe Sterne |
+| `FormCurve` | letzte 5 Spiele als Kurve mit farbigen Punkten (wie FM), darunter Ø-Note |
+| `Tile` | Kachel mit Titel und Inhalt für Übersichten (wie FM-Profil unten) |
+| `Tooltip` | siehe 2.5 |
+
+### 2.4 Theme
+
+- Dunkel wie heute (`rift_dark.tres`), **eine Akzentfarbe** (Vorschlag: das bestehende Blau), dazu nur Signalfarben für Werte und Ergebnisse (grün/gelb/rot).
+- Schriftgrößen-Stufen: Titel, Untertitel, Text, Klein. Zahlen mit gleich breiten Ziffern.
+- Hover und Klick-Feedback für alle Knöpfe einheitlich (2.3).
+- **Skalierung:** Basis 1920 × 1080 mit `canvas_items`; 1440p skaliert automatisch mit (× 1,33). Zusätzlich in den Einstellungen eine UI-Skalierung (90–125 %) über `content_scale_factor`, gespeichert in `user://ui.cfg` (nicht im Spielstand).
+
+### 2.5 Tooltips wie in Crusader Kings 3
+
+Ein eigener Tooltip-Dienst (Autoload `Tooltips` mit eigener CanvasLayer), nicht die eingebauten Godot-Tooltips, weil die keine Links und kein Festhalten können.
+
+1. **Öffnen:** Maus bleibt ca. 0,4 s auf einem Element mit Tooltip.
+2. **Festhalten:** Bleibt die Maus länger (ca. 1,5 s), läuft unten rechts im Tooltip ein kleiner Ladebalken; danach ist der Tooltip fixiert und die Maus darf hineinfahren.
+3. **Links im fixierten Tooltip:** Begriffe sind Links (RichTextLabel mit `[url]`). Hover auf einen Link öffnet einen verschachtelten Tooltip mit demselben Verhalten, beliebig tief. Klick öffnet den Eintrag im Lexikon.
+4. **Schließen:** Verlässt die Maus den Tooltip, schließt er nach einer Gnadenzeit (ca. 0,3 s). Verschachtelte schließen von innen nach außen. Escape schließt alle.
+5. **Position:** neben dem Element, nie über den Bildschirmrand; verschachtelte versetzt daneben.
+6. **Inhalt** kommt aus einem Text mit Markup (siehe 2.6), aus Daten generiert oder aus dem Lexikon.
+7. Zeiten als Einstellung (Verzögerung, Festhalten), Standard 0,4 s und 1,5 s.
+
+### 2.6 Lexikon
+
+- **Daten:** `data/default/lexikon.csv` mit `id, kategorie, titel, text` (UTF-8, Import „Keep File“). Links im Text: `[[id]]` oder `[[id|angezeigter Text]]`, z. B. „Wirkt auf [[wert:tea|Teamwork]] und [[chemistry]].“
+- **Automatische Einträge:**
+  - je Trait aus `traits.csv` (Tooltip-Text, Art, Effekte in Klartext): `trait:<Name>`
+  - je Spielerwert (MEC, LAN, MAC, TEA, MEN, REP, PRO, CHA, POT): Kurztext aus `lexikon.csv`, ergänzt um Formeln, wo sinnvoll: `wert:<kürzel>`
+  - je Vorstandsprofil aus `boards.csv`: `vorstand:<id>`
+  - je Liga aus `leagues.csv`: `liga:<id>`
+- **Handgeschriebene Einträge** für Begriffe wie Saisonform, Team-Moral, Chemistry, Gehaltsrahmen, Buyout, Pokern, Importregel, Residenz, Nutzen U. Ein erster Satz wird aus dem GDD abgeleitet.
+- **Lexikon-Seite** unter Welt: Suche, Kategorien, Eintrag mit Links (dieselben Links wie im Tooltip).
+
+---
+
+## 3. Seiten
+
+### 3.1 Hauptmenü
+
+- **Neues Spiel:** Modus wählen (GM; Career ausgegraut „kommt später“) → Team wählen (Tier-1-Teams nach Liga, mit OVR, Budget, Vorstand, Teamsprache; Klick zeigt die Teamseite als Vorschau) → optional Seed (sonst Zufall) → Welt anlegen im Hintergrund mit Overlay.
+- **Laden:** Liste der Spielstände (vorhandene `save_slot_row`), Laden im Hintergrund.
+- **Einstellungen:** `GameSettings` (wirksame Werte bedienbar, noch wirkungslose mit Hinweis „noch ohne Wirkung“ ausgegraut), dazu UI-Einstellungen (Skalierung, Tooltip-Zeiten).
+- **Beenden.**
+- Im Debug-Build zusätzlich ein unauffälliger Eintrag „Entwicklung“ mit den bisherigen Bildschirmen (Match, Saison, Welt) für Tests; die Debug-Szenen selbst bleiben unverändert.
+
+### 3.2 Spielrahmen (GM)
+
+**Oberleiste** (wie FM): links Zurück/Vor und Teamwappen bzw. Kürzel von „dein Team“; Bereiche als Reiter mit Unterseiten darunter; rechts Datum, Woche und Phase (z. B. „KW 14 · Split 2 · Woche 3 von 11“), Suche (später) und der große **Weiter**-Knopf mit Auswahl „1 Woche“ / „bis Phasenende“. Weiter läuft über `BackgroundJob` mit Overlay; danach baut sich die aktuelle Seite neu auf. Leertaste = Weiter.
+
+| Bereich | Unterseiten (jetzt) | Später (ausgegraut) |
+| --- | --- | --- |
+| Portal | Übersicht (nächste Spiele, Tabellenplatz, Form des Teams, Nachrichten aus der Chronik), Kalender (Phasen des Jahres, Spiele des Teams) | Nachrichten/Mails |
+| Kader | Kader (Tabelle: Rolle, OVR, Alter, Form, Saisonform, Vertrag, Status), Aufstellung (Starter je Rolle, Importplätze) | Training, Taktik |
+| Markt | Vereinslose (Pool je Region, filterbar), Transfers (Chronik des Jahres: Verpflichtungen, Ablösen, kleine Fenster), Verträge (Kader mit Gehalt, Ende, Buyout, Gehaltsrahmen) | Angebote machen, Scouting |
+| Wettbewerbe | Tabellen je Liga, Playoffs (Turnierbaum), First Stand / MSI / Worlds (Turnieransicht) | Tier 2/3 |
+| Verein | Finanzen (Bilanz je Jahr, Gehaltsrahmen), Vorstand (Profil, Werte aus boards.csv), Coach (Werte) | Staff, Ziele |
+| Welt | Ligen (Karten wie heute), Statistiken (Spielerranglisten je Liga), Historie (Meister, Weltmeister, Rücktritte, Rookies je Jahr), Lexikon | Hall of Fame |
+
+„Dein Team“ ist nur der Blickwinkel: Startseite, Hervorhebung in Tabellen, Filter „mein Team“. Entscheidungen trifft vorerst weiter die KI.
+
+### 3.3 Spielerakte
+
+Aus jedem Spielernamen aufrufbar (`spieler/<Gamertag>`), Aufbau angelehnt an FM-Profil und TFM2:
+
+- **Kopf:** Name und Gamertag, Alter, Herkunft (Region) und Sprachen mit Englischwert, Team (Link), Rolle, Status (Starter / Ersatz / vereinslos seit …), **OVR groß**, Potential als Sterne, Reputation.
+- **Werte:** MEC, LAN, MAC, TEA, MEN als `StatBar` mit grauem Band für die mittleren 50 % der Liga-Starter derselben Rolle (bei Vereinslosen: Liga der Region).
+- **Traits** als Chips mit Tooltip (Lexikon-Link).
+- **Saisonform:** Spielerform, Team-Moral, aktueller Zuschlag in OVR, Spanne der Phase.
+- **Form der letzten 5 Spiele:** Kurve mit Noten, darunter Gegner, Ergebnis, Note (wie FM).
+- **Saisonstatistik:** Spiele, K/D/A, Ø-Note, MVPs, je Split und Turnier.
+- **Vertrag:** Gehalt, Ende, Buyout, Marktwert, Forderung; bei Vereinslosen „vereinslos seit“ und aktuelle Forderung.
+- **Karriere:** je Jahr Team, OVR, Werte (aus dem Schnappschuss der Chronik), Titel und Auszeichnungen.
+- **Verdeckte Werte** (PRO, CHA, Potential als Zahl) vorerst sichtbar mit Hinweis „Debug“.
+
+**Teamseite** (`team/<Kürzel>`) analog: Kopf (Name, Liga, Teamsprache, Vorstand, Team-REP, Budget, Team-OVR, Chemistry, Moral), Aufstellung und Kader, letzte Serien, Saisonform, Finanzen, Titel.
+
+---
+
+## 4. Schritte
+
+Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Schritt läuft zusätzlich die schnelle Debug-Prüfung und muss unverändert [OK] sein (die UI ändert keine Ergebnisse).
+
+| Schritt | Inhalt | Wie du prüfst |
+| --- | --- | --- |
+| **UI1** Theme, Hauptmenü, Rahmen | Autoload `GameState` (du registrierst ihn im Editor), Theme überarbeitet (eine Akzentfarbe, Schriftstufen), Knopf-Verhalten (Hover, Klick), Hauptmenü mit Neues Spiel (Modus, Team, Seed), Laden, Einstellungen, Beenden; Spielrahmen mit Oberleiste, Bereichen und Unterseiten (Platzhalter bzw. ausgegraut), Zurück/Vor, Datum/Woche/Phase, Weiter (Woche, Phasenende) mit Overlay; „dein Team“ im Spielstand (Speicherformat erhöhen). Die bisherigen Bildschirme bleiben über „Entwicklung“ erreichbar | Spiel starten → Hauptmenü; Neues Spiel mit Team und Seed; Weiter 1 Woche und bis Phasenende (Overlay, Abbrechen); Zurück/Vor über mehrere Seiten; Speichern, Beenden, Laden → gleiche Woche und gleiches Team; Fenster auf 1440p (oder UI-Skalierung) → alles lesbar; Debug-Prüfung [OK] |
+| **UI2** Spielerakte, Teamseite, Links | `world_query.gd`, Komponenten `StatBar`, `Stars`, `FormCurve`, `PlayerLink`/`TeamLink`, `SortTable`; Spielerakte und Teamseite vollständig; Kader-Seite und Tabellen je Liga mit Links | Aus Kader, Tabelle, Turnierbaum und Vereinslosen-Liste je einen Spieler öffnen; Werte und Band plausibel (Band = mittlere 50 % der Liga); Form-Kurve stimmt mit den letzten 5 Noten im Match-Bildschirm überein; Vertrag und Karriere stimmen mit der Debug-Ausgabe; Tabellen sortieren |
+| **UI3** Tooltips und Lexikon | Tooltip-Dienst (Verzögerung, Festhalten mit Ladebalken, verschachtelt, Gnadenzeit, Schließen von innen nach außen), `lexikon.csv` mit ersten Einträgen, automatische Einträge aus traits.csv, Werten, boards.csv, leagues.csv; Lexikon-Seite mit Suche | Über einem Trait warten → Tooltip nach ~0,4 s, Ladebalken, fixiert nach ~1,5 s; in den Tooltip fahren, über einen Link → zweiter Tooltip; drei Ebenen tief; Maus raus → schließen von innen nach außen; Klick auf Link → Lexikon-Eintrag; jeder Trait und Wert hat einen Eintrag |
+| **UI4** Seiten befüllen | Portal (Übersicht, Kalender), Kader (Aufstellung mit Importplätzen), Markt (Vereinslose, Transfers, Verträge), Wettbewerbe (Tabellen, Playoffs, Turniere mit vorhandenem Turnierbaum), Verein (Finanzen, Vorstand, Coach), Welt (Ligen, Statistiken, Historie) | Ein Jahr durchspielen und jede Seite einmal öffnen: keine leeren Seiten außer den ausgegrauten; Zahlen stimmen mit Debug-Ausgaben (Bilanz, Transfers, Meister); nach Laden eines Spielstands gleiche Inhalte |
+
+**Stand UI1 (05.12.2026, gebaut, noch nicht im Editor geprüft):**
+
+- Hauptszene `scenes/main.tscn` mit Hauptmenü (`scenes/menu/main_menu.gd`), Spielrahmen (`scenes/game/game_frame.gd`) und „Entwicklung“ (`scenes/dev/dev_screens.tscn`, die bisherige Hauptszene).
+- `autoload/game_state.gd` (Welt, dein Team, Vorgänge im Hintergrund); Zugriff aus der Oberfläche über `App.state()` (`scripts/ui/app.gd`), funktioniert auch vor dem Eintragen als Autoload.
+- `scripts/ui/`: `ui_palette.gd` (Akzent, Teamfarbe, Initialen), `ui_theme.gd` (Inter, Akzent ableiten, neue Stile, UI-Skalierung), `button_fx.gd` (Hover und Klick), `router.gd` (Zurück/Vor), `ui_build.gd` (Bauhilfen).
+- Komponenten: `team_crest.gd` (Initialen auf Teamfarbe), `team_picker.gd` (Teamwahl nach Liga).
+- Speicherformat 16 (`user_team`), teams.csv Spalte `farbe`, Schrift `assets/fonts/Inter-Variable.ttf` mit `OFL.txt`.
+- Hauptmenü und Spielrahmen sind im Code aufgebaut, nicht als .tscn-Layout; die Seiten sind Platzhalter.
+
+**Reihenfolge danach:** V7 (Rücktritte und Professionalität).
+
+---
+
+## 5. Entscheidungen (05.12.2026)
+
+Antworten auf die offenen Fragen; wo du „nach Empfehlung“ gesagt hast, steht meine Empfehlung.
+
+1. **GameState registrieren:** Du trägst den Autoload im Editor ein (Projekt → Projekteinstellungen → Globals → Autoload, Pfad `res://autoload/game_state.gd`, Name `GameState`). Der Code legt den Knoten notfalls selbst an, damit das Spiel auch vorher startet. `Tooltips` folgt in UI3 genauso.
+2. **„Dein Team“ im Spielstand:** ja, Speicherformat 15 → 16 (Feld `user_team`). Ältere Stände laden ohne Team; dann fragt das Spiel nach dem Team.
+3. **Akzentfarbe:** vorerst Blau (#5B93FF), als ein zentraler Wert in `scripts/ui/ui_palette.gd`; alle Theme-Farben werden daraus abgeleitet. **Schrift:** Inter (OFL 1.1) als variable Schrift unter `assets/fonts/` mit `OFL.txt`; Quelle: google/fonts auf GitHub (`ofl/inter`).
+4. **Wappen und Porträts:** Platzhalter = Initialen auf Teamfarbe. Neue Spalte `farbe` in `teams.csv` (Hex, z. B. `#C8102E`); ohne Wert wird die Farbe aus dem Teamnamen erzeugt (immer dieselbe Farbe für denselben Namen).
+5. **Potential:** für alle als Sterne mit dem Hinweis „Schätzung, Scouting kommt später“; die genaue Zahl nur als Debug-Info wie PRO und CHA.
+6. **Bestehende Bildschirme:** Match- und Saison-Bildschirm werden in Wettbewerbe weiterverwendet und ans Theme angepasst (UI4). Bis dahin sind alle drei über „Entwicklung“ im Hauptmenü erreichbar.
+7. **Lexikon-Texte:** Ich formuliere die handgeschriebenen Einträge aus dem GDD vor (kurz, spielerfreundlich), du liest sie danach (UI3).
+8. **Tastatur (Empfehlung):** Leertaste = Weiter (eine Woche), Alt+Pfeile und Maustasten 4/5 = Zurück/Vor, Escape schließt Overlays. F-Tasten für Bereiche kommen später, wenn die Seiten feststehen.
+9. **Kalender (Empfehlung):** Liste, eine Zeile je Woche mit Phase und den Spielen deines Teams; die aktuelle Woche hervorgehoben. Ein Raster lohnt erst mit Training (später).
+10. **Referenzbilder:** `docs/referenz UI/` steht in der `.gitignore` im Repo-Ordner.
+11. **UI-Einstellungen (Empfehlung):** Skalierung (90–125 %) und später Tooltip-Zeiten in `user://ui.cfg`, nicht im Spielstand.
