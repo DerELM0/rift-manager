@@ -1314,11 +1314,11 @@ func _transfer_info(world: World, for_year: int) -> String:
 	var teams: int = 0
 	for wl: World.WorldLeague in world.leagues:
 		teams += wl.teams.size()
-	return "Angebote %d, verpflichtet %d (Ø %.2f Angebote je Verpflichtung), Bieterwettbewerbe %d, Gehalt/Forderung %.2f, Upgrades %d, Importe %d, Talente %d, gewartet %d, Notfall %d; Starterwechsel %d (Ø %.2f je Team); Pool am Ende %d (davon schon vorher vereinslos %d); Teams über dem Gehaltsrahmen %d" % [
+	return "Angebote %d, verpflichtet %d (Ø %.2f Angebote je Verpflichtung), Bieterwettbewerbe %d, Gehalt/Forderung %.2f, Upgrades %d, Star-Angebote über den Rahmen %d (dafür abgegeben %d), Importe %d, Talente %d, gewartet %d, Notfall %d; Starterwechsel %d (Ø %.2f je Team); Pool am Ende %d (davon schon vorher vereinslos %d); Teams über dem Gehaltsrahmen %d" % [
 		int(t.get("angebote", 0)), signed, float(t.get("angebote_verpflichtete", 0)) / maxi(1, signed),
 		int(t.get("bieterwettbewerbe", 0)),
 		float(t.get("gehalt_summe", 0)) / maxf(1.0, float(t.get("forderung_summe", 0))),
-		int(t.get("upgrades", 0)), int(t.get("importe", 0)), int(t.get("talente", 0)), int(t.get("gewartet", 0)),
+		int(t.get("upgrades", 0)), int(t.get("stars", 0)), int(t.get("abgegeben_fuer_star", 0)), int(t.get("importe", 0)), int(t.get("talente", 0)), int(t.get("gewartet", 0)),
 		int(t.get("notfall", 0)), int(t.get("starterwechsel", 0)), float(t.get("starterwechsel", 0)) / maxi(1, teams),
 		int(t.get("pool_ende", 0)), int(t.get("pool_vorjahr", 0)), int(t.get("ueber_rahmen", 0))]
 
@@ -1373,7 +1373,9 @@ func _move_matrix(world: World, for_year: int) -> String:
 		", ".join(cross) if not cross.is_empty() else "keine", ", ".join(own) if not own.is_empty() else "keine"]
 
 
-## Ø OVR der Rookies des Jahres (beim Erzeugen) und des Vereinslosen-Pools (jetzt) je Region.
+## Ø OVR der Rookies des Jahres (beim Erzeugen) und des Vereinslosen-Pools (jetzt) je Region,
+## dazu der beste Vereinslose mit Jahren ohne Vertrag (bis zur nächsten Offseason) und
+## seiner Forderung zu Beginn des nächsten Fensters (mit und ohne Abschlag).
 func _talent_info(world: World, for_year: int) -> String:
 	var rec: World.YearRecord = world.get_year_record(for_year)
 	var parts: PackedStringArray = []
@@ -1382,12 +1384,20 @@ func _talent_info(world: World, for_year: int) -> String:
 		var rookie_ovr: float = float(rec.transfers.get("rookie_ovr10|" + region, 0)) / 10.0 / maxi(1, n) if rec != null else 0.0
 		var pool: Array[Player] = world.free_agents_in(region)
 		var pool_ovr: float = 0.0
-		var best: float = 0.0
+		var best: Player = null
 		for p: Player in pool:
 			pool_ovr += p.overall()
-			best = maxf(best, p.overall())
-		parts.append("%s Rookies %d (Ø %.1f), Pool %d (Ø %.1f, bester %.1f)" % [region, n, rookie_ovr, pool.size(),
-			pool_ovr / maxi(1, pool.size()), best])
+			if best == null or p.overall() > best.overall():
+				best = p
+		var best_text: String = "-"
+		if best != null:
+			var years: int = world.year - best.free_since if best.free_since > 0 else 0
+			best_text = "%s %.1f, %d J., %d Jahre ohne Vertrag, Forderung %s (ohne Abschlag %s)" % [
+				best.display_name(), best.overall(), best.age, years,
+				SeasonFormat.money(roundi(MarketRules.demand_with_reputation(best, 0.5, world._fa_factor(best, 1)))),
+				SeasonFormat.money(roundi(MarketRules.demand_with_reputation(best, 0.5)))]
+		parts.append("%s Rookies %d (Ø %.1f), Pool %d (Ø %.1f), bester Vereinsloser: %s" % [region, n, rookie_ovr,
+			pool.size(), pool_ovr / maxi(1, pool.size()), best_text])
 	return " | ".join(parts)
 
 

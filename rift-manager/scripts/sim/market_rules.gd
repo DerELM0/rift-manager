@@ -142,13 +142,22 @@ static func board_value(board_id: String, column: String, fallback: float) -> fl
 ## Reputation fordern mehr (linear ab rep_forderung_ab bis rep_forderung_aufschlag bei
 ## REP 100); eine starke Saison (Leistung über 0,5) hebt die Forderung, eine schwache
 ## senkt sie (bis ± leistung_forderung).
-static func demand_with_reputation(p: Player, performance: float = 0.5) -> float:
+static func demand_with_reputation(p: Player, performance: float = 0.5, factor: float = 1.0) -> float:
 	var start: float = param("rep_forderung_ab", 60)
 	var extra: float = 0.0
 	if p.reputation > start:
 		extra = param("rep_forderung_aufschlag", 0.25) * (p.reputation - start) / maxf(1.0, 100.0 - start)
 	extra += param("leistung_forderung", 0.15) * 2.0 * (clampf(performance, 0.0, 1.0) - 0.5)
-	return salary_demand(p) * maxf(0.1, 1.0 + extra)
+	return salary_demand(p) * maxf(0.1, 1.0 + extra) * factor
+
+
+## Faktor auf die Forderung eines Vereinslosen: je Jahr ohne Vertrag × (1 −
+## fa_abschlag_jahr), je Transferrunde ohne Vertrag × (1 − fa_abschlag_runde), nicht
+## unter fa_forderung_min.
+static func free_agent_factor(years: int, rounds: int) -> float:
+	var f: float = pow(1.0 - param("fa_abschlag_jahr", 0.2), maxi(0, years)) \
+			* pow(1.0 - param("fa_abschlag_runde", 0.08), maxi(0, rounds))
+	return maxf(param("fa_forderung_min", 0.4), f)
 
 
 ## Saisonleistung 0–1 (0,5 = wie für den OVR erwartet) aus den Ligaspielen des Jahres.
@@ -194,10 +203,16 @@ static func player_value(p: Player, performance: float, board_id: String) -> flo
 
 
 ## Bewertung eines Spielers zu einem Gehalt (Preis-Leistung): Spielerwert − preis_gewicht
-## des Vorstands × Gehalt / Durchschnittsgehalt der Liga.
-static func deal_score(p: Player, performance: float, board_id: String, salary: float, league_salary: float) -> float:
-	return player_value(p, performance, board_id) \
-			- board_value(board_id, "preis_gewicht", 0.06) * salary / maxf(1.0, league_salary)
+## des Vorstands × Gehalt / Preis-Maßstab (seit 05.12.2026 ein Kaderplatz-Anteil am
+## Gehaltsrahmen des Teams, siehe World._price_scale) − k_abzug × (1 − K/100) mit dem
+## Kommunikationswert K in der Teamsprache (leer = ohne Sprachabzug).
+static func deal_score(p: Player, performance: float, board_id: String, salary: float, price_scale: float,
+		team_language: String = "") -> float:
+	var score: float = player_value(p, performance, board_id) \
+			- board_value(board_id, "preis_gewicht", 0.06) * salary / maxf(1.0, price_scale)
+	if not team_language.is_empty():
+		score -= param("k_abzug", 0.15) * (1.0 - RiftSim.comm_k(p, team_language) / 100.0)
+	return score
 
 
 ## Laufzeit einer Verlängerung nach Alter: jung 3, alt 1, sonst 2 Jahre.
@@ -222,7 +237,7 @@ static func offer_salary(p: Player, board_id: String) -> int:
 ## gewichten Spielzeit doppelt, Ältere Heimat und Gehalt stärker; die Gewichte werden
 ## danach wieder auf 1 gebracht.
 static func offer_utility(p: Player, team: Team, region: String, salary: int, starter: bool,
-		current_team: bool, performance: float = 0.5) -> float:
+		current_team: bool, performance: float = 0.5, demand_factor: float = 1.0) -> float:
 	var w_g: float = param("u_gehalt", 0.35)
 	var w_t: float = param("u_team", 0.30)
 	var w_s: float = param("u_spielzeit", 0.20)
@@ -233,7 +248,7 @@ static func offer_utility(p: Player, team: Team, region: String, salary: int, st
 		w_h *= param("u_alt_faktor", 1.5)
 		w_g *= param("u_alt_faktor", 1.5)
 	var total: float = w_g + w_t + w_s + w_h
-	var demand: float = maxf(1.0, demand_with_reputation(p, performance))
+	var demand: float = maxf(1.0, demand_with_reputation(p, performance, demand_factor))
 	var pay: float = minf(param("u_gehalt_max", 1.3), salary / demand)
 	var strength: float = clampf((team.overall() - param("u_team_null", 60)) / maxf(1.0, param("u_team_spanne", 30)), 0.0, 1.0)
 	var playtime: float = 1.0 if starter else param("u_bank_spielzeit", 0.3)

@@ -1024,6 +1024,8 @@ func _offseason_market() -> void:
 		for p: Player in free_agents_in(region):
 			_fill_player_market(p, 0, region, natives, rng)
 			p.region_years[region] = int(p.region_years.get(region, 0)) + 1
+			if p.free_since <= 0:
+				p.free_since = year
 
 
 # --- Kader (Schritt V3) ----------------------------------------------------------
@@ -1106,6 +1108,7 @@ func _sign_free_agent(team: Team, wl: WorldLeague, role: String, rec: YearRecord
 		best = _add_rookie(rec, region, role, false, allow_female, rng, name_rng, used)
 	(free_agents[region] as Array).erase(best)
 	best.team_short = team.short
+	best.free_since = 0
 	if market_rng != null and MarketRules.is_ready():
 		_fill_player_market(best, wl.league.tier, region, PlayerGenerator.region_languages(region), market_rng)
 		best.contract = MarketRules.contract_at_demand(best, team.short, first_year, int(MarketRules.param("rookie_vertrag", 2)))
@@ -1166,8 +1169,8 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 	var weak: float = MarketRules.param("leistung_schwach", 0.45)
 	for wl: WorldLeague in leagues:
 		var region: String = wl.league.region
-		var league_salary: float = _average_salary(wl)
 		for team: Team in wl.teams:
+			var price_scale: float = _price_scale(team, int(limits.get(team.short, -1)), wl)
 			var expiring: Array[Player] = []
 			for p: Player in team.players:
 				if p.contract == null or p.contract.end_year <= year:
@@ -1184,7 +1187,7 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 				var wanted: bool = _team_wants(team, p, starter)
 				var rival: Player = null
 				if wanted:
-					rival = _better_free_agent(team, region, p, perf, salary, room, performance, league_salary)
+					rival = _better_free_agent(team, region, p, perf, salary, room, performance, price_scale)
 				if rival != null:
 					stats["ersetzt"] = int(stats["ersetzt"]) + 1
 					if starter:
@@ -1222,6 +1225,7 @@ func _release(team: Team, p: Player, region: String) -> void:
 	_remove_from_team(team, p)
 	p.contract = null
 	p.team_short = ""
+	p.free_since = year
 	if not free_agents.has(region):
 		free_agents[region] = []
 	(free_agents[region] as Array).append(p)
@@ -1230,10 +1234,11 @@ func _release(team: Team, p: Player, region: String) -> void:
 ## Bester bezahlbarer Vereinsloser derselben Rolle in der Region, der klar besser ist
 ## als der eigene auslaufende Spieler (Bewertung = Spielerwert − Preis aus Sicht des
 ## Vorstands, mindestens wechsel_schwelle höher), sonst null. Bezahlbar: seine
-## Forderung (mit Reputation und Leistung) passt in den freien Gehaltsrahmen.
+## Forderung (mit Reputation, Leistung und Abschlag ohne Vertrag) passt in den freien
+## Gehaltsrahmen. Die Sprache zählt in der Bewertung mit (K in der Teamsprache).
 func _better_free_agent(team: Team, region: String, own: Player, own_perf: float, own_salary: int,
-		room: int, performance: Dictionary, league_salary: float) -> Player:
-	var bar: float = MarketRules.deal_score(own, own_perf, team.board, own_salary, league_salary) \
+		room: int, performance: Dictionary, price_scale: float) -> Player:
+	var bar: float = MarketRules.deal_score(own, own_perf, team.board, own_salary, price_scale, team.language) \
 			+ MarketRules.param("wechsel_schwelle", 0.08)
 	var best: Player = null
 	var best_score: float = bar
@@ -1241,10 +1246,10 @@ func _better_free_agent(team: Team, region: String, own: Player, own_perf: float
 		if fa.role != own.role:
 			continue
 		var perf: float = float(performance.get(fa.display_name(), 0.5))
-		var demand: float = MarketRules.demand_with_reputation(fa, perf)
+		var demand: float = MarketRules.demand_with_reputation(fa, perf, _fa_factor(fa, 1))
 		if room >= 0 and demand > room:
 			continue
-		var score: float = MarketRules.deal_score(fa, perf, team.board, demand, league_salary)
+		var score: float = MarketRules.deal_score(fa, perf, team.board, demand, price_scale, team.language)
 		if score >= best_score:
 			best = fa
 			best_score = score
@@ -1270,8 +1275,10 @@ func _transfer_round(round_no: int) -> void:
 
 ## Angebote aller Teams einer Runde. Je Team in dieser Reihenfolge: Wunsch-Vereinslose
 ## aus V4 (nur Runde 1), unbesetzte Rollen, Kader unter kader_min, Talentplatz
-## (talent_platz), ein Upgrade. Jedes Angebot braucht einen freien Kaderplatz (höchstens
-## kader_max) und Platz im Gehaltsrahmen; reserviert wird das Höchstgebot.
+## (talent_platz), ein Star-Angebot über den Rahmen (ueber_rahmen_anteil > 0), ein
+## Upgrade. Jedes Angebot braucht einen freien Kaderplatz (höchstens kader_max; nur das
+## Star-Angebot geht auch bei vollem Kader, dann wird der verdrängte Starter abgegeben)
+## und Platz im Gehaltsrahmen; reserviert wird das Höchstgebot.
 func _collect_offers(rec: YearRecord, performance: Dictionary, round_no: int) -> Array[Dictionary]:
 	var offers: Array[Dictionary] = []
 	var minimum: int = int(MarketRules.param("kader_min", 6))
@@ -1279,12 +1286,14 @@ func _collect_offers(rec: YearRecord, performance: Dictionary, round_no: int) ->
 	var wishes: Array = rec.transfers.get("wunsch", []) if round_no == 1 else []
 	for wl: WorldLeague in leagues:
 		var region: String = wl.league.region
-		var league_salary: float = _average_salary(wl)
 		for team: Team in wl.teams:
 			var slots: int = maximum - team.players.size()
-			if slots <= 0:
+			var stretch: float = MarketRules.board_value(team.board, "ueber_rahmen_anteil", 0.0)
+			if slots <= 0 and stretch <= 0.0:
 				continue
+			var limit: int = _payroll_limit(team, rec)
 			var room: int = _round_room(team, rec)
+			var price_scale: float = _price_scale(team, limit, wl)
 			var imports_left: int = wl.league.import_max - _non_residents(team, region)
 			var asked: Array[Player] = []
 			var needs: Array[Dictionary] = []
@@ -1305,16 +1314,20 @@ func _collect_offers(rec: YearRecord, performance: Dictionary, round_no: int) ->
 					talents += 1
 			for i: int in maxi(0, int(MarketRules.board_value(team.board, "talent_platz", 0)) - talents):
 				needs.append({"kind": "talent", "role": ""})
+			if stretch > 0.0 and room >= 0:
+				needs.append({"kind": "star", "role": ""})
 			needs.append({"kind": "upgrade", "role": ""})
 			for need: Dictionary in needs:
-				if slots <= 0:
-					break
-				var offer: Dictionary = _best_candidate(team, wl, need, room, asked, imports_left, performance, league_salary)
+				if slots <= 0 and need["kind"] != "star":
+					continue
+				var offer: Dictionary = _best_candidate(team, wl, need, room, asked, imports_left, performance,
+						price_scale, round_no, slots <= 0)
 				if offer.is_empty():
 					continue
 				offers.append(offer)
 				asked.append(offer["player"])
-				slots -= 1
+				if slots > 0:
+					slots -= 1
 				if room >= 0:
 					room = maxi(0, room - int(offer["max"]))
 				if not offer["resident"]:
@@ -1323,19 +1336,27 @@ func _collect_offers(rec: YearRecord, performance: Dictionary, round_no: int) ->
 
 
 ## Bester Kandidat für einen Bedarf, oder {}. Kandidaten: Vereinslose der eigenen Region,
-## mit freiem Importplatz auch aller anderen Regionen. Bewertung = Spielerwert − Preis
-## (MarketRules.deal_score) + talent_bonus des Vorstands für Talente. Grundangebot =
-## Forderung (mit Reputation und Leistung) × angebot_faktor; es muss in den Rahmen
-## passen. Höchstgebot = Forderung × bieter_max, begrenzt durch den Rahmen. Upgrade:
-## nur, wenn der Kandidat den Starter seiner Rolle um upgrade_ovr_min OVR und in der
-## Bewertung um upgrade_schwelle übertrifft.
+## mit freiem Importplatz auch aller anderen Regionen. Bewertung = Spielerwert − Preis −
+## Sprachabzug (MarketRules.deal_score) + talent_bonus des Vorstands für Talente.
+## Forderung = mit Reputation, Leistung und Abschlag ohne Vertrag (_fa_factor).
+## Grundangebot = Forderung × angebot_faktor; es muss in den Rahmen passen. Höchstgebot
+## = Forderung × bieter_max, begrenzt durch den Rahmen. Upgrade: nur, wenn der Kandidat
+## den Starter seiner Rolle um upgrade_ovr_min OVR und in der Bewertung um
+## upgrade_schwelle übertrifft. Star: wie Upgrade, aber mindestens star_ovr_abstand OVR
+## besser; der Rahmen darf um ueber_rahmen_anteil × Budget (Kontostand) überschritten
+## werden; bei vollem Kader (full) wird der verdrängte Starter abgegeben, sein Gehalt
+## zählt dann zum Rahmen.
 func _best_candidate(team: Team, wl: WorldLeague, need: Dictionary, room: int, asked: Array[Player],
-		imports_left: int, performance: Dictionary, league_salary: float) -> Dictionary:
+		imports_left: int, performance: Dictionary, price_scale: float, round_no: int, full: bool) -> Dictionary:
 	var region: String = wl.league.region
 	var kind: String = need["kind"]
 	var role: String = need["role"]
 	var best: Dictionary = {}
 	var best_score: float = -INF
+	var step: float = MarketRules.param("gehalt_runden", 1000)
+	var extra: int = 0
+	if kind == "star":
+		extra = roundi(MarketRules.board_value(team.board, "ueber_rahmen_anteil", 0.0) * maxi(0, team.budget))
 	var pools: Array[String] = [region]
 	for r: String in regions():
 		if r != region:
@@ -1353,33 +1374,40 @@ func _best_candidate(team: Team, wl: WorldLeague, need: Dictionary, room: int, a
 			var resident: bool = _counts_as_resident(fa, region)
 			if not resident and imports_left <= 0:
 				continue
+			var starter: Player = team.get_player(fa.role)
+			var budget_room: int = room
+			if kind == "star":
+				if starter == null or fa.overall() < starter.overall() + MarketRules.param("star_ovr_abstand", 6):
+					continue
+				budget_room = room + extra
+				if full and starter.contract != null:
+					budget_room += starter.contract.salary
 			var perf: float = float(performance.get(fa.display_name(), 0.5))
-			var demand: float = MarketRules.demand_with_reputation(fa, perf)
-			var base: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "angebot_faktor", 1.0),
-					MarketRules.param("gehalt_runden", 1000))
-			if room >= 0 and base > room:
+			var demand: float = MarketRules.demand_with_reputation(fa, perf, _fa_factor(fa, round_no))
+			var base: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "angebot_faktor", 1.0), step)
+			if budget_room >= 0 and base > budget_room:
 				continue
-			var score: float = MarketRules.deal_score(fa, perf, team.board, base, league_salary)
+			var score: float = MarketRules.deal_score(fa, perf, team.board, base, price_scale, team.language)
 			if _is_talent(fa):
 				score += MarketRules.board_value(team.board, "talent_bonus", 0.0)
-			var starter: Player = team.get_player(fa.role)
-			if kind == "upgrade":
-				if starter == null or fa.overall() < starter.overall() + MarketRules.param("upgrade_ovr_min", 3):
+			if kind == "upgrade" or kind == "star":
+				if kind == "upgrade" and (starter == null
+						or fa.overall() < starter.overall() + MarketRules.param("upgrade_ovr_min", 3)):
 					continue
 				var own_salary: float = starter.contract.salary if starter.contract != null else MarketRules.salary_demand(starter)
 				var own_score: float = MarketRules.deal_score(starter, float(performance.get(starter.display_name(), 0.5)),
-						team.board, own_salary, league_salary)
+						team.board, own_salary, price_scale, team.language)
 				if score < own_score + MarketRules.board_value(team.board, "upgrade_schwelle", 0.1):
 					continue
 			if score > best_score:
-				var top: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "bieter_max", 1.2),
-						MarketRules.param("gehalt_runden", 1000))
-				if room >= 0:
-					top = mini(top, room)
+				var top: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "bieter_max", 1.2), step)
+				if budget_room >= 0:
+					top = mini(top, budget_room)
 				best_score = score
 				best = {"team": team, "league": wl, "player": fa, "kind": kind, "demand": demand, "base": base,
 					"max": maxi(base, top), "resident": resident,
-					"starter": starter == null or fa.overall() > starter.overall()}
+					"starter": starter == null or fa.overall() > starter.overall(),
+					"release": starter if kind == "star" and full else null}
 	return best
 
 
@@ -1419,7 +1447,8 @@ func _decide_offers(rec: YearRecord, offers: Array[Dictionary], performance: Dic
 				salary = mini(int(o["max"]), maxi(salary, second))
 			var team: Team = o["team"]
 			var wl: WorldLeague = o["league"]
-			var u: float = MarketRules.offer_utility(p, team, wl.league.region, salary, o["starter"], false, perf)
+			var u: float = MarketRules.offer_utility(p, team, wl.league.region, salary, o["starter"], false, perf,
+					_fa_factor(p, round_no))
 			if u > best_u:
 				best_u = u
 				best = o
@@ -1448,8 +1477,14 @@ func _sign_offer(rec: YearRecord, o: Dictionary, salary: int, offer_count: int, 
 	if not p.region_years.has(region):
 		p.region_years[region] = int(MarketRules.param("residenz_jahre", 4)) if _is_native(p, region) else 0
 	p.team_short = team.short
+	p.free_since = 0
 	var years: int = MarketRules.extension_years(p)
 	p.contract = Contract.make(team.short, salary, year + 1, year + years, MarketRules.buyout_for(p, years))
+	var released: Variant = o.get("release")
+	if released != null and team.players.size() >= int(MarketRules.param("kader_max", 8)) \
+			and team.players.has(released):
+		_release(team, released, region)
+		_count(rec, "abgegeben_fuer_star", 1)
 	team.players.append(p)
 	var current: Player = team.get_player(p.role)
 	if current == p or current == null or p.overall() > current.overall():
@@ -1460,6 +1495,8 @@ func _sign_offer(rec: YearRecord, o: Dictionary, salary: int, offer_count: int, 
 	_count(rec, "forderung_summe", roundi(float(o["demand"])))
 	if o["kind"] == "upgrade":
 		_count(rec, "upgrades", 1)
+	if o["kind"] == "star":
+		_count(rec, "stars", 1)
 	if o["kind"] == "talent" or _is_talent(p):
 		_count(rec, "talente", 1)
 	if not o["resident"]:
@@ -1591,7 +1628,22 @@ static func _count(rec: YearRecord, key: String, amount: int) -> void:
 	rec.transfers[key] = int(rec.transfers.get(key, 0)) + amount
 
 
-## Durchschnittsgehalt der Spieler einer Liga (Maßstab für den Preis).
+## Preis-Maßstab der KI: ein Kaderplatz-Anteil am Gehaltsrahmen des Teams (Rahmen /
+## preis_kaderplaetze); ohne Rahmen das Durchschnittsgehalt der Liga.
+func _price_scale(team: Team, limit: int, wl: WorldLeague) -> float:
+	if limit > 0:
+		return float(limit) / maxf(1.0, MarketRules.param("preis_kaderplaetze", 6))
+	return _average_salary(wl)
+
+
+## Faktor auf die Forderung eines Vereinslosen in einer Transferrunde: Jahre ohne
+## Vertrag (seit free_since) und Runden ohne Vertrag in diesem Fenster (Runde 1 = 0).
+func _fa_factor(p: Player, round_no: int) -> float:
+	var years: int = year - p.free_since if p.free_since > 0 else 0
+	return MarketRules.free_agent_factor(years, round_no - 1)
+
+
+## Durchschnittsgehalt der Spieler einer Liga (Maßstab für den Preis ohne Rahmen).
 static func _average_salary(wl: WorldLeague) -> float:
 	var total: float = 0.0
 	var n: int = 0
@@ -1708,6 +1760,7 @@ static func _add_role(map: Dictionary, region: String, role: String) -> void:
 func _add_rookie(rec: YearRecord, region: String, role: String, force_female: bool, allow_female: bool,
 		rng: RiftSim.Rng, name_rng: RiftSim.Rng, used: Dictionary) -> Player:
 	var p: Player = PlayerGenerator.make_rookie(region, role, force_female, allow_female, rng, name_rng, used)
+	p.free_since = year
 	if not free_agents.has(region):
 		free_agents[region] = []
 	(free_agents[region] as Array).append(p)

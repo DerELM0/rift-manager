@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 9
+const VERSION: int = 10
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -303,6 +303,9 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 9 -> 10 (Stars im Pool, 05.12.2026): keine Umbauten. Neu ist je Spieler
+## "free_since" (Jahr, seit dem er vereinslos ist); fehlt es, gilt 0 (unbekannt, die
+## nächste Offseason setzt es für Vereinslose).
 ## Version 8 -> 9 (Transferfenster, Schritt V5, 05.12.2026): keine Umbauten. Neu ist
 ## die Transfer-Statistik je Jahr in der Chronik ("transfers"); fehlt sie, bleibt sie
 ## leer (eine laufende Offseason zählt dann ab der nächsten Runde).
@@ -517,6 +520,7 @@ static func _enc_player(p: Player) -> Dictionary:
 		"contract": _enc_contract(p.contract) if p.contract != null else null,
 		"region_years": p.region_years,
 		"honors": p.honors,
+		"free_since": p.free_since,
 	}
 
 
@@ -1163,6 +1167,7 @@ static func _dec_player(rd: Reader, pd: Dictionary, where: String) -> Player:
 	if honors is Dictionary:
 		for key: Variant in honors:
 			p.honors[str(key)] = _as_int(honors[key])
+	p.free_since = _as_int(pd.get("free_since", 0))
 	return p
 
 

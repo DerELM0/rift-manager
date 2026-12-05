@@ -50,6 +50,9 @@ var region_years: Dictionary = {}
 ## Erfolge der Karriere (für Reputation und Legendenstatus): "liga_titel",
 ## "first_stand", "msi", "worlds", "mvp", "all_pro" -> Anzahl.
 var honors: Dictionary = {}
+## Jahr, seit dem der Spieler vereinslos ist (Release oder Rookie); 0 = unter Vertrag
+## bzw. unbekannt. Die Forderung Vereinsloser sinkt mit den Jahren ohne Vertrag.
+var free_since: int = 0
 
 ## Zwischenspeicher für TraitRules (Baustein-Typ -> Effekte dieses Spielers). Nicht
 ## gespeichert, wird bei neuen Traits und neu geladenen Traits geleert.
@@ -115,4 +118,5 @@ func copy() -> Player:
 	c.contract = contract.copy() if contract != null else null
 	c.region_years = region_years.duplicate()
 	c.honors = honors.duplicate()
+	c.free_since = free_since
 	return c
