@@ -69,7 +69,9 @@ static func region_languages(region: String) -> PackedStringArray:
 ## nach dem Alter in der abgelaufenen Saison (Langlebig: um die Trait-Jahre jünger).
 ## MEC und LAN verlieren (Langlebig: Faktor), MAC, TEA und MEN wachsen, aber nie über
 ## das Potential. Zieht immer genau 5 Zufallszahlen (MEC, LAN, MAC, TEA, MEN).
-static func age_player(p: Player, rng: RiftSim.Rng) -> void:
+## growth: Anteil der altersbedingten Zuwächse bei MAC, TEA und MEN (Vereinslose
+## bekommen weniger, siehe free_agent_decline); die Zufallszahlen bleiben gleich.
+static func age_player(p: Player, rng: RiftSim.Rng, growth: float = 1.0) -> void:
 	var r: Array[float] = []
 	for i: int in 5:
 		r.append(rng.next_float())
@@ -78,10 +80,25 @@ static func age_player(p: Player, rng: RiftSim.Rng) -> void:
 		var loss: float = TraitRules.aging_loss_factor(p)
 		p.mechanics = clampf(p.mechanics + _between(row, "mec", r[0]) * loss, 20.0, 99.0)
 		p.laning = clampf(p.laning + _between(row, "lan", r[1]) * loss, 20.0, 99.0)
-		p.macro = _grow(p.macro, _between(row, "reife", r[2]), p.potential)
-		p.teamwork = _grow(p.teamwork, _between(row, "reife", r[3]), p.potential)
-		p.mental = _grow(p.mental, _between(row, "reife", r[4]), p.potential)
+		p.macro = _grow(p.macro, _between(row, "reife", r[2]) * growth, p.potential)
+		p.teamwork = _grow(p.teamwork, _between(row, "reife", r[3]) * growth, p.potential)
+		p.mental = _grow(p.mental, _between(row, "reife", r[4]) * growth, p.potential)
 	p.age += 1
+
+
+## Wertverlust eines Vereinslosen für ein Jahr ohne Team (Schritt V6, ohne Zufall):
+## Teamwork am stärksten, dann Macro und Mental; Mechanics und Laning nur wenig (SoloQ).
+## Der Verlust wächst mit den Jahren ohne Vertrag (fa_verlust_steigerung, bis
+## fa_verlust_max). years < 1: kein Verlust.
+static func free_agent_decline(p: Player, years: int) -> void:
+	if years < 1:
+		return
+	var f: float = minf(param("fa_verlust_max", 2.0), 1.0 + param("fa_verlust_steigerung", 0.5) * (years - 1))
+	p.teamwork = maxf(20.0, p.teamwork - param("fa_verlust_tea", 2.0) * f)
+	p.macro = maxf(20.0, p.macro - param("fa_verlust_mac", 1.5) * f)
+	p.mental = maxf(20.0, p.mental - param("fa_verlust_men", 1.0) * f)
+	p.mechanics = maxf(20.0, p.mechanics - param("fa_verlust_mec", 0.3) * f)
+	p.laning = maxf(20.0, p.laning - param("fa_verlust_lan", 0.3) * f)
 
 
 static func _aging_row(age: int) -> Dictionary:

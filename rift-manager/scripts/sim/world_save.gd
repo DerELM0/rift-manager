@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 10
+const VERSION: int = 11
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -303,6 +303,10 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 10 -> 11 (Wechsel zwischen Teams, Schritt V6, 05.12.2026): keine Umbauten.
+## Neu sind "window_stats" (Zahlen der kleinen Fenster des laufenden Jahres, fehlt = leer)
+## und in Liga-Saisons die Optionen "importMax" und "region" (fehlen sie, gilt die
+## Importregel in dieser Saison nicht).
 ## Version 9 -> 10 (Stars im Pool, 05.12.2026): keine Umbauten. Neu ist je Spieler
 ## "free_since" (Jahr, seit dem er vereinslos ist); fehlt es, gilt 0 (unbekannt, die
 ## nächste Offseason setzt es für Vereinslose).
@@ -462,6 +466,7 @@ static func _enc_world(w: World) -> Dictionary:
 		"tournaments": tournaments,
 		"free_agents": free_agents,
 		"year_records": years,
+		"window_stats": w.window_stats,
 	}
 
 
@@ -822,6 +827,7 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		w.free_agents[str(region)] = list
 	for yv: Variant in rd.arr(d, "year_records", "Welt"):
 		w.year_records.append(_dec_year(rd, rd.item(yv, "Chronik")))
+	_dec_counts(d.get("window_stats", {}), w.window_stats)
 	return w
 
 
@@ -1209,6 +1215,9 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 		"bestOf": rd.integer(od, "bestOf", where), "keepForm": bool(od.get("keepForm", false))}
 	if od.has("international"):
 		s.opt["international"] = bool(od["international"])
+	if od.has("importMax"):
+		s.opt["importMax"] = _as_int(od["importMax"])
+		s.opt["region"] = str(od.get("region", ""))
 	if od.get("consts") is Dictionary:
 		s.opt["consts"] = od["consts"]
 	s._c = RiftSim.merge_consts(s.opt.get("consts", {}))

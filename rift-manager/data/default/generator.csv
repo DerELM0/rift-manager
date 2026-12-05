@@ -34,3 +34,11 @@ pro_mittel,60,Professionalität im Mittel (Entscheidung 7)
 pro_streuung,15,Streuung Professionalität (Normalverteilung)
 pro_min,10,Untergrenze Professionalität
 pro_max,95,Obergrenze Professionalität
+fa_reife_faktor,0.25,"Vereinslose (mindestens 1 Jahr ohne Vertrag): Altersbedingte Zuwächse bei MAC, TEA und MEN nur zu diesem Anteil; die Reife kommt durch Pro-Play (Annahme)"
+fa_verlust_tea,2.0,"Vereinslose: Verlust Teamwork je Jahr ohne Team (kein Teamspiel, keine Absprachen)"
+fa_verlust_mac,1.5,"Vereinslose: Verlust Macro je Jahr ohne Team (keine Scrims, keine Strategiearbeit)"
+fa_verlust_men,1.0,Vereinslose: Verlust Mental je Jahr ohne Team (keine Bühnen- und Druckerfahrung)
+fa_verlust_mec,0.3,Vereinslose: Verlust Mechanics je Jahr (SoloQ hält sie fast stabil)
+fa_verlust_lan,0.3,Vereinslose: Verlust Laning je Jahr (SoloQ hält es fast stabil)
+fa_verlust_steigerung,0.5,Vereinslose: Verlust × (1 + dieser Wert × (Jahre ohne Vertrag − 1)) …
+fa_verlust_max,2.0,… höchstens dieser Faktor (ab dem 3. Jahr doppelter Verlust)

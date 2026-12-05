@@ -250,10 +250,10 @@ func _print_world_check() -> World:
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
 		"LCK": "S1 BYN, S2 BYN, S3 DTS",
 		"LPL": "S1 HPT, S2 HPT, S3 TQP",
-		"LEC": "S1 NRD, S2 ALB, S3 FJH",
-		"LCS": "S1 COLA, S2 C7, S3 C7",
-		"CBLOL": "S1 TAI, S2 TAI, S3 TAI",
-		"LCP": "S1 NMK, S2 PSS, S3 PSS",
+		"LEC": "S1 NRD, S2 ALB, S3 ALB",
+		"LCS": "S1 COLA, S2 COLA, S3 COLA",
+		"CBLOL": "S1 TAI, S2 ONC, S3 ONC",
+		"LCP": "S1 NMK, S2 PSS, S3 NMK",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -305,12 +305,12 @@ func _print_world_check() -> World:
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt BYN, HPT, ALB, C7, TAI, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In PTE, FJH, BAB, NMK -> PTE | Sieger BYN (Korea), Finalist DTS (Korea)"
+	var msi_want: String = "Direkt BYN, HPT, ALB, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In PTE, FJH, GGG, NMK -> PTE | Sieger BYN (Korea), Finalist DTS (Korea)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger BYN | Play-In CRC, BPS, BAB, HLB -> BAB | Zusatzplatz GSS (Korea) | Swiss weiter TQP, TAI, DTS, C7, BMB, BYN, LTD, BAB | Viertelfinale TQP-BYN, C7-BMB, TAI-BAB, DTS-LTD | Sieger BYN (Korea), Finalist DTS (Korea), Halbfinalisten TAI, BMB"
+	var worlds_want: String = "MSI-Sieger BYN | Play-In TAI, FJH, BAB, HLB -> BAB | Zusatzplatz GSS (Korea) | Swiss weiter DTS, BPS, BYN, TQP, KCF, ALB, COLA, HPT | Viertelfinale DTS-ALB, TQP-KCF, BPS-HPT, BYN-COLA | Sieger HPT (China), Finalist TQP (China), Halbfinalisten DTS, COLA"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -862,6 +862,11 @@ func _print_offseason_check() -> void:
 		print("Finanzen %d: %s" % [year, " | ".join(money_parts)])
 		print("Verträge-Info %d: %s" % [year, _contract_info(world, year)])
 		print("Transfer-Info %d: %s" % [year, _transfer_info(world, year)])
+		print("Ablöse-Info %d: %s" % [year, _fee_info(world, year)])
+		print("Vereinslose-Info %d: %s" % [year, _free_agent_aging_info(world, year)])
+		if rec != null:
+			for line: Variant in rec.transfers.get("diagnose", []):
+				print("Diagnose %d: %s" % [year, line])
 		print("Wechsel-Info %d: %s" % [year, _move_matrix(world, year)])
 		print("Talent-Info %d: %s" % [year, _talent_info(world, year)])
 		if rec != null and rec.transfers.has("starterwechsel"):
@@ -936,6 +941,7 @@ func _print_offseason_check() -> void:
 		"im Ziel" if per_team >= 1.0 and per_team <= 2.0 else ("darunter" if per_team < 1.0 else "darüber")])
 	_check_rosters("Kader nach 10 Jahren", world)
 	_check_unique_players("Spieler nach 10 Jahren", world)
+	_check_import_rule("Importregel im Line-up nach 10 Jahren", world)
 	print("Weltentwicklung: 10 Jahre in %.1f s" % seconds)
 	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
 	WorldSave.delete_save(DEBUG_SAVE_ID)
@@ -1048,6 +1054,8 @@ func _print_market_check(after_year: World) -> void:
 	_check_rosters("Kader nach dem ersten Jahr", after_year)
 	print("Verträge-Info %d: %s" % [World.START_YEAR, _contract_info(after_year, World.START_YEAR)])
 	print("Transfer-Info %d: %s" % [World.START_YEAR, _transfer_info(after_year, World.START_YEAR)])
+	print("Ablöse-Info %d: %s" % [World.START_YEAR, _fee_info(after_year, World.START_YEAR)])
+	_check_import_rule("Importregel im Line-up nach dem ersten Jahr", after_year)
 	_check_unique_players("Spieler nach dem ersten Jahr", after_year)
 
 	# Info je Liga (nicht bewertet)
@@ -1314,11 +1322,11 @@ func _transfer_info(world: World, for_year: int) -> String:
 	var teams: int = 0
 	for wl: World.WorldLeague in world.leagues:
 		teams += wl.teams.size()
-	return "Angebote %d, verpflichtet %d (Ø %.2f Angebote je Verpflichtung), Bieterwettbewerbe %d, Gehalt/Forderung %.2f, Upgrades %d, Star-Angebote über den Rahmen %d (dafür abgegeben %d), Importe %d, Talente %d, gewartet %d, Notfall %d; Starterwechsel %d (Ø %.2f je Team); Pool am Ende %d (davon schon vorher vereinslos %d); Teams über dem Gehaltsrahmen %d" % [
+	return "Angebote %d, verpflichtet %d (Ø %.2f Angebote je Verpflichtung), Bieterwettbewerbe %d, Gehalt/Forderung %.2f, Upgrades %d, Star-Angebote über den Rahmen %d (verdrängte Starter verkauft %d, aufgelöst %d), Importe %d, Talente %d, gewartet %d, Notfall %d; Starterwechsel %d (Ø %.2f je Team); Pool am Ende %d (davon schon vorher vereinslos %d); Teams über dem Gehaltsrahmen %d" % [
 		int(t.get("angebote", 0)), signed, float(t.get("angebote_verpflichtete", 0)) / maxi(1, signed),
 		int(t.get("bieterwettbewerbe", 0)),
 		float(t.get("gehalt_summe", 0)) / maxf(1.0, float(t.get("forderung_summe", 0))),
-		int(t.get("upgrades", 0)), int(t.get("stars", 0)), int(t.get("abgegeben_fuer_star", 0)), int(t.get("importe", 0)), int(t.get("talente", 0)), int(t.get("gewartet", 0)),
+		int(t.get("upgrades", 0)), int(t.get("stars", 0)), int(t.get("verkauft", 0)), int(t.get("aufgeloest", 0)), int(t.get("importe", 0)), int(t.get("talente", 0)), int(t.get("gewartet", 0)),
 		int(t.get("notfall", 0)), int(t.get("starterwechsel", 0)), float(t.get("starterwechsel", 0)) / maxi(1, teams),
 		int(t.get("pool_ende", 0)), int(t.get("pool_vorjahr", 0)), int(t.get("ueber_rahmen", 0))]
 
@@ -1425,3 +1433,69 @@ func _import_share(world: World) -> String:
 		parts.append("%s Ausländer %d/%d (%.0f %%, Ø OVR %.1f, davon Starter %d), Nicht-Residenten %d" % [wl.id(), foreign,
 			total, 100.0 * foreign / maxi(1, total), foreign_ovr / maxi(1, foreign), foreign_starters, non_res])
 	return "Importe im Kader nach 10 Jahren: " + " | ".join(parts)
+
+
+## Wechsel zwischen Teams eines Jahres (Schritt V6) als Info: Wechsel mit Ablöse
+## (Anzahl, Summe, Ø Ablöse im Verhältnis zum Buyout), Buyout-Zahlungen, abgelehnte
+## Angebote unter dem Buyout, Spieler, die trotz Angebot blieben, Einnahmen aus
+## Verkäufen je Liga, kleine Fenster (Wechsel, wechselwillige Spieler) und
+## wechselwillige Spieler im Hauptfenster.
+func _fee_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var t: Dictionary = rec.transfers
+	var n: int = int(t.get("ablose_n", 0))
+	var income: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		income.append("%s %s" % [wl.id(), SeasonFormat.money(int(t.get("verkauf_ein|" + wl.id(), 0)))])
+	return "Wechsel mit Ablöse %d, Summe %s, Ablöse/Buyout Ø %.2f, Buyout bezahlt %d, unter Buyout abgelehnt %d, trotz Angebot geblieben %d | Einnahmen aus Verkäufen: %s | kleines Fenster First Stand: Wechsel %d, wechselwillig %d; MSI: Wechsel %d, wechselwillig %d | wechselwillig im Hauptfenster %d" % [
+		n, SeasonFormat.money(int(t.get("ablose_summe", 0))),
+		float(t.get("ablose_summe", 0)) / maxf(1.0, float(t.get("ablose_buyout", 0))),
+		int(t.get("buyout_zahlungen", 0)), int(t.get("verkauf_abgelehnt", 0)), int(t.get("geblieben", 0)),
+		", ".join(income), int(t.get("fenster_wechsel|fs", 0)), int(t.get("wechselwillig|fs", 0)),
+		int(t.get("fenster_wechsel|msi", 0)), int(t.get("wechselwillig|msi", 0)), int(t.get("wechselwillig", 0))]
+
+
+## Importregel im Line-up: Kein Team hat mehr Nicht-Residenten in der Aufstellung als
+## import_max seiner Liga, außer es hat für keinen davon einen residenten Ersatz.
+func _check_import_rule(label: String, world: World) -> void:
+	var bad: PackedStringArray = []
+	var total: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		var region: String = wl.league.region
+		for team: Team in wl.teams:
+			var imports: Array[Player] = []
+			for s: Player in team.starters():
+				if not MarketRules.counts_as_resident(s, region):
+					imports.append(s)
+			total += imports.size()
+			if imports.size() <= wl.league.import_max:
+				continue
+			for s: Player in imports:
+				for q: Player in team.players:
+					if q.role == s.role and q != s and MarketRules.counts_as_resident(q, region):
+						bad.append("%s (%d Importe)" % [team.short, imports.size()])
+						break
+	print("Transfers: %s: höchstens import_max Nicht-Residenten je Aufstellung (%d Importe als Starter)  [%s]" % [
+		label, total, "OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad)])
+
+
+## Wertverlust der Vereinslosen in der Offseason eines Jahres (Alterung mit weniger
+## Reife plus Verlust ohne Team), Ø OVR-Veränderung je Jahre ohne Vertrag (0, 1, 2,
+## 3 und mehr), im Vergleich zur Ø Veränderung der Teamspieler durch die Alterung.
+func _free_agent_aging_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var t: Dictionary = rec.transfers
+	var parts: PackedStringArray = []
+	for group: String in ["0", "1", "2", "3"]:
+		var n: int = int(t.get("alterung_frei_n|" + group, 0))
+		if n == 0:
+			continue
+		parts.append("%s Jahre ohne Vertrag: %d Spieler, Ø OVR %+.2f" % [group + ("+" if group == "3" else ""), n,
+			float(t.get("alterung_frei_ovr10|" + group, 0)) / 10.0 / n])
+	var team_n: int = int(t.get("alterung_team_n", 0))
+	return "%s | Teamspieler: %d, Ø OVR %+.2f" % [" | ".join(parts) if not parts.is_empty() else "keine Vereinslosen",
+		team_n, float(t.get("alterung_team_ovr10", 0)) / 10.0 / maxi(1, team_n)]

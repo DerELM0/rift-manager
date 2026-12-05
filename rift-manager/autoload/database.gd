@@ -325,7 +325,7 @@ func load_market() -> void:
 	var board_columns: Array[String] = ["id", "name", "gewicht", "bonus_hohe_rep", "bonus_kleines_budget",
 		"bonus_einheitliche_sprache", "ovr_ziel_zuschlag", "unter_buyout_annahme", "ruecklage_faktor", "angebot_faktor",
 		"wert_ovr", "wert_leistung", "wert_rep", "wert_zukunft", "preis_gewicht",
-		"bieter_max", "upgrade_schwelle", "talent_bonus", "talent_platz", "ueber_rahmen_anteil"]
+		"bieter_max", "upgrade_schwelle", "talent_bonus", "talent_platz", "ueber_rahmen_anteil", "ablose_gebot"]
 	for row: Dictionary in _read_csv(BOARDS_PATH, board_columns):
 		var id: String = row.get("id", "")
 		if id.is_empty():

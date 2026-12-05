@@ -114,3 +114,18 @@ fa_abschlag_runde,0.08,Vereinslose: Forderung sinkt je Transferrunde ohne Vertra
 fa_abschlag_jahr,0.2,Vereinslose: Forderung sinkt je Jahr ohne Vertrag um diesen Anteil (Annahme)
 fa_forderung_min,0.4,Vereinslose: Untergrenze dieses Faktors (Annahme)
 star_ovr_abstand,6,Star-Angebot über den Rahmen: Der Vereinslose muss den Starter seiner Rolle um mindestens so viel OVR übertreffen (Annahme)
+ablose_budget_anteil,0.5,Ablösen einer Runde zusammen höchstens dieser Anteil am Kontostand des kaufenden Teams (Annahme)
+wechsel_huerde,0.03,"Spieler unter Vertrag wechselt, wenn das beste U um so viel über seinem U im aktuellen Team liegt (Annahme)"
+u_bank_unzufrieden,0.15,Unzufriedenheit Bank: höchstens so viel weniger U im aktuellen Team (bei 0 Spielen)
+bank_grenze,0.5,Unzufriedenheit Bank: ab so wenig Spielanteil im Jahr (Spiele / Spiele des meisteingesetzten Mitspielers) linear bis 0 Spiele
+u_lohn_unzufrieden,0.2,"Unzufriedenheit Gehalt: so viel × (Forderung / Gehalt − 1), begrenzt 0–1 (Annahme)"
+wechselwillig_ab,0.05,Info: ab dieser Unzufriedenheit gilt ein Spieler als wechselwillig
+verkauf_ersatz_abstand,3,Abgebendes Team: Ersatz derselben Rolle höchstens so viel OVR schwächer …
+verkauf_ersatz_bonus,0.2,"… erhöht die Chance, ein Angebot unter dem Buyout anzunehmen"
+verkauf_starter_malus,0.2,Abgebendes Team: Starter senkt die Chance
+verkauf_bank_bonus,0.2,Abgebendes Team: Ersatzspieler erhöht die Chance
+verkauf_anteil,0.5,"Verdrängter Starter (Star-Angebot, voller Kader): Verkauf für Buyout × diesen Anteil (Annahme)"
+verkauf_u_schwelle,0.4,"Verdrängter Starter nimmt den Verkauf an, wenn sein U beim Käufer mindestens so hoch ist"
+fenster_schwelle,0.45,"Kleines Fenster: Vereinsloser nimmt an, wenn U mindestens so hoch ist"
+fenster_budget_anteil,0.1,Kleines Fenster: zusätzliche Gehälter eines Jahres höchstens dieser Anteil am Kontostand (Annahme)
+diagnose_ovr,85,"Info: Vereinslose ab diesem OVR, die mindestens ein Jahr ohne Vertrag sind, werden in Runde 1 und der letzten Runde protokolliert (warum kein Team bietet)"

@@ -539,6 +539,7 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 ## Aufstellung vor einer Serie (KI, Entscheidung „Kader“): je Rolle der Spieler mit
 ## der besten Spielstärke = OVR + Formwirkung (wie im Match: (Form − 71)/12, ±4).
 ## Bei Gleichstand bleibt der bisherige Starter. Teams mit 5 Spielern: nichts zu tun.
+## Ligen (opt "importMax", "region"): danach die Importregel im Line-up (Schritt V6).
 func _pick_lineup(t: SeasonTeam) -> void:
 	if t.team.players.size() <= 5:
 		return
@@ -554,6 +555,8 @@ func _pick_lineup(t: SeasonTeam) -> void:
 					best = p
 					best_score = score
 		t.team.lineup[role] = best
+	if opt.has("importMax"):
+		MarketRules.enforce_import_rule(t.team, str(opt.get("region", "")), int(opt["importMax"]), _lineup_score)
 
 
 func _lineup_score(p: Player) -> float:

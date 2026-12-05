@@ -103,6 +103,52 @@ static func round_to(value: float, step: float) -> int:
 	return int(roundf(value / step) * step)
 
 
+## Resident für die Importregel: residenz_jahre in der Region, oder noch nie dort und
+## Muttersprachler der Region.
+static func counts_as_resident(p: Player, region: String) -> bool:
+	if p.region_years.has(region):
+		return is_resident(p, region)
+	return is_native(p, region)
+
+
+static func is_native(p: Player, region: String) -> bool:
+	var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+	for language: String in p.languages:
+		if natives.has(language):
+			return true
+	return false
+
+
+## Importregel im Line-up (Schritt V6): Stehen mehr als import_max Nicht-Residenten in
+## der Aufstellung, wird Schritt für Schritt der Import ersetzt, dessen bester
+## residenter Ersatz derselben Rolle am wenigsten Spielstärke kostet (score: Spieler ->
+## Wert, z. B. OVR + Formwirkung). Gibt es keinen residenten Ersatz mehr, bleibt es so.
+static func enforce_import_rule(team: Team, region: String, import_max: int, score: Callable) -> void:
+	while true:
+		var imports: Array[String] = []
+		for role: String in RiftSim.ROLES:
+			var s: Player = team.get_player(role)
+			if s != null and not counts_as_resident(s, region):
+				imports.append(role)
+		if imports.size() <= import_max:
+			return
+		var best_role: String = ""
+		var best_alt: Player = null
+		var best_loss: float = INF
+		for role: String in imports:
+			var current: Player = team.get_player(role)
+			for q: Player in team.players:
+				if q.role == role and q != current and counts_as_resident(q, region):
+					var loss: float = float(score.call(current)) - float(score.call(q))
+					if loss < best_loss:
+						best_loss = loss
+						best_alt = q
+						best_role = role
+		if best_alt == null:
+			return
+		team.lineup[best_role] = best_alt
+
+
 ## Resident in einer Region: so viele Jahre dort wie market.csv residenz_jahre.
 static func is_resident(p: Player, region: String) -> bool:
 	return int(p.region_years.get(region, 0)) >= int(param("residenz_jahre", 4))
@@ -190,11 +236,23 @@ static func _centered(deviation: float, span: float) -> float:
 ## Zukunft (Potential über OVR, ab spielerwert_alter_ab abnehmend), gewichtet nach
 ## boards.csv (wert_ovr, wert_leistung, wert_rep, wert_zukunft).
 static func player_value(p: Player, performance: float, board_id: String) -> float:
+	return value_from_parts(value_parts(p), performance, board_id)
+
+
+## Vorstandsunabhängige Teile des Spielerwerts: [OVR-Anteil, REP-Anteil, Zukunft].
+static func value_parts(p: Player) -> Array[float]:
 	var ovr: float = clampf((p.overall() - param("spielerwert_ovr_null", 50)) / maxf(1.0, param("spielerwert_ovr_spanne", 40)), 0.0, 1.0)
 	var rep: float = clampf(maxf(0.0, float(p.reputation)) / 100.0, 0.0, 1.0)
 	var future: float = (p.potential - p.overall()) / maxf(1.0, param("spielerwert_pot_spanne", 15)) \
 			- maxf(0.0, p.age - param("spielerwert_alter_ab", 27)) * param("spielerwert_alter_abzug", 0.1)
-	future = clampf(future, 0.0, 1.0)
+	return [ovr, rep, clampf(future, 0.0, 1.0)]
+
+
+## Spielerwert aus value_parts, Saisonleistung und den Gewichten des Vorstands.
+static func value_from_parts(parts: Array[float], performance: float, board_id: String) -> float:
+	var ovr: float = parts[0]
+	var rep: float = parts[1]
+	var future: float = parts[2]
 	var w_o: float = board_value(board_id, "wert_ovr", 0.4)
 	var w_l: float = board_value(board_id, "wert_leistung", 0.25)
 	var w_r: float = board_value(board_id, "wert_rep", 0.15)
