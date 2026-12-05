@@ -7,9 +7,9 @@ rookie_ovr_min,50,Untergrenze Ziel-Overall
 rookie_ovr_max,76,Obergrenze Ziel-Overall
 rookie_wert_streuung,4,Streuung jedes Einzelwerts um den Ziel-Overall
 rookie_fokus_bonus,3,"Zuschlag auf den Fokuswert der Rolle (Top LAN, Jungle MAC, Mid/ADC MEC, Support TEA)"
-rookie_pot_basis_min,72,Potential: Grundwert gleichverteilt ab hier
-rookie_pot_basis_max,80,Potential: Grundwert gleichverteilt bis hier
-rookie_pot_streuung,6,Potential: dazu gleichverteilt ± diese Streuung (realistisch 66–86)
+rookie_pot_basis_min,74,Potential: Grundwert gleichverteilt ab hier
+rookie_pot_basis_max,82,Potential: Grundwert gleichverteilt bis hier
+rookie_pot_streuung,6,"Potential: dazu gleichverteilt ± diese Streuung (seit 05.12.2026 Basis 74–82, realistisch 68–88)"
 rookie_pot_min,60,Untergrenze Potential
 rookie_pot_max,99,Obergrenze Potential
 rookie_genie_chance,0.015,Anteil Generational Talents unter den Rookies (1–2 %)
@@ -42,3 +42,17 @@ fa_verlust_mec,0.3,Vereinslose: Verlust Mechanics je Jahr (SoloQ hält sie fast 
 fa_verlust_lan,0.3,Vereinslose: Verlust Laning je Jahr (SoloQ hält es fast stabil)
 fa_verlust_steigerung,0.5,Vereinslose: Verlust × (1 + dieser Wert × (Jahre ohne Vertrag − 1)) …
 fa_verlust_max,2.0,… höchstens dieser Faktor (ab dem 3. Jahr doppelter Verlust)
+reife_schub_bis,23,Reife-Schub: Spieler im Team bis zu diesem Alter (vor der Alterung) wachsen in der Offseason zusätzlich (Reife durch Pro-Play)
+reife_schub_anteil,0.05,"Reife-Schub: Anteil des Abstands zum Potential, um den alle fünf Werte steigen (kalibriert: Ø-Rookie, Pot 76, durchgehend im Team, mit 23–24 etwa 1,5 unter dem Potential bei Training wie in 29 Wochen und Coach-Faktor 1,1)"
+fa_jung_bis,21,"Junge Vereinslose bis zu diesem Alter (vor der Alterung) verlieren keine Werte, sondern wachsen über SoloQ"
+soloq_mec_anteil,0.12,SoloQ: Mechanics steigen um diesen Anteil des Abstands zum Potential (vor allem Mechanik)
+soloq_lan_anteil,0.06,"SoloQ: Laning steigt um diesen Anteil des Abstands zum Potential (Macro, Teamwork, Mental wachsen ohne Team nicht)"
+form_offseason_rest,0.5,"Offseason: Die Form geht auf die Mitte (71) zurück, dieser Anteil des Abstands bleibt (""neue Saison""); 0 = ganz zurück, 1 = bleibt"
+training_faktor,0.8,Welt: Basistraining × diesen Faktor (seit dem Spielbonus; ein Starter einer mittleren Liga entwickelt sich insgesamt wie vorher)
+spiel_bonus,0.1,Welt: Entwicklungsbonus je gespieltem Pro-Spiel (als Starter auf dem Feld) in Trainingswochen (Richtung Potential wie Training)
+spiel_bonus_druck,1.5,Spielbonus × diesen Faktor in Playoff- und internationalen Spielen
+start_pot_alter_bis,23,Startwelt: Spieler bis zu diesem Alter bekommen ihr Potential nach der Rookie-Logik bezogen auf ihren OVR (gedämpft)
+start_pot_abstand_basis,13,"Startwelt: Abstand Potential − OVR mit 17 Jahren (wie bei Rookies: Ø-Potential 78, Ziel-OVR 64–65) …"
+start_pot_abstand_jahr,1.5,… je Lebensjahr darüber um so viel weniger …
+start_pot_abstand_min,2,… mindestens so viel
+start_pot_streuung,2,Startwelt: dazu gleichverteilt ± diese Streuung; nie höher als das Potential aus players.csv; Generationstalente (rookie_genie_chance) behalten ihr Potential

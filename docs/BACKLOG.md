@@ -23,6 +23,18 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [x] V6b Stars finden einen Verein: Sprachabzug lernt sich ab, Pokern statt verlängern, Ambitions-Rabatt; Info Star-Info je Jahr – 05.12.2026
   - [x] Pokern eingegrenzt (nur Stars, höchstens 2 Teams je Star, nicht bei starkem eigenen Starter, Rückkehr-Treue) – 05.12.2026; Ziele 3–8 Fälle, „verloren“ ≤ ein Drittel, Starterwechsel Ø ≤ 1,3, Liga-Schnitt ≤ 2,6 mit dem nächsten Lauf prüfen
   - [x] Jahr-1-Sollwerte (CBLOL, MSI, Worlds) neu eingetragen – 05.12.2026 (kleine Fenster nutzen seit V6b Sprachabzug mit Regionsjahren und Ambitions-Rabatt)
+  - [ ] V8: Liga-Schnitt über mehrere Seeds messen; die Kennzahl „größte Abweichung“ hängt bei einem Seed stark vom Zufall ab (V6b-Vergleich 05.12.2026: LCS −4,7 gegen CBLOL −2,4)
+  - [ ] Nachwuchs (Analyse 05.12.2026): Ein Rookie mit Ø Potential 76 erreicht mit vollem Training bis 25 nur ca. 73,5 OVR (Training nähert sich dem Potential nur an), Vereinslose trainieren gar nicht; der Ø der jungen Stammspieler fällt von 77 auf ca. 73. Vorschlag zuerst Wachstum, dann Potential, dann Rookie-Stärke je Region; Nachwuchs-Info (Jahrgänge 2027/2029/2031) in der vollen Prüfung seit 05.12.2026
+  - [x] V6c Reife-Schub (im Team bis 23) und SoloQ-Wachstum junger Vereinsloser (bis 21, statt Wertverlust); Trainings-Info und Nachwuchs-Info getrennt nach Team/ohne Team – 05.12.2026
+  - [x] Training je Liga normiert (wie 29 Wochen im Jahr), Form in der Offseason zur Hälfte zur Mitte, Reife-Schub auf 5 % nachkalibriert – 05.12.2026
+  - [x] Jahr-1-Sollwerte neu eingetragen (LPL, LEC, LCP, First Stand, MSI, Worlds; Training normiert, Spielbonus und Startwelt-Potential) – 05.12.2026
+  - [x] V6d Spielbonus, Basistraining × 0,8, Rookie-Potential 74–82 ± 6, Startwelt-Potential gedämpft, Entwicklungs-Info – 05.12.2026
+  - [ ] V6e Saisonform (geplant, GDD): temporärer OVR-Zuschlag aus Form, Moral und Chemistry; baut auf der bestehenden Formwirkung auf
+  - [ ] V8: C7 (Titeljagd) 3 Jahre in Folge im Defizit (Lauf 05.12.2026); Staff-Kosten 157 Tsd. € im Verhältnis zu den Einnahmen prüfen (Coach-Kosten 20 000 € × 1,08^(Schnitt − 50) und Sponsor-Basis abstimmen)
+  - [ ] V8: Warnung Budgets LPL ×0,49 und LCP ×0,46 (Lauf 05.12.2026), HLB 3 Jahre in Folge im Defizit; Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Rahmen gemeinsam abstimmen
+  - [x] Potential angenähert (Rookies 74–82 ± 6, Startwelt gedämpft) – 05.12.2026; Wirkung auf Überschwinger und Trend im nächsten Lauf prüfen
+  - [ ] V8: Vereinslose Stars 88+ steigen mit stärkerer Welt wieder auf bis zu 13 pro Jahr (Lauf mit Reife-Schub, 05.12.2026): Gehaltskurve gegen Gehaltsrahmen wird dringlicher
+  - [ ] V8: TUK (Heimatverein) zahlte 4 Jahre lang etwa doppelt so viel Gehalt wie Einnahmen, der Vorstand glich aus. Teams sollten nicht dauerhaft so weit über ihren Einnahmen verpflichten (Rahmen, Notfall- und Star-Regeln, Spar-Regel nach Zuschuss prüfen)
   - [ ] Liga-Schnitt fällt ab ca. 2031 in allen Ligen (V6b-Lauf 05.12.2026: größte Abweichung 4,70, LCS 73,4 -> 68,7; Stammspieler ab 30 bis 63, Rücktritte 3,9 %, Pool 92). Vergleichslauf mit V6b aus (market.csv) und Alters-Info je Jahr klären, ob es an Alterung/Rücktritten (V7) liegt
   - [ ] Falls die Starterwechsel über Ø 1,3 bleiben: nächster Hebel ist die V4-Regel „abgegeben für einen besseren Vereinslosen“ (30–52 Starter pro Jahr im V6b-Lauf), z. B. wechsel_schwelle höher
   - [ ] TQP 3 Jahre in Folge im Defizit (V6b-Lauf): mit der neuen Defizit-Info prüfen, ob Pokern oder Star-Gehälter die Ursache sind

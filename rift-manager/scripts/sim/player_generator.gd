@@ -86,6 +86,27 @@ static func age_player(p: Player, rng: RiftSim.Rng, growth: float = 1.0) -> void
 	p.age += 1
 
 
+## Reife-Schub (Offseason, Spieler im Team bis reife_schub_bis): alle fünf Werte steigen
+## um reife_schub_anteil × (Potential − OVR), höchstens bis 99. Ohne Zufall.
+static func youth_growth(p: Player) -> void:
+	var delta: float = param("reife_schub_anteil", 0.15) * maxf(0.0, p.potential - p.overall())
+	if delta <= 0.0:
+		return
+	p.mechanics = minf(99.0, p.mechanics + delta)
+	p.laning = minf(99.0, p.laning + delta)
+	p.macro = minf(99.0, p.macro + delta)
+	p.teamwork = minf(99.0, p.teamwork + delta)
+	p.mental = minf(99.0, p.mental + delta)
+
+
+## SoloQ-Wachstum junger Vereinsloser (Offseason, bis fa_jung_bis): Mechanics und etwas
+## Laning steigen um einen Anteil des Abstands zum Potential, die teamnahen Werte nicht.
+static func soloq_growth(p: Player) -> void:
+	var gap: float = maxf(0.0, p.potential - p.overall())
+	p.mechanics = minf(99.0, p.mechanics + param("soloq_mec_anteil", 0.12) * gap)
+	p.laning = minf(99.0, p.laning + param("soloq_lan_anteil", 0.06) * gap)
+
+
 ## Wertverlust eines Vereinslosen für ein Jahr ohne Team (Schritt V6, ohne Zufall):
 ## Teamwork am stärksten, dann Macro und Mental; Mechanics und Laning nur wenig (SoloQ).
 ## Der Verlust wächst mit den Jahren ohne Vertrag (fa_verlust_steigerung, bis

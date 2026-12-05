@@ -522,7 +522,7 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 			{"pressure": pressure, "playoffs": pressure, "international": bool(opt.get("international", false)),
 			"consts": opt.get("consts", {})}, _seed_ctr & 0xFFFFFFFF)
 	for game: MatchResult in res.games:
-		_apply_game(team_a, team_b, game)
+		_apply_game(team_a, team_b, game, pressure)
 	var winner: String = a if res.wins_a > res.wins_b else b
 	_series_morale(get_team(winner), get_team(b if winner == a else a))
 	var s := Series.new()
@@ -568,7 +568,13 @@ func _lineup_score(p: Player) -> float:
 
 ## Wirkung eines Spiels auf Form und Statistik der Spieler (applyGame).
 ## Die Spielnote zieht die Form mit; ein motivierender Coach dämpft Einbrüche.
-func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult) -> void:
+## Welt (opt "gameBonus"): Jedes gespielte Spiel gibt dem Spieler zusätzlich einen
+## Entwicklungsbonus wie gameBonus Trainingswochen (ohne Form und Zufall), in Playoff-
+## und internationalen Spielen × gameBonusMult.
+func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult, pressure: bool = false) -> void:
+	var bonus: float = float(opt.get("gameBonus", 0.0))
+	if bonus > 0.0 and (pressure or bool(opt.get("international", false))):
+		bonus *= float(opt.get("gameBonusMult", 1.0))
 	for side: String in ["A", "B"]:
 		var t: SeasonTeam = team_a if side == "A" else team_b
 		var mot: int = t.team.coach.motivation if t.team.coach != null else 30
@@ -580,6 +586,8 @@ func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult) -> v
 				target = p.form - (p.form - target) * (1 - 0.4 * mot / 100.0)
 			p.form = clampf((1 - _c["formWeight"]) * p.form + _c["formWeight"] * target, 25.0, 99.0)
 			sp.games += 1
+			if bonus > 0.0:
+				_game_development(t, sp, bonus)
 			sp.grade_sum += r.grade
 			sp.kills += r.kills
 			sp.deaths += r.deaths
@@ -588,6 +596,28 @@ func _apply_game(team_a: SeasonTeam, team_b: SeasonTeam, game: MatchResult) -> v
 			sp.grades.append(r.grade)
 			if r.name == game.mvp:
 				sp.mvps += 1
+
+
+## Spielbonus (Welt): wie eine Trainingswoche × bonus, ohne Form, Traits und Zufall.
+func _game_development(t: SeasonTeam, sp: SeasonPlayer, bonus: float) -> void:
+	var p: Player = sp.player
+	var coach: Coach = t.team.coach if t.team.coach != null else Coach.fallback()
+	var mdev: float = 0.6 + 0.8 * coach.development / 100.0
+	var ovr: float = p.overall()
+	var d: float = _c["trainBase"] * _age_factor(TraitRules.training_age(p)) * mdev \
+			* maxf(0.0, (p.potential - ovr) / 20.0) * bonus
+	if d <= 0.0:
+		return
+	var old: Array[float] = p.stats()
+	var new_stats: Array[float] = []
+	for i: int in old.size():
+		new_stats.append(clampf(old[i] + (d if i == FOCUS[p.role] else 0.3 * d), 20.0, 99.0))
+	p.mechanics = new_stats[0]
+	p.laning = new_stats[1]
+	p.macro = new_stats[2]
+	p.teamwork = new_stats[3]
+	p.mental = new_stats[4]
+	sp.game_gain += p.overall() - ovr
 
 
 ## Moral nach einer Serie (seriesMorale): Sieg hebt die Form, Niederlage drückt sie,
@@ -625,6 +655,8 @@ static func _age_factor(age: int) -> float:
 	return 0.1
 
 
+## opt "trainScale" (Welt, seit 05.12.2026): Faktor auf das Training, damit jede Liga
+## so viel trainiert, als würde in jeder Woche des Splits trainiert (siehe World._start_split).
 ## Wöchentliche Entwicklung aller Teams (weeklyDevelopment): Training,
 ## zufällige Formschwankung, Chemistry-Wachstum und Englisch-Lernen.
 func _weekly_development() -> void:
@@ -642,7 +674,8 @@ func _weekly_development() -> void:
 			boost = TraitRules.training_bonus(p, boost)
 			boost *= 1 + (p.form - _c["formCenter"]) / 60.0  # gute Form trainiert besser
 			var age: int = TraitRules.training_age(p)  # Trait-Baustein spaetstarter
-			var d: float = _c["trainBase"] * _age_factor(age) * mdev * boost * maxf(0.0, (p.potential - ovr) / 20.0)
+			var d: float = _c["trainBase"] * _age_factor(age) * mdev * boost * maxf(0.0, (p.potential - ovr) / 20.0) \
+					* float(opt.get("trainScale", 1.0))
 			# Wochenschwankung: Tagesform im Training, Selbstvertrauen, kleine Rückschläge
 			var old: Array[float] = p.stats()
 			var new_stats: Array[float] = []
@@ -654,6 +687,7 @@ func _weekly_development() -> void:
 			p.macro = new_stats[2]
 			p.teamwork = new_stats[3]
 			p.mental = new_stats[4]
+			sp.train_gain += p.overall() - ovr
 			# Form driftet zufällig: kleine Krisen und Höhenflüge. Nur bei Startern;
 			# Ersatzspieler trainieren mit, ihre Form bewegt sich erst, wenn sie spielen.
 			if t.team.is_starter(p):

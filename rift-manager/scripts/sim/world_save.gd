@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 11
+const VERSION: int = 13
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -303,6 +303,12 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 12 -> 13 (Spielbonus, 05.12.2026): keine Umbauten. Saisonspieler haben
+## "train_gain" und "game_gain" (fehlen sie, 0); Saisons die Optionen "gameBonus" und
+## "gameBonusMult" (fehlen sie, gibt die Saison keinen Spielbonus).
+## Version 11 -> 12 (Training normiert, 05.12.2026): keine Umbauten. Liga-Saisons haben
+## die Option "trainScale"; fehlt sie (alte Stände), trainiert die laufende Saison wie
+## bisher nur in den Spielwochen.
 ## Version 10 -> 11 (Wechsel zwischen Teams, Schritt V6, 05.12.2026): keine Umbauten.
 ## Neu sind "window_stats" (Zahlen der kleinen Fenster des laufenden Jahres, fehlt = leer)
 ## und in Liga-Saisons die Optionen "importMax" und "region" (fehlen sie, gilt die
@@ -642,7 +648,7 @@ static func _enc_season(s: Season) -> Dictionary:
 				"start_stats": start_stats, "start_ovr": _f(sp.start_ovr), "start_form": _f(sp.start_form),
 				"games": sp.games, "grade_sum": sp.grade_sum, "mvps": sp.mvps, "kills": sp.kills,
 				"deaths": sp.deaths, "assists": sp.assists, "gold": sp.gold, "grades": sp.grades,
-				"history": history,
+				"history": history, "train_gain": _f(sp.train_gain), "game_gain": _f(sp.game_gain),
 			})
 		teams.append({
 			"team": _enc_team(t.team), "players": players, "chem_start": _f(t.chem_start),
@@ -668,7 +674,7 @@ static func _enc_season(s: Season) -> Dictionary:
 			rounds.append({"name": r.name, "series": series})
 		playoffs = {"seeds": s.playoffs.seeds, "rounds": rounds, "champion": s.playoffs.champion}
 	return {
-		"opt": s.opt, "teams": teams, "weeks": s.weeks, "week": s.week, "results": results,
+		"opt": _enc_opt(s.opt), "teams": teams, "weeks": s.weeks, "week": s.week, "results": results,
 		"playoffs": playoffs, "done": s.done, "phase": s.phase, "phase2_pending": s.phase2_pending,
 		# interne Felder der Saison: Serien-Zähler und Zufallsgenerator
 		"seed_ctr": s._seed_ctr, "rng_state": s._rng.get_state(),
@@ -1218,6 +1224,9 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	if od.has("importMax"):
 		s.opt["importMax"] = _as_int(od["importMax"])
 		s.opt["region"] = str(od.get("region", ""))
+	for key: String in ["trainScale", "gameBonus", "gameBonusMult"]:
+		if od.has(key):
+			s.opt[key] = _to_float(od[key])
 	if od.get("consts") is Dictionary:
 		s.opt["consts"] = od["consts"]
 	s._c = RiftSim.merge_consts(s.opt.get("consts", {}))
@@ -1248,6 +1257,8 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 			sp.assists = rd.integer(pd, "assists", tw)
 			sp.gold = rd.integer(pd, "gold", tw)
 			sp.grades = rd.ints(pd, "grades", tw)
+			sp.train_gain = _to_float(pd.get("train_gain", 0.0))
+			sp.game_gain = _to_float(pd.get("game_gain", 0.0))
 			sp.history.clear()
 			for hv: Variant in rd.arr(pd, "history", tw):
 				var h: Dictionary = rd.item(hv, tw)
@@ -1390,6 +1401,15 @@ static func _dec_series(rd: Reader, s: Season, d: Dictionary, where: String) -> 
 
 ## Kommazahl für die Datei: als normale Zahl, wenn sie beim Lesen exakt so
 ## zurückkommt, sonst bitgenau als "f64:<16 Hex-Zeichen>".
+## Saison-Optionen; trainScale als Kommazahl bitgenau (_f).
+static func _enc_opt(opt: Dictionary) -> Dictionary:
+	var out: Dictionary = opt.duplicate()
+	for key: String in ["trainScale", "gameBonus", "gameBonusMult"]:
+		if out.has(key):
+			out[key] = _f(float(out[key]))
+	return out
+
+
 static func _f(x: float) -> Variant:
 	if JSON.stringify(x, "", false, true).to_float() == x:
 		return x

@@ -215,10 +215,37 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 					% [def.id, wl.teams.size(), MIN_TEAMS])
 			continue
 		w.leagues.append(wl)
+	w._damp_start_potential()
 	w.ensure_rosters(false)
 	w.init_market_data()
 	w._ensure_women_start()
 	return w
+
+
+## Startwelt-Potential dämpfen (05.12.2026): Junge Spieler der Standarddatenbank (bis
+## start_pot_alter_bis) bekommen ihr Potential nach der Rookie-Logik bezogen auf ihren
+## OVR: OVR + Abstand(Alter) ± Streuung, Abstand = start_pot_abstand_basis −
+## start_pot_abstand_jahr × (Alter − 17), mindestens start_pot_abstand_min. Nie höher
+## als das Potential aus players.csv. Generationstalente (Chance rookie_genie_chance)
+## behalten ihr Potential. Eigener Zufall.
+func _damp_start_potential() -> void:
+	if not PlayerGenerator.is_ready():
+		return
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "start:potential", 0))
+	var until: int = int(PlayerGenerator.param("start_pot_alter_bis", 23))
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				var genie: float = rng.next_float()
+				var spread: float = rng.next_float()
+				if p.age > until or genie < PlayerGenerator.param("rookie_genie_chance", 0.015):
+					continue
+				var gap: float = maxf(PlayerGenerator.param("start_pot_abstand_min", 2),
+						PlayerGenerator.param("start_pot_abstand_basis", 13)
+						- PlayerGenerator.param("start_pot_abstand_jahr", 1.5) * (p.age - 17))
+				var s: float = PlayerGenerator.param("start_pot_streuung", 2)
+				var pot: int = roundi(p.overall() + gap - s + spread * 2.0 * s)
+				p.potential = clampi(mini(p.potential, pot), roundi(p.overall()), 99)
 
 
 ## Spielerinnen beim Anlegen der Welt (sanfte Regel, keine Quote): Hat eine Rolle in
@@ -412,6 +439,11 @@ func _start_split(wl: WorldLeague, split: int) -> void:
 		"importMax": wl.league.import_max,
 		"region": wl.league.region,
 	})
+	# Training normiert (05.12.2026): Trainiert wird nur in Spielwochen; damit jede Liga
+	# gleich viel trainiert, zählt jede Spielwoche wie Phasenwochen / Spielwochen.
+	wl.season.opt["trainScale"] = float(current_phase()["weeks"]) / maxi(1, wl.season.total_weeks()) \
+			* PlayerGenerator.param("training_faktor", 0.8)
+	_set_game_bonus(wl.season)
 
 
 ## Spielt die Schritte einer Liga in dieser Woche (siehe advance_week).
@@ -514,8 +546,17 @@ func _start_tournament(tournament_id: String) -> void:
 	var teams: Array[Team] = []
 	for e: Tournament.Entry in entries:
 		teams.append(_team_in_league(e.league_id, e.short))
-	tournaments.append(Tournament.create(tournament_id, year,
-			sub_seed(world_seed, year, tournament_id, 0), teams, entries))
+	var t: Tournament = Tournament.create(tournament_id, year, sub_seed(world_seed, year, tournament_id, 0), teams, entries)
+	t.engine.opt["trainScale"] = PlayerGenerator.param("training_faktor", 0.8)
+	_set_game_bonus(t.engine)
+	tournaments.append(t)
+
+
+## Spielbonus (05.12.2026) für Saisons und Turniere der Welt: je gespieltem Spiel
+## spiel_bonus Trainingswochen, in Playoffs und international × spiel_bonus_druck.
+func _set_game_bonus(s: Season) -> void:
+	s.opt["gameBonus"] = PlayerGenerator.param("spiel_bonus", 0.1)
+	s.opt["gameBonusMult"] = PlayerGenerator.param("spiel_bonus_druck", 1.5)
 
 
 ## First Stand: je Liga so viele Teams, wie leagues.csv Plätze nennt, nach der
@@ -714,11 +755,18 @@ func _run_offseason() -> void:
 	var rookie_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:rookies", 0))
 	var name_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:names", 0))
 
-	# 2. Alterung
+	# 2. Alterung. Junge Spieler im Team bekommen den Reife-Schub (V6c, ohne Zufall).
+	var reife_bis: int = int(PlayerGenerator.param("reife_schub_bis", 23))
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
 			for p: Player in team.players:
+				var young: bool = p.age <= reife_bis
+				var ovr_before: float = p.overall()
 				PlayerGenerator.age_player(p, aging_rng)
+				if young:
+					PlayerGenerator.youth_growth(p)
+					_count(rec.transfers, "reife_n", 1)
+					_count(rec.transfers, "reife_ovr10", roundi((p.overall() - ovr_before) * 10.0))
 	var snap_ovr: Dictionary = {}
 	for row: Array in rec.snapshot:
 		snap_ovr[str(row[0])] = float(row[5])
@@ -733,13 +781,33 @@ func _run_offseason() -> void:
 	rec.transfers["alterung_team_ovr10"] = roundi(team_delta * 10.0)
 	# Vereinslose (Schritt V6): Wer mindestens ein Jahr ohne Vertrag war, bekommt nur
 	# fa_reife_faktor der Reife und verliert Werte (PlayerGenerator.free_agent_decline).
+	# Form zur Hälfte zurück zur Mitte („neue Saison“), Teams und Vereinslose.
+	var form_rest: float = PlayerGenerator.param("form_offseason_rest", 0.5)
+	var form_center: float = float(RiftSim.DEFAULTS["formCenter"])
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if p.has_form():
+					p.form = form_center + (p.form - form_center) * form_rest
+	for region: String in regions():
+		for p: Player in free_agents_in(region):
+			if p.has_form():
+				p.form = form_center + (p.form - form_center) * form_rest
+	# Junge Vereinslose (bis fa_jung_bis) verlieren nichts, sondern wachsen über SoloQ.
+	var fa_young_until: int = int(PlayerGenerator.param("fa_jung_bis", 21))
 	for region: String in regions():
 		for p: Player in free_agents_in(region):
 			var free_years: int = year - p.free_since if p.free_since > 0 else 0
 			var before_ovr: float = p.overall()
+			var young_fa: bool = p.age <= fa_young_until
 			PlayerGenerator.age_player(p, aging_rng,
-					PlayerGenerator.param("fa_reife_faktor", 0.25) if free_years >= 1 else 1.0)
-			PlayerGenerator.free_agent_decline(p, free_years)
+					PlayerGenerator.param("fa_reife_faktor", 0.25) if free_years >= 1 and not young_fa else 1.0)
+			if young_fa:
+				PlayerGenerator.soloq_growth(p)
+				_count(rec.transfers, "soloq_n", 1)
+				_count(rec.transfers, "soloq_ovr10", roundi((p.overall() - before_ovr) * 10.0))
+			else:
+				PlayerGenerator.free_agent_decline(p, free_years)
 			var group: String = str(mini(free_years, 3))
 			_count(rec.transfers, "alterung_frei_n|" + group, 1)
 			_count(rec.transfers, "alterung_frei_ovr10|" + group, roundi((p.overall() - before_ovr) * 10.0))

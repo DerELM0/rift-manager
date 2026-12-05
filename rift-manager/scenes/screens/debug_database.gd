@@ -249,11 +249,11 @@ func _print_world_check() -> World:
 		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
 		"LCK": "S1 BYN, S2 BYN, S3 DTS",
-		"LPL": "S1 HPT, S2 HPT, S3 TQP",
-		"LEC": "S1 NRD, S2 ALB, S3 ALB",
+		"LPL": "S1 TQP, S2 LTD, S3 HPT",
+		"LEC": "S1 NRD, S2 BPS, S3 BPS",
 		"LCS": "S1 COLA, S2 COLA, S3 COLA",
 		"CBLOL": "S1 TAI, S2 TAI, S3 TAI",
-		"LCP": "S1 NMK, S2 PSS, S3 NMK",
+		"LCP": "S1 NMK, S2 PSS, S3 PSS",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -300,17 +300,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer BYN (LCK 1), HPT (LPL 1), NRD (LEC 1), COLA (LCS 1), TAI (CBLOL 1), NMK (LCP 1), GSS (LCK 2), PTE (LPL 2) | Gruppe A HPT, COLA, TAI, GSS -> GSS, HPT | Gruppe B BYN, NRD, NMK, PTE -> BYN, PTE | K.-o. GSS 0:3 PTE, BYN 3:1 HPT, PTE 0:3 BYN | Sieger BYN (Korea)"
+	var fs_want: String = "Teilnehmer BYN (LCK 1), TQP (LPL 1), NRD (LEC 1), COLA (LCS 1), TAI (CBLOL 1), NMK (LCP 1), GSS (LCK 2), LTD (LPL 2) | Gruppe A TQP, COLA, TAI, GSS -> TQP, GSS | Gruppe B BYN, NRD, NMK, LTD -> BYN, LTD | K.-o. TQP 3:2 LTD, BYN 3:0 GSS, TQP 0:3 BYN | Sieger BYN (Korea)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt BYN, HPT, ALB, COLA, TAI, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In PTE, FJH, GGG, NMK -> PTE | Sieger DTS (Korea), Finalist HPT (China)"
+	var msi_want: String = "Direkt BYN, LTD, BPS, COLA, TAI, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In TQP, FJH, GGG, NMK -> TQP | Sieger BYN (Korea), Finalist LTD (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In CRC, FJH, BAB, HLB -> BAB | Zusatzplatz PTE (China) | Swiss weiter DTS, LTD, COLA, HPT, BPS, TQP, TAI, PTE | Viertelfinale DTS-TQP, HPT-BPS, LTD-TAI, COLA-PTE | Sieger HPT (China), Finalist PTE (China), Halbfinalisten TAI, TQP"
+	var worlds_want: String = "MSI-Sieger BYN | Play-In CRC, FJH, GGG, HLB -> CRC | Zusatzplatz KER (China) | Swiss weiter BYN, LTD, DTS, HPT, KER, COLA, TAI, BMB | Viertelfinale BYN-COLA, HPT-KER, LTD-BMB, DTS-TAI | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BYN, BMB"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -801,6 +801,7 @@ func _player_fingerprint(p: Player) -> String:
 ## Dazu: keine doppelten Gamertags, Spielerinnen je Rolle und Region (Info), Speichern/Laden
 ## über den Jahreswechsel, Laufzeit und Spielstandgröße nach 10 Jahren.
 func _print_offseason_check() -> void:
+	_youth_years.clear()
 	var world: World = _new_world(1)
 	var base: Dictionary = {}
 	for wl: World.WorldLeague in world.leagues:
@@ -826,6 +827,8 @@ func _print_offseason_check() -> void:
 		while world.year == year and not _stop_before_offseason(world):
 			world.advance_week()
 		print("Kader-Info %d: %s" % [year, _bench_usage(world)])
+		print("Trainings-Info %d: %s" % [year, _training_info(world)])
+		print("Entwicklungs-Info %d: %s" % [year, _development_info(world)])
 		world.advance_to_year_end()
 		var rec: World.YearRecord = world.get_year_record(year)
 		var averages: PackedStringArray = []
@@ -867,6 +870,7 @@ func _print_offseason_check() -> void:
 		print("Vereinslose-Info %d: %s" % [year, _free_agent_aging_info(world, year)])
 		print("Star-Info %d: %s" % [year, _star_info(world, year)])
 		print("Alters-Info %d: %s" % [year, _age_info(world)])
+		print("Nachwuchs-Info %d: %s" % [year, _youth_info(world, year)])
 		if rec != null:
 			for line: Variant in rec.transfers.get("diagnose", []):
 				print("Diagnose %d: %s" % [year, line])
@@ -1569,3 +1573,235 @@ func _age_info(world: World) -> String:
 	return "Stammspieler ab 30: %d (Ø OVR %.1f), unter 30: %d (Ø OVR %.1f), Ø Alter %.1f | Vereinslose unter 22: %d (Ø OVR %.1f)" % [
 		old_n, old_ovr / maxi(1, old_n), young_n, young_ovr / maxi(1, young_n),
 		float(age_sum) / maxi(1, old_n + young_n), pool_n, pool_ovr / maxi(1, pool_n)]
+
+
+## Jahrgänge, deren Rookies die Nachwuchs-Info über die Jahre verfolgt.
+const YOUTH_COHORTS: Array[int] = [2027, 2029, 2031]
+## Je Gamertag eines verfolgten Rookies: [Jahresenden im Team, Jahresenden vereinslos].
+var _youth_years: Dictionary = {}
+
+
+## Nachwuchs (Info): die Rookies dieses Jahres (Anzahl, Ø OVR beim Eintritt, Ø
+## Potential) und die verfolgten Jahrgänge YOUTH_COHORTS, sobald sie mindestens eine
+## Saison gespielt haben: noch aktiv, Ø OVR, Ø Potential, wie viele in Teams und wie
+## viele Stammspieler sind, bester Spieler des Jahrgangs. Gezählt wird nach dem
+## Jahresende (Jahre = Saisons seit der Offseason des Jahrgangs).
+func _youth_info(world: World, for_year: int) -> String:
+	var where: Dictionary = {}  # Gamertag -> [Player, Team oder null]
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				where[p.display_name()] = [p, team]
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			where[p.display_name()] = [p, null]
+	var parts: PackedStringArray = []
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec != null:
+		parts.append("Rookies %d: %s" % [for_year, _cohort_text(rec.rookies, where, false)])
+	for cohort: int in YOUTH_COHORTS:
+		var years: int = for_year - cohort
+		var crec: World.YearRecord = world.get_year_record(cohort)
+		if years < 0 or crec == null:
+			continue
+		# Jahresende zählen: im Team oder vereinslos (gilt für die kommende Saison)
+		for name_text: String in crec.rookies:
+			if where.has(name_text):
+				var counts: Array = _youth_years.get(name_text, [0, 0])
+				counts[0 if where[name_text][1] != null else 1] += 1
+				_youth_years[name_text] = counts
+		if years < 1:
+			continue
+		var entry_n: int = 0
+		var entry_sum: float = 0.0
+		for key: Variant in crec.transfers:
+			if str(key).begins_with("rookie_n|"):
+				entry_n += int(crec.transfers[key])
+			elif str(key).begins_with("rookie_ovr10|"):
+				entry_sum += float(crec.transfers[key]) / 10.0
+		parts.append("Jahrgang %d nach %d %s (Eintritt %d, Ø OVR %.1f): %s" % [cohort, years,
+			"Jahr" if years == 1 else "Jahren", entry_n, entry_sum / maxi(1, entry_n),
+			_cohort_text(crec.rookies, where, true)])
+	return " | ".join(parts)
+
+
+func _cohort_text(names: Array[String], where: Dictionary, detail: bool) -> String:
+	var n: int = 0
+	var ovr: float = 0.0
+	var pot: float = 0.0
+	var in_team: int = 0
+	var starters: int = 0
+	var best: Player = null
+	var best_team: String = "vereinslos"
+	for name_text: String in names:
+		if not where.has(name_text):
+			continue
+		var p: Player = where[name_text][0]
+		var team: Team = where[name_text][1]
+		n += 1
+		ovr += p.overall()
+		pot += p.potential
+		if team != null:
+			in_team += 1
+			if team.is_starter(p):
+				starters += 1
+		if best == null or p.overall() > best.overall():
+			best = p
+			best_team = team.short if team != null else "vereinslos"
+	if n == 0:
+		return "keine aktiven Spieler"
+	var text: String = "%d aktiv, Ø OVR %.1f, Ø Potential %.1f" % [n, ovr / n, pot / n]
+	if detail:
+		text += ", in Teams %d, Stammspieler %d, bester %s %.1f (Pot %d, %s)" % [in_team, starters,
+			best.display_name(), best.overall(), best.potential, best_team]
+		# Getrennt: durchgehend im Team (jedes Jahresende) vs. mit Jahren ohne Team
+		var groups: Array = [[0, 0.0, 0.0], [0, 0.0, 0.0]]  # [Anzahl, Summe OVR, Summe Potential]
+		var team_years: int = 0
+		var free_years: int = 0
+		for name_text: String in names:
+			if not where.has(name_text):
+				continue
+			var p: Player = where[name_text][0]
+			var counts: Array = _youth_years.get(name_text, [0, 0])
+			team_years += int(counts[0])
+			free_years += int(counts[1])
+			var g: Array = groups[0 if int(counts[1]) == 0 else 1]
+			g[0] += 1
+			g[1] += p.overall()
+			g[2] += p.potential
+		text += "; durchgehend im Team %d (Ø OVR %.1f, Pot %.1f), mit Jahren ohne Team %d (Ø OVR %.1f, Pot %.1f); Anteil Jahre ohne Team %.0f %%" % [
+			groups[0][0], groups[0][1] / maxi(1, groups[0][0]), groups[0][2] / maxi(1, groups[0][0]),
+			groups[1][0], groups[1][1] / maxi(1, groups[1][0]), groups[1][2] / maxi(1, groups[1][0]),
+			100.0 * free_years / maxi(1, team_years + free_years)]
+	return text
+
+
+## Training im laufenden Jahr (vor der Offseason, die Saisons sind noch da): je Liga
+## die Trainingswochen der Ligasaisons (3 Splits), dazu im Schnitt je Team die Wochen
+## internationaler Turniere; Ø Coach-Faktor (0,6 + 0,8 × Development/100) und für junge
+## Spieler (bis 22) die tatsächlich trainierten Wochen und der Ø Form-Faktor
+## (1 + (Form − 71)/60) aus dem Wochenverlauf; dazu Reife-Schub und SoloQ der letzten
+## Offseason.
+func _training_info(world: World) -> String:
+	var parts: PackedStringArray = []
+	var coach_sum: float = 0.0
+	var teams: int = 0
+	var young_weeks: int = 0
+	var young_n: Dictionary = {}
+	var form_sum: float = 0.0
+	var form_n: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		var weeks: int = 0
+		for r: World.SplitRecord in wl.records:
+			if r.year != world.year or r.season == null:
+				continue
+			weeks += r.season.weeks.size()
+			var center: float = float(r.season._c["formCenter"])
+			for t: SeasonTeam in r.season.teams:
+				for sp: SeasonPlayer in t.players:
+					if sp.player.age > 22:
+						continue
+					young_n[sp.player.display_name()] = true
+					young_weeks += sp.history.size() - 1
+					for h: Dictionary in sp.history.slice(1):
+						form_sum += 1.0 + (float(h["form"]) - center) / 60.0
+						form_n += 1
+		var t_weeks: int = 0
+		for t: Tournament in world.tournaments:
+			if t.year != world.year:
+				continue
+			for team: Team in t.teams():
+				if team.league == wl.id():
+					t_weeks += t.weeks_played
+		parts.append("%s %d (+ Turniere Ø %.1f)" % [wl.id(), weeks, float(t_weeks) / maxi(1, wl.teams.size())])
+		for team: Team in wl.teams:
+			var coach: Coach = team.coach if team.coach != null else Coach.fallback()
+			coach_sum += 0.6 + 0.8 * coach.development / 100.0
+			teams += 1
+	var rec: World.YearRecord = world.get_year_record(world.year - 1)
+	var growth: String = ""
+	if rec != null:
+		growth = " | letzte Offseason: Reife-Schub %d Spieler (Ø %+.2f OVR inkl. Alterung), SoloQ %d Vereinslose (Ø %+.2f)" % [
+			int(rec.transfers.get("reife_n", 0)), float(rec.transfers.get("reife_ovr10", 0)) / 10.0 / maxi(1, int(rec.transfers.get("reife_n", 0))),
+			int(rec.transfers.get("soloq_n", 0)), float(rec.transfers.get("soloq_ovr10", 0)) / 10.0 / maxi(1, int(rec.transfers.get("soloq_n", 0)))]
+	return "Trainingswochen Liga je Jahr: %s | Ø Coach-Faktor %.2f | junge Spieler (bis 22) in Ligasaisons: %d, Ø %.1f Trainingswochen, Ø Form-Faktor %.2f%s" % [
+		", ".join(parts), coach_sum / maxi(1, teams), young_n.size(), float(young_weeks) / maxi(1, young_n.size()),
+		form_sum / maxi(1, form_n), growth]
+
+
+## Entwicklung junger Spieler (bis 22) im laufenden Jahr, aus allen Liga-Saisons und
+## Turnieren: Ø OVR-Gewinn aus dem Training und aus dem Spielbonus, getrennt für junge
+## Starter je Liga (mindestens die Hälfte der Spiele des meisteingesetzten Mitspielers)
+## und junge Ersatzspieler (höchstens ein Zehntel). Ohne Reife-Schub der Offseason.
+## Faire Kennzahl: Entwicklung in Prozent des Abstands zum Potential zu Jahresbeginn
+## (Summe der Gewinne / Summe der Abstände), weil das Training am Abstand hängt.
+func _development_info(world: World) -> String:
+	var seasons: Array[Season] = []
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			if r.year == world.year and r.season != null:
+				seasons.append(r.season)
+	for t: Tournament in world.tournaments:
+		if t.year == world.year and t.engine != null:
+			seasons.append(t.engine)
+	var per: Dictionary = {}  # Gamertag -> {"train", "game", "games", "team", "age"}
+	for s: Season in seasons:
+		for t: SeasonTeam in s.teams:
+			for sp: SeasonPlayer in t.players:
+				var key: String = sp.player.display_name()
+				if not per.has(key):
+					per[key] = {"train": 0.0, "game": 0.0, "games": 0, "team": t.short(), "age": sp.player.age,
+						"gap": maxf(0.0, sp.player.potential - sp.start_ovr)}
+				var e: Dictionary = per[key]
+				e["train"] = float(e["train"]) + sp.train_gain
+				e["game"] = float(e["game"]) + sp.game_gain
+				e["games"] = int(e["games"]) + sp.games
+	var most: Dictionary = {}  # Team -> meiste Spiele eines Spielers
+	for key: Variant in per:
+		var e: Dictionary = per[key]
+		most[e["team"]] = maxi(int(most.get(e["team"], 0)), int(e["games"]))
+	var league_of: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			league_of[team.short] = wl.id()
+	var sums: Dictionary = {}  # Liga oder "Ersatz" -> [Anzahl, Training, Spiel, Spiele, Abstand]
+	for key: Variant in per:
+		var e: Dictionary = per[key]
+		if int(e["age"]) > 22:
+			continue
+		var share: float = float(e["games"]) / maxi(1, int(most.get(e["team"], 0)))
+		var group: String = ""
+		if share >= 0.5:
+			group = str(league_of.get(e["team"], "?"))
+		elif share <= 0.1:
+			group = "Ersatz"
+		else:
+			continue
+		if not sums.has(group):
+			sums[group] = [0, 0.0, 0.0, 0, 0.0]
+		var g: Array = sums[group]
+		g[0] += 1
+		g[1] += float(e["train"])
+		g[2] += float(e["game"])
+		g[3] += int(e["games"])
+		g[4] += float(e["gap"])
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		if sums.has(wl.id()):
+			var g: Array = sums[wl.id()]
+			parts.append("%s %d Starter: Training %+.2f, Spielbonus %+.2f (Ø %.0f Spiele)%s" % [wl.id(), g[0],
+				g[1] / g[0], g[2] / g[0], float(g[3]) / g[0], _gap_share(g)])
+	if sums.has("Ersatz"):
+		var g: Array = sums["Ersatz"]
+		parts.append("junge Ersatzspieler %d: Training %+.2f, Spielbonus %+.2f%s" % [g[0], g[1] / g[0], g[2] / g[0],
+			_gap_share(g)])
+	return "junge Spieler (bis 22), Ø OVR je Jahr: " + " | ".join(parts)
+
+
+## Entwicklung einer Gruppe in Prozent des Abstands zum Potential (g: [Anzahl, Training,
+## Spiel, Spiele, Abstand]).
+static func _gap_share(g: Array) -> String:
+	var gap: float = maxf(0.001, float(g[4]))
+	return "; in %% des Abstands (Ø %.1f): Training %.1f %%, Spiel %.1f %%, gesamt %.1f %%" % [
+		float(g[4]) / maxi(1, int(g[0])), 100.0 * float(g[1]) / gap, 100.0 * float(g[2]) / gap,
+		100.0 * (float(g[1]) + float(g[2])) / gap]

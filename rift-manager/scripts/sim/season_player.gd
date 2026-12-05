@@ -25,6 +25,9 @@ var assists: int = 0
 var gold: int = 0
 ## Spielnote jedes Spiels in Reihenfolge (gr).
 var grades: Array[int] = []
+## OVR-Gewinn in dieser Saison aus dem Wochentraining und aus dem Spielbonus (Welt).
+var train_gain: float = 0.0
+var game_gain: float = 0.0
 ## Verlauf je Woche (hist): {"week": int, "form": float, "ovr": float}.
 ## Eintrag 0 ist der Saisonbeginn, danach einer pro gespielter Woche.
 var history: Array[Dictionary] = []
