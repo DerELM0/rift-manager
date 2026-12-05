@@ -1,12 +1,119 @@
 # Rift Manager – Game Design Document
 
-Stand: 20.11.2026
+Stand: 05.12.2026 (Schritt V6e, Saisonform)
 
-> Diese Datei (`docs/GDD.md` im Repo) ist die Hauptversion des GDD. Design-Änderungen werden hier eingetragen. Das frühere Claude-Doc ist nur noch Archiv.
+> Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–14 beschreiben das Design, Kapitel 15 was noch kommt, Kapitel 16 den Stand im Code und Kapitel 17 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
-## Vision & Rahmen
+## Inhalt
 
-Rift Manager (Arbeitstitel) ist ein LoL-Esport-Managementspiel mit zwei Modi: General Manager und Spieler-Karriere. Der Kern ist, wirklich unterschiedliche Teams zu bauen: aus Spielerwerten, Traits, Champion Pools, Coaches und Chemistry.
+- [1. Vision und Rahmen](#1-vision-und-rahmen)
+- [2. Spielmodi](#2-spielmodi)
+- [3. Spieler](#3-spieler)
+  - [3.1 Overall pro Rolle](#31-overall-pro-rolle)
+  - [3.2 Champion Pool](#32-champion-pool)
+  - [3.3 Charisma](#33-charisma)
+  - [3.4 Sprache](#34-sprache)
+- [4. Traits](#4-traits)
+  - [4.1 Traits als Daten: Bausteine](#41-traits-als-daten-bausteine)
+- [5. Coach und Staff](#5-coach-und-staff)
+  - [5.1 Mitarbeitermarkt](#51-mitarbeitermarkt)
+- [6. Teamwerte](#6-teamwerte)
+  - [6.1 Form und Saisonform](#61-form-und-saisonform)
+  - [6.2 Chemistry](#62-chemistry)
+- [7. Konflikte](#7-konflikte)
+  - [7.1 Typen](#71-typen)
+  - [7.2 Entstehung](#72-entstehung)
+  - [7.3 Schwere und Folgen](#73-schwere-und-folgen)
+  - [7.4 Reaktionen](#74-reaktionen)
+- [8. Match-Simulation](#8-match-simulation)
+  - [8.1 Tagesform und effektive Werte](#81-tagesform-und-effektive-werte)
+  - [8.2 Phase 1: Draft](#82-phase-1-draft)
+  - [8.3 Phase 2: Laning (Minute 0–14)](#83-phase-2-laning-minute-014)
+  - [8.4 Phase 3: Midgame (Minute 14–25)](#84-phase-3-midgame-minute-1425)
+  - [8.5 Phase 4: Teamfights (ab Minute 25)](#85-phase-4-teamfights-ab-minute-25)
+  - [8.6 Spielbewertung und Ausgabe](#86-spielbewertung-und-ausgabe)
+  - [8.7 Kalibrierung](#87-kalibrierung)
+- [9. Training und Entwicklung](#9-training-und-entwicklung)
+  - [9.1 Training](#91-training)
+  - [9.2 Trainingsmenge und Spielbonus](#92-trainingsmenge-und-spielbonus)
+  - [9.3 Reife durch Pro-Play](#93-reife-durch-pro-play)
+  - [9.4 Nachwuchs und Potential](#94-nachwuchs-und-potential)
+- [10. Saison und Jahresablauf](#10-saison-und-jahresablauf)
+  - [10.1 Internationale Turniere](#101-internationale-turniere)
+  - [10.2 Qualifikation und Setzlisten](#102-qualifikation-und-setzlisten)
+  - [10.3 Formate der Tier-1-Ligen (Preset „Originalgetreu“)](#103-formate-der-tier-1-ligen-preset-originalgetreu)
+  - [10.4 Tier-1-Modell (Einstellung mit drei Stufen)](#104-tier-1-modell-einstellung-mit-drei-stufen)
+  - [10.5 Auf- und Abstieg zwischen Tier 2 und Tier 3](#105-auf--und-abstieg-zwischen-tier-2-und-tier-3)
+  - [10.6 Offseason](#106-offseason)
+- [11. Welt](#11-welt)
+  - [11.1 Regionen und Ligen](#111-regionen-und-ligen)
+  - [11.2 Simulationstiefe](#112-simulationstiefe)
+  - [11.3 Spielstände und lange Vorgänge](#113-spielstände-und-lange-vorgänge)
+  - [11.4 SoloQ-Ladder und Scouting](#114-soloq-ladder-und-scouting)
+  - [11.5 Weltentwicklung und KI-Manager](#115-weltentwicklung-und-ki-manager)
+  - [11.6 Historie](#116-historie)
+- [12. Markt, Verträge und Transfers](#12-markt-verträge-und-transfers)
+  - [12.1 Marktwert und Gehaltsforderung](#121-marktwert-und-gehaltsforderung)
+  - [12.2 Reputation](#122-reputation)
+  - [12.3 Finanzen](#123-finanzen)
+  - [12.4 Kader, Aufstellung und Importe](#124-kader-aufstellung-und-importe)
+  - [12.5 Verträge und Buyout](#125-verträge-und-buyout)
+  - [12.6 Vorstandsprofile und Bewertung](#126-vorstandsprofile-und-bewertung)
+  - [12.7 Nutzen U: wie Spieler entscheiden](#127-nutzen-u-wie-spieler-entscheiden)
+  - [12.8 Vertragsende und Verlängerung](#128-vertragsende-und-verlängerung)
+  - [12.9 Transferfenster](#129-transferfenster)
+  - [12.10 Wechsel zwischen Teams](#1210-wechsel-zwischen-teams)
+  - [12.11 KI-Bedarf langfristig](#1211-ki-bedarf-langfristig)
+- [13. Standarddatenbank](#13-standarddatenbank)
+  - [13.1 Coaches und Staff](#131-coaches-und-staff)
+  - [13.2 Namenspool](#132-namenspool)
+  - [13.3 Namensabgleich mit Leaguepedia](#133-namensabgleich-mit-leaguepedia)
+- [14. CSV-Import](#14-csv-import)
+- [15. Ausblick: Was noch kommt](#15-ausblick-was-noch-kommt)
+  - [15.1 Nächste Schritte](#151-nächste-schritte)
+  - [15.2 Weltbau](#152-weltbau)
+  - [15.3 Spielsysteme](#153-spielsysteme)
+  - [15.4 Spielmodi und Darstellung](#154-spielmodi-und-darstellung)
+  - [15.5 Später und Ideen](#155-später-und-ideen)
+- [16. Prototyp-Stand: Umsetzung im Code](#16-prototyp-stand-umsetzung-im-code)
+  - [16.1 Spieler: Werte](#161-spieler-werte)
+  - [16.2 Spieler: Overall pro Rolle](#162-spieler-overall-pro-rolle)
+  - [16.3 Spieler: Champion Pool](#163-spieler-champion-pool)
+  - [16.4 Spieler: Sprache](#164-spieler-sprache)
+  - [16.5 Traits](#165-traits)
+  - [16.6 Teamwerte: Chemistry](#166-teamwerte-chemistry)
+  - [16.7 Match-Simulation: Phase 1: Draft](#167-match-simulation-phase-1-draft)
+  - [16.8 Training und Entwicklung: Training](#168-training-und-entwicklung-training)
+  - [16.9 Saison und Jahresablauf: Ligen und Weltkalender](#169-saison-und-jahresablauf-ligen-und-weltkalender)
+  - [16.10 Saison und Jahresablauf: LPL-Format](#1610-saison-und-jahresablauf-lpl-format)
+  - [16.11 Welt: Simulationstiefe](#1611-welt-simulationstiefe)
+  - [16.12 Standarddatenbank: Namenspool](#1612-standarddatenbank-namenspool)
+  - [16.13 CSV-Import](#1613-csv-import)
+  - [16.14 Saison und Jahresablauf: Offseason](#1614-saison-und-jahresablauf-offseason)
+  - [16.15 Markt, Verträge und Transfers](#1615-markt-verträge-und-transfers)
+  - [16.16 Training, Entwicklung und Saisonform](#1616-training-entwicklung-und-saisonform)
+  - [16.17 Welt: Weltentwicklung](#1617-welt-weltentwicklung)
+  - [16.18 Sollwerte und Prüfung](#1618-sollwerte-und-prüfung)
+  - [16.19 Bisheriger Weg](#1619-bisheriger-weg)
+- [17. Backlog](#17-backlog)
+  - [17.1 Roadmap Weltbau](#171-roadmap-weltbau)
+  - [17.2 Verträge und Weltentwicklung](#172-verträge-und-weltentwicklung)
+  - [17.3 Traits](#173-traits)
+  - [17.4 Spielerwerte](#174-spielerwerte)
+  - [17.5 Champions, Meta und Draft](#175-champions-meta-und-draft)
+  - [17.6 Teamwerte und Konflikte](#176-teamwerte-und-konflikte)
+  - [17.7 Training und Entwicklung](#177-training-und-entwicklung)
+  - [17.8 Saison, Formate und Jahresablauf](#178-saison-formate-und-jahresablauf)
+  - [17.9 Welt](#179-welt)
+  - [17.10 SoloQ und Scouting](#1710-soloq-und-scouting)
+  - [17.11 Spielmodi](#1711-spielmodi)
+  - [17.12 Daten und Import](#1712-daten-und-import)
+  - [17.13 Historie und Statistik](#1713-historie-und-statistik)
+  - [17.14 Darstellung](#1714-darstellung)
+
+## 1. Vision und Rahmen
+
+Rift Manager ist ein LoL-Esport-Managementspiel mit zwei Modi: General Manager und Spieler-Karriere. Der Kern ist, wirklich unterschiedliche Teams zu bauen: aus Spielerwerten, Traits, Champion Pools, Coaches und Chemistry. Der Name Rift Manager steht fest.
 
 **Ziel:** Ein kostenloses Fanprojekt. Es soll so etwas überhaupt geben. Verkauf ist vorerst kein Ziel.
 
@@ -23,11 +130,11 @@ Rift Manager (Arbeitstitel) ist ein LoL-Esport-Managementspiel mit zwei Modi: Ge
 - **Durchschaubar, aber nicht trivial.** Formeln sind über Tooltips einsehbar. Varianz kommt aus Mental und Form, nicht aus purem Zufall.
 - **Alles ist Daten.** Werte, Traits, Champions und Ligen liegen in CSV-Dateien. Nichts ist fest im Code.
 
-**Plattform:** Zuerst ein Web-Prototyp nur für die Simulation, dann Godot 4. Der Simulationskern bleibt reine Logik ohne UI, mit festem Zufalls-Seed, damit Ergebnisse reproduzierbar und portierbar sind.
+**Plattform:** Godot 4.7 mit GDScript (Renderer Compatibility). Der Simulationskern ist reine Logik ohne UI und läuft auch ohne Szenen, mit festem Zufalls-Seed, damit Ergebnisse reproduzierbar und prüfbar sind. Der frühere Web-Prototyp dient nur noch als Referenz für Formeln.
 
 **Skala:** Alle Werte laufen von 0 bis 100. 50 ist ein solider Profi in einer Regionalliga, 75 ist Top-Liga-Stammspieler, 90+ ist Weltklasse.
 
-## Spielmodi
+## 2. Spielmodi
 
 Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Wochentakt. Sie unterscheiden sich nur darin, was der Spieler steuert.
 
@@ -53,7 +160,7 @@ Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Woch
 - Du kannst einen Wechsel fordern, Angebote ablehnen oder dich auf die Bank setzen lassen.
 - Der GM deines Teams ist eine KI. Seine Entscheidungen folgen denselben Regeln wie im GM-Modus.
 
-## Spielerwerte
+## 3. Spieler
 
 Jeder Spieler hat fünf Leistungswerte, die in die Simulation eingehen, und einen Marktwert (Reputation). Dazu kommen drei verdeckte Werte und ein Champion Pool.
 
@@ -70,9 +177,9 @@ Jeder Spieler hat fünf Leistungswerte, die in die Simulation eingehen, und eine
 | Professionalität | PRO | Wie gut ein Spieler auf sich achtet (Schlaf, Fitness, mentale Gesundheit). Bremst die Alterung, senkt den Burnout-Zuwachs und die Rücktrittschance | verdeckt, per Scouting als Spanne |
 | Rollenvertrautheit | FAM | Pro Rolle 0–100, Hauptrolle = 100 | ja |
 
-> **Prototyp-Stand:** Spieler-Reputation und Professionalität gibt es seit 27.11.2026 als Werte (Schritt V1), beide noch ohne Wirkung auf den Sport; Reputation entwickelt sich seit Schritt V2 jährlich (siehe Markt und Geld) und wirkt auf Marktwert und Sponsoren, Professionalität ist im Spielerprofil vorerst als Debug-Info sichtbar. Coach-Reputation fehlt. Charisma und Potential sind exakte Werte ohne Scouting-Spanne. Ein Gesundheitswert mit Verletzungen ist optional für später.
+**Professionalität:** Startwert N(50; 15), begrenzt 10–95 (Entscheidung 05.12.2026, vorher N(60; 15): PRO 50 ist der neutrale Wert der Formeln; umgesetzt mit V7, bis dahin erzeugt der Code noch N(60; 15)). Sie wirkt ab Schritt V7 auf Alterung, Rücktrittschance und Sprachenlernen (siehe Ausblick). **Reputation:** Startwerte und jährliche Entwicklung siehe Markt, Verträge und Transfers.
 
-### Overall pro Rolle
+### 3.1 Overall pro Rolle
 
 Der Overall ist eine rollengewichtete Summe der fünf Leistungswerte. Reputation zählt nicht mit.
 
@@ -96,9 +203,7 @@ OVR_{eff} = OVR_{Rolle} \cdot \left(0{,}75 + 0{,}25 \cdot \frac{FAM_{Rolle}}{100
 
 **Beispiel:** Ein Mid mit MEC 85, LAN 80, MAC 75, TEA 60, MEN 70 hat als Mid OVR 77. Als Jungler hätte er mit denselben Werten 73,5. Bei FAM 40 auf Jungle bleiben davon effektiv 62.
 
-> **Prototyp-Stand:** Keine Rollenvertrautheit. Jeder Spieler hat genau eine Rolle und spielt nur diese.
-
-### Champion Pool
+### 3.2 Champion Pool
 
 Jeder Spieler hat pro Champion eine Mastery von 0 bis 100. Erst der Pool macht Draft und Meta-Wechsel spannend. In einem Match gilt für alle Leistungswerte:
 
@@ -112,13 +217,11 @@ Auf einem unbekannten Champion verliert ein Spieler also bis zu 15 %.
 - **Meta-Tier** pro Patch: S +8, A +4, B 0, C −4, D −8 auf den PickWert im Draft. Im Spiel wirkt die Hälfte davon (MetaMod, +4 bis −4) auf die effektiven Werte des Spielers. Ein neuer Patch erscheint einmal pro Monat.
 - **Lernen und Verfall:** Gespielte Champions steigen um 1–3 pro Woche. Ungespielte verlieren 0,5 pro Woche bis zu einem Boden von 50.
 
-> **Prototyp-Stand:** Kein Champion Pool und keine Meta-Patches. Alle Spieler spielen mit einer festen Mastery von 85 (ChampMod 0,9775), MetaMod ist 0.
-
-### Charisma
+### 3.3 Charisma
 
 Charisma ist kein Leistungswert. Es entscheidet, wie schnell ein Team zusammenwächst (Teamwerte), wer Shotcaller sein kann (Traits) und wie Interviews und Sponsoren laufen. Ein charismatischer Spieler mit OVR 72 kann für ein junges Team mehr wert sein als ein stiller mit OVR 76.
 
-### Sprache
+### 3.4 Sprache
 
 Sprache ist ein eigenes System: Wer die Teamsprache nicht spricht, spielt schlechter zusammen und wächst langsamer ins Team. Importe starten deshalb mit einem echten Nachteil, der sich über etwa eine Saison abbaut.
 
@@ -136,9 +239,7 @@ K wirkt im Match auf Teamwork und in der Woche auf Chemistry (siehe Teamwerte). 
 
 **Mehrere Sprachen:** Ein Spieler kann mehrere Sprachen sprechen. Für die Chemistry eines Paares zählt ihre beste gemeinsame Sprache: Zwei Koreaner in einem englischsprachigen Team verstehen sich untereinander voll, nur ihr K im Match hängt an der Teamsprache. Ein Spieler mit Englisch und Koreanisch wird so zur Brücke zwischen Imports und Team.
 
-> **Prototyp-Stand:** Gelernt wird nur Englisch: Ist die Teamsprache Englisch, steigt der Englischwert um 1,5 pro Woche (≤ 21: 2,5, Sprachtalent doppelt). Bei einer anderen fremden Teamsprache bleibt K dauerhaft bei 10.
-
-## Traits
+## 4. Traits
 
 Jeder Spieler hat 1 bis 5 Traits. Rookies starten mit 1–2, ein etablierter Profi hat 3, und 5 Traits haben nur Elite-Spieler. Traits verändern Werte nur in bestimmten Situationen und machen so aus Zahlen einen Charakter. Negative Traits sind gewollt: Ein Hot-Headed-Superstar ist eine Managemententscheidung.
 
@@ -195,7 +296,7 @@ Jeder Spieler hat 1 bis 5 Traits. Rookies starten mit 1–2, ein etablierter Pro
 - **Daten:** Traits werden als Daten in `traits.csv` gepflegt (Format siehe CSV-Import). Jeder Trait setzt sich aus programmierten Effekt-Bausteinen zusammen, zum Beispiel Wertebonus in einer Spielphase, Faktor auf die Mental-Schwankung, Trainings- oder Chemistry-Faktor, mit Bedingungen wie Rolle, Druckspiel oder internationales Turnier. Neue Traits aus vorhandenen Bausteinen brauchen keinen Code, nur neue Bausteine.
 - **Maßgeblich:** Die Traits wirken so, wie sie in diesem Dokument stehen (Rollenbedingungen, Bühnenangst nur bei internationalen Turnieren usw.), nicht wie im Web-Simulator.
 
-### Traits als Daten: Bausteine
+### 4.1 Traits als Daten: Bausteine
 
 Jeder Trait ist eine Zeile in `data/default/traits.csv` mit den Spalten `name`, `art` (positiv, gemischt, negativ), `effekte` und `tooltip`. Die Effekte sind eine Liste von Bausteinen, getrennt mit `;`. Jeder Baustein hat die Form `typ|parameter=wert|parameter=wert`. Beispiel Clutch Player:
 
@@ -236,9 +337,7 @@ Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie), `kon
 
 **Reihenfolge:** Effekte werden in der Reihenfolge der Zeilen angewendet. Weil Kommazahlen je nach Reihenfolge minimal anders gerundet werden, ändert ein Umsortieren die Ergebnisse bei gleichem Seed. Danach müssen die Prüfwerte in der Debug-Szene neu erzeugt werden.
 
-> **Prototyp-Stand:** Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 bei First Stand, MSI und Worlds) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, der Burnout-Teil von Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait. Langlebig wirkt seit 27.11.2026 auf die Alterung (Baustein alterung). Fan Favorite wirkt seit Schritt V2 auf Sponsoren (+5 %) und Reputationswachstum (+50 %) über die Bausteine sponsor und reputation.
-
-## Coach
+## 5. Coach und Staff
 
 Der Head Coach ist eine eigene Person mit sechs Werten von 0 bis 100. Er wirkt nicht im Spiel selbst, sondern auf Draft, Entwicklung, Form und Chemistry.
 
@@ -266,33 +365,77 @@ Wert_{Team} = \min\left(100,\; \max(H, A) + 0{,}25 \cdot \min(H, A)\right)
 
 **Draft als Einstellung:** Ist sie aus, draftet der Coach mit seiner DRA-Qualität. Ist sie an, draftet der Spieler selbst und bekommt Notizen vom Coach, zum Beispiel "Gegner-Mid spielt nur drei Champions, bannt Azir". Wie viele Notizen kommen und wie treffend sie sind, hängt an DRA.
 
-## Teamwerte
+### 5.1 Mitarbeitermarkt
 
-Das Team hat drei Werte: Form (kurzfristig), Chemistry (mittelfristig) und den Coach (langfristig). Form und Chemistry entstehen aus den Spielern und werden jede Woche neu berechnet.
+Neben Spielern gibt es einen kleinen Markt für Staff. Mitarbeiter haben Alter, Vertrag, Gehalt und Werte von 0 bis 100. Sie altern, wechseln Teams und gehen in Rente wie Spieler.
 
-### Form
+| Rolle | Werte | Effekt |
+| --- | --- | --- |
+| Head Coach | DRA, DEV, MOT, TAC, MAN, REP | Siehe Coach |
+| Assistant Coach | wie Head Coach | Verstärkt einen Bereich (siehe Coach) |
+| Analyst | Analyse (ANA), Daten (DAT) | Counter-Chance im Draft + 0,10 × ANA/100. Erkennt mit Chance 0,5 × DAT/100 den gegnerischen Jungle-Plan vor dem Spiel |
+| Scout | Urteil (URT), Netzwerk (NET), Heimatregion | Engt Wertespannen ein, findet vereinslose Talente (siehe unten) |
+| Sportpsychologe | Psychologie (PSY), Gesprächsführung (GES) | Mental-Schwankung × (1 − 0,25 × PSY/100), Burnout sinkt schneller, Lösungschance bei Konflikten + GES/4 % |
 
-Jeder Spieler hat eine Form zwischen 25 und 99. Saisonstart ist 71 (die Formmitte, sie entspricht der typischen Spielbewertung). Nach jedem Spiel zieht die Spielbewertung G (siehe Match-Simulation) die Form verstärkt mit:
-
-```latex
-Ziel = 71 + 1{,}8 \cdot (G - 71), \qquad Form_{neu} = \mathrm{clamp}\left(0{,}7 \cdot Form_{alt} + 0{,}3 \cdot Ziel,\ 25,\ 99\right)
-```
-
-Liegt das Ziel unter der aktuellen Form, mildert der Coach den Einbruch: Ziel = Form − (Form − Ziel) × (1 − 0,4 × MOT/100).
-
-**Moral nach jeder Serie:** Der Sieger bekommt +2 Form, ab der dritten gewonnenen Serie in Folge +3. Der Verlierer bekommt −2, ab der dritten verlorenen Serie in Folge −3.
-
-**Wochendrift:** Jede Woche schwankt die Form zufällig um N(0; 1,5), das sind kleine Krisen und Höhenflüge.
-
-Die Team-Form ist der Durchschnitt der fünf Starter. Im Match gilt pro Spieler ein Bonus auf alle Leistungswerte:
+**Scouting-Formel:** Ein ungescouteter Spieler zeigt jeden Wert als Spanne von ±15. Pro Woche Beobachtung schrumpft sie:
 
 ```latex
-FormMod = \mathrm{clamp}\left(\frac{Form - 71}{12},\ -4,\ +4\right)
+Spanne_{neu} = Spanne \cdot \left(1 - 0{,}25 \cdot \frac{URT}{100}\right), \quad \text{minimal } \pm 2
 ```
 
-So reagiert die Form deutlich auf Ergebnisse (zwischen den Teams einer Liga rund 30 Punkte Spanne), wirkt im Spiel aber nur mit einem Wertepunkt je 12 Formpunkte (Kalibrierung 15.11.2026).
+Ein Scout mit URT 80 braucht so rund 9 Wochen von ±15 auf ±2. Außerhalb seiner Heimatregion arbeitet er halb so schnell. NET bestimmt, wie viele unbekannte Talente pro Woche in seinen Berichten auftauchen (1 + NET/25).
 
-### Chemistry
+**Gehalt:** Staff fordert 20.000 € × 1,08^(Schnitt − 50) pro Jahr. Ein Mitarbeiter mit Schnitt 80 kostet so rund 200.000 €. Wie viele Mitarbeiter ein Team halten kann, hängt nur am Budget.
+
+## 6. Teamwerte
+
+Das Team hat drei Ebenen: die Saisonform aus Spielerform und Team-Moral (kurzfristig), Chemistry (mittelfristig) und den Coach (langfristig).
+
+### 6.1 Form und Saisonform
+
+Leistung schwankt über die Saison, getrennt vom echten OVR. Dafür gibt es zwei Zustände: die **Spielerform** jedes Spielers und die **Team-Moral**. Zusammen ergeben sie im Match den **Saisonform-Zuschlag**. Er ersetzt die frühere Formwirkung (bis ±4 OVR) und kommt nicht obendrauf (Entscheidung 05.12.2026).
+
+**Saisonform-Zuschlag** je Spieler, auf jeden Leistungswert im Match:
+
+```latex
+SF = Spanne \cdot \mathrm{clamp}\left(0{,}5 \cdot \mathrm{clamp}\left(\frac{Form - 71}{15},\ -1,\ 1\right) + 0{,}5 \cdot Moral,\ -1,\ 1\right)
+```
+
+Die Spanne wächst über das Jahr: Split 1 ±1, First Stand ±1,5, Split 2 und MSI ±2, Split 3 und Worlds ±3 (harte Obergrenze). Gegen Saisonende entscheiden Peaks und Crashouts also mehr. Die Aufstellung vor jeder Serie nutzt OVR plus den Formanteil.
+
+#### Spielerform
+
+Jeder Spieler hat eine Form zwischen 25 und 99, Mitte 71. Sie misst die eigene Leistung **relativ zur Erwartung**, nicht die reine Note: Nach jedem Spiel wird die Note mit der erwarteten Note bei diesem Gegner verglichen (OVR gegen den Gegenspieler derselben Rolle, ohne den Sieg-Anteil), dann wird der Schnitt aller zehn Spieler des Spiels abgezogen. Ein schwacher Rookie, der gegen einen Favoriten ordentlich spielt, verliert so keine Form.
+
+```latex
+Ziel = 71 + 2 \cdot Abweichung, \qquad Form_{neu} = \mathrm{clamp}\left(0{,}7 \cdot Form_{alt} + 0{,}3 \cdot Ziel,\ 25,\ 99\right)
+```
+
+Liegt das Ziel unter der aktuellen Form, mildert der Coach den Einbruch: Ziel = Form − (Form − Ziel) × (1 − 0,4 × MOT/100). Jede Woche zieht die Form um 10 % zur Mitte, dazu schwankt sie bei Startern zufällig um N(0; 1,5). Das Teamergebnis wirkt nicht auf die Form, sondern auf die Moral.
+
+#### Team-Moral
+
+Die Team-Moral ist ein Teamwert von −1 bis 1 (0 = neutral):
+
+| Ereignis | Moral |
+| --- | --- |
+| Gewonnene Serie | + 0,06 × (1 − Moral) |
+| Verlorene Serie | − 0,06 × (1 + Moral) |
+| Playoffs und internationale Serien | Änderung × 1,5 |
+| 3 Siege in Folge (einmal je Serie) | Peak + 0,12 |
+| 3 Niederlagen in Folge (einmal je Serie) | Crashout − 0,2 |
+| Titel (Split, Turnier) | + 0,25, Finalist + 0,125 |
+| Frühes Aus (erste Playoff-Runde bzw. erste Turnierstufe) | − 0,15 |
+
+Gegen Endlosspiralen: Änderungen werden kleiner, je näher die Moral an ±1 liegt; jede Woche gehen 8 % zur Mitte zurück; die Spanne ist hart begrenzt. Hohe Chemistry dämpft Verluste (× (1 − 0,4 × Chemistry/100)). Traits wirken mit: Ein Shotcaller im Team dämpft Moral-Verluste um 20 % (Baustein moral\_team), Tilt-Proof halbiert den eigenen Anteil negativer Moral (Baustein niederlage\_form), Perfektionist verliert nach einer verlorenen Serie zusätzlich 3 Form.
+
+**Reset:** In der Offseason geht die Moral auf 0 und die Form auf 71.
+
+**Wirkung außerhalb des Matches:** Training nutzt den Formfaktor B × (1 + (Form − 71)/60), jetzt mit der relativen Form. Der Markt bewertet den echten OVR; die Ø-Form zählt nur mit 20 % in die Saisonleistung (siehe Markt, Verträge und Transfers).
+
+**Siegchance:** Die Saisonform ist im Mittel 0 und bringt zusätzliche Streuung auf Teamebene. Sie hebt die Siegchance des Favoriten nicht; das Ziel 65 % bei 5 OVR Abstand (siehe Match-Simulation, Kalibrierung) wird über die Zufallsstreuung im Match eingestellt.
+
+### 6.2 Chemistry
 
 Chemistry wird pro Spielerpaar gespeichert. Fünf Spieler ergeben zehn Paare. Die Duos Jungle–Mid und ADC–Support zählen doppelt, weil sie im Spiel am meisten zusammen machen.
 
@@ -301,8 +444,6 @@ Chem_{Team} = \frac{\sum_{Paare} g_p \cdot Chem_p}{\sum_{Paare} g_p}, \quad g_p 
 ```
 
 Neue Paare starten bei 20, Paare mit gemeinsamer Vergangenheit bei 40.
-
-> **Prototyp-Stand:** Chemistry ist noch ein einziger Teamwert (Startwert pro Team aus teams.csv, Spalte `chem`). Paare werden nicht gespeichert, Duos nicht doppelt gewichtet, es gibt keine Startwerte 20/40 und keinen Scrim-Faktor S. Die Formeln unten beschreiben den kalibrierten Teamwert, so wie er im Code läuft. Ziel bleibt die Chemistry pro Spielerpaar.
 
 **Wöchentliches Wachstum (Teamwert, kalibriert):** Für jedes der zehn Paare wird ein Beitrag berechnet, der Mittelwert wächst umso langsamer, je höher die Chemistry schon ist:
 
@@ -334,11 +475,11 @@ TEA_{eff} = TEA \cdot \left(0{,}80 + 0{,}40 \cdot \frac{Chem_{Team}}{100}\right)
 
 Bei Chemistry 0 kommen also nur 80 % des Teamworks an, bei 50 sind es 100 %, bei 100 sind es 120 %. Ein Spieler ohne Teamsprache (K = 10) verliert zusätzlich 18 %.
 
-## Konflikte
+## 7. Konflikte
 
 Konflikte sind einfache Ereignisse mit Typ, Schwere und Beteiligten. Sie verändern Chemistry, Form und Mental. Schwere Konflikte können dazu führen, dass ein Spieler auf die Bank muss oder das Team verlassen will.
 
-### Typen
+### 7.1 Typen
 
 | Typ | Typischer Auslöser |
 | --- | --- |
@@ -349,7 +490,7 @@ Konflikte sind einfache Ereignisse mit Typ, Schwere und Beteiligten. Sie veränd
 | Vertrag | Gehalt, Vertragsverlängerung, abgelehntes Wechselangebot |
 | Persönlich | Privater Streit zwischen zwei Spielern, auch außerhalb des Spiels |
 
-### Entstehung
+### 7.2 Entstehung
 
 Jede Woche hat jedes Spielerpaar eine Konfliktchance:
 
@@ -361,7 +502,7 @@ p_{Konflikt} = 0{,}01 \cdot M_{Traits} \cdot M_{Lage} \cdot \left(1{,}3 - 0{,}6 
 - M\_Lage: Niederlagenserie ×(1 + Niederlagen/3), Burnout ≥ 70 ×2, Bankplatz ×1,5, laufender Vertragsstreit ×1,5.
 - MAN ist das Man-Management des Coaches. Mit MAN 100 sinkt die Chance auf 70 %, mit MAN 0 steigt sie auf 130 %.
 
-### Schwere und Folgen
+### 7.3 Schwere und Folgen
 
 | Schwere | Chance | Folgen | Dauer ohne Eingreifen |
 | --- | --- | --- | --- |
@@ -369,7 +510,7 @@ p_{Konflikt} = 0{,}01 \cdot M_{Traits} \cdot M_{Lage} \cdot \left(1{,}3 - 0{,}6 
 | Mittel | 30 % | Chemistry des Paares −10, Team-Chemistry −3, Form beider −5 | 2–4 Wochen |
 | Schwer | 10 % | Chemistry des Paares −20, Form beider −10, MEN −5 solange offen. Spielen beide zusammen, sinkt ihr TEA\_eff um 10 %. Nach 2 Wochen ohne Lösung will einer der beiden wechseln | bleibt offen |
 
-### Reaktionen
+### 7.4 Reaktionen
 
 Der GM (oder im Career-Modus du als Beteiligter) reagiert mit einer von vier Optionen:
 
@@ -380,7 +521,7 @@ Der GM (oder im Career-Modus du als Beteiligter) reagiert mit einer von vier Opt
 
 Will ein Spieler wechseln, sinkt seine Form um weitere 5 pro Woche, bis er verkauft wird oder ein Gespräch mit Erfolgsbedingung (MAN ≥ 60 oder hohe Chemistry mit dem Coach) ihn umstimmt.
 
-## Match-Simulation
+## 8. Match-Simulation
 
 Ein Spiel läuft in vier Phasen. Jede Phase nutzt andere Werte und gibt einen Vorsprung an die nächste weiter. Mental und Form wirken in jeder Phase. Die Zielvorgabe: Bei 5 Punkten OVR-Unterschied gewinnt der Favorit etwa 65 % der Spiele.
 
@@ -394,7 +535,7 @@ In allen Formeln ist σ die logistische Funktion:
 \sigma(x) = \frac{1}{1 + e^{-x}}
 ```
 
-### Tagesform und effektive Werte
+### 8.1 Tagesform und effektive Werte
 
 Vor jedem Spiel würfelt jeder Spieler eine Tagesform d. Wie stark sie schwankt, hängt an Mental:
 
@@ -408,9 +549,9 @@ MEN 100 ergibt eine Schwankung von 4, MEN 50 von 8, MEN 0 von 12. Hot-Headed mul
 s_{eff} = s \cdot ChampMod + MetaMod + FormMod + d + Trait\text{-}Boni
 ```
 
-Teamwork wird zusätzlich mit dem Chemistry-Faktor multipliziert (siehe Teamwerte).
+In der Welt ist FormMod der Saisonform-Zuschlag SF (siehe Teamwerte, Form und Saisonform). Teamwork wird zusätzlich mit dem Chemistry-Faktor multipliziert (siehe Teamwerte).
 
-### Phase 1: Draft
+### 8.2 Phase 1: Draft
 
 Beide Teams bannen 5 und picken 5 Champions im Turnier-Modus. Die KI pickt nach dieser Bewertung:
 
@@ -426,9 +567,7 @@ PickWert = Mastery_{Spieler} + MetaTier + Synergie + Counter
 - Jeder Archetyp hat eine Zeitkurve, die den Comp-Score je nach Spielphase verändert (siehe Phase 4).
 - Mit Wahrscheinlichkeit p aus dem DRA-Wert des Coaches wählt die KI den besten Counter, sonst den bequemsten Pick.
 
-> **Prototyp-Stand:** Keine Picks und Bans. Per Zufall wird bestimmt, welches Team zuerst seinen Archetyp festlegt; es bekommt einen zufälligen Archetyp. Das andere Team wählt mit Chance p (DRA) den besten Counter, sonst ebenfalls einen zufälligen. Der Comp-Score ist round(Zufall × 3 + 2 × DRA/100), begrenzt auf 0 bis 5.
-
-### Phase 2: Laning (Minute 0–14)
+### 8.3 Phase 2: Laning (Minute 0–14)
 
 Jede Lane hat einen Laning-Wert. Bot ist ein Duo:
 
@@ -454,7 +593,7 @@ Die Gold-Differenz nach 14 Minuten:
 
 Events sind First Blood, Solo-Kills und Ganks. Pro Lane gibt es im Schnitt 1,5 Kill-Ereignisse. Wer sie gewinnt, entscheidet σ((L\_A − L\_B)/10). Ein Kill bringt 400 Gold (kalibriert). Kills in der Fokus-Lane des Junglers gehen zu 20 % an ihn. Traits verschieben den Anteil: Invader +8, Early-Game-Spezialist +5, Laner mit Teamplayer +5, Laner mit Lane Bully −8, Carry −5, Egoist −8 Prozentpunkte, insgesamt zwischen 5 und 45 %.
 
-### Phase 3: Midgame (Minute 14–25)
+### 8.4 Phase 3: Midgame (Minute 14–25)
 
 Der Macro-Wert des Teams ist ein gewichteter Schnitt. Jungle zählt 1,5-fach, Support 1,25-fach, alle anderen einfach:
 
@@ -470,7 +609,7 @@ P_A(Objective) = \sigma\!\left(\frac{M_A - M_B}{10} + \frac{\Delta Gold}{3000} +
 
 Goldwerte: Turm 550, Drache 300 plus Buff-Stack, Herold 600.
 
-### Phase 4: Teamfights (ab Minute 25)
+### 8.5 Phase 4: Teamfights (ab Minute 25)
 
 Jetzt läuft eine Serie von Teamfights. Der Abstand zwischen zwei Fights ist zufällig 1,2 bis 3 Minuten (im Schnitt 2,1). Die Fight-Stärke eines Teams:
 
@@ -502,7 +641,7 @@ Im Midgame fließt die Differenz ΔComp(t) auch in die Objective-Chance ein.
 - **Nexus-Druck:** Jeder gewonnene Fight gibt +1 Druck, mit Baron +2, mit Elder +3. Jeder gewonnene Fight senkt den gegnerischen Druck um 1. Bei 4 fällt der Nexus.
 - **Zeitlimit:** Ab Minute 45 entscheidet der nächste Fight um den Elder Drake das Spiel.
 
-### Spielbewertung und Ausgabe
+### 8.6 Spielbewertung und Ausgabe
 
 Jeder Spieler bekommt eine Bewertung G von 0 bis 100. Sie setzt sich aus Ergebnis, Duell mit dem Gegenspieler derselben Rolle und KDA zusammen.
 
@@ -530,7 +669,7 @@ Damit liegen Sieger im Schnitt bei rund 77 und Verlierer bei rund 65. Form, Sais
 
 MVP ist der Spieler mit dem höchsten G im Siegerteam. Ausgegeben werden ein Gold-Graph pro Minute, ein Event-Log, K/D/A pro Spieler, die Objectives und die Bewertungen. KDA und Bewertung werden über die Saison gesammelt und fließen in Auszeichnungen und den Marktwert ein.
 
-### Kalibrierung
+### 8.7 Kalibrierung
 
 Die Konstanten (60, 50, 10, 15, 3000) sind Startwerte. Sie werden mit 10.000 simulierten Spielen eingestellt, bis diese Ziele stimmen:
 
@@ -573,11 +712,13 @@ Zwischen ungleich starken Teams sind Comebacks seltener, weil der Rückstand dan
 
 **Gold und Kills (15.11.2026):** Der Simulator führt jetzt Gold pro Spieler. Grundeinkommen pro Minute: Top 320, Jungle 290, Mid 340, ADC 360, Support 210, dazu 500 Startgold. Lane-Vorsprung geht als Farm an die Laner (Bot 70/30 auf ADC und Support), Kill-Gold zu 70 % an den Killer und zu 30 % an die Assists, Objectives und Teamfight-Gold zu gleichen Teilen ans Team. Vorher gab es nur 23 Kills pro Spiel, die LCK lag 2025 bei rund 30 ([gol.gg](https://gol.gg/tournament/tournament-stats/LCK%202025%20Rounds%203-5/)). Mit durchschnittlich 3,4 Kills des Siegers pro Teamfight, etwa einem Drittel davon für den Verlierer und Scharmützeln bei 60 % der Objectives sind es jetzt 30 Kills pro Spiel. Ein Team holt dabei etwa 2000 Gold pro Minute. Die typische KDA pro Rolle ist dadurch leicht gestiegen: Top und Mid 4,5, ADC 5, Support 5,5, Jungle 6.
 
-## Entwicklung & Saisonstruktur
+**Match-Darstellung:** zuerst Gold-Graph und Event-Log, später eine einfache 2D-Minimap.
+
+## 9. Training und Entwicklung
 
 Junge Spieler wachsen schnell über Mechanics, Veteranen verlieren Mechanics und gewinnen Macro und Mental. So entsteht ein Kader-Kreislauf, der ohne feste Skripte funktioniert.
 
-### Training
+### 9.1 Training
 
 Jeder Spieler hat pro Woche einen Trainingsfokus auf einen Wert. Der Fokuswert steigt um:
 
@@ -600,15 +741,42 @@ Die anderen vier Leistungswerte steigen um 30 % davon. B sammelt die Boni: Mento
 
 **Wochenplan des Teams:** Scrims (Chemistry ×1,3), Solo Queue (Fokus MEC/LAN), VOD-Review (Fokus MAC), Pause (Burnout sinkt, Chemistry ×0,5).
 
-> **Prototyp-Stand:** Kein Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Burnout fehlt noch. Die Alterung läuft seit 27.11.2026 in der Offseason nach der Tabelle oben (siehe Offseason); der Trainingsfaktor A im Code ist dabei noch der alte.
-
 **Burnout (0–100):** Einstellung, standardmäßig an. Steigt pro Woche ohne Pause um 3 bis 5. Ab 70 gibt es −5 auf Form und mehr Konflikte. Grinder steigt 50 % schneller. Ältere Spieler brennen schneller aus: +10 % Burnout-Zuwachs pro Lebensjahr über 27 (Ironman und Langlebig halbieren den Zuschlag).
 
-### Jahresablauf (Stand 2026)
+### 9.2 Trainingsmenge und Spielbonus
 
-> **Prototyp-Stand (27.11.2026):** Ligen stehen als Daten in `data/default/leagues.csv` (Region, Tier, Teamzahl, Format je Split, Plätze bei First Stand, MSI und Worlds, Tier-1-Modell, Gastplätze). Die Einstellungen aus der Entscheidungstabelle (Tier-1-Modell, Formate, LPL mit 16 Teams, Burnout, Draft, Spielerinnen) liegen als `GameSettings` mit Standardwerten in `data/default/game_settings.tres`; außer bei der Erzeugung der Welt werden sie noch nicht ausgewertet. Formate, die es noch nicht gibt, stehen in leagues.csv als `geplant:…`.
->
-> **Weltkalender (Teil 2):** `World` (`scripts/sim/world.gd`) spielt das Jahr mit den Phasen und Wochenzahlen aus der Tabelle unten (43 Wochen, Start 2026). Nur die sechs Tier-1-Ligen spielen, alle parallel und vorerst im Preset „Einheitlich“ (Split 1 `single1` Bo1, Split 2 und 3 `single3` Bo3, Top 6 in Bo5-Playoffs), unabhängig von leagues.csv und `GameSettings.formate`. Die LPL spielt mit allen 16 Teams der Datenbank. First Stand, MSI und Worlds werden gespielt (siehe Internationale Turniere), die Offseason ist leer. Eine Liga spielt pro Woche aufgerundet „offene Schritte / offene Wochen der Phase“ (Schritt = Spielwoche oder Playoff-Runde); reicht die Phase, ist sie vor Phasenende fertig und wartet (die LPL mit 16 Teams spielt in Split 1 in einigen Wochen zwei Schritte). Werte, Form und Chemistry tragen sich von Split zu Split und ins nächste Jahr weiter (ohne Alterung). Seeds: je Liga, Split und Jahr ein fester Unter-Seed aus dem Welt-Seed (FNV-1a über „Weltseed|Jahr|Liga|Split“). Pro Liga und Split werden Meister, Finalist, Tabelle und Auszeichnungen gespeichert; die vollständige Saison bleibt für das laufende und das letzte Jahr erhalten. Bildschirm: einfacher Tab „Welt“ mit Karten je Liga; Klick zeigt die Saison im Saison-Bildschirm (nur ansehen).
+**Gleich viel Training in allen Regionen (Entscheidung 05.12.2026):** Teams trainieren das ganze Jahr. Ligen mit wenigen Teams haben aber weniger Spielwochen (eine einfache Runde mit 8 Teams hat 4 Spielwochen je Split, mit 14 Teams 7). Deshalb zählt jede Spielwoche wie Phasenwochen / Spielwochen des Splits. So trainiert jede Liga so viel, als würde in jeder der 29 Split-Wochen trainiert. Turnierwochen kommen für die Teilnehmer dazu.
+
+**Spielbonus:** Jedes gespielte Pro-Spiel gibt dem Spieler auf dem Feld zusätzlich einen Entwicklungsbonus wie 0,1 Trainingswochen (Richtung Potential, mit Alter und Coach, ohne Form und Zufall). Playoff- und internationale Spiele zählen 1,5-fach. Ersatzspieler ohne Einsatz bekommen nur das Training. Dafür liegt das Basistraining bei 80 %. Bei rund 47 Spielen eines Stammspielers pro Jahr in der LCS, 60 in LCK und LEC und 82 in der LPL gilt damit:
+
+- Ein Starter einer mittleren Liga entwickelt sich insgesamt wie ohne Bonus (23,2 + 60 × 0,1 = 29 Trainingswochen).
+- **Designziel:** Ein LPL-Starter entwickelt sich etwa 12 % schneller als ein LCS-Starter. Im Lauf vom 05.12.2026 ist das noch nicht sichtbar (Entwicklung in Prozent des Abstands zum Potential: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatzspieler 22,4 %); Prüfung in V8.
+- Ein Ersatzspieler ohne Einsatz entwickelt sich etwa 20 % langsamer als ein Starter.
+
+Ligen mit mehr Spielen, Stammspieler und Top-Teams (Playoffs, Turniere) haben so einen natürlichen Vorteil.
+
+### 9.3 Reife durch Pro-Play
+
+**Reife-Schub:** Spieler im Team bis 23 Jahre wachsen in der Offseason zusätzlich: alle fünf Werte um 5 % des Abstands zum Potential. Kalibriert auf: Ein Durchschnitts-Rookie (Potential 78, Start-OVR 64), durchgehend im Team, liegt mit 23 bis 24 etwa 1 bis 2 unter seinem Potential.
+
+**Vereinslose:** Ohne Team gibt es kein Training und kaum Reife.
+
+- **Bis 21 Jahre (SoloQ):** kein Wertverlust. Stattdessen wachsen Mechanics um 12 % und Laning um 6 % des Abstands zum Potential pro Jahr; Macro, Teamwork und Mental wachsen ohne Team nicht.
+- **Ab 22 Jahren:** Wer in der Offseason schon mindestens ein Jahr ohne Vertrag ist, bekommt bei der Alterung nur 25 % der Zuwächse bei MAC, TEA und MEN und verliert je Jahr ohne Team: Teamwork −2,0 (kein Teamspiel), Macro −1,5 (keine Scrims), Mental −1,0 (keine Bühnenerfahrung), Mechanics und Laning je −0,3 (SoloQ hält sie fast stabil). Der Verlust wächst mit der Dauer: Jahr 1 einfach, Jahr 2 × 1,5, ab Jahr 3 doppelt. Wer erst in dieser Offseason vereinslos wurde, verliert nichts.
+
+### 9.4 Nachwuchs und Potential
+
+**Rookies:** Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige Talente, wie Spieler zurückgetreten sind, plus 5 %. Sie starten vereinslos in der SoloQ und bekommen ganz normal Angebote; Talentschmieden bevorzugen sie (siehe Transferfenster). Ohne Tier 2/3 wechseln sie auf Bankplätze von Tier-1-Teams, mit Tier 2/3 zuerst dorthin. Startwerte (Annahmen, Daten in generator.csv):
+
+- Ziel-OVR 64 ± 5, mindestens 8 unter dem Potential; Charisma 55 ± 15; 1–2 Start-Traits passend zu den Werten (z. B. Shotcaller nur bei MAC ≥ 70 und CHA ≥ 60, Langlebig mit 5 % eigener Chance).
+- **Potential:** Grundwert gleichverteilt 74–82 plus gleichverteilt ± 6 (realistisch 68–88, im Schnitt 78; Entscheidung 05.12.2026, vorher 72–80). Mit 1,5 % Chance ein Generationstalent mit Potential 88–99.
+- Sprache und Englisch nach Herkunft, Gamertags nach den Mustern des Namenspools, nie doppelt.
+
+**Startwelt (Entscheidung 05.12.2026):** Junge Spieler der Standarddatenbank bis 23 bekommen ihr Potential nach derselben Logik wie Rookies, bezogen auf ihren OVR: OVR + Abstand ± 2. Der Abstand ist 13 mit 17 Jahren, 1,5 weniger je Lebensjahr, mindestens 2 (ein 20-Jähriger mit OVR 76 hat also etwa 84,5). Nie höher als in players.csv; Generationstalente (1,5 %) behalten ihr Potential. Sonst würden die Startwelt-Talente (bis 20 Jahre Ø Potential 89) die Welt ein paar Jahre lang stark überhöhen und danach in den Ligen eine Lücke hinterlassen.
+
+**Später:** Sonderereignisse, die das Potential eines Spielers erhöhen (Durchbruch-Saison, Mentor, Wechsel in eine stärkere Liga), und eine Rookie-Stärke je Region.
+
+## 10. Saison und Jahresablauf
 
 Ein Spieljahr folgt dem echten LoL-Esport-Kalender 2026: drei Splits pro Region, nach Split 1 First Stand, nach Split 2 MSI, nach Split 3 Worlds, danach die Offseason. Alle Ligen aller Stufen laufen parallel im selben Wochentakt. Jede Region spielt ihre Splits im eigenen Format. Die Formate liegen als Presets in den Daten.
 
@@ -624,7 +792,7 @@ Ein Spieljahr folgt dem echten LoL-Esport-Kalender 2026: drei Splits pro Region,
 
 Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 und 3. Ihre Auf- und Abstiegsspiele liegen in der Offseason.
 
-#### Internationale Turniere
+### 10.1 Internationale Turniere
 
 | Turnier | Teams | Format | Belohnung |
 | --- | --- | --- | --- |
@@ -636,17 +804,19 @@ Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 un
 
 **Form, Chemistry und Training bei Turnieren:** Es gelten dieselben Regeln wie in der Liga: Form und Moral nach jeder Serie, Statistik je Spiel, nach jeder Turnierwoche einmal die Wochenentwicklung (Training, Formschwankung, Chemistry, Englisch) für die Teilnehmer. Nach dem Turnier spielen die Teams mit diesem Stand in ihrer Liga weiter.
 
-> **Prototyp-Stand (27.11.2026):** Gebaut ist die Turnier-Engine aus Bausteinen (`scripts/sim/tournament*.gd`, `bracket_stage.gd`, `swiss_stage.gd`, `group_stage.gd`): Single Elimination mit Freilosen, Double Elimination mit Upper/Lower Bracket und Grand Final (ohne Bracket-Reset) oder im Gruppenmodus (Sieger Upper- und Lower-Finale kommen weiter), Swiss mit Paarung nach Bilanz und Regionsregel, Gruppenphase mit Auslosung (Lostöpfe nach Setzliste, Regionen möglichst getrennt) und mehrstufige Turniere. Formate stehen als Presets in `Tournament.PRESETS`. In der Welt laufen First Stand, MSI und Worlds in ihren Wochen (Teil 4a und 4b). Teams können erst in einer späteren Stufe einsteigen (z. B. direkt in die MSI-Bracket-Stage); deren Setzliste ist dann „Direkteinsteiger, dahinter die Weitergekommenen der vorigen Stufe“. Qualifikation vereinfacht, solange alle Ligen einheitlich spielen: Platz 1 = Meister, 2 = Finalist, 3 = der in der regulären Saison besser platzierte Halbfinal-Verlierer, dann die übrigen Halbfinal- und Viertelfinal-Verlierer und der Rest nach Tabelle. Setzlisten jeweils in der Reihenfolge von leagues.csv. Internationale Turniere bleiben vollständig gespeichert (seit Speicherformat Version 3; Version 4 ergänzt Vereinslose und Jahres-Chronik).
->
-> - **First Stand:** Setzliste alle Ersten, dann die Zweiten.
-> - **MSI:** Direkt in der Bracket Stage alle Ersten und der Zweite der First-Stand-Siegerregion; die übrigen Zweiten spielen das Play-In. Setzliste der Bracket Stage: die Ersten, dann der Bonus-Zweite, zuletzt der Play-In-Sieger (Paarungen 1-8, 4-5, 2-7, 3-6).
-> - **MSI-Sonderfall (bestätigt 27.11.2026):** Hat die First-Stand-Siegerregion keinen zweiten MSI-Platz (z. B. CBLOL), geht der Bonus an die Region des First-Stand-Finalisten. Gibt es im Jahr kein First Stand (alter Spielstand), bekommt ihn die erste Liga in leagues.csv mit zwei MSI-Plätzen (LCK).
-> - **Worlds:** Der MSI-Sieger ist fest dabei und steigt direkt in die Swiss Stage ein; in seiner Liga zählt er nicht mit, dort rückt der Nächste nach. Der Zusatzplatz geht an den Nächstplatzierten der Region des MSI-Finalisten und steigt ebenfalls direkt in die Swiss Stage ein. Ins Play-In geht je Liga der Platz aus dem Preset (CBLOL 2, LCS 3, LEC 3, LCP 3), gezählt ohne den MSI-Sieger. Eine Region kann so bis zu 5 Teams haben (MSI-Sieger und Zusatzplatz aus derselben Region); das ist gewollt (27.11.2026). Gibt es im Jahr kein MSI (alter Spielstand), entfallen MSI-Sieger und Zusatzplatz.
-> - **Worlds Swiss Stage:** Setzliste MSI-Sieger, dann alle Ersten, Zweiten, Dritten in der Reihenfolge von leagues.csv, der Zusatzplatz, zuletzt der Play-In-Sieger. Runde 1 nach Lostöpfen: obere Hälfte gegen die gelost gemischte untere Hälfte, ohne Duell derselben Region. Danach Paarung nach Bilanz; die Regionsregel wird nur gelockert, wenn es innerhalb der Bilanzgruppe anders nicht geht (die Stufe der Lockerung wird je Runde gespeichert).
-> - **Worlds K.-o.:** Die vier Besten aus der Swiss Stage (zuerst 3-0, dann 3-1) bekommen einen Gegner aus den vier anderen, möglichst nach Faltung (3-0 gegen 3-2), dann möglichst ohne Duell derselben Region; die Gegner werden reproduzierbar gelost. Die beiden 3-0-Teams stehen in verschiedenen Hälften.
-> - **Gespeichert:** Sieger, Finalist und deren Regionen, bei Worlds auch die Halbfinalisten. Nur die Teilnehmer bekommen in der Turnierwoche Wochenentwicklung; dass alle Teams jede Woche trainieren, kommt mit dem Wochenplan.
+### 10.2 Qualifikation und Setzlisten
 
-#### Formate der Tier-1-Ligen (Preset „Originalgetreu“)
+Turniere entstehen aus wiederverwendbaren Bausteinen: Single Elimination mit Freilosen, Double Elimination mit Upper/Lower Bracket und Grand Final (ohne Bracket-Reset) oder im Gruppenmodus, Swiss mit Paarung nach Bilanz und Regionsregel, Gruppenphase mit Auslosung (Lostöpfe nach Setzliste, Regionen möglichst getrennt) und mehrstufige Turniere. Formate stehen als Presets in den Daten; dieselben Bausteine dienen später den Ligaformaten. Teams können erst in einer späteren Stufe einsteigen (z. B. direkt in die MSI-Bracket-Stage); deren Setzliste ist dann „Direkteinsteiger, dahinter die Weitergekommenen der vorigen Stufe“. Qualifikation vereinfacht, solange alle Ligen einheitlich spielen: Platz 1 = Meister, 2 = Finalist, 3 = der in der regulären Saison besser platzierte Halbfinal-Verlierer, dann die übrigen Halbfinal- und Viertelfinal-Verlierer und der Rest nach Tabelle. Setzlisten jeweils in der Reihenfolge von leagues.csv.
+
+- **First Stand:** Setzliste alle Ersten, dann die Zweiten.
+- **MSI:** Direkt in der Bracket Stage alle Ersten und der Zweite der First-Stand-Siegerregion; die übrigen Zweiten spielen das Play-In. Setzliste der Bracket Stage: die Ersten, dann der Bonus-Zweite, zuletzt der Play-In-Sieger (Paarungen 1-8, 4-5, 2-7, 3-6).
+- **MSI-Sonderfall (bestätigt 27.11.2026):** Hat die First-Stand-Siegerregion keinen zweiten MSI-Platz (z. B. CBLOL), geht der Bonus an die Region des First-Stand-Finalisten. Gibt es im Jahr kein First Stand (alter Spielstand), bekommt ihn die erste Liga in leagues.csv mit zwei MSI-Plätzen (LCK).
+- **Worlds:** Der MSI-Sieger ist fest dabei und steigt direkt in die Swiss Stage ein; in seiner Liga zählt er nicht mit, dort rückt der Nächste nach. Der Zusatzplatz geht an den Nächstplatzierten der Region des MSI-Finalisten und steigt ebenfalls direkt in die Swiss Stage ein. Ins Play-In geht je Liga der Platz aus dem Preset (CBLOL 2, LCS 3, LEC 3, LCP 3), gezählt ohne den MSI-Sieger. Eine Region kann so bis zu 5 Teams haben (MSI-Sieger und Zusatzplatz aus derselben Region); das ist gewollt (27.11.2026). Gibt es im Jahr kein MSI (alter Spielstand), entfallen MSI-Sieger und Zusatzplatz.
+- **Worlds Swiss Stage:** Setzliste MSI-Sieger, dann alle Ersten, Zweiten, Dritten in der Reihenfolge von leagues.csv, der Zusatzplatz, zuletzt der Play-In-Sieger. Runde 1 nach Lostöpfen: obere Hälfte gegen die gelost gemischte untere Hälfte, ohne Duell derselben Region. Danach Paarung nach Bilanz; die Regionsregel wird nur gelockert, wenn es innerhalb der Bilanzgruppe anders nicht geht (die Stufe der Lockerung wird je Runde gespeichert).
+- **Worlds K.-o.:** Die vier Besten aus der Swiss Stage (zuerst 3-0, dann 3-1) bekommen einen Gegner aus den vier anderen, möglichst nach Faltung (3-0 gegen 3-2), dann möglichst ohne Duell derselben Region; die Gegner werden reproduzierbar gelost. Die beiden 3-0-Teams stehen in verschiedenen Hälften.
+- **Gespeichert:** Sieger, Finalist und deren Regionen, bei Worlds auch die Halbfinalisten. Nur die Teilnehmer bekommen in der Turnierwoche Wochenentwicklung; dass alle Teams jede Woche trainieren, kommt mit dem Wochenplan.
+
+### 10.3 Formate der Tier-1-Ligen (Preset „Originalgetreu“)
 
 | Liga | Teams | Split 1 → First Stand | Split 2 → MSI | Split 3 → Worlds |
 | --- | --- | --- | --- | --- |
@@ -661,11 +831,9 @@ Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 un
 
 **LPL mit 14 oder 16 Teams (Einstellung):** Standard sind 14 Teams im Format wie 2026 mit den Gruppen Ascend (6), Perseverance (4) und Nirvana (4). Die Standarddatenbank hat 16 LPL-Teams. Im 14er-Modus spielen die 2 überzähligen Teams in der LPL-Academy-Liga (Tier 2). Mit der Einstellung „LPL mit 16 Teams“ spielen alle 16 in der LPL, aufgeteilt in Ascend Group (8 stärkste nach OVR) und Nirvana Group (8), jede mit doppelter Runde im Bo3; die Top 6 der Ascend Group erreichen die Playoffs (wie im Web-Simulator).
 
-> **Prototyp-Stand:** Gebaut ist nur der 16er-Modus (Preset `lpl` in Season.PRESETS).
-
 **Preset „Einheitlich“ (Einstellung):** Alle Tier-1-Ligen spielen dasselbe Format. Split 1 als einfache Runde im Bo1, Split 2 und 3 als einfache Runde im Bo3, jeweils Top 6 in Bo5-Playoffs. Keine Championship Points. Die Plätze bei First Stand, MSI und Worlds bleiben wie oben.
 
-#### Tier-1-Modell (Einstellung mit drei Stufen)
+### 10.4 Tier-1-Modell (Einstellung mit drei Stufen)
 
 | Stufe | Bedeutung |
 | --- | --- |
@@ -673,7 +841,7 @@ Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 un
 | Wie 2026 (Standard) | LCK, LPL und LEC sind geschlossene Franchise-Ligen. LCS, CBLOL und LCP haben Gastplätze, die in der Offseason in einem Promotion-Turnier verteidigt werden: LCS gegen den Sieger der Tier-2-Liga (Vorbild NACL); CBLOL gegen die Top 2 der brasilianischen und die Top 2 der südamerikanischen Tier-2-Liga (Vorbild Circuito Desafiante und LRS); LCP mit den 2 schwächsten Gastteams nach Championship Points gegen die besten Teams aus PCS, VCS, LJL und Ozeanien. |
 | Offen | In jeder Region steigt der Letzte der Tier-1-Liga ab, der Sieger des regionalen Tier-2-Turniers steigt auf. |
 
-#### Auf- und Abstieg zwischen Tier 2 und Tier 3
+### 10.5 Auf- und Abstieg zwischen Tier 2 und Tier 3
 
 Immer aktiv, aber je Region verschieden geregelt. Die Regeln liegen in `leagues.csv`.
 
@@ -686,28 +854,23 @@ Immer aktiv, aber je Region verschieden geregelt. Die Regeln liegen in `leagues.
 | Korea und China | Tier 2 sind Academy-Ligen der Franchise-Teams, daher kein Abstieg. Tier 3 ist Talentpool, aus dem Academy-Teams Spieler holen. |
 | Ozeanien | Keine Tier-1-Liga. Die regionale Liga (Vorbild FLASH Oceania) ist der höchste Wettbewerb; ihr Sieger spielt im LCP-Promotion-Turnier um einen Gastplatz. Darunter Auf- und Abstieg mit der Amateurliga. |
 
-#### Offseason
+### 10.6 Offseason
 
-1. Promotion- und Relegationsturniere (siehe oben).
-2. Alterung und Saisonentwicklung (siehe Training).
-3. Verträge laufen aus, Rücktritte (siehe Weltentwicklung).
-4. Rookies: Jede Region erzeugt neue 16- bis 17-jährige Talente in der SoloQ. Dazu steigen starke SoloQ-Spieler über Tryouts in Tier-3-Teams auf.
-5. Hauptfenster für Transfers. Kleinere Fenster liegen vor Split 2 und vor Split 3.
+Die Offseason dauert 6 Wochen:
 
-> **Prototyp-Stand (27.11.2026):** Die Offseason läuft in ihrer ersten Woche (`World._run_offseason`, Regeln in `scripts/sim/player_generator.gd`, Daten in `data/default/generator.csv`, `aging.csv`, `regions.csv`, `names.csv`, `rookie_traits.csv`):
->
-> 1. Chronik des Jahres: Meister, Turniersieger und ein Schnappschuss aller aktiven Spieler (Team, Region, Rolle, Alter, OVR, alle Werte) vor der Alterung. Die Awards stehen weiter in den Split-Ergebnissen.
-> 2. Alterung aller Spieler (Teams und Vereinslose) nach der Tabelle im Abschnitt Training, je Wert ein Zufallswert in der Spanne; die Stufe richtet sich nach dem Alter in der abgelaufenen Saison, danach Alter + 1. Langlebig über den Trait-Baustein alterung.
-> 3. Rücktritte (siehe Weltentwicklung), ohne den Zuschlag „kein Vertragsangebot“ (es gibt noch keine Verträge).
-> 4. Rookies je Region: so viele wie Rücktritte plus 5 % (aufgerundet); die ersten auf den Rollen der Zurückgetretenen, der Rest auf zufälligen Rollen. Werte, Potential, Charisma, Sprache, Englisch und 1–2 Start-Traits nach den Daten (Annahmen, das GDD nennt keine Startwerte: Ziel-OVR 64 ± 5, Potential als Grundwert gleichverteilt 72–80 plus gleichverteilt ± 6 (also 66–86), mit 1,5 % Chance ein Generational Talent mit Potential 88–99, Ziel-OVR mindestens 8 unter dem Potential, Charisma 55 ± 15; Start-Traits gewichtet mit Bedingungen wie Shotcaller nur bei MAC ≥ 70 und CHA ≥ 60, Langlebig mit 5 % eigener Chance). Gamertags nach den vier Mustern des Namenspools, nie doppelt; Namen haben ihren eigenen Zufall und ändern keine Werte.
-> 5. **⚠ Behelf bis zu Transfers und KI-Managern:** Hört ein Spieler auf, rückt zuerst der beste Ersatz derselben Rolle aus dem eigenen Kader nach (seit Schritt V3), sonst der beste Vereinslose seiner Region auf dieser Rolle (höchster OVR). Danach wird jeder Kader auf mindestens 6 Spieler aufgefüllt (Rolle mit den wenigsten Spielern, bei Gleichstand die des ältesten Starters). Neue Spieler bekommen einen Rookie-Vertrag zur Forderung. Die Team-Chemistry bleibt dabei unverändert.
-> 6. Spielerinnen (seit 05.12.2026 sanfte Regel, keine Quote): Hat eine Rolle in einer Region weniger als 3 Spielerinnen (Teams und vereinslos), wird ein Rookie dieser Rolle eine Spielerin. Es kommen keine zusätzlichen Talente dazu, nach Transfers wird nicht nachgefüllt (Einstellung Spielerinnen).
->
-> Vereinslose leben in einem Pool je Region (`World.free_agents`), trainieren noch nicht und spielen noch keine SoloQ. Es gibt noch keine Promotion-Turniere, Verträge und Transfers. Die übrigen Offseason-Wochen sind leer. Seit Schritt V1 haben alle Spieler Reputation, Professionalität und Residenzjahre; die Residenz wächst jede Offseason um ein Jahr in der aktuellen Region.
+| Woche | Inhalt |
+| --- | --- |
+| 1 | Chronik des Jahres; Finanzen verbuchen und Reputation fortschreiben; Alterung (mit Reife-Schub, SoloQ-Wachstum und Wertverlust der Vereinslosen); Rücktritte; Rookies in den Pool; Verträge laufen aus, Teams entscheiden über Verlängerungen (mit Pokern); Form und Moral zurück auf die Mitte |
+| 2–5 | Hauptfenster für Transfers, eine Runde pro Woche (siehe Markt, Verträge und Transfers) |
+| 6 | Fenster schließt: Notfallregel (jede Rolle besetzt, Kader 6–8), Aufstellungen setzen. Später: Rücktritts-Zuschlag „kein Angebot“ |
+
+Dazu kommen später die Promotion- und Relegationsturniere (siehe oben). Kleinere Transferfenster liegen vor Split 2 und vor Split 3.
 
 Quellen (Stand November 2026): [LoL Esports Handbook 2026](https://lolesports.com/en-US/season/115547545029543948/handbook) · [MSI und Worlds 2026](https://lolesports.com/en-GB/news/msi-and-worlds-updates) · [First Stand 2026](https://lolesports.com/en-GB/season/115547545029543948/handbook/115548016979679444) · [Worlds 2026 Format](https://rft.gg/news/league-of-legends-worlds-2026-the-complete-guide) · [LCK 2026](https://www.esports.net/wiki/tournaments/lck/) · [LPL Split 1 2026](https://www.sheepesports.com/de/lol/articles/everything-to-know-about-the-lpl-split-1/en) · [LEC 2026](https://lolesports.com/en-GB/news/lec-2026-format-update) · [LCS 2026](https://lolesports.com/en-US/news/lcs-2026-updates) · [LCP 2026](https://lolesports.com/en-AU/news/lcp-2026-season-primer) · [CBLOL Promotion 2027](https://www.sheepesports.com/de/articles/cblol-2027-promotion-tournament-five-team-introduction/en) · [NACL 2025 Split 2](https://lolesports.com/news/2025-nacl-split-2-primer) · [FLASH Oceania](https://www.strafe.com/event/flash-oceania-4bf990/)
 
-### Regionen und Ligen
+## 11. Welt
+
+### 11.1 Regionen und Ligen
 
 Die Welt hat sieben Regionen mit bis zu drei Ligastufen. Erst diese Tiefe macht Scouting, Talentaufstieg und Importe interessant. Die Standarddatenbank nutzt fiktive Liga- und Teamnamen nach diesen Vorbildern. Echte Namen kommen per leagues.csv.
 
@@ -723,7 +886,7 @@ Die Welt hat sieben Regionen mit bis zu drei Ligastufen. Erst diese Tiefe macht 
 
 Das ergibt rund 290 Teams mit etwa 2.000 Spielern und 290 Coaches. Dazu kommen rund 150 vereinslose Spieler pro Region in der SoloQ, insgesamt also etwa 3.000 Spieler im System.
 
-### Simulationstiefe
+### 11.2 Simulationstiefe
 
 Eine volle Match-Simulation kostet nur ein paar hundert Zufallszahlen. Bei rund 290 Teams fallen pro Woche etwa 300 bis 600 Spiele an, in Playoff-Wochen etwas mehr. Das schafft auch ein Browser in unter einer Sekunde. Ziel ist daher: alle Ligen bis Tier 3 voll simulieren, damit jede Statistik echt ist.
 
@@ -735,8 +898,6 @@ Eine volle Match-Simulation kostet nur ein paar hundert Zufallszahlen. Bei rund 
 
 So bleibt ein Spielstand auch nach zehn Saisons bei wenigen MB.
 
-> **Prototyp-Stand (27.11.2026):** Spielstände gibt es (`scripts/sim/world_save.gd`, Format siehe Entscheidung „Spielstände“). Vereinfachung gegenüber den Regeln oben: Alle Splits des laufenden Jahres bleiben mit jedem Match vollständig gespeichert, beim Jahreswechsel werden sie komplett zur Zusammenfassung (Meister, Finalist, Tabelle, Auszeichnungen je Liga und Split). Internationale Turniere bleiben dauerhaft vollständig (seit Teil 4a). Finals der Ligen und Spiele des eigenen Teams noch nicht; das kommt mit dem eigenen Team bzw. einer Finals-Regel (Entscheidung vom 27.11.2026); laufende Zähler pro Champion gibt es noch nicht. Größe (geschätzt mit dem Python-Spiegel, Tier 1): am Jahresende rund 8–9 MB JSON, gepackt unter 1 MB; danach wenige KB pro Jahr für die Zusammenfassungen.
-
 Der Schnellmodus ist nur eine Reserve, falls es auf schwächeren Geräten zu langsam wird. Dann wird ein Spiel ohne Phasen mit einer einzigen Formel entschieden:
 
 ```latex
@@ -745,7 +906,13 @@ P_A = \sigma\!\left(\frac{Power_A - Power_B}{6}\right), \quad Power = OVR_{\varn
 
 KDA und Bewertungen werden im Schnellmodus aus den OVR-Werten geschätzt. Ob er gebraucht wird, zeigt die Zeitmessung im Prototyp.
 
-### SoloQ-Ladder und Scouting
+### 11.3 Spielstände und lange Vorgänge
+
+**Spielstände:** JSON, mit gzip gepackt (`user://saves/<name>.json.gz`), daneben eine kleine Infodatei `<name>.meta.json` für die Liste. JSON statt Godot-Resource, weil es robust gegen Umbenennungen im Code ist, beim Laden keinen Code ausführen kann und außerhalb von Godot lesbar bleibt. Jeder Spielstand trägt eine Versionsnummer; ältere Formate werden beim Laden migriert, neuere abgelehnt. Kommazahlen werden bitgenau gespeichert und Zufallsgeneratoren mit ihrem Zustand, daher spielt eine geladene Welt exakt gleich weiter. Autosave am Ende jeder Phase ist eine Einstellung, standardmäßig an.
+
+**Lange Vorgänge:** Weiterspielen, Speichern, Laden und Neue Welt laufen in einem Hintergrund-Thread. Ein Overlay zeigt den Fortschritt und, wo sinnvoll, „Abbrechen“ (hält nach der laufenden Woche an). Solange ein Vorgang läuft, gehört die Welt allein dem Thread; Buttons und Navigation sind gesperrt. Die Rechnung läuft in derselben Reihenfolge, die Ergebnisse sind also dieselben wie ohne Thread.
+
+### 11.4 SoloQ-Ladder und Scouting
 
 Jede Region hat eine eigene SoloQ-Ladder. Alle Spieler im System spielen dort: Profis, Academy-Spieler und vereinslose Talente. So wird die Ladder zur Scouting-Quelle und zum Einstieg für den Career-Modus.
 
@@ -773,190 +940,11 @@ Nach jedem Spiel ändert sich der MMR um ±20. Ein Spieler pendelt sich also mit
 
 **Career-Start:** Dein Spieler beginnt vereinslos auf der Ladder seiner Region. Unter den Top 200 kommen Tryout-Angebote von Tier-3-Teams, später auch von höheren Ligen.
 
-### Markt und Geld
-
-Marktwert und Gehaltsforderung eines Spielers:
-
-```latex
-Wert = 10\,000\ \text{€} \cdot 1{,}12^{\,OVR - 50} \cdot AltersMult \cdot \left(0{,}8 + 0{,}4 \cdot \frac{REP}{100}\right)
-```
-
-```latex
-Gehalt_{Forderung} = 0{,}25 \cdot Wert \ \text{pro Jahr}
-```
-
-Ein Spieler mit OVR 80 liegt damit bei rund 300.000 €, mit OVR 90 bei rund 930.000 € (vor Alters- und Reputationsfaktor). Der AltersMult ist 1,3 bis 21 Jahre, 1,0 bis 25, danach sinkt er um 0,1 pro Jahr.
-
-Das Teambudget kommt aus Sponsoren und Preisgeld. Sponsoreinnahmen wachsen mit Team-Reputation, Fans und Fan-Favorite-Spielern.
-
-**Verträge und Buyout (Entscheidung vom 27.11.2026):** Verträge laufen 1–3 Jahre (Rookies 2) und enden immer in der Offseason. Jeder Vertrag hat einen festen Buyout, der beim Abschluss aus Marktwert und Laufzeit berechnet wird (Faktoren als Daten). Zahlt ein Team den Buyout, darf der Spieler wechseln, wenn er will (Nutzen U). Darunter kann verhandelt werden: Ob das abgebende Team ein niedrigeres Angebot annimmt, hängt am Vorstandsprofil (Sparkurs eher ja, Titeljagd eher nein).
-
-**Finanzen (Entscheidung vom 27.11.2026):** Einnahmen und Ausgaben werden einmal pro Jahr in der Offseason verbucht. Startbudget und Sponsor-Basis stehen je Liga in den Daten; Sponsor = Basis × (0,6 + 0,8 × Team-REP/100); Preisgeld aus einer Tabelle je Wettbewerb und Platz. Die Gehaltssumme darf das Budget nicht überschreiten, ein Minus gibt es nicht.
-
-**Kader (Entscheidung vom 27.11.2026):** Jedes Team hat mindestens 6 Spieler (5 Starter und mindestens 1 Ersatz), höchstens 8. Die KI stellt je Rolle den besten auf; Ersatzspieler trainieren mit.
-
-> **Prototyp-Stand (27.11.2026, Schritt V1):** Verträge (Team, Gehalt, Start- und Endjahr, Buyout), Spieler-Reputation, Professionalität, Residenzjahre je Region, Team-Budget, Team-Reputation und Vorstandsprofil gibt es als Daten, noch ohne Wirkung auf die Simulation. Geld wird seit Schritt V2 verbucht (siehe unten). Erzeugt werden fehlende Werte beim Anlegen der Welt mit eigenem Zufall (`MarketRules`, Daten in `market.csv`, `boards.csv`, `prize_money.csv`, neue Spalten `start_budget`, `sponsor_basis`, `import_max` in leagues.csv). Annahmen für die Startwerte:
->
-> **Schritt V3 (27.11.2026): Kader mit 6–8 Spielern.** Zum Start bekommt jedes Team einen Ersatzspieler: ein neues Talent aus dem Generator (der Vereinslosen-Pool ist am Start leer) auf der Rolle des ältesten Starters (wahrscheinlich der nächste Rücktritt), mit Vertrag nach den V1-Regeln. Vor jeder Serie stellt die KI je Rolle den Spieler mit der besten Spielstärke auf: OVR + Formwirkung wie im Match ((Form − 71)/12, höchstens ±4); bei Gleichstand bleibt der bisherige Starter. Ersatzspieler trainieren jede Woche mit; Form (Moral nach Serien, wöchentliche Schwankung) und Statistik bekommen nur Spieler, die spielen. Chemistry wächst über die Paare der Starter. Team-OVR = Schnitt der Starter. Speicherformat 7 speichert die Aufstellung; ältere Spielstände werden beim Laden auf 6 Spieler aufgefüllt.
->
-> - **Spieler-REP:** 20 + 2 × (OVR − 60) + 10 in Tier 1 (Vereinslose −10) + 1 je Jahr über 17 (höchstens 8) ± 5, begrenzt 1–99.
-> - **Team-REP:** 50 + 3 × (Team-OVR − Liga-Schnitt) + 10 in Tier 1.
-> - **Startbudget:** Liga-Startbudget × (0,6 + 0,8 × Team-REP/100), gerundet auf 10.000 €; Liga-Startbudgets LCK 900, LPL 950, LEC 800, LCS 650, CBLOL 420, LCP 400 Tsd. €, Sponsor-Basis rund die Hälfte. Damit liegen die Gehälter im Schnitt bei gut 40 % des Budgets.
-> - **Gehalt am Start:** Forderung × (1 ± 10 %).
-> - **Buyout:** Marktwert × 1,0 / 1,5 / 2,0 bei 1 / 2 / 3 Jahren Laufzeit.
-> - **Laufzeiten:** je Team einmal 1, 2 und 3 Jahre, die übrigen zufällig 1–3, gemischt. AltersMult höchstens bis 0,3 herunter.
-> - **Vorstand:** gewichtet zufällig (Grundgewicht Talentschmiede 1,5, andere 1, +3 für Titeljagd ab Team-REP 70, für Sparkurs unter 80 % des Liga-Schnitts beim Budget, für Heimatverein bei einheitlicher Teamsprache).
-> - **Nachrücker:** bekommen einen Rookie-Vertrag über 2 Jahre zur Forderung. Rookies und Vereinslose bekommen REP, PRO und Residenz. (Die Behelfs-Verlängerung aus V1 ist seit Schritt V4 entfallen.)
->
-> **Schritt V4 (29.11.2026): Vertragsende und Verlängerung.** In der ersten Offseason-Woche, nach Finanzen, Alterung, Rücktritten und Rookies, laufen alle Verträge mit Endjahr = laufendes Jahr aus:
->
-> - **Gehaltsrahmen fürs nächste Jahr** = (Einnahmen des Jahres − Staff-Kosten) × 0,8 + Budget × 0,15; hatte das Team im Jahr einen Zuschuss, × 0,85 (muss sparen). Werte in market.csv. Verplant sind alle Gehälter von Verträgen, die übers Jahr hinaus laufen.
-> - **Saisonleistung** 0–1 (0,5 = so gut, wie für den OVR erwartet) aus den Ligaspielen der drei Splits (internationale Turniere zählen noch nicht): 60 % Notenschnitt gegen die Erwartung (erwartete Note = Notenschnitt der Liga im Split + 0,28 × (OVR − Liga-Ø-OVR); ±5 Punkte = 1 bzw. 0), 20 % MVP-Quote (0,1 je Spiel = normal, ±0,15 = 1 bzw. 0), 20 % Formverlauf (Ø-Form im Jahr gegen die Formmitte 71, ±10 = 1 bzw. 0). Unter 6 Spielen neutral 0,5. Werte in market.csv.
-> - **Spielerwert** 0–1 aus Sicht des Vorstands: OVR ((OVR − 50)/40), Saisonleistung, Reputation (REP/100) und Zukunft ((Potential − OVR)/15, ab 27 Jahren −0,1 je Jahr), gewichtet je Profil (boards.csv): Titeljagd 0,40/0,35/0,15/0,10 (achtet auf aktuelle Leistung), Talentschmiede 0,30/0,20/0,10/0,40 (Potential), Sparkurs 0,40/0,25/0,10/0,25, Heimatverein 0,40/0,25/0,20/0,15. **Bewertung** (Preis-Leistung) = Spielerwert − Preisgewicht × Gehalt / Preis-Maßstab − 0,15 × (1 − K/100); Preisgewicht Titeljagd 0,03, Talentschmiede und Heimatverein 0,06, Sparkurs 0,15. Preis-Maßstab seit 05.12.2026: ein Sechstel des eigenen Gehaltsrahmens (vorher Ø-Gehalt der Liga; damit wirkten teure Spieler für reiche Ligen billig). K ist der Kommunikationswert in der Teamsprache (Abschnitt Sprache): Die KI rechnet die Sprachbarriere ein, ein Spieler mit K 10 verliert 0,135.
-> - **Team entscheidet** je auslaufendem Spieler, zuerst die Starter (nach OVR), dann die Ersatzspieler (Talente zuerst). Starter will es grundsätzlich halten (seit 29.11.2026 nicht mehr „immer“), Ersatzspieler ab 31 nie, Talente (bis 21 Jahre, Potential mindestens 8 über OVR) immer, andere Ersatzspieler nur, wenn der Kader sonst unter 6 fiele. Will es ihn halten, vergleicht es ihn zuerst mit den bezahlbaren Vereinslosen derselben Rolle in der Region (Forderung passt in den freien Gehaltsrahmen): Ist die Bewertung eines Vereinslosen um mindestens 0,08 höher (wechsel_schwelle), wird der eigene Spieler nicht verlängert und der Vereinslose zu seiner Forderung verpflichtet (Laufzeit und Buyout wie bei einer Verlängerung; ersetzt er einen Starter, wird er Starter). So kann ein Starter mit gutem OVR, aber schwacher Saison abgegeben werden. Sonst: Angebot = Grundforderung × Angebotsfaktor des Vorstands (boards.csv: Titeljagd 1,05, Heimatverein 1,0, Talentschmiede 0,95, Sparkurs 0,9); es kommt nur, wenn es in den freien Gehaltsrahmen passt.
-> - **Spieler entscheidet** per Nutzen U (GDD, Normierung Entscheidung 8): Gehalt = Angebot / Forderung (seit V5 höchstens 1,3 statt 1), wobei Spieler mit Reputation über 60 mehr fordern (bis +25 % bei REP 100) und die Saisonleistung die Forderung um bis zu ±15 % verschiebt (starke Saison mehr, schwache weniger); Teamstärke = (Team-OVR − 60)/30; Spielzeit 1 als Starter, 0,3 als Ersatz; Heimat 1/0,5/0; +0,05 Treue. Bis 21 zählt Spielzeit doppelt, ab 28 Heimat und Gehalt × 1,5 (Gewichte danach wieder auf 1). Solange es keine fremden Angebote gibt, nimmt er an, wenn U ≥ 0,6 (Annahme).
-> - **Laufzeit** der Verlängerung: bis 22 Jahre 3, ab 28 Jahre 1, sonst 2 Jahre; Buyout nach den V1-Faktoren.
-> - **Nicht verlängert** (kein Angebot, für einen besseren Vereinslosen abgegeben oder abgelehnt): Der Spieler wird vereinslos (Pool seiner Region) und hinterlässt eine Lücke wie ein Rücktritt. Ein Ersatz aus dem eigenen Kader rückt in die Aufstellung; verpflichtet wird seit V5 in den Transferrunden. Will das Team einen besseren Vereinslosen (siehe oben), bietet es in Runde 1 zuerst um ihn; ob er kommt, entscheidet er selbst.
-> - **Chronik:** je Jahr auslaufend, verlängert, kein Angebot, durch Vereinslose ersetzt (davon Starter, davon Starter mit schwacher Saison unter 0,45), abgelehnt, neu vereinslos (Speicherformat 8).
-> - **Vorgriff auf V5:** Der Vergleich mit Vereinslosen und die Nachrückregel sind die erste Form von „Angebote an Vereinslose“: Teams verpflichten Vereinslose nach Bewertung und Budget. Vereinslose nehmen dabei jedes bezahlbare Angebot an (noch ohne U), es gibt keine konkurrierenden Angebote und keinen KI-Bedarf über die Lücken hinaus.
-> - **Noch nicht:** Angebote an Spieler unter Vertrag und Wechsel mit Ablöse (V6), Professionalität auf Alterung und Rücktritt (V7).
->
-> **Schritt V5 (05.12.2026): Transferfenster mit Angeboten an Vereinslose.** Offseason-Woche 1 wie bisher (Finanzen, Alterung, Rücktritte, Rookies, Vertragsende), Wochen 2–5 je eine Transferrunde, Woche 6 schließt das Fenster. Werte in market.csv und boards.csv.
->
-> - **Gleichzeitige Angebote:** In jeder Runde bieten alle Teams gleichzeitig. Je Team in dieser Reihenfolge: Wunsch-Vereinsloser aus V4 (nur Runde 1), unbesetzte Rollen, Kader unter 6, Talentplatz (Talentschmiede hält einen Platz für ein Talent frei), ein Upgrade. Jedes Angebot braucht einen freien Kaderplatz (höchstens 8) und Platz im Gehaltsrahmen (V4); reserviert wird das Höchstgebot. Gewählt wird je Bedarf der Kandidat mit der besten Bewertung (Spielerwert − Preis, V4) plus Talentbonus des Vorstands (Talentschmiede 0,08, Heimatverein 0,03, Sparkurs 0,02, Titeljagd 0).
-> - **Rookies** sind normale Vereinslose und bekommen ebenso Angebote; Talentschmieden bevorzugen sie über Talentplatz und Talentbonus.
-> - **Gehalt:** Grundangebot = Forderung (mit Reputation und Leistung) × Angebotsfaktor des Vorstands; Höchstgebot = Forderung × bieter_max (Titeljagd 1,4, Heimatverein 1,2, Talentschmiede 1,15, Sparkurs 1,05), begrenzt durch den Rahmen.
-> - **Bieterwettbewerb:** Bekommt ein Spieler mehrere Angebote, erhöht jedes Team bis zum zweithöchsten Höchstgebot (höchstens bis zum eigenen). Gute Spieler werden so teurer. Damit mehr Geld zählt, ist der Gehalts-Anteil im U jetzt bis 1,3 statt bis 1 begrenzt (Änderung an Entscheidung 8).
-> - **Spieler entscheidet:** Er nimmt das Angebot mit dem besten U (Starter, wenn er in diesem Team auf seiner Rolle der beste wäre), wenn U die Schwelle der Runde erreicht: 0,55 in Runde 1, je Runde 0,1 weniger (0,25 in Runde 4). Sonst wartet er auf die nächste Runde.
-> - **Upgrade:** Ein Team darf einen Vereinslosen verpflichten, obwohl der eigene Starter noch Vertrag hat, wenn er den Starter um mindestens 3 OVR (GDD) und in der Bewertung um die Upgrade-Schwelle des Vorstands übertrifft (Titeljagd 0,06, Talentschmiede und Heimatverein 0,10, Sparkurs 0,15). Der bisherige Starter rückt auf die Bank. Ein Upgrade je Team und Runde.
-> - **Importe:** Kandidaten sind die Vereinslosen der eigenen Region und, solange ein Importplatz frei ist, aller anderen Regionen. Gezählt werden die Nicht-Residenten im ganzen Kader (nicht nur im Line-up) gegen `import_max` der Liga, damit jede Aufstellung die Regel einhält (Annahme, strenger als real). Resident ist, wer residenz_jahre in der Region ist, oder wer neu kommt und eine Muttersprache der Region spricht. Bei einem Wechsel in eine neue Region beginnen die Residenzjahre dort bei 0.
-> - **Vertrag:** Laufzeit nach Alter (3/2/1 Jahre wie bei der Verlängerung), Buyout nach V1.
-> - **Notfallregel (Woche 6):** Fehlt einem Team eine Rolle, verpflichtet es den besten Vereinslosen der Region, dessen Forderung in den Rahmen passt (sonst den günstigsten, gibt es keinen, ein neues Talent); danach Kader auf 6 auffüllen. Aufstellung je Rolle: höchster OVR. Am Ende hat jedes Team je Rolle einen Starter und 6–8 Spieler.
-> - **Chronik (Speicherformat 9):** Angebote, Verpflichtungen, Bieterwettbewerbe, Gehalt zu Forderung, Upgrades, Importe, Talente, gewartet, Notfall, Starterwechsel (Starter vor und nach der Offseason je Rolle verglichen), Pool am Ende und wie viele davon schon vorher vereinslos waren, Teams über dem Gehaltsrahmen.
-> - **Stars im Pool (05.12.2026):** Die Forderung wächst mit 1,12^OVR, die Gehaltsrahmen nicht: Ein Spieler mit OVR 94 fordert rund 360–450 Tsd. €, so viel wie der ganze Rahmen eines LPL-Teams. Deshalb sinkt die Forderung eines Vereinslosen je Transferrunde ohne Vertrag um 8 % und je Jahr ohne Vertrag um 20 % (nicht unter 40 %; der Spieler misst Angebote im U an dieser gesenkten Forderung). Dazu darf ein Team für einen klar überlegenen Vereinslosen (mindestens 6 OVR über dem Starter seiner Rolle und Upgrade-Schwelle) über den freien Rahmen bieten, um ueber_rahmen_anteil × Kontostand (Titeljagd 0,25, Heimatverein 0,10, Talentschmiede 0,05, Sparkurs 0). Ist der Kader voll, gibt es dafür den verdrängten Starter ab (Vertrag aufgelöst, sein Gehalt zählt zum Rahmen; Abfindung oder Verkauf erst mit V6), sonst rückt er auf die Bank. Ein Star-Angebot je Team und Runde. Speicherformat 10 (je Spieler „vereinslos seit“).
-> - **Noch nicht:** Rücktritts-Zuschlag „kein Angebot“ in Woche 6 (V7); Rookie-Stärke je Region und echte Werte für import_max je Liga (V8).
->
-> **Schritt V6 (05.12.2026): Wechsel zwischen Teams.** Werte in market.csv und boards.csv.
->
-> - **Kandidaten** in jeder Runde sind neben den Vereinslosen alle Spieler anderer Teams mit Vertrag, wenn ihr Team danach noch mindestens 6 Spieler hat und sie in diesem Fenster noch nicht gewechselt sind. Die Bewertung zählt Gehalt plus Ablöse / Laufzeit als Preis (GDD-Score).
-> - **Ablöse:** Das kaufende Team bietet Buyout × Ablöse-Gebot des Vorstands (Titeljagd 1,0, Heimatverein 0,85, Talentschmiede 0,75, Sparkurs 0,65). Ab dem Buyout muss das abgebende Team annehmen. Darunter nimmt es mit einer Chance an: Annahme-Wert des Vorstands (unter_buyout_annahme: Titeljagd 0,1, Heimatverein 0,3, Talentschmiede 0,4, Sparkurs 0,7) + 0,2, wenn es einen Ersatz derselben Rolle hat (höchstens 3 OVR schwächer), + 0,2 für Ersatzspieler bzw. − 0,2 für Starter. Eigener Zufall je Runde.
-> - **Geld:** Die Ablöse geht sofort vom Kontostand des Käufers auf den des Verkäufers (nicht in der Jahresbilanz, Annahme). Ablösen einer Runde zusammen höchstens 50 % des Kontostands; das Gehalt muss wie bei Vereinslosen in den Rahmen passen.
-> - **Spieler entscheidet:** Er wechselt, wenn das beste U unter den angenommenen Angeboten um mindestens 0,03 über seinem U im aktuellen Team liegt (mit Treue-Bonus, minus Unzufriedenheit). Mehrere Angebote: Bieterwettbewerb wie bei Vereinslosen (aufs Gehalt).
-> - **Unzufriedenheit** (senkt das U im aktuellen Team): Bank = 0,15 × (1 − Spielanteil / 0,5), wenn er im Jahr weniger als die Hälfte der Spiele des meisteingesetzten Mitspielers gemacht hat; Gehalt = 0,2 × (Forderung / Gehalt − 1), begrenzt 0–1. Ab 0,05 gilt er als wechselwillig. Die Bank-Unzufriedenheit senkt auch sein U bei der Verlängerung.
-> - **Verdrängte Starter** (Star-Angebot bei vollem Kader) werden verkauft, wenn möglich: an das Team, bei dem sie am meisten verbessern (dort Starter, Vertrag passt in dessen Rahmen, Ablöse = Buyout × 0,5, Importplatz frei, U ≥ 0,4); der Käufer übernimmt den Vertrag. Sonst wird der Vertrag aufgelöst. Bei Upgrades rückt der Starter auf die Bank und wird über die Unzufriedenheit wechselwillig.
-> - **Kleine Fenster:** je eine Runde in der letzten Woche von First Stand (vor Split 2) und MSI (vor Split 3). Nur Vereinslose und Ersatzspieler; Teams im laufenden Turnier machen nicht mit; Bedarf nur Lücken, Kader unter 6 und ein Upgrade. Gehaltsrahmen: zusätzliche Gehälter des Jahres höchstens 10 % des Kontostands. Verträge beginnen im laufenden Jahr. Vereinslose nehmen ab U 0,45 an.
-> - **Importregel im Line-up:** Die Aufstellung (vor jeder Ligaserie und am Ende der Offseason) hat höchstens import_max Nicht-Residenten. Sonst wird der Import ersetzt, dessen bester residenter Ersatz am wenigsten Spielstärke kostet; gibt es keinen, bleibt es so. Verpflichtungen: Ein Nicht-Resident als Starter nur, wenn im Line-up noch ein Importplatz frei ist; als Ersatzspieler immer. Internationale Turniere: keine Importregel.
-> - **Chronik (Speicherformat 11):** Wechsel mit Ablöse, Summe, Ablöse/Buyout, Buyout-Zahlungen, abgelehnte Angebote, trotz Angebot geblieben, Einnahmen aus Verkäufen je Liga, verkauft/aufgelöst, Wechsel und Wechselwillige in den kleinen Fenstern.
-> - **Vereinslose verlieren an Wert (05.12.2026):** Ohne Team gibt es kein Training (das Wochentraining läuft nur für Spieler in einer Liga-Saison) und kaum Reife: Wer in der Offseason schon mindestens ein Jahr ohne Vertrag ist, bekommt bei der Alterung nur 25 % der Zuwächse bei Macro, Teamwork und Mental, denn diese Reife kommt durch Pro-Play. Dazu verliert er je Jahr ohne Team: Teamwork −2,0 (kein Teamspiel, keine Absprachen), Macro −1,5 (keine Scrims, keine Strategiearbeit), Mental −1,0 (keine Bühnen- und Druckerfahrung), Mechanics und Laning je −0,3 (SoloQ hält sie fast stabil; SoloQ wird später ein eigenes System). Der Verlust wächst mit der Dauer: × (1 + 0,5 × (Jahre − 1)), höchstens × 2 (Jahr 1 einfach, Jahr 2 × 1,5, ab Jahr 3 doppelt). Wer erst in dieser Offseason vereinslos wurde, verliert nichts; die ersten Wochen ohne Vertrag kosten also nichts, ein Jahr ohne Team je nach Rolle rund 1–1,5 OVR plus die fehlende Reife. Gerechnet wird einmal im Jahr bei der Alterung (ohne Zufall). Werte in generator.csv. Rookies, die ein Jahr lang niemand verpflichtet, verlieren genauso (Annahme: ohne Akademie kein Pro-Niveau). Seit V6c gilt der Verlust erst ab 22 Jahren (siehe Nachwuchs).
->
-> **Schritt V6c (05.12.2026): Nachwuchs.** Analyse: Die gemessenen Jahrgänge wuchsen nur etwa halb so schnell wie gedacht (Jahrgang 2027: 64,0 → 66,7 nach 5 Jahren bei Potential 73,9). Gründe laut Code: Trainiert wird nur in den Wochen der regulären Ligasaison (einfache Runde mit 2 Spieltagen je Woche: 4–7 Wochen je Split, also etwa 12–21 Wochen im Jahr, dazu Turnierwochen für die Teilnehmer); das Training nähert sich dem Potential nur an ((Potential − OVR)/20 je Woche); die Alterstabelle bringt bis 25 nichts; Vereinslose trainieren gar nicht und verloren ab einem Jahr ohne Team Werte. Neue Regeln (Werte in generator.csv, alles in der Offseason, ohne Zufall):
->
-> - **Reife-Schub:** Spieler im Team bis 23 Jahre (vor der Alterung) wachsen in der Offseason zusätzlich: alle fünf Werte um 15 % des Abstands zum Potential (Reife durch Pro-Play). Kalibriert auf: Ein Durchschnitts-Rookie (Potential 76, Start 64), durchgehend im Team, liegt mit 23–24 etwa 1–2 unter seinem Potential (Rechnung mit 15 Trainingswochen pro Jahr: 74,0 mit 23, 74,4 mit 24; ohne Schub 70,6 bzw. 70,9).
-> - **SoloQ für junge Vereinslose:** Vereinslose bis 21 Jahre verlieren keine Werte, sondern wachsen über SoloQ: Mechanics um 12 % und Laning um 6 % des Abstands zum Potential; Macro, Teamwork und Mental wachsen ohne Team nicht. Ab 22 gilt der Wertverlust aus V6.
-> - **Info:** Nachwuchs-Info je Jahrgang getrennt nach „durchgehend im Team“ und „mit Jahren ohne Team“ samt Anteil der Jahre ohne Team; Trainings-Info je Jahr (Trainingswochen je Liga, Ø Coach-Faktor, Trainingswochen und Ø Form-Faktor junger Spieler, Reife-Schub und SoloQ der letzten Offseason).
-> - **Nachkalibriert (05.12.2026, nach dem ersten Lauf: Summe der Ligen bis 2035 +5,7 statt −9,6, aber Trainingswochen ungleich, Form junger Spieler sinkend, Überschwinger 2027–2030):**
->   - **Training normiert:** Trainiert wird weiter nur in Spielwochen, aber jede Spielwoche zählt in der Welt wie Phasenwochen / Spielwochen des Splits (z. B. LCS 4 Spielwochen in 8 Phasenwochen: × 2). Damit trainiert jede Liga so viel, als würde in jeder Woche der Split-Phase trainiert (29 Wochen im Jahr), egal wie viele Teams sie hat. Vorher LPL 24, LCK/LEC 15, LCS/CBLOL/LCP 12 Trainingswochen. Turnierwochen kommen für die Teilnehmer dazu. Einzelne Saisons außerhalb der Welt bleiben unverändert. Ändert Jahr 1 (Sollwerte neu aus dem nächsten Lauf).
->   - **Form zurück in der Offseason:** Die Form wurde über Jahre mitgenommen und folgt den Spielnoten (OVR-Abstand zum Gegner). Junge Spieler, die schwächer als ihre Gegner sind, hatten dauerhaft niedrige Form und trainierten dadurch schlechter (Form-Faktor junger Spieler 1,03 in 2026, 0,85 in 2035). Jetzt geht die Form in der Offseason zur Hälfte zurück zur Mitte 71 (form_offseason_rest 0,5).
->   - **Reife-Schub** neu kalibriert auf 5 % des Abstands zum Potential (vorher 15 %), weil das Training jetzt mehr bringt: Ø-Rookie (Pot 76) durchgehend im Team mit 23–24 etwa 74,4–74,7.
->   - **Überschwinger 2027–2030:** kommt von den jungen Spielern der Startwelt. Spieler bis 20 haben dort Ø OVR 76 bei Ø Potential 89 (Abstand 13), 21–23 Jahre Ø 76 bei 83; die Rookies haben Ø Potential 76. Der Reife-Schub hebt die Startwelt-Talente Richtung 89, danach rücken schwächere Rookies nach. Ursache ist damit das Rookie-Potential (Entscheidung offen).
-> - **Training normiert bleibt** (Entscheidung 05.12.2026): Alle Regionen trainieren pro Jahr gleich viel.
->
-> **Schritt V6d (05.12.2026): Spielbonus und Potential.** Werte in generator.csv. Ändert Jahr 1 (Sollwerte neu aus dem nächsten Lauf).
->
-> - **Spielbonus:** Jedes gespielte Pro-Spiel gibt dem Spieler auf dem Feld zusätzlich zum Training einen Entwicklungsbonus wie 0,1 Trainingswochen (Richtung Potential, mit Alter und Coach, ohne Form und Zufall); Playoff- und internationale Spiele × 1,5. Ersatzspieler ohne Einsatz bekommen nur das Training. Das Basistraining in der Welt sinkt dafür auf 80 %. Kalibrierung (Spiele eines Stammspielers pro Jahr etwa LCS 47, LCK/LEC 60, LPL 82): Ein Starter einer mittleren Liga entwickelt sich insgesamt wie vorher (23,2 + 60 × 0,1 = 29 Trainingswochen), ein LPL-Starter etwa 12 % schneller als ein LCS-Starter, ein Ersatzspieler ohne Einsatz etwa 20 % langsamer als ein Starter. So haben Ligen mit mehr Spielen, Stammspieler und Top-Teams (Playoffs, Turniere) einen natürlichen Vorteil.
-> - **Rookie-Potential** angehoben: Grundwert 74–82 ± 6 (vorher 72–80, Ø 78 statt 76); Generationstalente unverändert (1,5 %, 88–99).
-> - **Startwelt-Potential gedämpft:** Junge Spieler der Standarddatenbank bis 23 bekommen ihr Potential nach der Rookie-Logik bezogen auf ihren OVR: OVR + Abstand ± 2, Abstand 13 mit 17 Jahren, je Jahr 1,5 weniger, mindestens 2 (z. B. 20 Jahre: OVR + 8,5). Nie höher als in players.csv; Generationstalente (1,5 %) behalten ihr Potential. Vorher hatten Spieler bis 20 Ø Potential 89 bei OVR 76.
-> - **Geschätzte Wirkung:** Der Überschwinger 2027–2030 wird kleiner (Startwelt-Talente bis 20 wachsen Richtung ~84 statt ~89, etwa +1 statt +2 bis +3 auf den Liga-Schnitt); der Trend ab 2030 wird flacher, weil Rookies mit Ø Potential 78 und mehr Entwicklung für Stammspieler die jungen Starter um etwa 1,5–2 OVR stärker machen. Mit Unsicherheit, Prüfung im nächsten Lauf.
-> - **Form junger Spieler** (1,03 in 2026, 0,89 in 2035 trotz Rücksetzung): bildet vor allem die echte Schwäche ab. Die Form folgt den Spielnoten, und die hängen am OVR-Abstand zum Gegner; junge Starter sind zunehmend Rookies, die schwächer sind als ihre Gegner, und stehen öfter in Verliererteams (Moral nach Niederlagen). Ersatzspieler behalten ihre Form. Verstärkt wird das durch eine Rückkopplung: niedrige Form → schwächeres Spiel (bis −4 OVR) → schlechtere Noten → niedrigere Form. Das greift die geplante Saisonform auf.
-> - **Info:** Entwicklungs-Info je Jahr: Ø OVR-Gewinn junger Starter je Liga und junger Ersatzspieler, getrennt nach Training und Spielbonus.
-> - **Noch offen:** V7 (Rücktritte und Professionalität), davor die Saisonform (geplant, siehe unten).
->
-> **Schritt V6e (05.12.2026): Saisonform, gebaut** (Werte in generator.csv; nur in der Welt, einzelne Saisons und Turniere außerhalb der Welt rechnen wie bisher). Ändert Jahr 1 (Sollwerte neu aus dem nächsten Lauf).
->
-> - **Zuschlag je Spieler im Match** = Spanne × (0,5 × Spielerform + 0,5 × Team-Moral), begrenzt ±Spanne; ersetzt die frühere Formwirkung (bis ±4). Spielerform = (Form − 71)/15, begrenzt ±1. Team-Moral −1 bis 1 (neuer Teamwert). Spanne: Split 1 ±1, First Stand ±1,5, Split 2 und MSI ±2, Split 3 und Worlds ±3 (harte Obergrenze). Auch die Aufstellung nutzt OVR + Spielerform-Anteil.
-> - **Spielerform relativ zur Erwartung:** Nach jedem Spiel zieht die Form (30 %) Richtung 71 + 2 × Abweichung; Abweichung = Note − erwartete Note bei diesem Gegner (OVR gegen den Gegner derselben Rolle, ohne Sieg-Anteil), minus der Schnitt aller zehn Spieler. Ein schwacher Rookie, der gegen einen Favoriten ordentlich spielt, verliert keine Form. Wöchentlich 10 % Zug zur Mitte; die zufällige Wochenschwankung der Starter bleibt.
-> - **Team-Moral:** Sieg + 0,06 × (1 − Moral), Niederlage − 0,06 × (1 + Moral) (abnehmend nahe ±1), in Playoffs und international × 1,5. Bei 3 Siegen in Folge einmal Peak (+0,12), bei 3 Niederlagen in Folge einmal Crashout (−0,2). Titel +0,25 (Finalist +0,125), frühes Aus (erste Playoff-Runde bzw. erste Turnierstufe) −0,15. Verluste gedämpft durch Chemistry (× (1 − 0,4 × Chemistry/100)) und Traits (Shotcaller × 0,8 über den Baustein moral_team; Tilt-Proof halbiert über niederlage_form den eigenen Anteil negativer Moral). Wöchentlich 8 % Zug zur Mitte. Reset auf 0 in der Offseason; die Form geht dann ganz auf 71 zurück.
-> - **Chemistry** bleibt im Match wie bisher (Teamwork 80–120 %) und ist in der Saisonform ein Puffer gegen Moral-Einbrüche, keine dritte Quelle des Zuschlags (sonst doppelt).
-> - **Training** nutzt weiter × (1 + (Form − 71)/60), jetzt mit der relativen Form. **Markt:** bewertet den echten OVR; die Ø-Form bleibt mit 20 % in der Saisonleistung (sie misst jetzt die Leistung relativ zur Erwartung, also passender als vorher).
-> - **65 % bei 5 OVR Abstand:** Die Saisonform kann das nicht erreichen. Sie ist im Mittel 0 und bringt zusätzliche Streuung auf Teamebene (Moral), die Favoriten eher etwas Siegchance kostet. Die heutigen 60,6 % stammen aus der Prüfung ohne Saisonform; für 65 % muss die Zufallsstreuung im Match separat angepasst werden (z. B. sigmaBase; eigener Schritt, ändert alle Ergebnisse).
-> - **Info:** Saisonform-Info je Jahr (Zuschlag je Split min/Ø/max, Peaks, Crashouts, beste Saisonform = Meister, Moral am Ende von Split 3).
->
-> **Ursprüngliche Planung (vor dem Bau):** Ein temporärer OVR-Zuschlag von etwa −3 bis +3 aus Form, Moral und Chemistry, getrennt vom echten OVR. Gegen Saisonende verstärken sich die Unterschiede (Teams in Form peaken, Crashout-Teams brechen ein), nach Worlds Reset. Mit Obergrenze und Zug zur Mitte gegen Endlosspiralen. Der Markt bewertet den echten OVR. Das GDD-Ziel (etwa 65 % Siegchance bei 5 OVR Abstand) muss halten.
->
-> Darauf baut sie auf (Stand 05.12.2026, nicht doppelt bauen):
->
-> - **Form (Spieler, 25–99, Mitte 71):** im Match + (Form − 71)/12 auf jeden Wert, begrenzt ±4 (wirkt also schon wie ein OVR-Zuschlag bis ±4); Aufstellung nach OVR + derselben Formwirkung; Training × (1 + (Form − 71)/60). Ändert sich je Spiel (30 % Richtung 71 + 1,8 × (Note − 71), Einbrüche gedämpft durch Coach-Motivation), je Woche zufällig ±1,5 (nur Starter), nach jeder Serie durch die Moral, in der Offseason zur Hälfte zurück zur Mitte. Markt: Die Saisonleistung zählt die Ø-Form mit 20 % (Forderung, Spielerwert, Verlängerung).
-> - **Moral:** kein eigener Wert. Nach jeder Serie: Sieger-Starter +2 Form (+1 bei 3+ Siegen in Folge), Verlierer-Starter −2 (Traits wie Tilt-Proof ändern das, mehr bei 3+ Niederlagen in Folge); dazu die Serie (streak) je Team in der Saison.
-> - **Chemistry (Team, 0–100):** im Match Teamwork × (0,8 + 0,4 × Chemistry/100), also 80–120 %. Wächst wöchentlich über die Paare der Starter (Charisma, gemeinsame Sprache bzw. K, Coach-Management, Traits), Sieg +1, Niederlage −2 (gedämpft durch Management, stärker bei 3+ Niederlagen, unter 50 langsamer). Kein Einfluss auf den Markt; ein Chemistry-Abzug bei Wechseln ist für V7 geplant.
-> - **Folgerung für die Saisonform:** Die Formwirkung im Match (±4) ist schon ein temporärer Zuschlag auf Spielerebene. Die Saisonform sollte sie ersetzen oder neu skalieren (Team-Zuschlag aus Ø-Form, Serie und Chemistry, mit Saisonverlauf), nicht zusätzlich obendrauf kommen, sonst wird die Spanne zu groß und das 65-%-Ziel kippt (heute: 60,6 % bei 5 OVR Abstand in der Plausibilitätsprüfung).
-> - **Sollwerte (05.12.2026):** Die Welt-Sollwerte für Jahr 1 (Meister LEC, LCS, CBLOL, LCP sowie MSI und Worlds) stammen seit V6 aus dem Godot-Lauf vom 05.12.2026 (Entscheidung 12). Sie haben sich geändert, weil die kleinen Fenster vor Split 2 und 3 Kader verändern und die Importregel schon bei der Aufstellung in Jahr 1 greift. LCK, LPL und First Stand sind gleich geblieben.
->
-> **Schritt V6b (05.12.2026): Stars finden einen Verein.** Alles in der Offseason, Werte in market.csv und boards.csv.
->
-> - **Sprachabzug lernt sich ab:** Der Sprachabzug der KI (0,15 × (1 − K/100)) sinkt je Jahr, das der Spieler in der Region des Teams verbracht hat, um 25 % (nach 4 Jahren 0). Gezählt wird mit den Residenzjahren (region_years). Der Abzug wirkt nur im Markt. Im Spiel wirkt K eigenständig auf Teamwork und das Chemistry-Wachstum; dort lernt ein Spieler bisher nur Englisch (wöchentlich), andere Teamsprachen (z. B. Koreanisch, Chinesisch) lernt er noch nicht, obwohl der Abschnitt Sprache „lernt wie Englisch“ vorsieht (Abweichung, im BACKLOG).
-> - **Pokern statt verlängern:** Vor der Verlängerung eines Starters prüft das Team alle Vereinslosen derselben Rolle. Ist einer klar besser (mindestens 5 OVR mehr, oder ab OVR 88 und besser), hat er mindestens Reputation 50, bekäme er einen Importplatz und passt sein Grundangebot in den freien Rahmen (ohne das Gehalt des eigenen Spielers), wartet das Team: Der eigene Spieler wird nicht verlängert (normaler Vereinsloser), das Team bietet ab Runde 1 zuerst um den Star. Ist der Star woanders unterschrieben oder die letzte Runde erreicht, bietet es (ab Runde 2) um den eigenen Ex-Spieler. Höchstens ein Pokern je Team und Jahr.
-> - **Pokern eingegrenzt (05.12.2026, nach dem ersten Lauf: 13–35 Fälle pro Jahr, fast alle über die +5-Regel bei Nicht-Stars, mehrere Teams je Ziel):** Gepokert wird nur noch auf echte Stars (ab OVR 85 und Reputation 65, mindestens 3 OVR über dem eigenen Starter); die +5-Regel allein reicht nicht mehr. Kein Pokern, wenn der eigene Starter selbst stark ist (ab OVR 88) oder eine gute Saison hatte (Saisonleistung ab 0,55). Höchstens 2 Teams pokern auf denselben Star: die mit dem besten U für ihn (Vorab-Durchgang vor den Verlängerungen); die anderen verlängern normal. Bietet das Team später um den eigenen Ex-Spieler, zählt für ihn der Treue-Bonus wie beim eigenen Team. Ziele: 3–8 Fälle pro Jahr, „verloren“ höchstens ein Drittel.
-> - **Kleine Fenster:** Sprachabzug mit Regionsjahren und Ambitions-Rabatt gelten auch in den kleinen Fenstern nach First Stand und MSI; deshalb ändern sich mit V6b auch Ergebnisse in Jahr 1 (Sollwerte neu aus dem nächsten Lauf).
-> - **Ambitions-Rabatt:** Stars (ab OVR 85, Reputation ab 50) fordern bei Spitzenteams 15 % weniger (Vorstand mit ambition = 1, also Titeljagd, oder Platz 1–2 im letzten Split der Liga). Das gilt fürs Angebot und für das U des Spielers, auch bei Verlängerungen.
-> - **Stars mit schlechtem Ruf** (Reputation unter 50) bekommen weder Pokern noch Rabatt und bleiben dadurch länger vereinslos (gewollt).
->
-> **Schritt V2 (27.11.2026): Finanzen und Reputation, ohne Wirkung auf den Sport.** In der ersten Offseason-Woche, vor der Alterung, wird je Team gebucht:
->
-> - **Sponsoren** = Sponsor-Basis der Liga × (0,6 + 0,8 × Team-REP/100), × 1,05 je Fan Favorite im Kader (Trait-Baustein sponsor). Die Sponsor-Basis je Liga (LCK 490, LPL 440, LEC 360, LCS 290, CBLOL 210, LCP 190 Tsd. €) ist so gesetzt, dass ein durchschnittliches Team beim Start rund 5 % Überschuss hat.
-> - **Preisgeld** aus prize_money.csv: je Split der Liga-Platz (Platz 1 = Meister, 2 = Finalist, dann wie bei der Qualifikation), skaliert mit Sponsor-Basis / 480 Tsd. € (kleinere Ligen zahlen weniger, Annahme); First Stand, MSI und Worlds nach Platzierung, für alle gleich.
-> - **Ausgaben:** Gehälter aller Spieler im Kader (Verträge) und der Head Coach nach der Staff-Formel 20.000 € × 1,08^(Schnitt der Coach-Werte − 50).
-> - **Defizit (bestätigt 27.11.2026):** Fällt das Budget unter 0, gleicht der Vorstand bis 0 aus (Zuschuss, in der Bilanz vermerkt). Mit Transfers (V5/V6) sollen Teams mit Zuschuss sparen (keine teuren Verpflichtungen, ggf. Verkauf), mehrere Zuschuss-Jahre in Folge könnten den Vorstand auf Sparkurs stellen.
-> - **Rücklage-Obergrenze (Entscheidung vom 27.11.2026):** Nach der Buchung darf das Budget höchstens ruecklage_faktor × Jahresausgaben (Gehälter + Staff) betragen; was darüber liegt, entnimmt der Vorstand als Gewinn. Faktor je Vorstandsprofil in boards.csv (Talentschmiede 2,0, Titeljagd und Heimatverein 1,5, Sparkurs 1,2). Kalibrierung in V8.
-> - **Bilanz** je Team und Jahr in der Chronik: Budget vorher, Sponsoren, Preisgeld, Gehälter, Staff, Zuschuss, Entnahme, Budget nachher.
->
-> **Reputation pro Jahr (Entscheidung 6):** Spieler nähern sich um 30 % ihrer Leistungs-REP. Die Leistungs-REP ist die Startformel ohne Zufall (OVR, Liga, Erfahrung) plus Erfolge des Jahres (höchstens +25): Split-Titel +6, Split-Finale +2, Split-MVP +6, All-Pro +3, Rookie des Splits +3, je internationales Turnier +1, First-Stand-Sieg +5, MSI-Sieg +8, MSI-Finale +4, Weltmeister +15, Worlds-Finale +8, Worlds-Halbfinale +4 (Annahmen in market.csv). Fan Favorite wächst 50 % schneller (Trait-Baustein reputation). Vereinslose nähern sich der Leistungs-REP ohne Liga-Zuschlag. Teams nähern sich um 30 % ihrer Leistungs-REP: 50 + 10 in Tier 1 + Mittel der Split-Platzierungen (Platz 1 +20, 2 +12, 3–4 +6, 5–6 +2, ab 7 −6) + dieselben internationalen Zuschläge wie Spieler.
-> **Legendenstatus (bestätigt 27.11.2026):** Spieler mit mindestens 3 großen Titeln (Split-Titel, First Stand, MSI, Worlds; Worlds zählt doppelt) verlieren Reputation nur halb so schnell. Die Karriere-Erfolge stehen je Spieler in honors (Speicherformat 6).
-
-### Mitarbeitermarkt
-
-Neben Spielern gibt es einen kleinen Markt für Staff. Mitarbeiter haben Alter, Vertrag, Gehalt und Werte von 0 bis 100. Sie altern, wechseln Teams und gehen in Rente wie Spieler.
-
-| Rolle | Werte | Effekt |
-| --- | --- | --- |
-| Head Coach | DRA, DEV, MOT, TAC, MAN, REP | Siehe Coach |
-| Assistant Coach | wie Head Coach | Verstärkt einen Bereich (siehe Coach) |
-| Analyst | Analyse (ANA), Daten (DAT) | Counter-Chance im Draft + 0,10 × ANA/100. Erkennt mit Chance 0,5 × DAT/100 den gegnerischen Jungle-Plan vor dem Spiel |
-| Scout | Urteil (URT), Netzwerk (NET), Heimatregion | Engt Wertespannen ein, findet vereinslose Talente (siehe unten) |
-| Sportpsychologe | Psychologie (PSY), Gesprächsführung (GES) | Mental-Schwankung × (1 − 0,25 × PSY/100), Burnout sinkt schneller, Lösungschance bei Konflikten + GES/4 % |
-
-**Scouting-Formel:** Ein ungescouteter Spieler zeigt jeden Wert als Spanne von ±15. Pro Woche Beobachtung schrumpft sie:
-
-```latex
-Spanne_{neu} = Spanne \cdot \left(1 - 0{,}25 \cdot \frac{URT}{100}\right), \quad \text{minimal } \pm 2
-```
-
-Ein Scout mit URT 80 braucht so rund 9 Wochen von ±15 auf ±2. Außerhalb seiner Heimatregion arbeitet er halb so schnell. NET bestimmt, wie viele unbekannte Talente pro Woche in seinen Berichten auftauchen (1 + NET/25).
-
-**Gehalt:** Staff fordert 20.000 € × 1,08^(Schnitt − 50) pro Jahr. Ein Mitarbeiter mit Schnitt 80 kostet so rund 200.000 €. Wie viele Mitarbeiter ein Team halten kann, hängt nur am Budget.
-
-### Weltentwicklung und KI-Manager
+### 11.5 Weltentwicklung und KI-Manager
 
 Die Welt verändert sich für alle Teams nach denselben Regeln wie für dein eigenes. Training, Alterung, Traits, Verträge, Konflikte und SoloQ laufen jede Woche für alle rund 3.000 Spieler. Das kostet kaum Rechenzeit, weil es derselbe Code ist. Der eigentliche Designaufwand liegt bei den KI-Managern, die Transfers machen.
 
-**Vorstandsprofil:** Jedes KI-Team hat ein Profil, das seine Entscheidungen färbt: Titeljagd (kauft fertige Stars), Talentschmiede (setzt auf junge Spieler mit hohem POT), Sparkurs (hält das Budget, verkauft Stars) oder Heimatverein (bevorzugt Spieler der eigenen Sprache).
-
-**Transferfenster:** Das Hauptfenster liegt in der Offseason, ein kleines vor Spring und vor Summer.
-
-**Bedarf pro Rolle:** Die KI prüft jede Rolle:
-
-```latex
-Bedarf_r = \max(0,\ OVR_{Ziel} - OVR_{eff,r}) + 5 \cdot [Alter \geq 28] + 5 \cdot [Vertrag\ endet]
-```
-
-OVR\_Ziel hängt an Liga und Vorstandsprofil. Die KI bietet für den Kandidaten mit dem besten Verhältnis aus OVR-Gewinn und Preis, wenn er die Rolle um mindestens 3 OVR verbessert und ins Budget passt. Import-Regeln (zum Beispiel höchstens 2 Nicht-Residenten im Line-up) stehen pro Liga in den Daten. Nach 4 Jahren in einer Region gilt ein Spieler dort als Resident.
-
-**Entscheidung des Spielers:** Jeder Spieler bewertet ein Angebot mit einem Nutzen:
-
-```latex
-U = 0{,}35 \cdot Gehalt + 0{,}30 \cdot Teamst\ddot{a}rke + 0{,}20 \cdot Spielzeit + 0{,}25 \cdot Heimat
-```
-
-Alle Teile laufen von 0 bis 1, die Gewichte werden auf 1 normiert. Heimat zählt seit 05.12.2026 0,25 statt 0,15, damit gute Spieler nicht so leicht in die stärkste Region abwandern. Junge Spieler gewichten Spielzeit doppelt, Spieler ab 28 gewichten Heimat und Gehalt stärker. Er nimmt das Angebot mit dem höchsten U, wenn es über seinem aktuellen Team liegt. Unzufriedene Spieler (lange auf der Bank oder deutlich unter Wert bezahlt) ziehen dafür eine Unzufriedenheit von ihrem U im aktuellen Team ab und wechseln eher (Formel und Werte im Prototyp-Stand Schritt V6).
+Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt, Verträge und Transfers.
 
 **Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26, plus 20 %, wenn kein Team ihm einen Vertrag anbietet. Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige SoloQ-Talente, wie Spieler zurückgetreten sind, plus 5 %.
 
@@ -964,9 +952,7 @@ Alle Teile laufen von 0 bis 1, die Gewichte werden auf 1 normiert. Heimat zählt
 
 **Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen.
 
-> **Prototyp-Stand (27.11.2026, Python-Spiegel, Welt Seed 1, nur Tier 1):** Rücktritte im Schnitt 4,3 % pro Jahr (Ziel rund 8 %): Die Standarddatenbank ist jung (Schnitt rund 22 Jahre), und der Zuschlag „kein Vertragsangebot“ fehlt noch. Die Quote steigt von 1 % im ersten auf 7 % im zehnten Jahr. Der Liga-Schnitt steigt in den ersten Jahren um bis zu 3–4 OVR (junge Spieler trainieren Richtung Potential) und sinkt danach, größte Abweichung 5,2 OVR (Ziel ±2; LPL nach 10 Jahren 73,7 statt 78,9). Beide Ziele werden erst nach Verträgen und Transfers kalibriert (Entscheidung vom 27.11.2026). Ohne Transfers behalten Teams ihre Spieler bis zum Rücktritt; nach 10 Jahren sind 76 von 300 Stammspielern 30 oder älter. Die Debug-Szene prüft beide Ziele und meldet sie derzeit als [ABWEICHUNG]. Der Starterwechsel pro Team und die Titelserien werden noch nicht geprüft.
-
-### Historie
+### 11.6 Historie
 
 Am Ende jedes Splits, Turniers und jeder Saison speichert das Spiel einen Schnappschuss. Die echten Werte zu speichern ist billiger und genauer, als sie später aus Teamergebnissen abzuleiten.
 
@@ -978,7 +964,138 @@ Am Ende jedes Splits, Turniers und jeder Saison speichert das Spiel einen Schnap
 
 Das sind rund 7 Schnappschüsse pro Saison mit je etwa 30 Werten pro Spieler, zusammen 1–3 MB pro Saison. Daraus entstehen Karriereverläufe, All-Time-Statistiken, eine Hall of Fame und Auszeichnungen wie Split-MVP, All-Pro-Teams und Rookie des Splits.
 
-## Standarddatenbank: erste Teams und Spieler
+## 12. Markt, Verträge und Transfers
+
+Geld, Verträge und Transfers laufen für alle Teams nach denselben Regeln. Die KI-Manager entscheiden nach ihrem Vorstandsprofil, die Spieler nach ihrem Nutzen U. Alle Zahlen stehen als Daten in `market.csv` und `boards.csv`.
+
+### 12.1 Marktwert und Gehaltsforderung
+
+```latex
+Wert = 10\,000\ \text{€} \cdot 1{,}12^{\,OVR - 50} \cdot AltersMult \cdot \left(0{,}8 + 0{,}4 \cdot \frac{REP}{100}\right)
+```
+
+```latex
+Gehalt_{Forderung} = 0{,}25 \cdot Wert \ \text{pro Jahr}
+```
+
+Ein Spieler mit OVR 80 liegt damit bei rund 300.000 €, mit OVR 90 bei rund 930.000 € (vor Alters- und Reputationsfaktor). Der AltersMult ist 1,3 bis 21 Jahre, 1,0 bis 25, danach −0,1 pro Jahr (mindestens 0,3).
+
+**Forderung im Markt:** Spieler mit Reputation über 60 fordern mehr (linear bis +25 % bei REP 100). Die Saisonleistung verschiebt die Forderung um bis zu ±15 % (starke Saison mehr, schwache weniger). Vereinslose senken ihre Forderung je Transferrunde ohne Vertrag um 8 % und je Jahr ohne Vertrag um 20 %, nicht unter 40 %. Stars ab OVR 85 mit Reputation ab 50 fordern bei Spitzenteams 15 % weniger (**Ambitions-Rabatt**; Spitzenteam = Vorstand Titeljagd oder Platz 1–2 im letzten Split der Liga).
+
+### 12.2 Reputation
+
+**Start:** Spieler-REP aus OVR, Liga und Erfahrung: 20 + 2 × (OVR − 60) + 10 in Tier 1 (Vereinslose −10) + 1 je Jahr über 17 (höchstens 8) ± 5, begrenzt 1–99. Team-REP: 50 + 3 × (Team-OVR − Liga-Schnitt) + 10 in Tier 1. Coach-REP bleibt vorerst fest.
+
+**Jedes Jahr** nähern sich Spieler um 30 % ihrer Leistungs-REP: die Startformel ohne Zufall plus Erfolge des Jahres (höchstens +25): Split-Titel +6, Split-Finale +2, Split-MVP +6, All-Pro +3, Rookie des Splits +3, je internationales Turnier +1, First-Stand-Sieg +5, MSI-Sieg +8, MSI-Finale +4, Weltmeister +15, Worlds-Finale +8, Worlds-Halbfinale +4. Fan Favorite wächst 50 % schneller. Vereinslose nähern sich der Leistungs-REP ohne Liga-Zuschlag. Teams nähern sich um 30 % ihrer Leistungs-REP: 50 + 10 in Tier 1 + Mittel der Split-Platzierungen (Platz 1 +20, 2 +12, 3–4 +6, 5–6 +2, ab 7 −6) + dieselben internationalen Zuschläge.
+
+**Legendenstatus:** Spieler mit mindestens 3 großen Titeln (Split-Titel, First Stand, MSI, Worlds; Worlds zählt doppelt) verlieren Reputation nur halb so schnell.
+
+### 12.3 Finanzen
+
+Einnahmen und Ausgaben werden einmal im Jahr in der ersten Offseason-Woche verbucht:
+
+- **Sponsoren** = Sponsor-Basis der Liga × (0,6 + 0,8 × Team-REP/100), × 1,05 je Fan Favorite im Kader. Startbudget und Sponsor-Basis stehen je Liga in den Daten (Startbudgets LCK 900, LPL 950, LEC 800, LCS 650, CBLOL 420, LCP 400 Tsd. €; Sponsor-Basis LCK 490, LPL 440, LEC 360, LCS 290, CBLOL 210, LCP 190 Tsd. €).
+- **Preisgeld** aus einer Tabelle je Wettbewerb und Platz; Liga-Preisgeld skaliert mit der Sponsor-Basis, First Stand, MSI und Worlds für alle gleich.
+- **Ausgaben:** Gehälter aller Spieler im Kader und Staff-Kosten (Head Coach 20.000 € × 1,08^(Schnitt der Coach-Werte − 50)).
+- **Defizit:** Fällt das Budget unter 0, gleicht der Vorstand bis 0 aus (Zuschuss, in der Bilanz vermerkt). Ein Team mit Zuschuss muss im nächsten Jahr sparen (Gehaltsrahmen × 0,85).
+- **Rücklage-Obergrenze:** Nach der Buchung darf das Budget höchstens Rücklage-Faktor × Jahresausgaben betragen (Talentschmiede 2,0, Titeljagd und Heimatverein 1,5, Sparkurs 1,2); den Rest entnimmt der Vorstand als Gewinn.
+- **Ablösen** gehen sofort vom Kontostand des Käufers auf den des Verkäufers.
+- **Bilanz** je Team und Jahr in der Chronik: Budget vorher, Sponsoren, Preisgeld, Gehälter, Staff, Zuschuss, Entnahme, Budget nachher.
+
+**Gehaltsrahmen fürs nächste Jahr** = (Einnahmen des Jahres − Staff-Kosten) × 0,8 + Budget × 0,15, nach einem Zuschuss × 0,85. Verlängerungen und Verpflichtungen sind nur im freien Rahmen möglich (Rahmen minus Gehälter aus Verträgen, die übers Jahr hinaus laufen). Ausnahme sind Star-Angebote (siehe Transferfenster).
+
+### 12.4 Kader, Aufstellung und Importe
+
+**Kader:** Jedes Team hat mindestens 6 Spieler (5 Starter und mindestens 1 Ersatz), höchstens 8. Vor jeder Serie stellt die KI je Rolle den Spieler mit der besten Spielstärke auf (OVR + Spielerform-Anteil der Saisonform). Ersatzspieler trainieren mit; Statistik und Spielbonus bekommen nur Spieler, die spielen.
+
+**Importregel:** Je Liga steht `import_max` in den Daten (Standard 2). In der Aufstellung stehen höchstens so viele Nicht-Residenten; sonst wird der Import ersetzt, dessen bester residenter Ersatz am wenigsten Spielstärke kostet. Ein Nicht-Resident wird als Starter nur verpflichtet, wenn im Line-up ein Importplatz frei ist, als Ersatzspieler immer. Internationale Turniere haben keine Importregel.
+
+**Residenz:** Nach 4 Jahren in einer Region gilt ein Spieler dort als Resident. Muttersprachler der Region sind sofort Resident. Importe der Standarddatenbank starten mit 2 Jahren Residenz. Bei einem Wechsel in eine neue Region beginnen die Jahre dort bei 0.
+
+### 12.5 Verträge und Buyout
+
+Verträge laufen 1–3 Jahre (Rookies 2) und enden immer in der Offseason. In der Standarddatenbank sind die Enden gestaffelt. Laufzeit bei Verlängerung und Verpflichtung nach Alter: bis 22 Jahre 3, ab 28 Jahre 1, sonst 2 Jahre.
+
+Jeder Vertrag hat einen festen **Buyout**, beim Abschluss aus Marktwert und Laufzeit berechnet (Marktwert × 1,0 / 1,5 / 2,0 bei 1 / 2 / 3 Jahren). Zahlt ein Team den Buyout, muss das abgebende Team annehmen; der Spieler wechselt, wenn er will (Nutzen U). Darunter wird verhandelt (siehe Wechsel zwischen Teams).
+
+### 12.6 Vorstandsprofile und Bewertung
+
+Jedes Team hat ein **Vorstandsprofil**, das seine Entscheidungen färbt. Es steht in teams.csv (Spalte `vorstand`); fehlt es, wird es gewichtet zufällig verteilt: Titeljagd häufiger bei hoher Team-REP, Sparkurs bei kleinem Budget, Heimatverein bei einheitlicher Teamsprache.
+
+| Profil | Charakter | Spielerwert OVR/Leistung/REP/Zukunft | Preisgewicht | Angebot | Höchstgebot | Ablöse-Gebot | unter Buyout annehmen |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Titeljagd | kauft fertige Stars | 0,40 / 0,35 / 0,15 / 0,10 | 0,03 | × 1,05 | × 1,4 | × 1,0 | 0,1 |
+| Talentschmiede | setzt auf junge Spieler mit hohem Potential, hält einen Talentplatz frei | 0,30 / 0,20 / 0,10 / 0,40 | 0,06 | × 0,95 | × 1,15 | × 0,75 | 0,4 |
+| Sparkurs | hält das Budget, verkauft eher | 0,40 / 0,25 / 0,10 / 0,25 | 0,15 | × 0,9 | × 1,05 | × 0,65 | 0,7 |
+| Heimatverein | bevorzugt Spieler der eigenen Sprache | 0,40 / 0,25 / 0,20 / 0,15 | 0,06 | × 1,0 | × 1,2 | × 0,85 | 0,3 |
+
+**Saisonleistung** (0–1, 0,5 = so gut wie für den OVR erwartet) aus den Ligaspielen des Jahres: 60 % Notenschnitt gegen die erwartete Note (Notenschnitt der Liga + 0,28 × (OVR − Liga-Ø-OVR)), 20 % MVP-Quote, 20 % Ø-Form. Unter 6 Spielen neutral 0,5.
+
+**Spielerwert** (0–1) aus Sicht des Vorstands: OVR ((OVR − 50)/40), Saisonleistung, Reputation (REP/100) und Zukunft ((Potential − OVR)/15, ab 27 Jahren −0,1 je Jahr), gewichtet je Profil.
+
+**Bewertung** (Preis-Leistung) = Spielerwert − Preisgewicht × (Gehalt + Ablöse / Laufzeit) / Preis-Maßstab − Sprachabzug (+ Talentbonus des Vorstands für Talente). Der Preis-Maßstab ist ein Sechstel des eigenen Gehaltsrahmens, ein teurer Spieler ist für ein armes Team also wirklich teuer. Der **Sprachabzug** ist 0,15 × (1 − K/100) mit dem Kommunikationswert K in der Teamsprache; er sinkt je Jahr, das der Spieler in der Region verbracht hat, um 25 % (nach 4 Jahren 0).
+
+### 12.7 Nutzen U: wie Spieler entscheiden
+
+Jeder Spieler bewertet ein Angebot mit einem Nutzen von 0 bis etwa 1:
+
+```latex
+U = 0{,}35 \cdot Gehalt + 0{,}30 \cdot Teamst\ddot{a}rke + 0{,}20 \cdot Spielzeit + 0{,}25 \cdot Heimat
+```
+
+- **Gehalt** = Angebot / Forderung, höchstens 1,3 (im Bieterwettbewerb zählt mehr Geld noch).
+- **Teamstärke** = (Team-OVR − 60)/30, begrenzt 0–1.
+- **Spielzeit** 1 als Starter, 0,3 auf der Bank.
+- **Heimat** 1 (Region und Teamsprache passen zur Muttersprache), 0,5 (Region passt), 0 sonst. Heimat zählt seit 05.12.2026 0,25 statt 0,15, damit gute Spieler nicht so leicht in die stärkste Region abwandern.
+- Die Gewichte werden auf 1 normiert. Spieler bis 21 gewichten Spielzeit doppelt, Spieler ab 28 Heimat und Gehalt × 1,5. Das aktuelle Team bekommt +0,05 Treue-Bonus (auch das frühere Team, das seinen Ex-Spieler zurückholen will).
+
+**Unzufriedenheit** senkt das U im aktuellen Team: Wer im Jahr weniger als die Hälfte der Spiele des meisteingesetzten Mitspielers gemacht hat, bis zu 0,15 (Bank); wer deutlich unter seiner Forderung verdient, 0,2 × (Forderung / Gehalt − 1). Ab 0,05 gilt ein Spieler als wechselwillig.
+
+### 12.8 Vertragsende und Verlängerung
+
+In der ersten Offseason-Woche laufen alle Verträge mit Endjahr = laufendes Jahr aus. Das Team entscheidet je Spieler, zuerst über die Starter, dann über die Ersatzspieler (Talente zuerst):
+
+1. **Will es ihn halten?** Starter grundsätzlich ja; Ersatzspieler ab 31 nie; Talente (bis 21 Jahre, Potential mindestens 8 über OVR) immer; andere Ersatzspieler nur, wenn der Kader sonst unter 6 fiele.
+2. **Gibt es Besseres im Pool?** Ist ein bezahlbarer Vereinsloser derselben Rolle in der Region in der Bewertung um mindestens 0,08 besser, wird nicht verlängert, und das Team bietet in Runde 1 zuerst um ihn. So kann ein Starter mit gutem OVR, aber schwacher Saison abgegeben werden.
+3. **Pokern:** Vor der Verlängerung eines Starters prüft das Team die Stars im Pool aller Regionen (ab OVR 85 und Reputation 65, mindestens 3 OVR über dem eigenen Starter, Importplatz frei, bezahlbar ohne das Gehalt des eigenen Spielers). Ist einer da, wartet das Team mit der Verlängerung und bietet zuerst um den Star. Ist er woanders unterschrieben oder die letzte Runde erreicht, holt es den eigenen Ex-Spieler zurück, wenn der will. Kein Pokern, wenn der eigene Starter selbst stark ist (ab OVR 88) oder eine gute Saison hatte (Saisonleistung ab 0,55). Höchstens ein Pokern je Team und Jahr, höchstens 2 Teams je Star (die mit dem besten U für ihn). Stars mit schlechtem Ruf (REP unter 50 bzw. 65) bleiben dadurch gewollt länger vereinslos.
+4. **Angebot:** Grundforderung × Angebotsfaktor des Vorstands, nur wenn es in den freien Gehaltsrahmen passt. Der Spieler nimmt an, wenn sein U (minus Bank-Unzufriedenheit) mindestens 0,6 ist.
+
+Wer nicht verlängert wird, ist vereinslos (Pool seiner Region) und hinterlässt eine Lücke; ein Ersatz aus dem eigenen Kader rückt in die Aufstellung.
+
+### 12.9 Transferfenster
+
+Das **Hauptfenster** liegt in den Offseason-Wochen 2–5, eine Runde pro Woche. In jeder Runde bieten alle Teams gleichzeitig:
+
+1. **Bedarf je Team** in dieser Reihenfolge: Wunsch-Spieler aus Verlängerung und Pokern, unbesetzte Rollen, Kader unter 6, Talentplatz (Talentschmiede), ein Star-Angebot, ein Upgrade. Jedes Angebot braucht einen freien Kaderplatz (höchstens 8) und Platz im Gehaltsrahmen; reserviert wird das Höchstgebot.
+2. **Kandidaten** sind alle Vereinslosen (auch Rookies) und alle Spieler anderer Teams mit Vertrag, wenn ihr Team danach noch 6 Spieler hat. Gewählt wird je Bedarf der Kandidat mit der besten Bewertung.
+3. **Gehalt:** Grundangebot = Forderung × Angebotsfaktor, Höchstgebot = Forderung × Höchstgebot-Faktor des Vorstands. Bieten mehrere Teams, erhöht jedes bis zum zweithöchsten Höchstgebot (höchstens bis zum eigenen): Gute Spieler werden teurer.
+4. **Entscheidung:** Ein Vereinsloser nimmt das Angebot mit dem besten U, wenn es die Schwelle der Runde erreicht (0,55 in Runde 1, je Runde 0,1 weniger); sonst wartet er. Ein Spieler unter Vertrag wechselt, wenn das beste U mindestens 0,03 über seinem U im aktuellen Team liegt.
+
+**Upgrade:** Ein Team darf einen Spieler holen, obwohl sein Starter noch Vertrag hat, wenn der Neue den Starter um mindestens 3 OVR und in der Bewertung um die Upgrade-Schwelle des Vorstands übertrifft (Titeljagd 0,06, Talentschmiede und Heimatverein 0,10, Sparkurs 0,15). Der bisherige Starter rückt auf die Bank und wird über die Unzufriedenheit wechselwillig.
+
+**Star-Angebot:** Für einen klar überlegenen Spieler (mindestens 6 OVR über dem Starter) darf ein Team über den freien Rahmen bieten, um einen Anteil seines Kontostands (Titeljagd 25 %, Heimatverein 10 %, Talentschmiede 5 %, Sparkurs 0). Ist der Kader voll, wird der verdrängte Starter verkauft: an das Team, bei dem er am meisten verbessert und Starter wäre (Vertrag passt in dessen Rahmen, Ablöse = Buyout × 0,5, Importplatz frei, U ≥ 0,4). Findet sich keiner, wird sein Vertrag aufgelöst.
+
+**Notfallregel (Woche 6):** Fehlt einem Team eine Rolle, verpflichtet es den besten bezahlbaren Vereinslosen der Region (sonst den günstigsten, gibt es keinen, ein neues Talent) und füllt den Kader auf 6 auf. Danach wird die Aufstellung gesetzt.
+
+**Kleine Fenster:** je eine Runde in der letzten Woche von First Stand (vor Split 2) und MSI (vor Split 3). Nur Vereinslose und Ersatzspieler; Teams im laufenden Turnier machen nicht mit; Bedarf nur Lücken, Kader unter 6 und ein Upgrade. Zusätzliche Gehälter eines Jahres höchstens 10 % des Kontostands. Verträge beginnen im laufenden Jahr. Vereinslose nehmen ab U 0,45 an.
+
+### 12.10 Wechsel zwischen Teams
+
+Das kaufende Team bietet Buyout × Ablöse-Gebot seines Vorstands; Ablösen einer Runde zusammen höchstens 50 % des Kontostands. Ab dem Buyout muss das abgebende Team annehmen. Darunter nimmt es mit einer Chance an: Annahme-Wert des Vorstands + 0,2, wenn es einen Ersatz derselben Rolle hat (höchstens 3 OVR schwächer), + 0,2 für einen Ersatzspieler bzw. − 0,2 für einen Starter. Der Spieler entscheidet danach per U. Ein Spieler wechselt höchstens einmal je Fenster.
+
+**Chemistry bei Wechseln** (geplant, V7): −8 Team-Chemistry je neuem Starter, bis es Chemistry pro Spielerpaar gibt.
+
+### 12.11 KI-Bedarf langfristig
+
+Die heutige KI arbeitet mit dem Bedarf aus Lücken, Kaderminimum, Talentplatz, Upgrades und Stars. Langfristig soll sie zusätzlich eine Ziel-Stärke je Rolle verfolgen:
+
+```latex
+Bedarf_r = \max(0,\ OVR_{Ziel} - OVR_{eff,r}) + 5 \cdot [Alter \geq 28] + 5 \cdot [Vertrag\ endet]
+```
+
+OVR\_Ziel hängt an Liga und Vorstandsprofil. Die Rolle mit dem höchsten Bedarf wird zuerst bearbeitet.
+
+## 13. Standarddatenbank
 
 Die Standarddatenbank (Teams, Kader, Werte, Traits, Coaches) liegt im Godot-Projekt unter `data/default/*.csv` (derzeit `teams.csv` mit Coach und Start-Chemistry, `players.csv` mit allen Rohwerten inklusive Charisma und Potential), nicht in diesem Dokument. Dort wird sie gepflegt. Der [Simulator](https://claude.ai/artifact/XvmGdYHrTw5KKyvjQdMkFw) und seine `data.js` sind nur noch Referenz und werden nicht mehr angepasst. Hier stehen nur die Regeln, nach denen die Datenbank aufgebaut ist.
 
@@ -996,11 +1113,11 @@ Die Standarddatenbank (Teams, Kader, Werte, Traits, Coaches) liegt im Godot-Proj
 
 **Spielerinnen:** Geschlecht ist ein Datenfeld ohne Einfluss auf die Werte. Ziel ist, dass ein komplettes Frauenteam möglich ist; eine feste Quote gibt es nicht. Der Generator macht rund 8 % der neuen Spieler zu Spielerinnen. Als sanfte Regel achtet er beim Anlegen der Welt und bei den Rookies eines Jahres darauf, dass jede Rolle in jeder Region auf etwa 3 Spielerinnen kommt (Teams oder vereinslos in der SoloQ): Beim Anlegen kommen dafür Spielerinnen als Talente in den Pool, bei den Rookies wird ein Talent dieser Rolle eine Spielerin, ohne zusätzliche Talente. Nach Transfers wird nicht nachgefüllt; wechseln Spielerinnen auf natürliche Weise in andere Regionen, ist das in Ordnung. Spielerinnen sind eine Einstellung, standardmäßig an. Ist sie aus, erzeugt der Generator keine Spielerinnen und Trainerinnen. Die Spielerinnen der Standarddatenbank werden dann mit gleichen Werten und Gamertags als Spieler geführt, ihre Realnamen werden neu erzeugt.
 
-### Coaches und Staff
+### 13.1 Coaches und Staff
 
 Nicht jedes Team hat einen vollen Staff. Titeljäger leisten sich bis zu fünf Mitarbeiter, Sparkurs-Teams nur einen Head Coach. Marshmallowfunk hat in Tier 3 gar keinen. Ohne Head Coach gelten alle Coachwerte als 30. Die naheliegende Verstärkung wäre caedral.
 
-### Namenspool
+### 13.2 Namenspool
 
 | Art | Noch freie Namen |
 | --- | --- |
@@ -1013,11 +1130,9 @@ Die übrigen Pool-Namen sind in den Tier-1-Kadern vergeben.
 
 Der Generator nutzt dieselben vier Muster für neue Spieler: Kulturbegriffe der Herkunftsregion, Lehnwörter, Spielereien mit dem Realnamen (Verdopplung, Kürzel, angehängte Buchstaben) und englische Wörter.
 
-> **Prototyp-Stand (27.11.2026):** Die Wörter und Namen dafür stehen in `data/default/names.csv` (je Sprache Vornamen, Nachnamen und Kulturbegriffe; Lehnwörter und englische Wörter für alle), die Gewichte der Muster in `generator.csv`. Begriffe, die schon Gamertags der Standarddatenbank sind, sind aus der Liste genommen; doppelte Gamertags verhindert der Generator zusätzlich. Ist die Einstellung Spielerinnen aus, erzeugt der Generator keine Spielerinnen; die Umwandlung der Spielerinnen der Standarddatenbank fehlt noch.
-
 Vor einer Veröffentlichung werden alle Namen mit Leaguepedia abgeglichen, damit kein fiktiver Spieler oder Coach wie ein echter heißt. Kurze englische Wörter wie Apex oder Echo sind dabei am anfälligsten.
 
-### Namensabgleich mit Leaguepedia
+### 13.3 Namensabgleich mit Leaguepedia
 
 Alle Gamertags, Staff-Namen, Teamnamen und der Namenspool wurden am 15.11.2026 mit den Tabellen Players und PlayerRedirects von [Leaguepedia](https://lol.fandom.com) abgeglichen. Amateure ohne Leaguepedia-Seite sind darin nicht erfasst.
 
@@ -1040,7 +1155,7 @@ Vier Namen mit Treffern in derselben Region oder bei bekannten Spielern sind umb
 
 Ohne Treffer: yawn, CrownGG, Gumigo, Shyraa, caedral, Drift, Onyx. Die Namen von Marshmallowfunk sind eure eigenen Handles und bleiben unabhängig von Treffern.
 
-## CSV-Import
+## 14. CSV-Import
 
 Die gesamte Welt wird aus sieben CSV-Dateien geladen. Die Standarddatenbank mit fiktiven Teams nutzt dasselbe Format. Wer echte Teams will, ersetzt oder ergänzt die Dateien.
 
@@ -1051,8 +1166,6 @@ Die gesamte Welt wird aus sieben CSV-Dateien geladen. Die Standarddatenbank mit 
 - Fehlende Werte werden generiert. Fehlen zum Beispiel `charisma` oder `potential`, würfelt das Spiel passend zu Alter und OVR.
 - Rollen sind `TOP`, `JGL`, `MID`, `ADC`, `SUP`. Jedes Team braucht mindestens einen Spieler pro Rolle und höchstens 8 Spieler.
 - Beim Import prüft das Spiel alles und zeigt eine Fehlerliste mit Zeilennummern, statt abzustürzen.
-
-> **Prototyp-Stand:** Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat des Web-Simulators: Teams über das Kürzel `short` verknüpft (`team_short` in players.csv), Coach-Werte als Spalten in teams.csv, Start-Chemistry `chem`, dazu `ovr` und `ovr_avg` nur zur Prüfung. Fehlende oder ungültige Zahlen werden als 0 übernommen und als Warnung gemeldet, nicht generiert. Jedes Team braucht genau 5 Spieler, einen pro Rolle; Abweichungen werden gemeldet. Dazu kommen `data/default/traits.csv` im Format unten (ohne `id`, Traits über den Namen verknüpft) und `data/default/leagues.csv` (seit 27.11.2026, Ligen über ihr Kürzel als `id` verknüpft; bisher nur die 6 Tier-1-Ligen und die Platzhalter-Liga `EMEA T3` für die zwei Tier-3-Teams der Standarddaten). staff.csv, champions.csv und chemistry.csv gibt es noch nicht. Seit 27.11.2026 (Schritt V1) gibt es optionale Spalten: teams.csv `budget`, `reputation`, `vorstand`; players.csv `reputation`, `professionalism`, `contract_end`, `salary`, `buyout`. Fehlen sie, erzeugt die Welt die Werte.
 
 **teams.csv**
 
@@ -1118,97 +1231,352 @@ In players.csv darf `language` eine Liste sein, zum Beispiel `en;ko`.
 
 Im LoL-Fanprojekt liefert die Standarddatenbank echte Champion-Namen. In der späteren eigenen Version wird nur champions.csv ausgetauscht.
 
-## Prototyp-Plan & offene Fragen
+## 15. Ausblick: Was noch kommt
 
-Der erste Meilenstein ist kein Spiel, sondern ein Simulator: Zwei Teams aus CSV laden, ein Match simulieren und 10.000 Matches für die Kalibrierung laufen lassen. Erst wenn die Zahlen stimmen, lohnen sich Menüs.
+Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme aus diesem Dokument noch fehlen. Die Einzelpunkte stehen als Checkliste im Kapitel Backlog.
 
-1. **Sim-Kern im Web:** Eine HTML-Seite mit JavaScript. Sie lädt die CSV-Dateien, simuliert ein Match und zeigt Gold-Graph, Event-Log und Bewertungen. Ein Batch-Knopf rechnet die Kalibrierungstabelle. Erledigt am 15.11.2026.
-2. **Saison-Loop:** Liga mit 10 Teams, Wochentakt, Form, Chemistry, Training und Playoffs. Noch ohne Transfers. Erster Stand am 15.11.2026 im Simulator: alle Tier-1-Ligen spielbar, Formate nach den echten Ligen 2026: LCK mit Runden 1–2 (doppelte Runde aller Teams) und Runden 3–4 in Legend und Rise Group, LPL mit Ascend und Nirvana Group, LEC, LCS, CBLOL und LCP mit einfacher Runde im Bo3 (LEC Versus und CBLOL Cup im Bo1). Top 6 in Bo5-Playoffs, Auszeichnungen für Split-MVP, All-Pro-Team, Rookie und größte Steigerung. Form reagiert verstärkt auf Bewertungen, Siege und Serien (Spanne zwischen Teams rund 30 Punkte), wirkt aber nur mit 1 Wertepunkt je 12 Formpunkte. Chemistry sinkt nach verlorenen Serien (Man-Management dämpft das, unter 50 bröckelt sie langsamer). Werte schwanken wöchentlich leicht. Bewertungen sind nach oben gestaucht (Sieger rund 77, Verlierer 65). Spieleransicht mit Werteverlauf und Trait-Tooltips. Noch nicht enthalten: Burnout, Konflikte, Meta-Patches, Wochenplan pro Spieler.
-3. **GM-Modus:** Kader, Verträge, Coach, Transfermarkt und Vorstandsziele.
-4. **Career-Modus:** Eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote.
-5. **Port nach Godot 4:** Der Sim-Kern wird 1:1 in GDScript übertragen. Die CSV-Dateien bleiben unverändert. Danach kommen UI, Speicherstände und Feinschliff. Erledigt am 20.11.2026: Match-Simulation, Saison-Loop und Playoffs 1:1 portiert und gegen Referenz-Seeds geprüft, dazu Match- und Saison-Bildschirm mit Turnierbaum. Die Standarddaten werden seitdem in `data/default/*.csv` gepflegt. Seit dem Trait-Abgleich am 27.11.2026 ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator: Die Sollwerte in der Debug-Szene gelten ab diesem Stand. Offene Punkte stehen in `docs/BACKLOG.md`.
-6. **Welt und Jahresablauf:** Alle Ligen parallel im Wochenkalender, drei Splits, First Stand, MSI, Worlds, Offseason mit Alterung, Rücktritten und Rookies, Auf- und Abstieg, Speicherstände.
+### 15.1 Nächste Schritte
 
-**Entscheidungen:**
+1. **V7 Rücktritte und Professionalität:**
+   - Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt.
+   - Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3).
+   - Vereinslose, die schon mindestens 2 Jahre ohne Vertrag sind, treten häufiger zurück.
+   - Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO. Start N(50; 15) statt N(60; 15).
+   - Burnout-Teil vorgemerkt: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt.
+   - Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter, bis es Chemistry pro Paar gibt).
+   - Info-Ausgaben: Rücktritte nach Grund (Alter, kein Angebot, nur schwächere Angebote, lange vereinslos), Ø Alter, Ø PRO, ältester Spieler.
+   - Ziel: rund 8 % Rücktritte pro Jahr (heute 3,6–3,9 %).
+2. **Match-Kalibrierung:** Das Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %) über die Zufallsstreuung im Match einstellen (sigmaBase bzw. σ\_d). Eigener Schritt, ändert alle Ergebnisse; danach neue Sollwerte.
+3. **V8 Kalibrierung der Weltentwicklung** über mehrere Seeds (Ziele siehe Weltentwicklung):
+   - Gehaltskurve (1,12^OVR) und Budgets so abstimmen, dass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme).
+   - Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam abstimmen; Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten.
+   - Starterwechsel (Ø 1,42 im Lauf nach V6e, Richtwert höchstens 1,3) über die Schwelle „abgegeben für einen besseren Vereinslosen“ (wechsel\_schwelle) und die Pokern-Werte einstellen.
+   - Spielbonus und Training prüfen (LPL-Vorteil +12 % ist noch nicht sichtbar).
+   - Echte Importregeln je Liga, Salary Cap und Mindestverträge recherchieren und als Liga-Daten eintragen.
+   - Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), im Markt und im Spiel gleich; Teamsprachen außer Englisch im Spiel lernbar.
+   - Rookie-Stärke je Region als Anker für den Liga-Schnitt, falls nötig.
+   - Ablösen als eigene Zeile in der Jahresbilanz.
+4. **V9 Mitarbeitermarkt:** Coach- und Staff-Verträge, Wechsel, Rente; Assistant Coach, Analyst, Scout, Sportpsychologe.
 
-| Thema | Entscheidung |
-| --- | --- |
-| Name | Rift Manager bleibt |
-| Draft | Einstellung: selbst draften mit Coach-Notizen oder der Coach draftet |
-| Match-Darstellung | Zuerst Gold-Graph und Event-Log, später eine einfache 2D-Minimap |
-| Meta-Patches | Ein Patch pro Monat |
-| Burnout | Einstellung, standardmäßig an |
-| Tier-1-Modell | Einstellung mit drei Stufen: Geschlossen, Wie 2026 (Standard), Offen. Tier 2 und 3 haben immer Auf- und Abstieg, je nach Region geregelt (siehe Jahresablauf) |
-| Formate | Einstellung: Originalgetreu wie 2026 (Standard) oder Einheitlich, als Presets in den Daten |
-| Alterung | Ab Ende 20 sinkt zuerst MEC, LAN schwächer; MAC, TEA, MEN wachsen; Trait Langlebig für Ausnahmekarrieren |
-| Nachwuchs | Rookies regelmäßig generiert, zusätzlich Aufstieg aus der SoloQ |
-| Spielerinnen | Einstellung, standardmäßig an |
-| Spielerinnen ohne Quote | Ziel: ein komplettes Frauenteam ist möglich, keine feste Quote. Rund 8 % der Rookies; Mindestzahl 3 je Rolle und Region nur als sanfte Regel beim Anlegen der Welt und bei den Rookies eines Jahres, kein Nachfüllen nach Transfers; Prüfung nur als Info (05.12.2026) |
-| Regionen | Sieben Regionen mit bis zu drei Stufen, rund 290 Teams (siehe Regionen und Ligen) |
-| Konflikte | Einfache Ereignisse mit Folgen für Werte, im schlimmsten Fall Bank oder Wechselwunsch (siehe Konflikte) |
-| Career-Start | Vereinslos in der SoloQ, Tryouts bei Tier-3-Teams |
-| SoloQ | Eigene Ladder pro Region mit allen Spielern, Grundlage fürs Scouting |
-| Scouting | Ungescoutete Werte als Spanne, eigener Scout im Staff |
-| Staff | Markt für Head Coach, Assistant Coach, Analyst, Scout und Sportpsychologe; nicht jedes Team hat vollen Staff |
-| Weltentwicklung | Alle Teams entwickeln sich nach denselben Regeln, KI-Manager machen Transfers |
-| Historie | Schnappschüsse nach jedem Split, Turnier und jeder Saison |
-| Traits als Daten | Traits werden in traits.csv gepflegt, aufgebaut aus programmierten Effekt-Bausteinen. Neue Traits aus vorhandenen Bausteinen brauchen keinen Code (20.11.2026) |
-| Trait-Regeln | Traits folgen diesem Dokument (Rollenbedingungen, Bühnenangst nur international usw.), nicht mehr dem Web-Simulator (20.11.2026) |
-| Late-Game-Monster | Wirkt ab Minute 30 (20.11.2026) |
-| LPL-Größe | Standard 14 Teams (Ascend/Perseverance/Nirvana 6/4/4 wie 2026), die 2 überzähligen Teams spielen in der LPL-Academy-Liga. Einstellung „LPL mit 16 Teams“ mit Ascend/Nirvana 8/8 wie im Web-Simulator (20.11.2026) |
-| Datenquelle | Standarddaten werden in data/default/*.csv gepflegt; der Web-Simulator ist nur noch Referenz für Formeln (20.11.2026) |
-| Prüfwerte | Ab dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator |
-| Trait-Abgleich | Traits wirken wie in diesem Dokument; Auslegung: Niederlage = verlorene Serie, Weak-Side-Spezialist volle Fokus-Hilfe, Roamer nur Nachbarlane (27.11.2026) |
-| Druck in Turnieren | Druck und Playoffs in jeder Serie, deren Verlierer ausscheidet (K.-o., Lower Bracket, Grand Final, Swiss bei drohendem Aus); sonst wie reguläre Saison. Kontext international im ganzen internationalen Turnier. Gilt auch für künftige Ligaformate (27.11.2026) |
-| Training in Turnierwochen | Teilnehmer bekommen je Turnierwoche einmal die Wochenentwicklung wie nach einer Ligawoche; Form, Chemistry und Statistik laufen nach Liga-Regeln (27.11.2026) |
-| Turnierformate | Turniere aus wiederverwendbaren Bausteinen (Single/Double Elimination, Swiss, Gruppen, mehrstufig) als Daten-Presets; dieselben Bausteine später für Ligaformate (27.11.2026) |
-| MSI-Bonus ohne zweiten Platz | Hat die First-Stand-Siegerregion keinen zweiten MSI-Platz (z. B. CBLOL), geht der Bonus an die Region des First-Stand-Finalisten (27.11.2026) |
-| Worlds-Teams je Region | Bis zu 5 Teams einer Region sind gewollt, wenn MSI-Sieger und Zusatzplatz an dieselbe Region gehen (27.11.2026) |
-| Roadmap | Offseason vor den originalgetreuen Ligaformaten (27.11.2026) |
-| Kaderregel (Behelf) | Bis es Transfers und KI-Manager gibt: Für einen zurückgetretenen Stammspieler rückt der beste Vereinslose seiner Region auf dieser Rolle nach (27.11.2026) |
-| Rookie-Startwerte | Annahme in generator.csv: Ziel-OVR 64 ± 5, Charisma 55 ± 15, 1–2 Start-Traits nach rookie_traits.csv (27.11.2026) |
-| Rookie-Potential | Grundwert gleichverteilt 72–80 plus gleichverteilt ± 6 (realistisch 66–86); 1–2 % Generational Talents mit Potential 88–99 (in generator.csv: 1,5 %). Sonderereignisse, die das Potential später erhöhen, kommen später (27.11.2026) |
-| Professionalität | Neuer verdeckter Spielerwert PRO (0–100): bremst Alterung, senkt Burnout-Zuwachs und Rücktrittschance, per Scouting als Spanne. Gesundheitswert mit Verletzungen optional für später (27.11.2026) |
-| Rücktritt nach Abstieg | Ehemalige Tier-1-Stammspieler oder Spieler mit hoher Reputation, die nur Angebote aus Tier 2/3 bekommen, treten häufiger zurück; kommt mit den Verträgen (27.11.2026) |
-| Kader | Mindestens 6 Spieler (5 Starter + mindestens 1 Ersatz), höchstens 8; die KI stellt je Rolle den besten auf (27.11.2026) |
-| Verträge | 1–3 Jahre (Rookies 2), Ende immer in der Offseason, gestaffelte Enden in der Standarddatenbank (27.11.2026) |
-| Buyout | Fester Buyout je Vertrag aus Marktwert und Laufzeit (Daten); mit Buyout darf der Spieler wechseln, wenn er will; darunter Verhandlung, Vorstandsprofil entscheidet mit (27.11.2026) |
-| Transferfenster | Kleine Fenster vor Split 2 und 3 nur für Vereinslose und Bankspieler, nicht für Teams im laufenden Turnier (27.11.2026) |
-| Finanzen | Jährliche Buchung in der Offseason; Startbudget und Sponsor-Basis je Liga als Daten, Sponsor = Basis × (0,6 + 0,8 × Team-REP/100), Preisgeld-Tabelle, kein Minus (27.11.2026) |
-| Reputation | Spieler-REP am Start aus OVR, Alter und Liga; jährlich 30 % Annäherung an die Leistungs-REP (OVR, Titel, Awards, internationale Erfolge); Team-REP aus den letzten Platzierungen; Coach-REP vorerst fest (27.11.2026) |
-| Professionalität (Formeln) | Start N(60; 15), begrenzt 10–95; Alterungsverluste × (1,25 − 0,5 × PRO/100); Rücktrittschance × (1,3 − 0,6 × PRO/100) (27.11.2026) |
-| Nutzen U (Normierung) | Gehalt = min(1, Angebot/Forderung), seit 05.12.2026 bis 1,3 (Bieterwettbewerb); Teamstärke = (Team-OVR − 60)/30 begrenzt 0–1; Spielzeit 1 als Starter, 0,3 auf der Bank; Heimat 1/0,5/0; aktuelles Team +0,05 Treue-Bonus (27.11.2026); Heimat-Gewicht 0,25 statt 0,15 (05.12.2026) |
-| KI-Bewertung gegen Regionen-Drift | Sprachbarriere: Bewertung − 0,15 × (1 − K/100); Preis-Maßstab = ein Sechstel des eigenen Gehaltsrahmens statt Ø-Gehalt der Liga (05.12.2026) |
-| Wechsel zwischen Teams | Ablöse-Gebot je Vorstand (Buyout × 0,65–1,0); ab Buyout muss das Team annehmen, darunter Chance aus Vorstand, Ersatz und Starter/Ersatz; Ablöse direkt aufs Konto; Spieler wechselt bei U ≥ U im Team − Unzufriedenheit + 0,03; verdrängte Starter verkaufen statt auflösen; kleine Fenster vor Split 2 und 3; Importregel im Line-up (05.12.2026) |
-| Sprachabzug und Stars (V6b) | Sprachabzug der KI −25 % je Jahr in der Region; Pokern vor der Verlängerung nur auf Stars (OVR 85+, REP 65+, mindestens +3 OVR, bezahlbar ohne den eigenen), nicht bei starkem eigenen Starter (88+) oder guter Saison (0,55+), höchstens 2 Teams je Star (bestes U), höchstens einmal je Team und Jahr, Rückkehr mit Treue-Bonus; Ambitions-Rabatt 15 % für Stars (OVR 85+, REP 50+) bei Titeljagd oder Platz 1–2 (05.12.2026) |
-| Spielbonus | Je gespieltem Spiel 0,1 Trainingswochen Entwicklung (Playoffs/international × 1,5), Basistraining in der Welt × 0,8; Ziel: Starter mittlere Liga wie vorher, LPL-Starter ca. 12 % schneller als LCS-Starter, Ersatz ohne Einsatz ca. 20 % langsamer (05.12.2026) |
-| Potential angenähert | Rookie-Potential 74–82 ± 6; junge Startwelt-Spieler bis 23 bekommen Potential = OVR + Abstand nach Alter (13 mit 17, −1,5 je Jahr, mindestens 2) ± 2, nie höher als in players.csv, Generationstalente ausgenommen (05.12.2026) |
-| Saisonform (V6e, gebaut) | Zuschlag = Spanne (Split 1 ±1 bis Split 3/Worlds ±3) × (0,5 Spielerform + 0,5 Team-Moral); Form relativ zur erwarteten Note; Team-Moral aus Serien, Peaks, Crashouts, Titeln und frühem Aus, Chemistry und Traits dämpfen Verluste; Zug zur Mitte, Reset in der Offseason (05.12.2026). Ursprünglich geplant: temporärer OVR-Zuschlag −3 bis +3 aus Form, Moral und Chemistry, Verstärkung gegen Saisonende, Reset nach Worlds, Obergrenze und Zug zur Mitte; Markt bewertet den echten OVR; ersetzt bzw. skaliert die heutige Formwirkung im Match (05.12.2026) |
-| Training normiert | In der Welt zählt jede Spielwoche wie Phasenwochen / Spielwochen des Splits (jede Liga trainiert wie 29 Wochen im Jahr); Form in der Offseason zur Hälfte zurück zur Mitte (05.12.2026) |
-| Nachwuchs (V6c) | Reife-Schub in der Offseason für Spieler im Team bis 23: alle Werte + 5 % des Abstands zum Potential (zuerst 15 %, nach der Trainings-Normierung neu kalibriert); Vereinslose bis 21 ohne Wertverlust, SoloQ-Wachstum (MEC 12 %, LAN 6 % des Abstands) (05.12.2026) |
-| Vereinslose verlieren an Wert | Ab einem Jahr ohne Vertrag nur 25 % der Reife (MAC/TEA/MEN) und je Jahr TEA −2,0, MAC −1,5, MEN −1,0, MEC/LAN −0,3, mit der Dauer bis × 2; kein Training ohne Team (05.12.2026) |
-| Unzufriedenheit | Bank: 0,15 × (1 − Spielanteil/0,5) unter halbem Spielanteil; Gehalt: 0,2 × (Forderung/Gehalt − 1), begrenzt; senkt das U im aktuellen Team (05.12.2026) |
-| Stars im Pool | Forderung Vereinsloser −8 % je Runde und −20 % je Jahr ohne Vertrag, mindestens 40 %; Star-Angebot über den Rahmen (ueber_rahmen_anteil × Kontostand je Vorstand) für mindestens 6 OVR über dem Starter, bei vollem Kader wird der verdrängte Starter abgegeben (05.12.2026) |
-| Importe | `import_max` je Liga in leagues.csv (Standard 2 im Line-up); Muttersprache passend zur Region = Resident; Importe der Standarddatenbank starten mit 2 Jahren Residenz (27.11.2026) |
-| Chemistry bei Wechseln | −8 Team-Chemistry je neuem Starter, bis Paar-Chemistry kommt (27.11.2026) |
-| Coaches | Bleiben bis zum Mitarbeitermarkt (eigener Schritt) fest bei ihren Teams (27.11.2026) |
-| Sollwerte bei neuen Systemen | Ab Vertragsende/Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus dem Python-Spiegel, abgesichert durch Speichern = ohne Speichern, wochenweise = am Stück und Regel-Prüfungen (27.11.2026) |
-| Titelserien-Prüfung | Eigene Langzeit-Szene (10 Durchläufe × 10 Jahre), nur bei Bedarf (27.11.2026) |
-| Rookies ohne Tier 2/3 | Wechseln auf Bankplätze von Tier-1-Teams, vor allem Talentschmieden; mit Tier 2/3 zuerst dorthin (27.11.2026) |
-| Vorstandsprofile verteilen | Spalte `vorstand` in teams.csv; fehlt sie: Titeljagd häufiger bei hoher Team-REP, Sparkurs bei kleinem Budget, Heimatverein bei einheitlicher Teamsprache (27.11.2026) |
-| Weltentwicklung kalibrieren | Liga-Schnitt und Rücktrittsquote werden erst nach Verträgen und Transfers kalibriert; bis dahin meldet die Prüfung [ABWEICHUNG] (27.11.2026) |
-| Defizit | Fällt ein Budget unter 0, gleicht der Vorstand bis 0 aus (Zuschuss in der Bilanz) (27.11.2026) |
-| Rücklage-Obergrenze | Budget höchstens ruecklage_faktor × Jahresausgaben (je Vorstandsprofil in boards.csv, Standard 1,5); der Rest wird als Gewinn entnommen (27.11.2026) |
-| Legendenstatus | Ab 3 großen Titeln (Split, First Stand, MSI, Worlds doppelt) verliert ein Spieler Reputation nur halb so schnell (27.11.2026) |
-| Gehaltsrahmen | Verlängerungen und Verpflichtungen nur im Rahmen (Einnahmen − Staff) × 0,8 + Budget × 0,15, nach Zuschuss × 0,85 (Daten in market.csv) (29.11.2026) |
-| Verlängerung | Team bietet nach Bedarf (Starter, Talente, Kaderminimum) zum Angebotsfaktor des Vorstands; Spieler nimmt an, wenn sein Nutzen U ≥ 0,6 ist (bis V5); Laufzeit nach Alter 3/2/1 Jahre (29.11.2026) |
-| Transferrunden | Offseason-Wochen 2–5 je eine Runde, alle Teams bieten gleichzeitig; Vereinsloser nimmt das beste U ab 0,55, je Runde 0,1 weniger, sonst wartet er; Bieterwettbewerb bis zum zweithöchsten Höchstgebot; U-Gehalt bis 1,3; Upgrades ab 3 OVR und Upgrade-Schwelle je Vorstand; Importe gegen import_max im ganzen Kader; Notfallregel in Woche 6 (05.12.2026) |
-| Spielerwert und Vereinslose | Starter werden nicht mehr immer gehalten: Spielerwert aus OVR, Saisonleistung, Reputation und Zukunft, gewichtet je Vorstandsprofil; ein bezahlbarer Vereinsloser mit um 0,08 höherer Bewertung (Spielerwert − Preis) ersetzt den eigenen Spieler; die Saisonleistung verschiebt die Forderung um bis zu ±15 % (29.11.2026) |
-| Spielstände | JSON, mit gzip gepackt (`user://saves/<name>.json.gz`), daneben eine kleine Infodatei `<name>.meta.json` für die Liste. JSON statt Godot-Resource: robust gegen Umbenennungen im Code, kann beim Laden keinen Code ausführen, außerhalb von Godot lesbar. Versionsnummer im Spielstand; ältere Formate werden beim Laden migriert, neuere abgelehnt. Kommazahlen bitgenau, Zufallsgeneratoren mit Zustand, daher spielt eine geladene Welt exakt gleich weiter. Autosave am Ende jeder Phase als Einstellung, standardmäßig an (27.11.2026) |
-| Lange Vorgänge | Weiterspielen, Speichern, Laden und Neue Welt laufen in einem Hintergrund-Thread (WorkerThreadPool), nicht schrittweise pro Frame: Speichern und Laden sind je ein großer Block, der sich nicht aufteilen lässt. Ein Overlay zeigt Fortschritt und, wo sinnvoll, „Abbrechen“ (hält nach der laufenden Woche an). Während ein Vorgang läuft, gehört die Welt allein dem Thread; alle Buttons und die Navigation sind gesperrt. Gleiche Rechnung in gleicher Reihenfolge, daher gleiche Ergebnisse wie synchron (27.11.2026) |
-| Kalibrierte Formeln | Form, Chemistry als Teamwert, Notenstauchung 0,7, Teamfight-Kills und Fight-Takt wie im Simulator kalibriert; Ziele wie Chemistry pro Paar bleiben bestehen (20.11.2026) |
+### 15.2 Weltbau
 
-**Noch offen:**
+- Originalgetreue Ligaformate je Region (LCK Cup, LPL-Gruppen, LEC Versus, LCS Lock-In mit Swiss, Double-Elimination-Playoffs, Championship Points) auf den Turnier-Bausteinen.
+- Tier-2- und Tier-3-Ligen, Auf- und Abstieg, Promotion-Turniere, LPL mit 14 Teams und Academy-Liga; danach Weltentwicklung und Vereinslosen-Pool neu kalibrieren.
+- Ligen parallel in Threads (reproduzierbar), damit rund 290 Teams in Echtzeit laufen.
+- Voller Welt-Bildschirm.
 
-- [x] Teams für LPL, LEC und die anderen Regionen: welche du selbst gestalten willst und welche der Generator übernimmt.
-- [x] Namensabgleich mit Leaguepedia vor der ersten öffentlichen Version.
+### 15.3 Spielsysteme
+
+- **Champions, Meta und Draft:** Champion Pool mit Mastery, champions.csv, Meta-Patch pro Monat, Draft mit 5 Bans und 5 Picks, Comp-Identität und Comp-Score.
+- **Wochenplan und Burnout:** Scrims, Solo Queue, VOD-Review, Pause; Trainingsfokus je Spieler; alle Teams trainieren jede Woche; Burnout als Einstellung.
+- **Teamwerte:** Chemistry pro Spielerpaar mit Duo-Gewichten, Rollenvertrautheit, Konflikte mit Reaktionen.
+- **SoloQ und Scouting:** Ladder je Region, Wertespannen, Scout-Berichte, Tryouts.
+- **Traits:** Traits aus Ereignissen und Entscheidungen, Obergrenze 5, Mentor entfernt negative Traits; Traits, die auf fehlende Systeme warten (Burnout, Champions, Interviews).
+
+### 15.4 Spielmodi und Darstellung
+
+- **GM-Modus:** eigenes Team, Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung.
+- **Career-Modus:** eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche.
+- **Wochenloop** mit Ereignissen (Mails, Angebote, Konflikte, Medien).
+- **Darstellung:** Gold-Graph pro Spiel, Formeln über Tooltips, Form und Chemistry je Saisonspiel, später eine einfache 2D-Minimap.
+- **Daten:** CSV-Format mit sieben Dateien und `id`-Verknüpfung, Fehlerliste beim Import.
+
+### 15.5 Später und Ideen
+
+- „Probleme“ und Skandale, die die Reputation senken (Stars mit Ruf-Problemen finden schwerer ein Team).
+- Sonderereignisse, die das Potential erhöhen; Gesundheitswert mit Verletzungen.
+- Manche Teams spielen bewusst mit größerem Kader und rotieren; mit Tier 2 holen Teams Ersatzspieler aus ihrer Academy.
+- Titelserien-Prüfung als eigene Langzeit-Szene (10 Durchläufe × 10 Jahre).
+- Ein eigenes MOBA-Universum mit eigenen Champions (nur die Daten werden getauscht).
+
+## 16. Prototyp-Stand: Umsetzung im Code
+
+Dieses Kapitel beschreibt, was vom Design oben im Code schon steckt und wo der Prototyp bewusst vereinfacht. Wird ein Punkt gebaut, wird der Hinweis hier angepasst und im Backlog abgehakt.
+
+### 16.1 Spieler: Werte
+
+Spieler-Reputation und Professionalität gibt es seit 27.11.2026 als Werte (Schritt V1), Professionalität noch ohne Wirkung; Reputation entwickelt sich seit Schritt V2 jährlich (siehe Kapitel 12) und wirkt auf Marktwert und Sponsoren, Professionalität ist im Spielerprofil vorerst als Debug-Info sichtbar. Coach-Reputation fehlt. Charisma und Potential sind exakte Werte ohne Scouting-Spanne. Ein Gesundheitswert mit Verletzungen ist optional für später.
+
+### 16.2 Spieler: Overall pro Rolle
+
+Keine Rollenvertrautheit. Jeder Spieler hat genau eine Rolle und spielt nur diese.
+
+### 16.3 Spieler: Champion Pool
+
+Kein Champion Pool und keine Meta-Patches. Alle Spieler spielen mit einer festen Mastery von 85 (ChampMod 0,9775), MetaMod ist 0.
+
+### 16.4 Spieler: Sprache
+
+Gelernt wird nur Englisch: Ist die Teamsprache Englisch, steigt der Englischwert um 1,5 pro Woche (≤ 21: 2,5, Sprachtalent doppelt). Bei einer anderen fremden Teamsprache bleibt K dauerhaft bei 10.
+
+### 16.5 Traits
+
+Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 bei First Stand, MSI und Worlds) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, der Burnout-Teil von Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait. Langlebig wirkt seit 27.11.2026 auf die Alterung (Baustein alterung). Fan Favorite wirkt seit Schritt V2 auf Sponsoren (+5 %) und Reputationswachstum (+50 %) über die Bausteine sponsor und reputation.
+
+### 16.6 Teamwerte: Chemistry
+
+Chemistry ist noch ein einziger Teamwert (Startwert pro Team aus teams.csv, Spalte `chem`). Paare werden nicht gespeichert, Duos nicht doppelt gewichtet, es gibt keine Startwerte 20/40 und keinen Scrim-Faktor S. Die Formeln unten beschreiben den kalibrierten Teamwert, so wie er im Code läuft. Ziel bleibt die Chemistry pro Spielerpaar.
+
+### 16.7 Match-Simulation: Phase 1: Draft
+
+Keine Picks und Bans. Per Zufall wird bestimmt, welches Team zuerst seinen Archetyp festlegt; es bekommt einen zufälligen Archetyp. Das andere Team wählt mit Chance p (DRA) den besten Counter, sonst ebenfalls einen zufälligen. Der Comp-Score ist round(Zufall × 3 + 2 × DRA/100), begrenzt auf 0 bis 5.
+
+### 16.8 Training und Entwicklung: Training
+
+Kein Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Burnout fehlt noch. Die Alterung läuft seit 27.11.2026 in der Offseason nach der Tabelle oben (siehe Offseason); der Trainingsfaktor A im Code ist dabei noch der alte.
+
+### 16.9 Saison und Jahresablauf: Ligen und Weltkalender
+
+Ligen stehen als Daten in `data/default/leagues.csv` (Region, Tier, Teamzahl, Format je Split, Plätze bei First Stand, MSI und Worlds, Tier-1-Modell, Gastplätze). Die Einstellungen (Tier-1-Modell, Formate, LPL mit 16 Teams, Burnout, Draft, Spielerinnen) liegen als `GameSettings` mit Standardwerten in `data/default/game_settings.tres`; außer bei der Erzeugung der Welt werden sie noch nicht ausgewertet. Formate, die es noch nicht gibt, stehen in leagues.csv als `geplant:…`.
+
+**Weltkalender (Teil 2):** `World` (`scripts/sim/world.gd`) spielt das Jahr mit den Phasen und Wochenzahlen aus Kapitel 10 (43 Wochen, Start 2026). Nur die sechs Tier-1-Ligen spielen, alle parallel und vorerst im Preset „Einheitlich“ (Split 1 `single1` Bo1, Split 2 und 3 `single3` Bo3, Top 6 in Bo5-Playoffs), unabhängig von leagues.csv und `GameSettings.formate`. Die LPL spielt mit allen 16 Teams der Datenbank. First Stand, MSI und Worlds werden gespielt (siehe Internationale Turniere). Eine Liga spielt pro Woche aufgerundet „offene Schritte / offene Wochen der Phase“ (Schritt = Spielwoche oder Playoff-Runde); reicht die Phase, ist sie vor Phasenende fertig und wartet (die LPL mit 16 Teams spielt in Split 1 in einigen Wochen zwei Schritte). Werte, Form und Chemistry tragen sich von Split zu Split und ins nächste Jahr weiter. Seeds: je Liga, Split und Jahr ein fester Unter-Seed aus dem Welt-Seed (FNV-1a über „Weltseed|Jahr|Liga|Split“). Pro Liga und Split werden Meister, Finalist, Tabelle und Auszeichnungen gespeichert; die vollständige Saison bleibt für das laufende und das letzte Jahr erhalten. Bildschirm: einfacher Tab „Welt“ mit Karten je Liga; Klick zeigt die Saison im Saison-Bildschirm (nur ansehen).
+
+### 16.10 Saison und Jahresablauf: LPL-Format
+
+Gebaut ist nur der 16er-Modus (Preset `lpl` in Season.PRESETS).
+
+### 16.11 Welt: Simulationstiefe
+
+Spielstände gibt es (`scripts/sim/world_save.gd`, Format siehe Abschnitt Spielstände und lange Vorgänge). Vereinfachung gegenüber den Regeln oben: Alle Splits des laufenden Jahres bleiben mit jedem Match vollständig gespeichert, beim Jahreswechsel werden sie komplett zur Zusammenfassung (Meister, Finalist, Tabelle, Auszeichnungen je Liga und Split). Internationale Turniere bleiben dauerhaft vollständig (seit Teil 4a). Finals der Ligen und Spiele des eigenen Teams noch nicht; das kommt mit dem eigenen Team bzw. einer Finals-Regel (Entscheidung vom 27.11.2026); laufende Zähler pro Champion gibt es noch nicht. Größe (geschätzt mit dem Python-Spiegel, Tier 1): am Jahresende rund 8–9 MB JSON, gepackt unter 1 MB; danach wenige KB pro Jahr für die Zusammenfassungen.
+
+### 16.12 Standarddatenbank: Namenspool
+
+Die Wörter und Namen dafür stehen in `data/default/names.csv` (je Sprache Vornamen, Nachnamen und Kulturbegriffe; Lehnwörter und englische Wörter für alle), die Gewichte der Muster in `generator.csv`. Begriffe, die schon Gamertags der Standarddatenbank sind, sind aus der Liste genommen; doppelte Gamertags verhindert der Generator zusätzlich. Ist die Einstellung Spielerinnen aus, erzeugt der Generator keine Spielerinnen; die Umwandlung der Spielerinnen der Standarddatenbank fehlt noch.
+
+### 16.13 CSV-Import
+
+Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat des Web-Simulators: Teams über das Kürzel `short` verknüpft (`team_short` in players.csv), Coach-Werte als Spalten in teams.csv, Start-Chemistry `chem`, dazu `ovr` und `ovr_avg` nur zur Prüfung. Fehlende oder ungültige Zahlen werden als 0 übernommen und als Warnung gemeldet, nicht generiert. Jedes Team braucht genau 5 Spieler, einen pro Rolle; Abweichungen werden gemeldet. Dazu kommen `data/default/traits.csv` im Format unten (ohne `id`, Traits über den Namen verknüpft) und `data/default/leagues.csv` (seit 27.11.2026, Ligen über ihr Kürzel als `id` verknüpft; bisher nur die 6 Tier-1-Ligen und die Platzhalter-Liga `EMEA T3` für die zwei Tier-3-Teams der Standarddaten). staff.csv, champions.csv und chemistry.csv gibt es noch nicht. Seit 27.11.2026 (Schritt V1) gibt es optionale Spalten: teams.csv `budget`, `reputation`, `vorstand`; players.csv `reputation`, `professionalism`, `contract_end`, `salary`, `buyout`. Fehlen sie, erzeugt die Welt die Werte.
+
+### 16.14 Saison und Jahresablauf: Offseason
+
+Die Offseason läuft in `World._run_offseason` (Woche 1), `_transfer_round` (Wochen 2–5) und `_close_window` (Woche 6); Regeln in `scripts/sim/player_generator.gd` und `scripts/sim/market_rules.gd`, Daten in `generator.csv`, `aging.csv`, `regions.csv`, `names.csv`, `rookie_traits.csv`, `market.csv`, `boards.csv`. Vereinslose leben in einem Pool je Region (`World.free_agents`). Promotion-Turniere fehlen noch. Rücktritte noch ohne die Zuschläge „kein Angebot“ und „nur Tier-2/3-Angebote“ (V7).
+
+### 16.15 Markt, Verträge und Transfers
+
+Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VERTRAEGE.md`), Speicherformat bis Version 14. Vereinfachungen und offene Punkte:
+
+- Fans (Spalte `fans`) wirken noch nicht auf Sponsoren; Sponsoren hängen an Team-REP und Fan Favorites.
+- Ablösen fließen direkt aufs Konto, nicht in die Jahresbilanz.
+- Die Gehälter aus den kleinen Fenstern zählen für das ganze Jahr, nicht anteilig.
+- Der verdrängte Starter wird bei einem Star-Angebot ohne Abfindung aufgelöst, wenn sich kein Käufer findet.
+- `import_max` ist für alle Ligen 2 (Recherche offen).
+- Coaches bleiben bis zum Mitarbeitermarkt fest bei ihren Teams; Staff-Kosten nur für den Head Coach.
+- Die Saisonleistung zählt nur Ligaspiele, keine internationalen Turniere.
+- Info-Ausgaben der vollen Debug-Prüfung je Jahr: Verträge, Transfers, Ablösen, Wechsel-Matrix, Talente, Stars (Pokern, Vereinslose 88+/90+), Diagnose für starke Vereinslose (warum kein Team bietet).
+
+**Messwerte (Läufe vom 05.12.2026, Welt Seed 1, 10 Jahre):** Starterwechsel je Team und Jahr Ø 1,42 im Lauf nach V6e (Ziel 1–2, Richtwert höchstens 1,3); Pokern nach der Eingrenzung 0–3 Fälle pro Jahr; Vereinslose ab OVR 88 meist 0–4. Die Diagnose bestätigte die Gehaltskurve gegen den Gehaltsrahmen als Hauptursache für unverpflichtete Stars (30–58 von 60 Teams konnten sie nicht bezahlen); mit dem Wertverlust Vereinsloser finden Stars nach 2–3 Jahren einen Verein. Budget-Warnungen (LPL ×0,49, LCP ×0,46 bzw. ×0,49 nach V6e) und einzelne Teams mit 3 Defizit-Jahren (TQP, C7, HLB) sind für V8 vermerkt.
+
+### 16.16 Training, Entwicklung und Saisonform
+
+- Trainingsnormierung, Spielbonus und Saisonform gelten nur in der Welt. Einzelne Saisons und Turniere außerhalb der Welt (z. B. die Prüfungen mit Seed 42) rechnen wie früher: Form nach der reinen Note, Formwirkung (Form − 71)/12 bis ±4, Moral als ±2 Form nach jeder Serie.
+- **Messwerte Saisonform (Lauf nach V6e, 05.12.2026):** Zuschlag der Starter am Split-Ende im Mittel nahe 0 (+0,01 bis +0,10), Spanne Split 1 etwa −0,6 bis +0,8, Split 2 etwa −1,5 bis +1,7, Split 3 etwa −2,3 bis +2,6; je Jahr rund 100–140 Peaks und 100–120 Crashouts; das Team mit der besten Saisonform am Split-Ende wurde in 12–14 von 18 Splits Meister (gemessen nach den Playoffs, also mit Titel-Moral; seit 05.12.2026 misst die Info am Ende der regulären Saison). Der Form-Faktor junger Spieler bleibt stabil (1,02 → 0,99 statt vorher 1,03 → 0,89); die Rückkopplung über schwache Noten ist damit behoben. Die Saisonform-Werte gelten vorerst als passend.
+- **Messwerte Entwicklung (05.12.2026):** Entwicklung junger Starter in Prozent des Abstands zum Potential: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatzspieler 22,4 %. Der LPL-Vorteil aus dem Spielbonus ist noch nicht sichtbar (Prüfung in V8).
+- **Messwerte Nachwuchs:** Vor dem Reife-Schub wuchsen Jahrgänge nur etwa halb so schnell wie gerechnet (Jahrgang 2027: 64,0 → 66,7 nach 5 Jahren), weil Ligen mit wenigen Teams nur 12–15 Trainingswochen hatten und Vereinslose gar nicht trainierten. Mit Reife-Schub und normiertem Training: Summe aller Ligen bis 2035 +5,7 statt −9,6; Jahrgang 2027 durchgehend im Team nach 5 Jahren 76,2.
+- **Welt nach V6e:** größte Abweichung des Liga-Schnitts 3,58 OVR, Rücktritte 3,9 %, Starterwechsel Ø 1,42. Die Welt-Sollwerte für Jahr 1 stammen aus diesem Lauf.
+
+### 16.17 Welt: Weltentwicklung
+
+Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft die Ziele. Stand der Läufe vom 05.12.2026: größte Abweichung des Liga-Schnitts 2,6–3,6 OVR (Ziel ±2, hängt bei einem Seed stark vom Zufall ab, daher in V8 über mehrere Seeds); Rücktritte im Schnitt 3,6–3,9 % (Ziel rund 8 %, die Datenbank ist jung und die Zuschläge aus V7 fehlen). Titelserien werden noch nicht geprüft.
+
+### 16.18 Sollwerte und Prüfung
+
+Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds.
+
+### 16.19 Bisheriger Weg
+
+1. **Sim-Kern im Web** (15.11.2026): HTML-Seite mit JavaScript, lädt CSV, simuliert ein Match mit Gold-Graph, Event-Log und Bewertungen, Batch für die Kalibrierung.
+2. **Saison-Loop** (15.11.2026): alle Tier-1-Ligen im Simulator spielbar, Top 6 in Bo5-Playoffs, Auszeichnungen, Form, Chemistry, Training, Spieleransicht.
+3. **Port nach Godot 4** (20.11.2026): Match-Simulation, Saison-Loop und Playoffs 1:1 portiert und gegen Referenz-Seeds geprüft, Match- und Saison-Bildschirm. Standarddaten seitdem in `data/default/*.csv`.
+4. **Traits als Daten und Trait-Abgleich** (20.11. und 27.11.2026).
+5. **Weltbau** (27.11.2026): Ligen als Daten, Weltkalender, Speichern und Laden, internationale Turniere, Offseason.
+6. **Verträge, Transfers, Nachwuchs, Saisonform** (27.11. bis 05.12.2026): Schritte P0, V1–V6e.
+
+## 17. Backlog
+
+Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppiert nach System. Erledigte Punkte werden abgehakt und das Kapitel Prototyp-Stand angepasst.
+
+### 17.1 Roadmap Weltbau
+
+- [x] 1. Ligen und Einstellungen als Daten (`leagues.csv`, `GameSettings`) – 27.11.2026
+- [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), einfacher Tab „Welt“ – 27.11.2026
+- [x] 3. Speichern und Laden (JSON mit gzip, Versionen mit Migration, Autosave am Phasenende) – 27.11.2026
+- [x] 4. Internationale Turniere – 27.11.2026
+  - [x] 4a. Turnier-Engine (Single/Double Elimination, Swiss, Gruppen, mehrstufig) und First Stand
+  - [x] 4b. MSI (Play-In, Bracket Stage, Bonus der First-Stand-Siegerregion) und Worlds (Play-In, Swiss Stage, K.-o.)
+  - [ ] Turnier-Oberfläche: Feinschliff (Swiss-Bilanzen in der Ansicht, Play-In und Hauptturnier übersichtlicher, Turnierhistorie früherer Jahre)
+- [x] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – 27.11.2026
+- [ ] 6. Verträge und Transfers mit KI-Managern (Plan `docs/PLAN_VERTRAEGE.md`): P0 und V1–V6e erledigt, offen V7–V9 (siehe 17.2)
+  - [x] P0 Laufzeit messen und senken – 27.11.2026
+  - [ ] P1 Ligen parallel in Threads (reproduzierbar, vor Tier 2/3)
+- [ ] 7. Originalgetreue Formate je Liga
+- [ ] 8. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` ersetzen; danach Weltentwicklung neu kalibrieren)
+  - [ ] Vereinslosen-Pool neu bewerten: Er wächst mit nur Tier 1 auf ca. 137 Spieler, weil mehr Spieler erzeugt werden, als Tier 1 braucht; mit Tier 2/3 als Abnehmer Rookie-Zahl und Pool-Größe neu einschätzen
+  - [ ] Rookies wechseln mit Tier 2/3 zuerst dorthin statt auf Bankplätze von Tier-1-Teams
+  - [ ] Teams mit Academy holen Ersatzspieler aus der Academy
+- [ ] 9. Voller Welt-Bildschirm
+
+### 17.2 Verträge und Weltentwicklung
+
+**Laufende Prüfung**
+
+- [x] Welt-Sollwerte für Jahr 1 aus dem V6e-Lauf eingetragen – 05.12.2026
+
+#### V7 Rücktritte und Professionalität
+
+- [ ] Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt
+- [ ] Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3)
+- [ ] Vereinslose ab 2 Jahren ohne Vertrag treten häufiger zurück
+- [ ] Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO (Markt und Spiel)
+- [ ] Startwert Professionalität N(50; 15) statt N(60; 15): `pro_mittel` in generator.csv von 60 auf 50 (vorgemerkt 05.12.2026)
+- [ ] Burnout-Teil vormerken: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt
+- [ ] Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter)
+- [ ] Info-Ausgaben: Rücktritte nach Grund, Ø Alter, Ø PRO, ältester Spieler; Ziel rund 8 % Rücktritte pro Jahr (heute 3,6–3,9 %)
+
+#### Match-Kalibrierung
+
+- [ ] GDD-Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %): Zufallsstreuung im Match (sigmaBase) anpassen; ändert alle Ergebnisse, danach neue Sollwerte
+
+#### V8 Kalibrierung der Weltentwicklung
+
+- [ ] Liga-Schnitt über mehrere Seeds messen; die „größte Abweichung“ hängt bei einem Seed stark vom Zufall ab (nach V6e 3,58 OVR; V6b-Vergleich: LCS −4,7 gegen CBLOL −2,4)
+- [ ] Starterwechsel Ø 1,42 nach V6e (Richtwert höchstens 1,3): Schwelle „abgegeben für einen besseren Vereinslosen“ (`wechsel_schwelle`, 30–52 Starter pro Jahr im V6b-Lauf) und Pokern-Werte einstellen
+- [ ] Gehaltskurve (1,12^OVR) gegen Gehaltsrahmen abstimmen, sodass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme). Die Diagnose bestätigte das als Hauptursache für unverpflichtete Stars; Vereinslose 88+ stiegen mit stärkerer Welt auf bis zu 13 pro Jahr
+- [ ] Budgets abstimmen: Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam. Warnungen LPL ×0,49 und LCP ×0,46–0,49 (die Rücklage-Obergrenze zieht Budgets auf das 1,2- bis 2-Fache der Ausgaben; die LPL startet im Verhältnis zur Sponsor-Basis am höchsten). Defizit-Serien einzelner Teams (TQP, C7 mit Staff-Kosten 157 Tsd. €, HLB, TUK mit doppelt so viel Gehalt wie Einnahmen): Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten (Rahmen, Notfall- und Star-Regeln, Spar-Regel nach Zuschuss prüfen)
+- [ ] Spielbonus prüfen: Designziel LPL-Starter +12 % gegenüber LCS-Startern ist noch nicht sichtbar (10-Jahres-Schnitt in % des Abstands: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatz 22,4 %, Lauf 05.12.2026). Analyse: Der Spielbonus wirkt (LPL 8,2 % gegen 5,6–6,3 % in den anderen Ligen), aber das Training bringt der LPL weniger (17,2 % gegen 20–23,5 %). Die Trainingsnormierung ist richtig: Es wird je regulärer Spielwoche einmal trainiert, auch wenn eine Kalenderwoche zwei Schritte hat, und geteilt wird durch genau diese Spielwochen (LPL 3 × 8, LCK 3 × 5). Vermutete Gründe: junge LPL-Starter sind eher älter (Trainingsfaktor 1,0 statt 1,3 bis 19 Jahre), weniger Turnierwochen je LPL-Team (Ø 1,3–1,9 statt 2,0–3,1), und der Spielbonus verkleinert den Abstand schon während des Jahres, woran das Training hängt. Einzeljahre schwanken stark (LPL-Training 7,4–26,6 %). Zur Prüfung Ø Alter und Turnierwochen in die Entwicklungs-Info aufnehmen
+- [ ] Regionen-Drift weiter beobachten (Gegenmittel Sprachabzug, Heimat 0,25 und Preis-Maßstab seit 05.12.2026); Rookie-Stärke je Region als Anker, falls nötig
+- [ ] Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), evtl. abhängig von der Muttersprache; im Spiel alle Teamsprachen lernbar wie im GDD (heute nur Englisch, andere bleiben bei K 10)
+- [ ] Recherche: Importregeln je Liga 2026 (LEC/LCS vermutlich höchstens 2 Nicht-Residenten, LPL höchstens 2 Ausländer, LCK/CBLOL/LCP unklar) und Residenzregeln je Region; danach `import_max` und Residenzjahre in leagues.csv. Dazu Salary Cap und Mindestverträge als Liga-Daten
+- [ ] Absolute Geldbeträge ggf. per Faktor hochskalieren (Topspieler in LCK/LPL real siebenstellig; die Verhältnisse passen)
+- [ ] Ablösen als eigene Zeile in der Jahresbilanz
+- [ ] Saisonleistung auch aus internationalen Turnieren
+- [ ] Team-Fans (`fans`) wirken auf Sponsoren
+
+#### V9 Mitarbeitermarkt
+
+- [ ] Mitarbeitermarkt mit Verträgen, Gehältern, Wechseln und Rente; `staff.csv`
+- [ ] Coach-Reputation (REP)
+- [ ] Assistant Coach mit Bereichszuteilung
+- [ ] Coach-Traits (Meta-Leser, Talent-Schmied, Disziplinarisch, Spieler-Versteher)
+- [ ] Analyst, Scout, Sportpsychologe mit ihren Effekten
+- [ ] Doppelrolle Spieler/Staff (z. B. caedral)
+
+#### Erledigt
+
+- [x] P0 Laufzeit: Messung nur Simulation, Log-Texte erst beim Anzeigen, Trait-Effekte zwischengespeichert – 27.11.2026
+- [x] V1 Datenmodell (Reputation, Professionalität, Verträge mit Buyout, Residenz, Budget, Vorstand; Speicherformat 5) – 27.11.2026
+- [x] V2 Finanzen, Bilanz, Defizit-Regel, Rücklage-Obergrenze, Reputation pro Jahr, Legendenstatus; Speicherformat 6 – 27.11.2026
+- [x] V3 Kader 6–8 mit Aufstellung vor jeder Serie, Ersatz trainiert mit; Speicherformat 7 – 27.11.2026
+- [x] V4 Vertragsende und Verlängerung im Gehaltsrahmen, Spielerwert und Saisonleistung, Vergleich mit Vereinslosen; Speicherformat 8 – 29.11.2026
+- [x] V5 Transferfenster mit Runden, Bieterwettbewerb, Upgrades, Importen, Notfallregel; Speicherformat 9 – 05.12.2026
+- [x] V5 Feinschliff: Sprachabzug in der KI-Bewertung, Heimat 0,25, Preis-Maßstab Gehaltsrahmen, Forderung Vereinsloser sinkt, Star-Angebote; Speicherformat 10 – 05.12.2026
+- [x] Spielerinnen ohne Quote (sanfte Regel beim Anlegen und bei Rookies) – 05.12.2026
+- [x] V6 Wechsel zwischen Teams (Ablöse, Buyout, Unzufriedenheit), verdrängte Starter verkaufen, kleine Fenster, Importregel im Line-up; Speicherformat 11 – 05.12.2026
+- [x] Vereinslose verlieren an Wert; Diagnose für starke Vereinslose ausgewertet (Ursache Gehaltsrahmen) – 05.12.2026
+- [x] V6b Stars finden einen Verein: Sprachabzug lernt sich ab, Pokern (eingegrenzt), Ambitions-Rabatt – 05.12.2026
+- [x] V6c Nachwuchs: Reife-Schub, SoloQ für junge Vereinslose, Training je Liga normiert, Form-Reset in der Offseason; Speicherformat 12 – 05.12.2026
+- [x] V6d Spielbonus, Basistraining × 0,8, Rookie-Potential 74–82 ± 6, Startwelt-Potential gedämpft; Speicherformat 13 – 05.12.2026
+- [x] V6e Saisonform (Spielerform relativ zur Erwartung, Team-Moral, Spanne über das Jahr, Peaks und Crashouts); Speicherformat 14 – 05.12.2026
+
+### 17.3 Traits
+
+- [x] `traits.csv`: Traits als Daten aus Effekt-Bausteinen – 20.11.2026
+- [x] Kontext „international“, aktiv seit First Stand – 27.11.2026
+- [x] Trait-Abgleich mit der GDD-Tabelle (Rollenbedingungen, Bühnenangst, Early-Game-Spezialist, Invader, Weak-Side-Spezialist, Late-Game-Monster, Tilt-Proof, Perfektionist, Hot-Headed, Shotcaller, Risikoarm, Roamer, Tooltips) – 27.11.2026
+- [ ] Invader: „Kills und Tode in Phase 2 doppelt so häufig“ – braucht eine Mechanik, in der Jungler in der Laning-Phase sterben können
+- [ ] Risikoarm: „−3 MEC bei Outplays“ – braucht eine Outplay-Mechanik
+- [ ] Traits mit Abhängigkeit zu fehlenden Systemen: Grinder (Burnout), Ironman, Langlebig (Burnout-Teil), Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi
+- [ ] Herkunft von Traits: Traits durch Ereignisse und Entscheidungen, Obergrenze 5, Mentor entfernt negative Traits
+
+### 17.4 Spielerwerte
+
+- [ ] Rollenvertrautheit (FAM) pro Rolle, OVR\_eff auf fremder Rolle
+- [ ] Charisma und Potential verdeckt, per Scouting als Spanne bzw. Sterne
+- [ ] Optional: Gesundheitswert mit Verletzungen
+- [ ] Sonderereignisse, die das Potential eines Spielers später erhöhen (Durchbruch-Saison, Mentor, Wechsel in eine stärkere Liga)
+
+### 17.5 Champions, Meta und Draft
+
+- [ ] Champion Pool mit Mastery pro Spieler und Champion (ChampMod statt fester Mastery 85)
+- [ ] `champions.csv` mit Rollen, Archetypen und Gewichten
+- [ ] Meta-Tiers pro Patch, ein Patch pro Monat, MetaMod im Spiel
+- [ ] Lernen und Verfall der Mastery
+- [ ] Draft mit 5 Bans und 5 Picks, PickWert, Comp-Identität und Comp-Score aus Archetyp-Summen
+- [ ] Draft-Einstellung: selbst draften mit Coach-Notizen oder Coach draftet
+
+### 17.6 Teamwerte und Konflikte
+
+- [ ] Chemistry pro Spielerpaar, Duos Jungle–Mid und ADC–Support doppelt gewichtet; Startwerte 20/40; `chemistry.csv`
+- [ ] Scrim-Faktor S aus dem Wochenplan
+- [ ] Aufstellung genauer: Chemistry pro Paar, Rollenvertrautheit, Meta/Champion Pool, Rotation bei Burnout; Starter-Status im Nutzen U aus der Aufstellung ableiten
+- [ ] Manche Teams spielen bewusst mit größerem Kader und rotieren oder probieren Spieler aus
+- [ ] Konflikte: Typen, Entstehung, Schwere, Folgen, Reaktionen (Gespräch, Strafe, Bank, Ignorieren), Wechselwunsch
+
+### 17.7 Training und Entwicklung
+
+- [ ] Wochenplan des Teams (Scrims, Solo Queue, VOD-Review, Pause) und Trainingsfokus pro Spieler statt fest pro Rolle
+- [ ] Alle Teams trainieren jede Woche, auch in Turnier- und Offseason-Wochen ohne eigenes Spiel (kommt mit dem Wochenplan; bis dahin gleicht die Trainingsnormierung die Spielwochen aus)
+- [ ] Altersfaktor A wie im GDD (26–27: 0,2; 28–30: 0,15; 31+: 0,1)
+- [ ] Burnout als Einstellung (Zuwachs, Wirkung ab 70, Alterszuschlag; Ironman und Langlebig halbieren den Zuschlag)
+
+### 17.8 Saison, Formate und Jahresablauf
+
+- [x] Jahresablauf mit drei Splits, First Stand, MSI, Worlds und Offseason im Weltkalender – 27.11.2026
+- [ ] Alle Ligen aller Stufen parallel im selben Wochentakt (Tier 1 seit 27.11.2026, Tier 2/3 fehlen)
+- [ ] LCK: LCK Cup (Split 1), Road to MSI (Split 2), Runden 3–4 mit Play-In (Legend 5 und Rise 1–3)
+- [ ] LPL: Standard 14 Teams mit Ascend/Perseverance/Nirvana 6/4/4 und Knight's Road; überzählige Teams in die LPL-Academy-Liga; Einstellung „LPL mit 16 Teams“ (heute nur dieser Modus)
+- [ ] LEC Versus: 12 Teams (2 Gäste aus Tier 2), einfache Runde im Bo1, Top 8 in Double Elimination
+- [ ] LCS Lock-In: Swiss Stage im Bo3, Top 6 in Double Elimination
+- [ ] CBLOL Cup, LCP-Formate inklusive Swiss Stage in Split 3
+- [ ] Ligaformate auf die Turnier-Bausteine umstellen (Double-Elimination-Playoffs, Swiss), mit der Druck-Regel aus dem GDD
+- [ ] Turniere: Grand Final mit Bracket-Reset als Option
+- [ ] Turniere: Ausgeschiedene und Späteinsteiger bekommen jede Turnierwoche die Wochenentwicklung
+- [ ] Qualifikation: echte Platzierungen je Ligaformat statt „Meister, Finalist, besserer Halbfinal-Verlierer“
+- [ ] Championship Points (LPL, LCP)
+- [ ] Preset „Einheitlich“ als Einstellung (die Welt spielt heute immer „Einheitlich“)
+- [ ] Tier-1-Modell als Einstellung wirksam machen (Geschlossen, Wie 2026, Offen)
+- [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv`
+- [ ] Offseason: Promotion- und Relegationsturniere
+
+### 17.9 Welt
+
+- [ ] Sieben Regionen mit bis zu drei Ligastufen (rund 290 Teams, etwa 3.000 Spieler)
+- [x] Generator für neue Spieler (Namensmuster, Sprache nach Herkunft, Spielerinnen als Einstellung) – 27.11.2026
+- [ ] Einstellung Spielerinnen aus: Spielerinnen der Standarddatenbank als Spieler führen, Realnamen neu erzeugen
+- [ ] Start-Traits auch durch Ereignisse und Entscheidungen
+- [ ] KI-Bedarf mit Ziel-Stärke je Rolle (OVR\_Ziel nach Liga und Vorstandsprofil)
+- [ ] Prüfung Titelserien: eigene Langzeit-Szene (10 Durchläufe × 10 Jahre)
+- [ ] Später: „Probleme“ und Skandale, die die Reputation senken; Stars mit Ruf-Problemen finden schwerer ein Team
+
+### 17.10 SoloQ und Scouting
+
+- [ ] SoloQ-Ladder pro Region mit MMR, Rang und LP (heute nur das pauschale SoloQ-Wachstum junger Vereinsloser)
+- [ ] Scouting mit Wertespannen, Scout-Berichte, Tryouts
+
+### 17.11 Spielmodi
+
+- [ ] Wochenloop mit Ereignissen (Mails, Angebote, Konflikte, Medien)
+- [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung
+- [ ] Career-Modus: eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche
+
+### 17.12 Daten und Import
+
+- [ ] CSV-Format wie im GDD: sieben Dateien mit `id`-Verknüpfung (teams, players, staff, champions, traits, leagues, chemistry); vorhanden sind traits.csv und leagues.csv
+- [ ] Import-Regeln: fehlende Werte generieren statt 0, bis zu 8 Spieler pro Team, Fehlerliste mit Zeilennummern in der Oberfläche
+- [ ] Gleiche `id` überschreibt, neue `id` ergänzt
+
+### 17.13 Historie und Statistik
+
+- [x] Speicherstände mit Tab „Welt“, Speichern, Laden, Löschen und Autosave – 27.11.2026
+- [x] Lange Vorgänge im Hintergrund mit Overlay, Fortschritt und Abbrechen – 27.11.2026
+- [ ] Schnappschüsse nach jedem Split, Turnier und jeder Saison; Hall of Fame, All-Time-Statistiken
+- [ ] Speicherregeln: Finals der Ligen und Spiele des eigenen Teams dauerhaft voll speichern; laufende Zähler pro Champion
+- [ ] Spielstände: Laden prüft keine Querbezüge zwischen Liga-Teams und Saison-Teams
+- [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht
+- [ ] Hintergrund-Vorgänge: Fortschritt beim Speichern und Laden nur als unbestimmter Balken; erste Welt beim Start noch synchron
+
+### 17.14 Darstellung
+
+- [ ] Gold-Graph pro Spiel im Match-Bildschirm
+- [ ] Formeln über Tooltips einsehbar
+- [ ] Form und Chemistry zum Zeitpunkt eines Saisonspiels anzeigen
+- [ ] Später: einfache 2D-Minimap

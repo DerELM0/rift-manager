@@ -248,12 +248,12 @@ func _print_world_check() -> World:
 		# Seit Schritt V3 (Kader 6–8): Jedes Team hat einen Ersatzspieler, der mittrainiert.
 		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
-		"LCK": "S1 BYN, S2 BYN, S3 DTS",
-		"LPL": "S1 TQP, S2 LTD, S3 HPT",
-		"LEC": "S1 NRD, S2 BPS, S3 BPS",
-		"LCS": "S1 COLA, S2 COLA, S3 COLA",
+		"LCK": "S1 DTS, S2 BYN, S3 DTS",
+		"LPL": "S1 HPT, S2 TCW, S3 TQP",
+		"LEC": "S1 BPS, S2 FJH, S3 BPS",
+		"LCS": "S1 C7, S2 COLA, S3 COLA",
 		"CBLOL": "S1 TAI, S2 TAI, S3 TAI",
-		"LCP": "S1 NMK, S2 PSS, S3 PSS",
+		"LCP": "S1 TUK, S2 PSS, S3 PSS",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -300,17 +300,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer BYN (LCK 1), TQP (LPL 1), NRD (LEC 1), COLA (LCS 1), TAI (CBLOL 1), NMK (LCP 1), GSS (LCK 2), LTD (LPL 2) | Gruppe A TQP, COLA, TAI, GSS -> TQP, GSS | Gruppe B BYN, NRD, NMK, LTD -> BYN, LTD | K.-o. TQP 3:2 LTD, BYN 3:0 GSS, TQP 0:3 BYN | Sieger BYN (Korea)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), TUK (LCP 1), BYN (LCK 2), TCW (LPL 2) | Gruppe A HPT, C7, TAI, BYN -> BYN, HPT | Gruppe B DTS, BPS, TUK, TCW -> BPS, DTS | K.-o. BYN 3:1 DTS, BPS 1:3 HPT, BYN 2:3 HPT | Sieger HPT (China)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt BYN, LTD, BPS, COLA, TAI, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In TQP, FJH, GGG, NMK -> TQP | Sieger BYN (Korea), Finalist LTD (China)"
+	var msi_want: String = "Direkt BYN, TCW, FJH, COLA, TAI, PSS, LTD (LPL 2 (First-Stand-Bonus)) | Play-In DTS, TOR, C7, ONI -> DTS | Sieger DTS (Korea), Finalist BYN (Korea)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger BYN | Play-In CRC, FJH, GGG, HLB -> CRC | Zusatzplatz KER (China) | Swiss weiter BYN, LTD, DTS, HPT, KER, COLA, TAI, BMB | Viertelfinale BYN-COLA, HPT-KER, LTD-BMB, DTS-TAI | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BYN, BMB"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In SBD, FJH, GGG, HLB -> FJH | Zusatzplatz GSS (Korea) | Swiss weiter BYN, C7, COLA, PTE, HPT, DTS, BPS, FJH | Viertelfinale BYN-FJH, PTE-HPT, C7-DTS, COLA-BPS | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BYN, BPS"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -1810,8 +1810,8 @@ static func _gap_share(g: Array) -> String:
 
 ## Saisonform im laufenden Jahr (vor der Offseason): je Split die Verteilung des
 ## Zuschlags aller Starter am Split-Ende (min/Ø/max in OVR), Peaks und Crashouts (Ligen
-## und Turniere), wie oft das Team mit der besten Saisonform am Split-Ende auch Meister
-## wurde, und die Teams mit der höchsten und niedrigsten Moral am Ende von Split 3.
+## und Turniere), wie oft das Team mit der besten Saisonform am Ende der regulären Saison
+## (vor den Playoffs, Season.form_leader) auch Meister wurde, und die Teams mit der höchsten und niedrigsten Moral am Ende von Split 3.
 func _season_form_info(world: World) -> String:
 	var parts: PackedStringArray = []
 	var peaks: int = 0
@@ -1829,27 +1829,21 @@ func _season_form_info(world: World) -> String:
 			if r == null or r.season == null:
 				continue
 			var span: float = float(r.season.opt.get("formSpan", 0.0))
-			var best_short: String = ""
-			var best_avg: float = -INF
 			for t: SeasonTeam in r.season.teams:
 				peaks += t.peaks
 				crashes += t.crashouts
-				var team_sum: float = 0.0
 				for p: Player in t.team.starters():
 					var bonus: float = Season.season_form_bonus(p, t.team.morale, span)
 					lo = minf(lo, bonus)
 					hi = maxf(hi, bonus)
 					sum += bonus
 					n += 1
-					team_sum += bonus
-				if team_sum / 5.0 > best_avg:
-					best_avg = team_sum / 5.0
-					best_short = t.short()
 				if split == 3:
 					last_split.append([t.team.morale, t.short()])
-			splits += 1
-			if best_short == r.champion:
-				best_is_champion += 1
+			if not r.season.form_leader.is_empty():
+				splits += 1
+				if r.season.form_leader == r.champion:
+					best_is_champion += 1
 		if n > 0:
 			parts.append("Split %d: min %+.2f, Ø %+.2f, max %+.2f" % [split, lo, sum / n, hi])
 	for t: Tournament in world.tournaments:
@@ -1864,5 +1858,5 @@ func _season_form_info(world: World) -> String:
 		top.append("%s %+.2f" % [last_split[i][1], last_split[i][0]])
 		var j: int = last_split.size() - 1 - i
 		bottom.append("%s %+.2f" % [last_split[j][1], last_split[j][0]])
-	return "Zuschlag je Split (OVR, Starter am Split-Ende): %s | Peaks %d, Crashouts %d | beste Saisonform am Split-Ende = Meister: %d von %d | Moral Ende Split 3: Peak %s; Crashout %s" % [
+	return "Zuschlag je Split (OVR, Starter am Split-Ende): %s | Peaks %d, Crashouts %d | beste Saisonform vor den Playoffs = Meister: %d von %d | Moral Ende Split 3: Peak %s; Crashout %s" % [
 		", ".join(parts), peaks, crashes, best_is_champion, splits, ", ".join(top), ", ".join(bottom)]

@@ -27,13 +27,20 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
 ## Design-Dokument
 
 - `docs/GDD.md` (Repo-Root) ist die verbindliche Design-Grundlage. Vor größeren Features
-  den passenden Abschnitt lesen.
-- Wird eine Design-Entscheidung getroffen oder geändert, wird das GDD im selben Schritt
-  angepasst, inklusive der Entscheidungstabelle am Ende.
+  das passende Kapitel lesen. Aufbau: Kapitel 1–14 Design, 15 Ausblick (was noch kommt),
+  16 Prototyp-Stand (was im Code steckt, bewusste Vereinfachungen), 17 Backlog
+  (Checkliste der offenen Punkte). Kapitel und Abschnitte sind nummeriert, oben steht ein
+  Inhaltsverzeichnis; beim Ergänzen von Abschnitten Nummern und Inhaltsverzeichnis anpassen.
+- Wird eine Design-Entscheidung getroffen oder geändert, wird sie im selben Schritt mit Datum
+  im passenden Design-Kapitel eingetragen (es gibt keine Entscheidungstabelle mehr) und
+  „Stand“ oben im GDD aktualisiert.
 - Weicht Code vom GDD ab: nicht stillschweigend anpassen, sondern den User darauf hinweisen.
-- Hinweise „Prototyp-Stand“ im GDD beschreiben bewusste Vereinfachungen im Code; die offenen
-  Punkte stehen als Checkliste in `docs/BACKLOG.md`. Wird ein Punkt gebaut: Backlog abhaken
-  und den Prototyp-Hinweis im GDD anpassen.
+- Wird ein Punkt gebaut: im Backlog (Kapitel 17) abhaken und das Kapitel Prototyp-Stand
+  (16) anpassen. Eine eigene `docs/BACKLOG.md` gibt es nicht mehr.
+- PDF-Fassung: `docs/GDD.pdf` mit Inhaltsverzeichnis und Seitenzahlen. Nach jeder Änderung
+  am GDD neu erzeugen mit `python tools/gdd_pdf/build_pdf.py` (Anleitung in
+  `tools/gdd_pdf/README.md`; braucht Microsoft Edge, KaTeX für die Formeln wird beim Drucken
+  aus dem Netz geladen).
 
 ## Daten und Web-Simulator
 

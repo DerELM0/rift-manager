@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 14
+const VERSION: int = 15
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -303,6 +303,8 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 14 -> 15 (05.12.2026): keine Umbauten. Saisons haben "form_leader" (Team mit
+## der besten Saisonform am Ende der regulären Saison, nur Info; fehlt es, leer).
 ## Version 13 -> 14 (Saisonform, 05.12.2026): keine Umbauten. Teams haben "morale"
 ## (fehlt sie, 0), Saison-Teams "peaks" und "crashouts" (fehlen sie, 0), Saisons die
 ## Option "formSpan" (fehlt sie, wirkt die Form wie früher).
@@ -680,6 +682,7 @@ static func _enc_season(s: Season) -> Dictionary:
 	return {
 		"opt": _enc_opt(s.opt), "teams": teams, "weeks": s.weeks, "week": s.week, "results": results,
 		"playoffs": playoffs, "done": s.done, "phase": s.phase, "phase2_pending": s.phase2_pending,
+		"form_leader": s.form_leader,
 		# interne Felder der Saison: Serien-Zähler und Zufallsgenerator
 		"seed_ctr": s._seed_ctr, "rng_state": s._rng.get_state(),
 	}
@@ -1298,6 +1301,7 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	s.done = rd.flag(d, "done", where)
 	s.phase = rd.integer(d, "phase", where)
 	s.phase2_pending = rd.flag(d, "phase2_pending", where)
+	s.form_leader = str(d.get("form_leader", ""))
 	s._seed_ctr = rd.integer(d, "seed_ctr", where)
 	s._rng = RiftSim.make_rng(0)
 	s._rng.set_state(rd.integer(d, "rng_state", where))

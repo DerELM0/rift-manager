@@ -1,6 +1,6 @@
 class_name GameSettings
 extends Resource
-## Spieleinstellungen aus der Entscheidungstabelle im GDD.
+## Spieleinstellungen aus dem GDD (Einstellungen wie Tier-1-Modell, Formate, Burnout).
 ##
 ## Standardwerte stehen in data/default/game_settings.tres. Die Datei im Godot-Editor
 ## per Doppelklick öffnen und im Inspector ändern. Später bekommt jeder Spielstand

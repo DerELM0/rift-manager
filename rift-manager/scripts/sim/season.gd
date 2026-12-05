@@ -129,6 +129,9 @@ var weeks: Array = []
 var week: int = 0
 var results: Array[Week] = []
 var playoffs: Playoffs = null
+## Saisonform (Welt, Info): Team mit der besten Saisonform der Starter am Ende der
+## regulären Saison, festgehalten beim Start der Playoffs (vor Titel- und Playoff-Moral).
+var form_leader: String = ""
 ## true, sobald die Playoffs gespielt sind.
 var done: bool = false
 ## 1 = reguläre Saison, 2 = LCK Runden 3–4.
@@ -283,6 +286,7 @@ func play_playoff_round() -> bool:
 		# Seeds erst aus der Tabelle holen, DANN das Playoffs-Objekt anlegen:
 		# playoff_seeds() liefert die gespeicherten Seeds, sobald playoffs existiert.
 		var table_seeds: Array[String] = playoff_seeds()
+		form_leader = _best_season_form()
 		playoffs = Playoffs.new()
 		playoffs.seeds = table_seeds
 	var seeds: Array[String] = playoffs.seeds
@@ -632,6 +636,23 @@ func _relative_grades(game: MatchResult) -> Dictionary:
 	for key: Variant in raw:
 		raw[key] = float(raw[key]) - mean
 	return raw
+
+
+## Team mit dem höchsten Ø Saisonform-Zuschlag seiner Starter (leer ohne Saisonform).
+func _best_season_form() -> String:
+	var span: float = float(opt.get("formSpan", 0.0))
+	if span <= 0.0:
+		return ""
+	var best: String = ""
+	var best_avg: float = -INF
+	for t: SeasonTeam in teams:
+		var total: float = 0.0
+		for p: Player in t.team.starters():
+			total += season_form_bonus(p, t.team.morale, span)
+		if total / 5.0 > best_avg:
+			best_avg = total / 5.0
+			best = t.short()
+	return best
 
 
 ## Saisonform-Zuschlag eines Spielers in OVR (Welt): Spanne × (sf_gewicht_form ×
