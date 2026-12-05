@@ -216,7 +216,7 @@ static func offer_salary(p: Player, board_id: String) -> int:
 
 ## Nutzen U eines Angebots (GDD, Normierung Entscheidung 8), 0 bis etwa 1:
 ## U = w_g · Gehalt + w_t · Teamstärke + w_s · Spielzeit + w_h · Heimat (+ Treue).
-## Gehalt = min(1, Angebot / Forderung mit Reputations- und Leistungsaufschlag); Teamstärke =
+## Gehalt = min(u_gehalt_max, Angebot / Forderung mit Reputations- und Leistungsaufschlag); Teamstärke =
 ## (Team-OVR − 60) / 30; Spielzeit 1 als Starter, sonst u_bank_spielzeit; Heimat 1
 ## (Region passt und Teamsprache ist Muttersprache), 0,5 (Region passt), 0. Junge
 ## gewichten Spielzeit doppelt, Ältere Heimat und Gehalt stärker; die Gewichte werden
@@ -234,7 +234,7 @@ static func offer_utility(p: Player, team: Team, region: String, salary: int, st
 		w_g *= param("u_alt_faktor", 1.5)
 	var total: float = w_g + w_t + w_s + w_h
 	var demand: float = maxf(1.0, demand_with_reputation(p, performance))
-	var pay: float = minf(1.0, salary / demand)
+	var pay: float = minf(param("u_gehalt_max", 1.3), salary / demand)
 	var strength: float = clampf((team.overall() - param("u_team_null", 60)) / maxf(1.0, param("u_team_spanne", 30)), 0.0, 1.0)
 	var playtime: float = 1.0 if starter else param("u_bank_spielzeit", 0.3)
 	var home: float = 0.0

@@ -103,3 +103,8 @@ spielerwert_pot_spanne,15,Spielerwert: Zukunfts-Anteil = (Potential − OVR) / d
 spielerwert_alter_ab,27,"… minus spielerwert_alter_abzug je Jahr ab diesem Alter, begrenzt 0–1"
 spielerwert_alter_abzug,0.1,siehe spielerwert_alter_ab
 wechsel_schwelle,0.08,"Ein bezahlbarer Vereinsloser derselben Rolle ersetzt einen auslaufenden Spieler, wenn seine Bewertung (Spielerwert − Preis) um mindestens so viel höher ist (Annahme)"
+transfer_runden,4,"Transferrunden im Hauptfenster, eine je Offseason-Woche ab Woche 2; die Woche danach schließt das Fenster (Notfallregel)"
+fa_schwelle_start,0.55,"Ein Vereinsloser nimmt das beste Angebot der Runde an, wenn sein Nutzen U mindestens so hoch ist; sonst wartet er auf die nächste Runde (Annahme)"
+fa_schwelle_senkung,0.1,"Die Schwelle sinkt mit jeder Runde um so viel (Runde 1 bis 4: 0,55 / 0,45 / 0,35 / 0,25)"
+u_gehalt_max,1.3,"Nutzen U: Gehalt = Angebot / Forderung, höchstens so viel (über der Forderung zählt mehr Geld noch, z. B. im Bieterwettbewerb)"
+upgrade_ovr_min,3,Upgrade: Der Vereinslose muss den Starter seiner Rolle um mindestens so viel OVR übertreffen (GDD)

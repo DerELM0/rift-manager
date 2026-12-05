@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 8
+const VERSION: int = 9
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -303,6 +303,9 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 8 -> 9 (Transferfenster, Schritt V5, 05.12.2026): keine Umbauten. Neu ist
+## die Transfer-Statistik je Jahr in der Chronik ("transfers"); fehlt sie, bleibt sie
+## leer (eine laufende Offseason zählt dann ab der nächsten Runde).
 ## Version 7 -> 8 (Vertragsende, Schritt V4, 29.11.2026): keine Umbauten. Neu ist die
 ## Vertragsstatistik je Jahr in der Chronik ("contracts"); fehlt sie, bleibt sie leer.
 ## Version 6 -> 7 (Kader, Schritt V3, 27.11.2026): keine Umbauten. Neu ist die
@@ -542,7 +545,7 @@ static func _enc_year(r: World.YearRecord) -> Dictionary:
 		snapshot.append(out)
 	return {"year": r.year, "players_before": r.players_before, "retired": retired, "rookies": r.rookies,
 		"promoted": r.promoted, "champions": r.champions, "tournament_winners": r.tournament_winners,
-		"finances": r.finances, "contracts": r.contracts, "snapshot": snapshot}
+		"finances": r.finances, "contracts": r.contracts, "transfers": r.transfers, "snapshot": snapshot}
 
 
 static func _enc_record(r: World.SplitRecord) -> Dictionary:
@@ -818,6 +821,21 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 	return w
 
 
+## Zähler (int) und Namenslisten (Array[String]) einer Chronik-Statistik.
+static func _dec_counts(source: Variant, target: Dictionary) -> void:
+	if not source is Dictionary:
+		return
+	for key: Variant in source:
+		var value: Variant = source[key]
+		if value is Array:
+			var names: Array[String] = []
+			for item: Variant in value:
+				names.append(str(item))
+			target[str(key)] = names
+		else:
+			target[str(key)] = _as_int(value)
+
+
 static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 	var r := World.YearRecord.new()
 	r.year = rd.integer(d, "year", "Chronik")
@@ -842,17 +860,8 @@ static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 	var winners: Dictionary = rd.dict(d, "tournament_winners", where)
 	for key: Variant in winners:
 		r.tournament_winners[str(key)] = str(winners[key])
-	var contracts: Variant = d.get("contracts", {})
-	if contracts is Dictionary:
-		for key: Variant in contracts:
-			var value: Variant = contracts[key]
-			if value is Array:
-				var names: Array[String] = []
-				for item: Variant in value:
-					names.append(str(item))
-				r.contracts[str(key)] = names
-			else:
-				r.contracts[str(key)] = _as_int(value)
+	_dec_counts(d.get("contracts", {}), r.contracts)
+	_dec_counts(d.get("transfers", {}), r.transfers)
 	var finances: Variant = d.get("finances", {})
 	if finances is Dictionary:
 		for short: Variant in finances:

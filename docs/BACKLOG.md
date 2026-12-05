@@ -20,6 +20,9 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [ ] Weltentwicklung kalibrieren, erst nach Verträgen und Transfers: Rücktritte im Schnitt 4,3 % statt rund 8 %, Liga-Schnitt bis 5,2 OVR statt ±2 (Werte im GDD, Prüfung in der vollen Debug-Prüfung meldet [ABWEICHUNG])
 - [ ] 6. Verträge und Transfers mit KI-Managern (Plan: `docs/PLAN_VERTRAEGE.md`, Schritte P0, P1 und V1–V8; danach erste Kalibrierung der Weltentwicklung)
   - [x] V4 Vertragsende und Verlängerung im Gehaltsrahmen, Spielerentscheidung per U, Nicht-Verlängerte werden vereinslos, Behelfs-Kaderregel nur im Budget; Speicherformat 8 – 29.11.2026 (PRO-Wirkung nach V7 verschoben)
+  - [x] V5 Transferfenster: Runden in den Offseason-Wochen 2–5 mit gleichzeitigen Angeboten, U-Entscheidung der Vereinslosen mit sinkender Schwelle, Bieterwettbewerb, Upgrades, Importe/Residenz, Rookies im Markt, Notfallregel in Woche 6; Speicherformat 9 – 05.12.2026
+  - [ ] Nach V5 prüfen (Beobachtung aus V4, 05.12.2026): Ø-Gehälter sanken über 10 Jahre um ca. 45 % (Pool wuchs auf 132 Vereinslose, keine Konkurrenz um Spieler) und es gab nur 0,5–1 Starterwechsel je Team und Jahr (Ziel 1–2). Mit V5-Lauf vergleichen; Rest in V6 (Ablöse-Wechsel) und V8 (Kalibrierung)
+  - [ ] Importregel gilt bis V6 für den ganzen Kader (strenger als real); mit Wechseln und Aufstellung auf das Line-up umstellen
   - [x] V4 angepasst: Spielerwert (OVR, Saisonleistung, REP, Zukunft; Gewichte je Vorstand), Vergleich mit bezahlbaren Vereinslosen (Starter werden nicht mehr immer gehalten), Saisonleistung in der Forderung – 29.11.2026; nimmt einen Teil von V5 vorweg (siehe PLAN_VERTRAEGE)
   - [ ] V4 prüfen: Gewichte und wechsel_schwelle nach dem ersten Lauf einschätzen (wie viele Starter werden ersetzt?); internationale Turniere in die Saisonleistung aufnehmen
   - [x] V3 Kader 6–8 mit Aufstellung vor jeder Serie, Ersatz trainiert mit, Offseason erst Ersatz aus dem Kader, dann Vereinslose; Speicherformat 7 – 27.11.2026 (Welt-Sollwerte aus dem ersten Godot-Lauf übernommen, 27.11.2026)
@@ -147,7 +150,7 @@ Die Formatpunkte werden mit dem Jahresablauf gebaut. Heute: einfache Runden plus
 - [x] Rücktritte und Rookies pro Jahr – 27.11.2026
 - [ ] Rücktritte: Zuschlag +20 %, wenn kein Team einen Vertrag anbietet (braucht Verträge)
 - [ ] Rücktritte: erhöhte Chance für ehemalige Tier-1-Stammspieler oder Spieler mit hoher Reputation, die nur Angebote aus Tier 2/3 bekommen (Entscheidung im GDD, braucht Verträge)
-- [ ] Prüfung: zehn Saisons ohne menschlichen Spieler, Ziele aus dem GDD (Liga-Schnitt und Rücktritte seit 27.11.2026 in der Debug-Szene; Starterwechsel je Team und Titelserien fehlen, braucht Transfers bzw. mehrere Durchläufe)
+- [ ] Prüfung: zehn Saisons ohne menschlichen Spieler, Ziele aus dem GDD (Liga-Schnitt und Rücktritte seit 27.11.2026 in der Debug-Szene; Starterwechsel je Team seit 05.12.2026 als Info in der vollen Prüfung; Titelserien fehlen, braucht mehrere Durchläufe)
 
 ## SoloQ und Scouting
 

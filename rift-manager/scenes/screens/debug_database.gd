@@ -279,7 +279,7 @@ func _print_world_check() -> World:
 				capture_us += Time.get_ticks_usec() - capture_start
 		var phase: Dictionary = at_once.current_phase()
 		var kind: String = "Splits" if int(phase["split"]) > 0 else ("Turniere" if phase.has("tournament")
-				else ("Offseason" if phase.has("offseason") and at_once.week_in_phase() == 0 else "leere Wochen"))
+				else ("Offseason" if phase.has("offseason") else "leere Wochen"))
 		var week_start: int = Time.get_ticks_usec()
 		at_once.advance_week()
 		sim_us[kind] = int(sim_us[kind]) + Time.get_ticks_usec() - week_start
@@ -354,9 +354,9 @@ func _world_fingerprint(world: World) -> String:
 		for p: Player in world.free_agents_in(region):
 			parts.append("frei %s: %s" % [region, _player_fingerprint(p)])
 	for r: World.YearRecord in world.year_records:
-		parts.append("Jahr %d: vorher %d, Rücktritte %s, Rookies %s, Nachrücker %s, Meister %s, Turniere %s, Schnappschuss %s" % [
+		parts.append("Jahr %d: vorher %d, Rücktritte %s, Rookies %s, Nachrücker %s, Meister %s, Turniere %s, Transfers %s, Schnappschuss %s" % [
 			r.year, r.players_before, str(r.retired), str(r.rookies), str(r.promoted), str(r.champions),
-			str(r.tournament_winners), str(r.snapshot)])
+			str(r.tournament_winners), str(r.transfers), str(r.snapshot)])
 	return "\n".join(parts)
 
 
@@ -812,6 +812,8 @@ func _print_offseason_check() -> void:
 	var finance_start: Dictionary = _league_money(world)
 	var subsidy_streak: Dictionary = {}  # Kürzel -> Jahre in Folge mit Zuschuss
 	var long_deficit: Dictionary = {}  # Kürzel -> längste Serie (ab 3)
+	var starter_changes: int = 0  # Starterwechsel aller Teams über alle Jahre
+	var team_years: int = 0
 
 	var start_ms: int = Time.get_ticks_msec()
 	var max_dev: float = 0.0
@@ -859,6 +861,11 @@ func _print_offseason_check() -> void:
 				SeasonFormat.money(int(m["budget"])), SeasonFormat.money(int(m["salary"])), m["player_rep"], m["team_rep"]])
 		print("Finanzen %d: %s" % [year, " | ".join(money_parts)])
 		print("Verträge-Info %d: %s" % [year, _contract_info(world, year)])
+		print("Transfer-Info %d: %s" % [year, _transfer_info(world, year)])
+		if rec != null and rec.transfers.has("starterwechsel"):
+			starter_changes += int(rec.transfers["starterwechsel"])
+			for wl: World.WorldLeague in world.leagues:
+				team_years += wl.teams.size()
 		if rec != null:
 			for short: Variant in rec.finances:
 				if int(rec.finances[short]["zuschuss"]) > 0:
@@ -917,7 +924,11 @@ func _print_offseason_check() -> void:
 	print("Weltentwicklung: mindestens %d Spielerinnen je Rolle und Region  [%s]" % [minimum,
 		"OK" if missing.is_empty() else "ABWEICHUNG: " + ", ".join(missing)])
 
+	var per_team: float = float(starter_changes) / maxi(1, team_years)
+	print("Weltentwicklung Ziel 1–2 Starterwechsel je Team und Jahr: Schnitt %.2f  [Info: %s]" % [per_team,
+		"im Ziel" if per_team >= 1.0 and per_team <= 2.0 else ("darunter" if per_team < 1.0 else "darüber")])
 	_check_rosters("Kader nach 10 Jahren", world)
+	_check_unique_players("Spieler nach 10 Jahren", world)
 	print("Weltentwicklung: 10 Jahre in %.1f s" % seconds)
 	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
 	WorldSave.delete_save(DEBUG_SAVE_ID)
@@ -925,6 +936,7 @@ func _print_offseason_check() -> void:
 		saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, "OK" if saved.ok() else saved.error])
 
 	_save_load_two_years("vor der Offseason", after_two_years, after_two_years_state, _stop_before_offseason)
+	_save_load_two_years("mitten im Transferfenster", after_two_years, after_two_years_state, _stop_in_transfer_window)
 	_save_load_two_years("nach dem Jahreswechsel", after_two_years, after_two_years_state, _stop_after_new_year)
 
 
@@ -947,6 +959,11 @@ static func _note_name(name_text: String, seen: Dictionary, duplicates: PackedSt
 
 func _stop_before_offseason(world: World) -> bool:
 	return world.current_phase().has("offseason") and world.week_in_phase() == 0
+
+
+## Nach der zweiten Transferrunde (Offseason-Woche 4).
+func _stop_in_transfer_window(world: World) -> bool:
+	return world.current_phase().has("offseason") and world.week_in_phase() == 3
 
 
 func _stop_after_new_year(world: World) -> bool:
@@ -1023,6 +1040,8 @@ func _print_market_check(after_year: World) -> void:
 	_check_rosters("Kader beim Start", start)
 	_check_rosters("Kader nach dem ersten Jahr", after_year)
 	print("Verträge-Info %d: %s" % [World.START_YEAR, _contract_info(after_year, World.START_YEAR)])
+	print("Transfer-Info %d: %s" % [World.START_YEAR, _transfer_info(after_year, World.START_YEAR)])
+	_check_unique_players("Spieler nach dem ersten Jahr", after_year)
 
 	# Info je Liga (nicht bewertet)
 	var all_pro: Array[int] = []
@@ -1268,8 +1287,54 @@ func _contract_info(world: World, for_year: int) -> String:
 		else:
 			signed += 1
 	var released: Array = rec.contracts.get("frei", [])
-	return "auslaufend %d, verlängert %d, kein Angebot (Team) %d, durch Vereinslose ersetzt %d (Wechsel Starter -> Vereinsloser %d, davon Starter mit schwacher Saison %d), abgelehnt (Spieler) %d, neu vereinslos %d; Nachrücker aus dem Kader %d, verpflichtet %d; Rücktritte %d" % [
+	return "auslaufend %d, verlängert %d, kein Angebot (Team) %d, abgegeben für einen besseren Vereinslosen %d (davon Starter %d, davon Starter mit schwacher Saison %d), abgelehnt (Spieler) %d, neu vereinslos %d; Nachrücker aus dem Kader %d, verpflichtet (Runden und Notfall) %d; Rücktritte %d" % [
 		int(rec.contracts.get("auslaufend", 0)), int(rec.contracts.get("verlaengert", 0)),
 		int(rec.contracts.get("kein_angebot", 0)), int(rec.contracts.get("ersetzt", 0)),
 		int(rec.contracts.get("starter_ersetzt", 0)), int(rec.contracts.get("starter_schwach", 0)),
 		int(rec.contracts.get("abgelehnt", 0)), released.size(), from_squad, signed, rec.retired.size()]
+
+
+## Transferfenster eines Jahres (Schritt V5) als Info: Angebote je verpflichtetem
+## Spieler, Bieterwettbewerbe, Gehalt zur Forderung, Upgrades, Importe, Talente,
+## gewartet, Notfall, Starterwechsel je Team, Pool am Ende und wie viele davon schon
+## vor der Offseason vereinslos waren, Teams über dem Gehaltsrahmen.
+func _transfer_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null or not rec.transfers.has("geschlossen"):
+		return "keine Transferdaten"
+	var t: Dictionary = rec.transfers
+	var signed: int = int(t.get("verpflichtet", 0))
+	var teams: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		teams += wl.teams.size()
+	return "Angebote %d, verpflichtet %d (Ø %.2f Angebote je Verpflichtung), Bieterwettbewerbe %d, Gehalt/Forderung %.2f, Upgrades %d, Importe %d, Talente %d, gewartet %d, Notfall %d; Starterwechsel %d (Ø %.2f je Team); Pool am Ende %d (davon schon vorher vereinslos %d); Teams über dem Gehaltsrahmen %d" % [
+		int(t.get("angebote", 0)), signed, float(t.get("angebote_verpflichtete", 0)) / maxi(1, signed),
+		int(t.get("bieterwettbewerbe", 0)),
+		float(t.get("gehalt_summe", 0)) / maxf(1.0, float(t.get("forderung_summe", 0))),
+		int(t.get("upgrades", 0)), int(t.get("importe", 0)), int(t.get("talente", 0)), int(t.get("gewartet", 0)),
+		int(t.get("notfall", 0)), int(t.get("starterwechsel", 0)), float(t.get("starterwechsel", 0)) / maxi(1, teams),
+		int(t.get("pool_ende", 0)), int(t.get("pool_vorjahr", 0)), int(t.get("ueber_rahmen", 0))]
+
+
+## Keine doppelte Verpflichtung: Jeder Spieler steht genau einmal in einem Kader oder
+## im Pool, Kaderspieler haben einen gültigen Vertrag ihres Teams, Vereinslose keinen.
+func _check_unique_players(label: String, world: World) -> void:
+	var seen: Dictionary = {}
+	var bad: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if seen.has(p):
+					bad.append(p.display_name())
+				seen[p] = true
+				if p.contract == null or p.contract.team != team.short or p.contract.end_year <= world.year - 1:
+					bad.append("%s (Vertrag)" % p.display_name())
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if seen.has(p):
+				bad.append(p.display_name())
+			seen[p] = true
+			if p.contract != null or not p.team_short.is_empty():
+				bad.append("%s (vereinslos mit Team/Vertrag)" % p.display_name())
+	print("Transfers: %s: jeder Spieler genau einmal, Verträge passend (%d Spieler)  [%s]" % [label, seen.size(),
+		"OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad.slice(0, 10))])
