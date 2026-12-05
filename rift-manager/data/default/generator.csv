@@ -23,7 +23,7 @@ rookie_cha_max,95,Obergrenze Charisma
 rookie_extra,0.05,Je Region so viele Rookies wie Rücktritte plus dieser Anteil (aufgerundet)
 traits_zwei_chance,0.4,Chance auf 2 statt 1 Start-Trait
 spielerinnen_anteil,0.08,Anteil Spielerinnen unter neuen Spielern (Einstellung Spielerinnen)
-spielerinnen_min_je_rolle,3,Mindestens so viele Spielerinnen je Rolle und Region (Teams und vereinslos)
+spielerinnen_min_je_rolle,3,"Sanfte Regel, keine Quote: beim Anlegen der Welt und bei den Rookies eines Jahres werden neue Talente zu Spielerinnen, solange eine Rolle in einer Region weniger hat; kein Nachfüllen nach Transfers"
 ruecktritt_ab,27,Ab diesem Alter gibt es eine Rücktrittschance
 ruecktritt_je_jahr,0.04,Rücktrittschance pro Jahr über ruecktritt_ab minus 1 (GDD: 4 % pro Jahr über 26)
 name_kultur,0.3,Gewicht Namensmuster Kulturbegriff der Herkunft

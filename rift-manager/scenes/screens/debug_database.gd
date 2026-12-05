@@ -798,7 +798,7 @@ func _player_fingerprint(p: Player) -> String:
 ## über 10 Jahre. Pro Jahr Liga-Schnitt OVR, Rücktritte, Rookies, Weltmeister,
 ## ältester Stammspieler und Stammspieler ab 30. Ziele aus dem GDD: Liga-Schnitt
 ## bleibt innerhalb von ±2 OVR, rund 8 % Rücktritte pro Jahr (geprüft: Schnitt 6–10 %).
-## Dazu: keine doppelten Gamertags, Spielerinnen je Rolle und Region, Speichern/Laden
+## Dazu: keine doppelten Gamertags, Spielerinnen je Rolle und Region (Info), Speichern/Laden
 ## über den Jahreswechsel, Laufzeit und Spielstandgröße nach 10 Jahren.
 func _print_offseason_check() -> void:
 	var world: World = _new_world(1)
@@ -862,6 +862,8 @@ func _print_offseason_check() -> void:
 		print("Finanzen %d: %s" % [year, " | ".join(money_parts)])
 		print("Verträge-Info %d: %s" % [year, _contract_info(world, year)])
 		print("Transfer-Info %d: %s" % [year, _transfer_info(world, year)])
+		print("Wechsel-Info %d: %s" % [year, _move_matrix(world, year)])
+		print("Talent-Info %d: %s" % [year, _talent_info(world, year)])
 		if rec != null and rec.transfers.has("starterwechsel"):
 			starter_changes += int(rec.transfers["starterwechsel"])
 			for wl: World.WorldLeague in world.leagues:
@@ -913,16 +915,21 @@ func _print_offseason_check() -> void:
 	print("Weltentwicklung: Gamertags der aktiven Spieler eindeutig (%d Spieler)  [%s]" % [seen.size(),
 		"OK" if duplicates.is_empty() else "ABWEICHUNG, doppelt: " + ", ".join(duplicates)])
 
-	# Spielerinnen: mindestens spielerinnen_min_je_rolle je Rolle und Region
-	var minimum: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
-	var missing: PackedStringArray = []
+	# Spielerinnen: nur Info (keine Quote), Anzahl je Region und Rolle (Teams und vereinslos)
+	var women_parts: PackedStringArray = []
+	var women_total: int = 0
 	for region: String in world.regions():
+		var counts: PackedStringArray = []
 		for role: String in RiftSim.ROLES:
 			var n: int = world._count_women(region, role)
-			if n < minimum:
-				missing.append("%s %s %d" % [region, role, n])
-	print("Weltentwicklung: mindestens %d Spielerinnen je Rolle und Region  [%s]" % [minimum,
-		"OK" if missing.is_empty() else "ABWEICHUNG: " + ", ".join(missing)])
+			women_total += n
+			counts.append(str(n))
+		women_parts.append("%s %s" % [region, "/".join(counts)])
+	print("Weltentwicklung Info: Spielerinnen je Region (TOP/JGL/MID/ADC/SUP) nach 10 Jahren: %s; gesamt %d" % [
+		", ".join(women_parts), women_total])
+
+	# Importanteil je Liga nach 10 Jahren (Analyse Regionen-Drift)
+	print("Weltentwicklung Info: %s" % _import_share(world))
 
 	var per_team: float = float(starter_changes) / maxi(1, team_years)
 	print("Weltentwicklung Ziel 1–2 Starterwechsel je Team und Jahr: Schnitt %.2f  [Info: %s]" % [per_team,
@@ -1338,3 +1345,73 @@ func _check_unique_players(label: String, world: World) -> void:
 				bad.append("%s (vereinslos mit Team/Vertrag)" % p.display_name())
 	print("Transfers: %s: jeder Spieler genau einmal, Verträge passend (%d Spieler)  [%s]" % [label, seen.size(),
 		"OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad.slice(0, 10))])
+
+
+## Verpflichtungen eines Jahres als Matrix „von Region -> nach Region“ (Pool, aus dem
+## der Spieler kam -> Region des Teams) mit Anzahl und Ø OVR beim Wechsel. Zuerst die
+## Wechsel zwischen Regionen, dann je Region die Verpflichtungen aus dem eigenen Pool.
+func _move_matrix(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var cross: PackedStringArray = []
+	var own: PackedStringArray = []
+	for key: Variant in rec.transfers:
+		var k: String = str(key)
+		if not k.begins_with("wechsel|"):
+			continue
+		var parts: PackedStringArray = k.split("|")
+		var n: int = int(rec.transfers[k])
+		var ovr: float = float(rec.transfers.get("wechsel_ovr10|%s|%s" % [parts[1], parts[2]], 0)) / 10.0 / maxi(1, n)
+		if parts[1] == parts[2]:
+			own.append("%s %d (Ø %.1f)" % [parts[1], n, ovr])
+		else:
+			cross.append("%s -> %s %d (Ø %.1f)" % [parts[1], parts[2], n, ovr])
+	cross.sort()
+	own.sort()
+	return "zwischen Regionen: %s | aus dem eigenen Pool: %s" % [
+		", ".join(cross) if not cross.is_empty() else "keine", ", ".join(own) if not own.is_empty() else "keine"]
+
+
+## Ø OVR der Rookies des Jahres (beim Erzeugen) und des Vereinslosen-Pools (jetzt) je Region.
+func _talent_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	var parts: PackedStringArray = []
+	for region: String in world.regions():
+		var n: int = int(rec.transfers.get("rookie_n|" + region, 0)) if rec != null else 0
+		var rookie_ovr: float = float(rec.transfers.get("rookie_ovr10|" + region, 0)) / 10.0 / maxi(1, n) if rec != null else 0.0
+		var pool: Array[Player] = world.free_agents_in(region)
+		var pool_ovr: float = 0.0
+		var best: float = 0.0
+		for p: Player in pool:
+			pool_ovr += p.overall()
+			best = maxf(best, p.overall())
+		parts.append("%s Rookies %d (Ø %.1f), Pool %d (Ø %.1f, bester %.1f)" % [region, n, rookie_ovr, pool.size(),
+			pool_ovr / maxi(1, pool.size()), best])
+	return " | ".join(parts)
+
+
+## Importe im Kader je Liga: Spieler ohne Muttersprache der Region (Ausländer) und
+## Nicht-Residenten (zählen gegen import_max), jeweils Anzahl/Kader und Ø OVR.
+func _import_share(world: World) -> String:
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		var region: String = wl.league.region
+		var total: int = 0
+		var foreign: int = 0
+		var foreign_ovr: float = 0.0
+		var non_res: int = 0
+		var foreign_starters: int = 0
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				total += 1
+				if not World._is_native(p, region):
+					foreign += 1
+					foreign_ovr += p.overall()
+					if team.is_starter(p):
+						foreign_starters += 1
+				if not World._counts_as_resident(p, region):
+					non_res += 1
+		parts.append("%s Ausländer %d/%d (%.0f %%, Ø OVR %.1f, davon Starter %d), Nicht-Residenten %d" % [wl.id(), foreign,
+			total, 100.0 * foreign / maxi(1, total), foreign_ovr / maxi(1, foreign), foreign_starters, non_res])
+	return "Importe im Kader nach 10 Jahren: " + " | ".join(parts)

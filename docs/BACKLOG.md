@@ -22,6 +22,8 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [x] V4 Vertragsende und Verlängerung im Gehaltsrahmen, Spielerentscheidung per U, Nicht-Verlängerte werden vereinslos, Behelfs-Kaderregel nur im Budget; Speicherformat 8 – 29.11.2026 (PRO-Wirkung nach V7 verschoben)
   - [x] V5 Transferfenster: Runden in den Offseason-Wochen 2–5 mit gleichzeitigen Angeboten, U-Entscheidung der Vereinslosen mit sinkender Schwelle, Bieterwettbewerb, Upgrades, Importe/Residenz, Rookies im Markt, Notfallregel in Woche 6; Speicherformat 9 – 05.12.2026
   - [ ] Nach V5 prüfen (Beobachtung aus V4, 05.12.2026): Ø-Gehälter sanken über 10 Jahre um ca. 45 % (Pool wuchs auf 132 Vereinslose, keine Konkurrenz um Spieler) und es gab nur 0,5–1 Starterwechsel je Team und Jahr (Ziel 1–2). Mit V5-Lauf vergleichen; Rest in V6 (Ablöse-Wechsel) und V8 (Kalibrierung)
+  - [x] Spielerinnen ohne Quote: Mindestzahl nur noch sanft beim Anlegen der Welt und bei den Rookies eines Jahres, Prüfung als Info – 05.12.2026
+  - [ ] Regionen driften auseinander (V5-Lauf, 05.12.2026): Liga-Schnitt nach 10 Jahren LCK 76,3 -> 78,4, LEC 75,2 -> 70,3, LCS 73,4 -> 69,3 (größte Abweichung 4,9). Analyse-Ausgaben in der vollen Prüfung seit 05.12.2026 (Wechsel-Matrix, Ø OVR Rookies und Pool je Region, Importe im Kader je Liga). Gegenmittel entscheiden (Sprachbarriere K in der KI-Bewertung, Heimat im U, Preis-Maßstab, Rookie-Stärke je Region, echte Importregeln), dann umsetzen
   - [ ] Importregel gilt bis V6 für den ganzen Kader (strenger als real); mit Wechseln und Aufstellung auf das Line-up umstellen
   - [x] V4 angepasst: Spielerwert (OVR, Saisonleistung, REP, Zukunft; Gewichte je Vorstand), Vergleich mit bezahlbaren Vereinslosen (Starter werden nicht mehr immer gehalten), Saisonleistung in der Forderung – 29.11.2026; nimmt einen Teil von V5 vorweg (siehe PLAN_VERTRAEGE)
   - [ ] V4 prüfen: Gewichte und wechsel_schwelle nach dem ersten Lauf einschätzen (wie viele Starter werden ersetzt?); internationale Turniere in die Saisonleistung aufnehmen
@@ -39,6 +41,7 @@ Reihenfolge für den Weltbau aus dem GDD (Abschnitt Jahresablauf). Die Einzelpun
   - [ ] Manche Teams spielen bewusst mit größerem Kader und rotieren oder probieren Spieler aus
 - [ ] 7. Originalgetreue Formate je Liga
 - [ ] 8. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` in leagues.csv ersetzen; danach Weltentwicklung neu kalibrieren)
+  - [ ] Vereinslosen-Pool neu bewerten: Er wächst mit nur Tier 1 auf ca. 137 Spieler (99 davon länger vereinslos), weil mehr Spieler erzeugt werden, als Tier 1 braucht (V5-Lauf, 05.12.2026). Mit Tier 2/3 als Abnehmer Rookie-Zahl und Pool-Größe neu einschätzen
 - [ ] 9. Voller Welt-Bildschirm
 
 ## Traits

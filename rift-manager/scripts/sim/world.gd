@@ -214,7 +214,31 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 		w.leagues.append(wl)
 	w.ensure_rosters(false)
 	w.init_market_data()
+	w._ensure_women_start()
 	return w
+
+
+## Spielerinnen beim Anlegen der Welt (sanfte Regel, keine Quote): Hat eine Rolle in
+## einer Region weniger als spielerinnen_min_je_rolle Spielerinnen (Teams und
+## vereinslos), kommen Talente (Spielerinnen) in den Pool. Eigener Zufall, damit sich
+## sonst nichts verschiebt. Später wird nicht nachgefüllt; Spielerinnen wechseln wie
+## alle anderen die Region. Ziel: ein komplettes Frauenteam ist möglich.
+func _ensure_women_start() -> void:
+	if not PlayerGenerator.is_ready() or (settings != null and not settings.spielerinnen):
+		return
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "start:spielerinnen", 0))
+	var name_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "start:spielerinnen:namen", 0))
+	var market_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "start:spielerinnen:markt", 0))
+	var used: Dictionary = _used_names()
+	var minimum: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
+	for region: String in regions():
+		for role: String in RiftSim.ROLES:
+			var women: int = _count_women(region, role)
+			while women < minimum:
+				var p: Player = _add_rookie(null, region, role, true, true, rng, name_rng, used)
+				if MarketRules.is_ready():
+					_fill_player_market(p, 0, region, PlayerGenerator.region_languages(region), market_rng)
+				women += 1
 
 
 ## Fester Unter-Seed für eine Liga in einem Split. FNV-1a (32 Bit) über den Text
@@ -640,8 +664,9 @@ func _team_in_league(league_id: String, short: String) -> Team:
 ##    Alle kommen in den Pool der Vereinslosen.
 ## 5. Behelf bis zu Transfers und KI-Managern: Für jeden zurückgetretenen
 ##    Stammspieler rückt der beste Vereinslose seiner Region auf dieser Rolle nach.
-## 6. Spielerinnen: Hat eine Rolle in einer Region (Teams und vereinslos) weniger als
-##    spielerinnen_min_je_rolle, kommen Talente dazu (Einstellung Spielerinnen).
+##    Sanfte Regel Spielerinnen: Hat die Rolle in der Region (Teams und vereinslos)
+##    weniger als spielerinnen_min_je_rolle Spielerinnen, wird das Talent eine
+##    Spielerin. Es kommen keine zusätzlichen Talente dazu (keine Quote).
 ## Jeder Schritt hat seinen eigenen Zufall (fester Unter-Seed je Jahr).
 func _run_offseason() -> void:
 	var rec := YearRecord.new()
@@ -725,9 +750,11 @@ func _run_offseason() -> void:
 	for region: String in regions():
 		var roles: Array = retired_roles.get(region, [])
 		var count: int = ceili(roles.size() * (1.0 + PlayerGenerator.param("rookie_extra", 0.05)) - 1e-9)
+		var women_min: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
 		for i: int in count:
 			var role: String = roles[i] if i < roles.size() else RiftSim.ROLES[rookie_rng.int_range(0, 4)]
-			_add_rookie(rec, region, role, false, allow_female, rookie_rng, name_rng, used)
+			var female: bool = allow_female and _count_women(region, role) < women_min
+			_add_rookie(rec, region, role, female, allow_female, rookie_rng, name_rng, used)
 
 	# 4b. Vertragsende (Schritt V4): auslaufende Verträge, Angebot des Teams im
 	# Gehaltsrahmen, Entscheidung des Spielers. Wer geht, wird vereinslos und hinterlässt
@@ -755,16 +782,6 @@ func _run_offseason() -> void:
 				team.lineup[role] = own
 			rec.promoted.append({"name": own.display_name(), "team": team.short, "role": role, "for": v["name"],
 				"aus": "Kader"})
-
-	# 6. Mindestzahl Spielerinnen je Rolle und Region (nach dem Auffüllen gezählt)
-	if allow_female:
-		var minimum: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
-		for region: String in regions():
-			for role: String in RiftSim.ROLES:
-				var women: int = _count_women(region, role)
-				while women < minimum:
-					_add_rookie(rec, region, role, true, true, rookie_rng, name_rng, used)
-					women += 1
 
 	# 7. Markt (eigener Zufall): neue Spieler bekommen REP, PRO und Residenz; alle aktiven
 	# Spieler sind ein Jahr länger in ihrer Region.
@@ -1421,8 +1438,13 @@ func _sign_offer(rec: YearRecord, o: Dictionary, salary: int, offer_count: int, 
 	var team: Team = o["team"]
 	var wl: WorldLeague = o["league"]
 	var region: String = wl.league.region
+	var from_region: String = region
 	for r: Variant in free_agents:
+		if (free_agents[r] as Array).has(p):
+			from_region = str(r)
 		(free_agents[r] as Array).erase(p)
+	_count(rec, "wechsel|%s|%s" % [from_region, region], 1)
+	_count(rec, "wechsel_ovr10|%s|%s" % [from_region, region], roundi(p.overall() * 10.0))
 	if not p.region_years.has(region):
 		p.region_years[region] = int(MarketRules.param("residenz_jahre", 4)) if _is_native(p, region) else 0
 	p.team_short = team.short
@@ -1691,6 +1713,8 @@ func _add_rookie(rec: YearRecord, region: String, role: String, force_female: bo
 	(free_agents[region] as Array).append(p)
 	if rec != null:
 		rec.rookies.append(p.display_name())
+		_count(rec, "rookie_n|" + region, 1)
+		_count(rec, "rookie_ovr10|" + region, roundi(p.overall() * 10.0))
 	return p
 
 
