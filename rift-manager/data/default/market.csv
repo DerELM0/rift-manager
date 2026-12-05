@@ -129,3 +129,14 @@ verkauf_u_schwelle,0.4,"Verdrängter Starter nimmt den Verkauf an, wenn sein U b
 fenster_schwelle,0.45,"Kleines Fenster: Vereinsloser nimmt an, wenn U mindestens so hoch ist"
 fenster_budget_anteil,0.1,Kleines Fenster: zusätzliche Gehälter eines Jahres höchstens dieser Anteil am Kontostand (Annahme)
 diagnose_ovr,85,"Info: Vereinslose ab diesem OVR, die mindestens ein Jahr ohne Vertrag sind, werden in Runde 1 und der letzten Runde protokolliert (warum kein Team bietet)"
+sprach_abbau_jahr,0.25,Sprachabzug der KI sinkt je Jahr in der Region des Teams um diesen Anteil (nach 4 Jahren 0); nur Markt
+pokern_ovr_abstand,3,Pokern: Der Star muss mindestens so viel OVR über dem eigenen auslaufenden Starter liegen
+pokern_star_ovr,85,Pokern nur auf Stars ab diesem OVR (die frühere +5-OVR-Regel allein reicht nicht mehr)
+star_rep_min,50,Ambitions-Rabatt nur für Spieler mit mindestens dieser Reputation (Stars mit schlechtem Ruf bleiben länger vereinslos)
+star_rabatt_ovr,85,Ambitions-Rabatt: Spieler ab diesem OVR …
+star_rabatt,0.15,… fordern bei Spitzenteams so viel weniger (Annahme 10–20 %)
+spitze_platz,2,Spitzenteam: Vorstand mit ambition = 1 oder höchstens dieser Platz im letzten Split seiner Liga
+pokern_rep_min,65,Pokern nur auf Stars mit mindestens dieser Reputation
+pokern_max_teams,2,Höchstens so viele Teams pokern auf denselben Star: die mit dem besten U für ihn; die anderen verlängern normal
+pokern_leistung_max,0.55,"Kein Pokern, wenn der eigene Starter eine gute Saison hatte (Saisonleistung ab diesem Wert)"
+pokern_eigen_ovr_max,88,"Kein Pokern, wenn der eigene Starter selbst so stark ist"

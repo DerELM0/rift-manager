@@ -1197,6 +1197,8 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 	var stats: Dictionary = {"auslaufend": 0, "verlaengert": 0, "kein_angebot": 0, "ersetzt": 0,
 		"starter_ersetzt": 0, "starter_schwach": 0, "abgelehnt": 0}
 	var released: Array[String] = []
+	var poker: Array[String] = []
+	var poker_plan: Dictionary = _plan_poker(limits, performance)
 	var threshold: float = MarketRules.param("u_schwelle", 0.6)
 	var weak: float = MarketRules.param("leistung_schwach", 0.45)
 	for wl: WorldLeague in leagues:
@@ -1209,6 +1211,7 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 					expiring.append(p)
 			var sorted: Array = RiftSim.stable_sort(expiring, func(x: Player, y: Player) -> bool:
 				return _keep_priority(team, x) > _keep_priority(team, y))
+			var poked: bool = false
 			for p: Player in sorted:
 				stats["auslaufend"] = int(stats["auslaufend"]) + 1
 				var starter: bool = team.is_starter(p)
@@ -1232,10 +1235,27 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 					released.append(p.display_name())
 					wishes.append("%s|%s" % [team.short, rival.display_name()])
 					continue
+				# Pokern (V6b): Vor der Verlängerung eines Starters schaut das Team, ob ein klar
+				# besserer Vereinsloser bezahlbar wäre; dann wartet es mit der Verlängerung.
+				var planned: String = str(poker_plan.get(team.short + "|" + p.display_name(), ""))
+				if wanted and starter and not poked and not planned.is_empty():
+					var target: Player = _poker_target(team, wl, p, room, performance, planned)
+					if target != null:
+						poked = true
+						stats["pokern"] = int(stats.get("pokern", 0)) + 1
+						poker.append("%s|%s|%s" % [team.short, target.display_name(), p.display_name()])
+						vacancies.append({"team": team, "league": wl, "role": p.role, "name": p.display_name(),
+							"starter": starter})
+						_release(team, p, region)
+						released.append(p.display_name())
+						continue
+				var ambition: float = _ambition_factor(team, wl, p)
 				if not wanted or (room >= 0 and salary > room):
 					stats["kein_angebot"] = int(stats["kein_angebot"]) + 1
-				elif MarketRules.offer_utility(p, team, region, salary, starter, true, perf) \
+				elif MarketRules.offer_utility(p, team, region, salary, starter, true, perf, ambition) \
 						- _discontent(p, team, games, perf, false) >= threshold:
+					if ambition < 1.0:
+						_count(rec.transfers, "ambitions_rabatt_verlaengert", 1)
 					var years: int = MarketRules.extension_years(p)
 					p.contract = Contract.make(team.short, salary, year + 1, year + years, MarketRules.buyout_for(p, years))
 					stats["verlaengert"] = int(stats["verlaengert"]) + 1
@@ -1251,6 +1271,108 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 	stats["frei"] = released
 	rec.contracts = stats
 	rec.transfers["wunsch"] = wishes
+	rec.transfers["pokern"] = poker
+
+
+## Pokern, Vorab-Durchgang (V6b, eingegrenzt 05.12.2026): Je Team der auslaufende
+## Starter mit dem größten möglichen Gewinn (siehe _poker_target), aber nicht, wenn er
+## selbst stark ist (ab pokern_eigen_ovr_max OVR) oder eine gute Saison hatte (Leistung
+## ab pokern_leistung_max). Je Star dürfen höchstens pokern_max_teams Teams pokern: die
+## mit dem besten U für den Star (Grundangebot als Starter). Ergebnis: "Team|eigener
+## Spieler" -> Gamertag des Stars. Rahmen: frei vor allen Verlängerungen.
+func _plan_poker(limits: Dictionary, performance: Dictionary) -> Dictionary:
+	var by_target: Dictionary = {}  # Gamertag des Stars -> Array von [U, Schlüssel]
+	for wl: WorldLeague in leagues:
+		var region: String = wl.league.region
+		for team: Team in wl.teams:
+			var room: int = _payroll_room(team, limits)
+			var best_key: String = ""
+			var best_target: Player = null
+			var best_gain: float = 0.0
+			for p: Player in team.players:
+				if p.contract != null and p.contract.end_year > year:
+					continue
+				if not team.is_starter(p) or not _team_wants(team, p, true):
+					continue
+				if p.overall() >= MarketRules.param("pokern_eigen_ovr_max", 88) \
+						or float(performance.get(p.display_name(), 0.5)) >= MarketRules.param("pokern_leistung_max", 0.55):
+					continue
+				var target: Player = _poker_target(team, wl, p, room, performance)
+				if target != null and target.overall() - p.overall() > best_gain:
+					best_gain = target.overall() - p.overall()
+					best_target = target
+					best_key = team.short + "|" + p.display_name()
+			if best_target == null:
+				continue
+			var perf: float = float(performance.get(best_target.display_name(), 0.5))
+			var factor: float = _fa_factor(best_target, 1) * _ambition_factor(team, wl, best_target)
+			var base: int = MarketRules.round_to(MarketRules.demand_with_reputation(best_target, perf, factor)
+					* MarketRules.board_value(team.board, "angebot_faktor", 1.0), MarketRules.param("gehalt_runden", 1000))
+			var u: float = MarketRules.offer_utility(best_target, team, region, base, true, false, perf, factor)
+			var key: String = best_target.display_name()
+			if not by_target.has(key):
+				by_target[key] = []
+			(by_target[key] as Array).append([u, best_key])
+	var plan: Dictionary = {}
+	var limit: int = int(MarketRules.param("pokern_max_teams", 2))
+	for target: Variant in by_target:
+		var list: Array = RiftSim.stable_sort(by_target[target], func(x: Array, y: Array) -> bool:
+			return float(x[0]) > float(y[0]))
+		for i: int in mini(limit, list.size()):
+			plan[str(list[i][1])] = str(target)
+	return plan
+
+
+## Pokern (V6b, eingegrenzt 05.12.2026): bester Vereinsloser derselben Rolle (alle
+## Regionen), der ein echter Star ist (ab pokern_star_ovr OVR und pokern_rep_min
+## Reputation), mindestens pokern_ovr_abstand OVR über dem eigenen auslaufenden Starter
+## liegt, einen Importplatz im Line-up bekäme und dessen Grundangebot (Forderung mit
+## Abschlag ohne Vertrag und Ambitions-Rabatt × angebot_faktor) in den freien Rahmen
+## passt; der freie Rahmen enthält das Gehalt des eigenen Spielers nicht, weil sein
+## Vertrag ausläuft. only: nur dieser Gamertag (aus dem Vorab-Durchgang). Sonst null.
+func _poker_target(team: Team, wl: WorldLeague, own: Player, room: int, performance: Dictionary,
+		only: String = "") -> Player:
+	var region: String = wl.league.region
+	var own_ovr: float = own.overall()
+	var best: Player = null
+	var best_ovr: float = own_ovr
+	for pool: String in regions():
+		for fa: Player in free_agents_in(pool):
+			if fa.role != own.role or fa.reputation < MarketRules.param("pokern_rep_min", 65):
+				continue
+			if not only.is_empty() and fa.display_name() != only:
+				continue
+			var ovr: float = fa.overall()
+			if ovr <= best_ovr:
+				continue
+			if ovr < own_ovr + MarketRules.param("pokern_ovr_abstand", 3) or ovr < MarketRules.param("pokern_star_ovr", 85):
+				continue
+			if not MarketRules.counts_as_resident(fa, region) and _lineup_imports(team, region, own.role) >= wl.league.import_max:
+				continue
+			var demand: float = MarketRules.demand_with_reputation(fa, float(performance.get(fa.display_name(), 0.5)),
+					_fa_factor(fa, 1) * _ambition_factor(team, wl, fa))
+			var base: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "angebot_faktor", 1.0),
+					MarketRules.param("gehalt_runden", 1000))
+			if room >= 0 and base > room:
+				continue
+			best = fa
+			best_ovr = ovr
+	return best
+
+
+## Ambitions-Rabatt (V6b): Stars (ab star_rabatt_ovr OVR und star_rep_min Reputation)
+## fordern bei Spitzenteams (Vorstand mit ambition = 1, z. B. Titeljagd, oder höchstens
+## Platz spitze_platz im letzten Split der Liga) star_rabatt weniger. Faktor auf die
+## Forderung (1 = kein Rabatt).
+func _ambition_factor(team: Team, wl: WorldLeague, p: Player) -> float:
+	if p.overall() < MarketRules.param("star_rabatt_ovr", 85) or p.reputation < MarketRules.param("star_rep_min", 50):
+		return 1.0
+	var top: bool = MarketRules.board_value(team.board, "ambition", 0.0) > 0.0
+	if not top and not wl.records.is_empty():
+		var ranking: Array[String] = wl.records[wl.records.size() - 1].final_ranking
+		var place: int = ranking.find(team.short)
+		top = place >= 0 and place < int(MarketRules.param("spitze_platz", 2))
+	return 1.0 - MarketRules.param("star_rabatt", 0.15) if top else 1.0
 
 
 ## Spieler aus dem Team nehmen und vereinslos machen (Pool seiner Region).
@@ -1271,7 +1393,7 @@ func _release(team: Team, p: Player, region: String) -> void:
 ## Gehaltsrahmen. Die Sprache zählt in der Bewertung mit (K in der Teamsprache).
 func _better_free_agent(team: Team, region: String, own: Player, own_perf: float, own_salary: int,
 		room: int, performance: Dictionary, price_scale: float) -> Player:
-	var bar: float = MarketRules.deal_score(own, own_perf, team.board, own_salary, price_scale, team.language) \
+	var bar: float = MarketRules.deal_score(own, own_perf, team.board, own_salary, price_scale, team.language, region) \
 			+ MarketRules.param("wechsel_schwelle", 0.08)
 	var best: Player = null
 	var best_score: float = bar
@@ -1282,7 +1404,7 @@ func _better_free_agent(team: Team, region: String, own: Player, own_perf: float
 		var demand: float = MarketRules.demand_with_reputation(fa, perf, _fa_factor(fa, 1))
 		if room >= 0 and demand > room:
 			continue
-		var score: float = MarketRules.deal_score(fa, perf, team.board, demand, price_scale, team.language)
+		var score: float = MarketRules.deal_score(fa, perf, team.board, demand, price_scale, team.language, region)
 		if score >= best_score:
 			best = fa
 			best_score = score
@@ -1372,7 +1494,7 @@ func _diagnose_free_agent(ctx: Dictionary, c: Dictionary, offers: Array[Dictiona
 			offered[o["team"]] = true
 			var owl: WorldLeague = o["league"]
 			best_u = maxf(best_u, MarketRules.offer_utility(p, o["team"], owl.league.region, int(o["base"]), o["starter"],
-					false, float(c["perf"]), float(c["factor"])))
+					false, float(c["perf"]), float(c["factor"]) * float(o.get("ambition", 1.0))))
 	var maximum: int = int(MarketRules.param("kader_max", 8))
 	var k_sum: float = 0.0
 	var teams: int = 0
@@ -1381,7 +1503,7 @@ func _diagnose_free_agent(ctx: Dictionary, c: Dictionary, offers: Array[Dictiona
 		var region: String = wl.league.region
 		for team: Team in wl.teams:
 			teams += 1
-			k_sum += MarketRules.param("k_abzug", 0.15) * (1.0 - RiftSim.comm_k(p, team.language) / 100.0)
+			k_sum += MarketRules.language_penalty(p, team.language, region)
 			if offered.has(team):
 				reasons["Angebot"] += 1
 				continue
@@ -1404,18 +1526,18 @@ func _diagnose_free_agent(ctx: Dictionary, c: Dictionary, offers: Array[Dictiona
 				room += roundi(stretch * maxi(0, team.budget))
 				if slots <= 0 and starter.contract != null:
 					room += starter.contract.salary
-			var base: int = MarketRules.round_to(float(c["demand"]) * MarketRules.board_value(team.board, "angebot_faktor", 1.0),
-					MarketRules.param("gehalt_runden", 1000))
+			var base: int = MarketRules.round_to(float(c["demand"]) * _ambition_factor(team, wl, p)
+					* MarketRules.board_value(team.board, "angebot_faktor", 1.0), MarketRules.param("gehalt_runden", 1000))
 			if room >= 0 and base > room:
 				reasons["Gehaltsrahmen"] += 1
 				continue
 			if starter != null:
 				var scale: float = _price_scale(team, _market_limit(ctx, team), wl)
-				var score: float = _candidate_score(c, team, base, scale)
+				var score: float = _candidate_score(c, team, base, scale, region)
 				var own_salary: float = starter.contract.salary if starter.contract != null else MarketRules.salary_demand(starter)
 				var own_score: float = MarketRules.deal_score(starter,
 						float((ctx["performance"] as Dictionary).get(starter.display_name(), 0.5)), team.board, own_salary,
-						scale, team.language)
+						scale, team.language, region)
 				if score < own_score + MarketRules.board_value(team.board, "upgrade_schwelle", 0.1):
 					reasons["Bewertung"] += 1
 					continue
@@ -1496,6 +1618,12 @@ func _collect_offers(ctx: Dictionary, candidates: Array[Dictionary]) -> Array[Di
 	var wishes: Array = []
 	if window.is_empty() and int(ctx["round"]) == 1:
 		wishes = (ctx["stats"] as Dictionary).get("wunsch", [])
+	var poker: Array = (ctx["stats"] as Dictionary).get("pokern", []) if window.is_empty() else []
+	var free_roles: Dictionary = {}  # Gamertag eines Vereinslosen -> Rolle
+	for c: Dictionary in candidates:
+		if c["seller"] == null:
+			free_roles[(c["player"] as Player).display_name()] = (c["player"] as Player).role
+	var last_round: bool = int(ctx["round"]) >= int(MarketRules.param("transfer_runden", 4))
 	for wl: WorldLeague in leagues:
 		var region: String = wl.league.region
 		for team: Team in wl.teams:
@@ -1513,11 +1641,31 @@ func _collect_offers(ctx: Dictionary, candidates: Array[Dictionary]) -> Array[Di
 				var parts: PackedStringArray = str(w).split("|")
 				if parts.size() == 2 and parts[0] == team.short:
 					needs.append({"kind": "wunsch", "role": "", "name": parts[1]})
+			# Pokern (V6b): zuerst um den Wunsch-Star bieten; ist er woanders unterschrieben
+			# oder die letzte Runde erreicht, um den eigenen Ex-Spieler.
+			var wish_roles: Dictionary = {}
+			for e: Variant in poker:
+				var parts: PackedStringArray = str(e).split("|")
+				if parts.size() != 3 or parts[0] != team.short:
+					continue
+				var target_free: bool = free_roles.has(parts[1])
+				var target_here: bool = false
+				for q: Player in team.players:
+					if q.display_name() == parts[1]:
+						target_here = true
+				if target_free:
+					needs.append({"kind": "wunsch", "role": "", "name": parts[1]})
+					wish_roles[free_roles[parts[1]]] = true
+				if not target_here and (not target_free or last_round) and free_roles.has(parts[2]) \
+						and int(ctx["round"]) > 1:
+					needs.append({"kind": "wunsch", "role": "", "name": parts[2], "treue": true})
+					wish_roles[free_roles[parts[2]]] = true
 			var filled: int = 0
 			for role: String in RiftSim.ROLES:
 				if team.get_player(role) == null:
-					needs.append({"kind": "luecke", "role": role})
 					filled += 1
+					if not wish_roles.has(role):
+						needs.append({"kind": "luecke", "role": role})
 			for i: int in maxi(0, minimum - team.players.size() - filled):
 				needs.append({"kind": "kader", "role": ""})
 			if window.is_empty():
@@ -1599,7 +1747,8 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 			budget_room = room + extra
 			if full and starter.contract != null:
 				budget_room += starter.contract.salary
-		var demand: float = c["demand"]
+		var ambition: float = _ambition_factor(team, wl, p) if c["seller"] == null else 1.0
+		var demand: float = float(c["demand"]) * ambition
 		var base: int = MarketRules.round_to(demand * offer_factor, step)
 		if budget_room >= 0 and base > budget_room:
 			continue
@@ -1610,14 +1759,14 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 			if fee > int(money["fees"]):
 				continue
 		var cost: float = base + float(fee) / maxi(1, years)
-		var score: float = _candidate_score(c, team, cost, scale)
+		var score: float = _candidate_score(c, team, cost, scale, region)
 		if _is_talent(p):
 			score += MarketRules.board_value(team.board, "talent_bonus", 0.0)
 		if kind == "upgrade" or kind == "star":
 			var own_salary: float = starter.contract.salary if starter.contract != null else MarketRules.salary_demand(starter)
 			var own_score: float = MarketRules.deal_score(starter,
 					float((ctx["performance"] as Dictionary).get(starter.display_name(), 0.5)), team.board, own_salary,
-					scale, team.language)
+					scale, team.language, region)
 			if score < own_score + MarketRules.board_value(team.board, "upgrade_schwelle", 0.1):
 				continue
 		if score > best_score:
@@ -1626,22 +1775,23 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 				top = mini(top, budget_room)
 			best_score = score
 			best = {"team": team, "league": wl, "player": p, "kind": kind, "demand": demand, "base": base,
-				"max": maxi(base, top), "resident": resident, "fee": fee, "cand": c,
+				"max": maxi(base, top), "resident": resident, "fee": fee, "cand": c, "ambition": ambition,
+				"treue": bool(need.get("treue", false)),
 				"starter": starter == null or ovr > starter.overall(),
 				"release": starter if kind == "star" and full else null}
 	return best
 
 
 ## Bewertung eines Kandidaten (wie MarketRules.deal_score, mit vorberechneten Teilen).
-func _candidate_score(c: Dictionary, team: Team, cost: float, scale: float) -> float:
+func _candidate_score(c: Dictionary, team: Team, cost: float, scale: float, region: String) -> float:
 	var key: String = "w|" + team.board
 	if not c.has(key):
 		c[key] = MarketRules.value_from_parts(c["parts"], float(c["perf"]), team.board)
-	var lang_key: String = "k|" + team.language
+	var lang_key: String = "k|%s|%s" % [team.language, region]
 	if not c.has(lang_key):
-		c[lang_key] = RiftSim.comm_k(c["player"], team.language)
+		c[lang_key] = MarketRules.language_penalty(c["player"], team.language, region)
 	return float(c[key]) - MarketRules.board_value(team.board, "preis_gewicht", 0.06) * cost / maxf(1.0, scale) \
-			- MarketRules.param("k_abzug", 0.15) * (1.0 - float(c[lang_key]) / 100.0)
+			- float(c[lang_key])
 
 
 ## Entscheidungen einer Runde. Für Spieler unter Vertrag entscheidet zuerst das
@@ -1700,8 +1850,8 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 				salary = mini(int(o["max"]), maxi(salary, second))
 			var team: Team = o["team"]
 			var wl: WorldLeague = o["league"]
-			var u: float = MarketRules.offer_utility(p, team, wl.league.region, salary, o["starter"], false, perf,
-					float(c["factor"]))
+			var u: float = MarketRules.offer_utility(p, team, wl.league.region, salary, o["starter"],
+					bool(o.get("treue", false)), perf, float(c["factor"]) * float(o.get("ambition", 1.0)))
 			if u > best_u:
 				best_u = u
 				best = o
@@ -1791,6 +1941,8 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 	_count(stats, "angebote_verpflichtete", offer_count)
 	_count(stats, "gehalt_summe", salary)
 	_count(stats, "forderung_summe", roundi(float(o["demand"])))
+	if float(o.get("ambition", 1.0)) < 1.0:
+		_count(stats, "ambitions_rabatt", 1)
 	if o["kind"] == "upgrade":
 		_count(stats, "upgrades", 1)
 	if o["kind"] == "star":
@@ -1989,6 +2141,55 @@ func _close_window() -> void:
 				over += 1
 	rec.transfers["starterwechsel"] = changes
 	rec.transfers["ueber_rahmen"] = over
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			var n: int = 0
+			for role: String in RiftSim.ROLES:
+				var key: String = team.short + "|" + role
+				var now: Player = team.get_player(role)
+				if before_map.has(key) and (now == null or now.display_name() != str(before_map[key])):
+					n += 1
+			_count(rec.transfers, "starterwechsel_teams|%d" % mini(n, 3), 1)
+	var team_of: Dictionary = {}
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for q: Player in team.players:
+				team_of[q.display_name()] = team.short
+	var per_star: Dictionary = {}
+	for e: Variant in rec.transfers.get("pokern", []):
+		var parts: PackedStringArray = str(e).split("|")
+		if parts.size() != 3:
+			continue
+		per_star[parts[1]] = int(per_star.get(parts[1], 0)) + 1
+		if str(team_of.get(parts[1], "")) == parts[0]:
+			_count(rec.transfers, "pokern_erfolg", 1)
+		elif str(team_of.get(parts[2], "")) == parts[0]:
+			_count(rec.transfers, "pokern_zurueck", 1)
+		else:
+			_count(rec.transfers, "pokern_verloren", 1)
+	if not per_star.is_empty():
+		var most: int = 0
+		for star: Variant in per_star:
+			most = maxi(most, int(per_star[star]))
+		rec.transfers["pokern_stars"] = per_star.size()
+		rec.transfers["pokern_je_star_max"] = most
+	var best_free: Player = null
+	var best_region: String = ""
+	for region: String in regions():
+		for q: Player in free_agents_in(region):
+			if q.overall() >= 88.0:
+				_count(rec.transfers, "frei_88", 1)
+			if q.overall() >= 90.0:
+				_count(rec.transfers, "frei_90", 1)
+			if best_free == null or q.overall() > best_free.overall():
+				best_free = q
+				best_region = region
+	if best_free != null:
+		var years: int = year - best_free.free_since if best_free.free_since > 0 else 0
+		var best_text: Array[String] = ["%s (%s, %s, OVR %.1f, %d J., REP %d, %d Jahre ohne Vertrag)" % [
+			best_free.display_name(), best_free.role, best_region, best_free.overall(), best_free.age,
+			best_free.reputation, years]]
+		rec.transfers["bester_vereinsloser"] = best_text
 	var old: Dictionary = {}
 	for n: Variant in rec.transfers.get("pool_alt", []):
 		old[str(n)] = true

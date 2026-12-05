@@ -265,12 +265,21 @@ static func value_from_parts(parts: Array[float], performance: float, board_id: 
 ## Gehaltsrahmen des Teams, siehe World._price_scale) − k_abzug × (1 − K/100) mit dem
 ## Kommunikationswert K in der Teamsprache (leer = ohne Sprachabzug).
 static func deal_score(p: Player, performance: float, board_id: String, salary: float, price_scale: float,
-		team_language: String = "") -> float:
+		team_language: String = "", region: String = "") -> float:
 	var score: float = player_value(p, performance, board_id) \
 			- board_value(board_id, "preis_gewicht", 0.06) * salary / maxf(1.0, price_scale)
 	if not team_language.is_empty():
-		score -= param("k_abzug", 0.15) * (1.0 - RiftSim.comm_k(p, team_language) / 100.0)
+		score -= language_penalty(p, team_language, region)
 	return score
+
+
+## Sprachabzug der KI (nur Markt): k_abzug × (1 − K/100), sinkt je Jahr, das der Spieler
+## in der Region des Teams verbracht hat, um sprach_abbau_jahr (nach 4 Jahren 0).
+## Zählung: region_years (dieselben Jahre wie für die Residenz).
+static func language_penalty(p: Player, team_language: String, region: String) -> float:
+	var years: int = int(p.region_years.get(region, 0)) if not region.is_empty() else 0
+	var learned: float = maxf(0.0, 1.0 - param("sprach_abbau_jahr", 0.25) * years)
+	return param("k_abzug", 0.15) * (1.0 - RiftSim.comm_k(p, team_language) / 100.0) * learned
 
 
 ## Laufzeit einer Verlängerung nach Alter: jung 3, alt 1, sonst 2 Jahre.

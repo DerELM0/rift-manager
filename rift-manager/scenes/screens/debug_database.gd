@@ -252,7 +252,7 @@ func _print_world_check() -> World:
 		"LPL": "S1 HPT, S2 HPT, S3 TQP",
 		"LEC": "S1 NRD, S2 ALB, S3 ALB",
 		"LCS": "S1 COLA, S2 COLA, S3 COLA",
-		"CBLOL": "S1 TAI, S2 ONC, S3 ONC",
+		"CBLOL": "S1 TAI, S2 TAI, S3 TAI",
 		"LCP": "S1 NMK, S2 PSS, S3 NMK",
 	}
 	var database_before: String = _database_fingerprint()
@@ -305,12 +305,12 @@ func _print_world_check() -> World:
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt BYN, HPT, ALB, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In PTE, FJH, GGG, NMK -> PTE | Sieger BYN (Korea), Finalist DTS (Korea)"
+	var msi_want: String = "Direkt BYN, HPT, ALB, COLA, TAI, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In PTE, FJH, GGG, NMK -> PTE | Sieger DTS (Korea), Finalist HPT (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger BYN | Play-In TAI, FJH, BAB, HLB -> BAB | Zusatzplatz GSS (Korea) | Swiss weiter DTS, BPS, BYN, TQP, KCF, ALB, COLA, HPT | Viertelfinale DTS-ALB, TQP-KCF, BPS-HPT, BYN-COLA | Sieger HPT (China), Finalist TQP (China), Halbfinalisten DTS, COLA"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In CRC, FJH, BAB, HLB -> BAB | Zusatzplatz PTE (China) | Swiss weiter DTS, LTD, COLA, HPT, BPS, TQP, TAI, PTE | Viertelfinale DTS-TQP, HPT-BPS, LTD-TAI, COLA-PTE | Sieger HPT (China), Finalist PTE (China), Halbfinalisten TAI, TQP"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -812,6 +812,7 @@ func _print_offseason_check() -> void:
 	var finance_start: Dictionary = _league_money(world)
 	var subsidy_streak: Dictionary = {}  # Kürzel -> Jahre in Folge mit Zuschuss
 	var long_deficit: Dictionary = {}  # Kürzel -> längste Serie (ab 3)
+	var deficit_notes: Dictionary = {}  # Kürzel -> Array[String] (Bilanz der Jahre mit Zuschuss)
 	var starter_changes: int = 0  # Starterwechsel aller Teams über alle Jahre
 	var team_years: int = 0
 
@@ -864,6 +865,8 @@ func _print_offseason_check() -> void:
 		print("Transfer-Info %d: %s" % [year, _transfer_info(world, year)])
 		print("Ablöse-Info %d: %s" % [year, _fee_info(world, year)])
 		print("Vereinslose-Info %d: %s" % [year, _free_agent_aging_info(world, year)])
+		print("Star-Info %d: %s" % [year, _star_info(world, year)])
+		print("Alters-Info %d: %s" % [year, _age_info(world)])
 		if rec != null:
 			for line: Variant in rec.transfers.get("diagnose", []):
 				print("Diagnose %d: %s" % [year, line])
@@ -877,6 +880,16 @@ func _print_offseason_check() -> void:
 			for short: Variant in rec.finances:
 				if int(rec.finances[short]["zuschuss"]) > 0:
 					subsidy_streak[short] = int(subsidy_streak.get(short, 0)) + 1
+					var f: Dictionary = rec.finances[short]
+					var poked: bool = false
+					for e: Variant in rec.transfers.get("pokern", []):
+						if str(e).begins_with(str(short) + "|"):
+							poked = true
+					if not deficit_notes.has(short):
+						deficit_notes[short] = []
+					(deficit_notes[short] as Array).append("%d: Einnahmen %s, Gehälter %s, Staff %s, Zuschuss %s, Pokern %s" % [
+						year, SeasonFormat.money(int(f["sponsoren"]) + int(f["preisgeld"])), SeasonFormat.money(int(f["gehaelter"])),
+						SeasonFormat.money(int(f["staff"])), SeasonFormat.money(int(f["zuschuss"])), "ja" if poked else "nein"])
 					if int(subsidy_streak[short]) >= 3:
 						long_deficit[short] = maxi(int(long_deficit.get(short, 0)), int(subsidy_streak[short]))
 				else:
@@ -896,6 +909,12 @@ func _print_offseason_check() -> void:
 	var deficit_parts: PackedStringArray = []
 	for short: Variant in long_deficit:
 		deficit_parts.append("%s (%d Jahre in Folge)" % [short, long_deficit[short]])
+		var board: String = ""
+		for wl: World.WorldLeague in world.leagues:
+			for team: Team in wl.teams:
+				if team.short == str(short):
+					board = team.board
+		print("Defizit-Info %s (Vorstand %s): %s" % [short, board, " | ".join(PackedStringArray(deficit_notes.get(short, [])))])
 	print("Finanzen nach 10 Jahren: Teams mindestens 3 Jahre in Folge im Defizit  [%s]" % (
 		"WARNUNG: " + ", ".join(deficit_parts) if not deficit_parts.is_empty() else "keine Auffälligkeit"))
 	var avg_rate: float = 0.0
@@ -1499,3 +1518,54 @@ func _free_agent_aging_info(world: World, for_year: int) -> String:
 	var team_n: int = int(t.get("alterung_team_n", 0))
 	return "%s | Teamspieler: %d, Ø OVR %+.2f" % [" | ".join(parts) if not parts.is_empty() else "keine Vereinslosen",
 		team_n, float(t.get("alterung_team_ovr10", 0)) / 10.0 / maxi(1, team_n)]
+
+
+## Stars und Pokern eines Jahres (V6b) als Info: Pokern-Fälle (Wunsch-Star bekommen,
+## eigenen Spieler zurückgeholt, beide verloren), Verpflichtungen und Verlängerungen mit
+## Ambitions-Rabatt, Vereinslose ab OVR 88 und 90 am Ende der Offseason, bester
+## Vereinsloser und Stammspieler-Wechsel je Team (Anzahl Teams mit 0, 1, 2, 3+ Wechseln).
+func _star_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var t: Dictionary = rec.transfers
+	var best: Array = t.get("bester_vereinsloser", [])
+	var dist: PackedStringArray = []
+	for k: int in 4:
+		dist.append("%s: %d" % [str(k) + ("+" if k == 3 else ""), int(t.get("starterwechsel_teams|%d" % k, 0))])
+	var stars: int = int(t.get("pokern_stars", 0))
+	return "Pokern %d (Star bekommen %d, eigenen zurückgeholt %d, verloren %d; Pokern je Star max %d, Ø %.1f Teams bei %d Stars) | Ambitions-Rabatt: Verpflichtungen %d, Verlängerungen %d | Vereinslose OVR 88+: %d, 90+: %d | bester Vereinsloser: %s | Starterwechsel je Team (Teams mit 0/1/2/3+): %s" % [
+		int(rec.contracts.get("pokern", 0)), int(t.get("pokern_erfolg", 0)), int(t.get("pokern_zurueck", 0)),
+		int(t.get("pokern_verloren", 0)), int(t.get("pokern_je_star_max", 0)),
+		float(rec.contracts.get("pokern", 0)) / maxi(1, stars), stars, int(t.get("ambitions_rabatt", 0)), int(t.get("ambitions_rabatt_verlaengert", 0)),
+		int(t.get("frei_88", 0)), int(t.get("frei_90", 0)), str(best[0]) if not best.is_empty() else "-", ", ".join(dist)]
+
+
+## Stammspieler nach Alter (Stand nach der Offseason): Anzahl und Ø OVR ab 30 und unter
+## 30, Ø Alter aller Stammspieler; dazu Ø OVR der Vereinslosen unter 22 (Nachwuchs).
+func _age_info(world: World) -> String:
+	var old_n: int = 0
+	var old_ovr: float = 0.0
+	var young_n: int = 0
+	var young_ovr: float = 0.0
+	var age_sum: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for s: Player in team.starters():
+				age_sum += s.age
+				if s.age >= 30:
+					old_n += 1
+					old_ovr += s.overall()
+				else:
+					young_n += 1
+					young_ovr += s.overall()
+	var pool_n: int = 0
+	var pool_ovr: float = 0.0
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if p.age < 22:
+				pool_n += 1
+				pool_ovr += p.overall()
+	return "Stammspieler ab 30: %d (Ø OVR %.1f), unter 30: %d (Ø OVR %.1f), Ø Alter %.1f | Vereinslose unter 22: %d (Ø OVR %.1f)" % [
+		old_n, old_ovr / maxi(1, old_n), young_n, young_ovr / maxi(1, young_n),
+		float(age_sum) / maxi(1, old_n + young_n), pool_n, pool_ovr / maxi(1, pool_n)]
