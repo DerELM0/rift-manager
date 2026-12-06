@@ -52,7 +52,6 @@ const PAGE_NOTES: Dictionary[String, String] = {
 	"welt/ligen": "Alle Ligen als Karten.",
 	"welt/statistiken": "Spielerranglisten je Liga.",
 	"welt/historie": "Meister, Weltmeister, Rücktritte und Rookies je Jahr.",
-	"welt/lexikon": "Begriffe des Spiels mit Links, wie in den Tooltips (UI3).",
 }
 
 const START_ROUTE: String = "portal/uebersicht"
@@ -343,6 +342,10 @@ func _build_page(route: String) -> Control:
 		return team_page
 	if route.begins_with("match/"):
 		return _match_page(world, int(route.get_slice("/", 1)), int(route.get_slice("/", 2)))
+	if route == "welt/lexikon" or route.begins_with("welt/lexikon/"):
+		var lexikon := LexikonPage.new()
+		lexikon.open(route.substr("welt/lexikon/".length()) if route.begins_with("welt/lexikon/") else "")
+		return lexikon
 	if route.begins_with("wettbewerbe/liga/"):
 		var league_page := LeaguePage.new()
 		league_page.open(world, route.get_slice("/", 2), route.get_slice("/", 3), int(route.get_slice("/", 4)))

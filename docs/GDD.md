@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 06.12.2026 (Schritt UI2c, Turnierbäume, Match-Seite, Liga-Statistiken)
+Stand: 06.12.2026 (Schritt UI3 mit Richtungsentscheidung: Tooltips in Worten, Lexikon zweistufig mit „So wird gerechnet“; Titel zählen für den ganzen Kader, Reputation nur mit Einsatz)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -994,7 +994,7 @@ Ein Spieler mit OVR 80 liegt damit bei rund 300.000 €, mit OVR 90 bei rund 930
 
 **Start:** Spieler-REP aus OVR, Liga und Erfahrung: 20 + 2 × (OVR − 60) + 10 in Tier 1 (Vereinslose −10) + 1 je Jahr über 17 (höchstens 8) ± 5, begrenzt 1–99. Team-REP: 50 + 3 × (Team-OVR − Liga-Schnitt) + 10 in Tier 1. Coach-REP bleibt vorerst fest.
 
-**Jedes Jahr** nähern sich Spieler um 30 % ihrer Leistungs-REP: die Startformel ohne Zufall plus Erfolge des Jahres (höchstens +25): Split-Titel +6, Split-Finale +2, Split-MVP +6, All-Pro +3, Rookie des Splits +3, je internationales Turnier +1, First-Stand-Sieg +5, MSI-Sieg +8, MSI-Finale +4, Weltmeister +15, Worlds-Finale +8, Worlds-Halbfinale +4. Fan Favorite wächst 50 % schneller. Vereinslose nähern sich der Leistungs-REP ohne Liga-Zuschlag. Teams nähern sich um 30 % ihrer Leistungs-REP: 50 + 10 in Tier 1 + Mittel der Split-Platzierungen (Platz 1 +20, 2 +12, 3–4 +6, 5–6 +2, ab 7 −6) + dieselben internationalen Zuschläge.
+**Jedes Jahr** nähern sich Spieler um 30 % ihrer Leistungs-REP: die Startformel ohne Zufall plus Erfolge des Jahres (höchstens +25): Split-Titel +6, Split-Finale +2, Split-MVP +6, All-Pro +3, Rookie des Splits +3, je internationales Turnier +1, First-Stand-Sieg +5, MSI-Sieg +8, MSI-Finale +4, Weltmeister +15, Worlds-Finale +8, Worlds-Halbfinale +4. Titel, Finale und internationale Platzierungen bringen den REP-Bonus nur Spielern mit Einsatz (mindestens ein Spiel im Wettbewerb); wer zum Kader gehörte, aber nicht gespielt hat, bekommt den Titel in der Akte mit dem Zusatz „ohne Einsatz“, aber keinen Bonus, und er zählt nicht für den Legendenstatus (Entscheidung 06.12.2026). Fan Favorite wächst 50 % schneller. Vereinslose nähern sich der Leistungs-REP ohne Liga-Zuschlag. Teams nähern sich um 30 % ihrer Leistungs-REP: 50 + 10 in Tier 1 + Mittel der Split-Platzierungen (Platz 1 +20, 2 +12, 3–4 +6, 5–6 +2, ab 7 −6) + dieselben internationalen Zuschläge.
 
 **Legendenstatus:** Spieler mit mindestens 3 großen Titeln (Split-Titel, First Stand, MSI, Worlds; Worlds zählt doppelt) verlieren Reputation nur halb so schnell.
 
@@ -1283,6 +1283,7 @@ Jeder Spielername ist ein Link auf die Spielerakte:
 - **Traits** zeigen ihre Art an Farbe und Symbol: ▲ positiv (grün), ◆ gemischt (gelb), ▼ negativ (rot), mit kleiner Legende (Entscheidung 06.12.2026).
 - **Form der letzten 5 Spiele** nach Serie gruppiert („LCK Split 3 · Playoffs · Finale vs GFB 1:3 Bo5“), Gegner als Team-Link, jedes Spiel öffnet das Match; Liga- und Turnierspiele. Kurve und Liste in derselben Reihenfolge, ältestes Spiel zuerst (Entscheidung 06.12.2026).
 - **Traits** mit Tooltip, **Saisonform** (Spielerform, Team-Moral, Zuschlag), **Form der letzten 5 Spiele** als Kurve, **Saisonstatistik**, **Vertrag** (Gehalt, Ende, Buyout, Marktwert), **Karriereverlauf** je Jahr.
+- **Erfolge** zeigen Titel des laufenden Jahres sofort, sobald der Wettbewerb entschieden ist (Split-Titel, Finale, MVP, All-Pro, Turnierplatzierungen), aus den gespeicherten Ergebnissen des Jahres plus Chronik (Entscheidung 06.12.2026, vorher erschienen Titel erst am Jahresende). Akte und Chronik zählen Titel für den ganzen Kader zum Zeitpunkt des Titels; Spieler ohne Einsatz im Wettbewerb bekommen den Zusatz „ohne Einsatz“ (z. B. „1× Liga-Titel (ohne Einsatz)“). Den Reputations-Bonus gibt es nur mit Einsatz (Entscheidung 06.12.2026, siehe 12.2).
 - Verdeckte Werte (Professionalität, Charisma, Potential als genaue Zahl) nur als Debug-Info mit dem Hinweis „Debug“; später über Scouting als Spanne.
 - **Porträts und Wappen:** vorerst Platzhalter, Initialen auf der Teamfarbe (Entscheidung 05.12.2026). Die Teamfarbe steht in teams.csv (Spalte `farbe`, Hex wie `#C8102E`); fehlt sie, wird sie aus dem Teamnamen erzeugt (gleicher Name, gleiche Farbe).
 
@@ -1311,7 +1312,25 @@ Tooltips verhalten sich wie in Crusader Kings 3:
 3. Im fixierten Tooltip sind Begriffe Links: Hover öffnet einen verschachtelten Tooltip mit demselben Verhalten, beliebig tief; Klick öffnet den Eintrag im Lexikon.
 4. Verlässt die Maus den Tooltip, schließt er nach einer kurzen Gnadenzeit; verschachtelte schließen von innen nach außen.
 
-Die Texte sind Daten (`data/default/lexikon.csv` mit id, kategorie, titel, text; Links als `[[id]]` oder `[[id|Text]]`). Traits, Werte, Vorstandsprofile und Ligen erzeugen ihre Einträge automatisch aus den vorhandenen CSV-Dateien. Die handgeschriebenen Einträge werden aus diesem Dokument kurz und spielerfreundlich vorformuliert und dann vom Designer gelesen (Entscheidung 05.12.2026).
+Die Texte sind Daten (`data/default/lexikon.csv` mit id, kategorie, titel, kurz, details; Links als `[[id]]` oder `[[id|Text]]`). Traits, Werte, Vorstandsprofile und Ligen erzeugen ihre Einträge automatisch aus den vorhandenen CSV-Dateien. Die handgeschriebenen Einträge werden aus diesem Dokument kurz und spielerfreundlich vorformuliert und dann vom Designer gelesen (Entscheidung 05.12.2026).
+
+**Festlegungen beim Bau (Entscheidung 06.12.2026):**
+
+- Zeiten sind Einstellungen im Hauptmenü (Verzögerung, Standard 0,4 s; Fixieren nach weiteren 1,5 s), gespeichert mit den UI-Einstellungen, nicht im Spielstand.
+- Ein verschachtelter Tooltip wird wie der erste fixiert: Die Maus bleibt auf dem Link, bis der Balken voll ist; erst dann darf sie hinein. Gnadenzeit 0,1 s bei losen, 0,35 s bei fixierten Tooltips. Esc oder ein Klick daneben schließt alle.
+- Fixierte Tooltips haben einen Rand in der Akzentfarbe; Links sind an der Akzentfarbe erkennbar.
+- ~~Wo eine Zahl berechnet ist, zeigt der Tooltip vor dem Lexikontext die Rechnung mit den echten Werten.~~ Ersetzt durch die Richtungsentscheidung vom 06.12.2026 (unten).
+
+**Richtungsentscheidung Tooltips (06.12.2026):**
+
+- Tooltips erklären in Worten, ohne Formeln: Titel, höchstens 2–3 kurze Sätze, was der Wert hier für diesen Spieler oder dieses Team bedeutet (z. B. „liegt über der Liga-Mitte der Tops“, „einer der wichtigsten Werte für Top“), keine Rechenwege und keine Gewichte wie ×0,25. Am Ende steht der Link „Mehr im Lexikon“.
+- Verschachtelte Links bleiben (das CK3-Gefühl), aber nur auf Begriffe, nicht auf Formeln.
+- Rechenwege mit den aktuellen Zahlen (z. B. Zuschlag, OVR, Chemistry, Coach-Werte) stehen in einem aufklappbaren Teil „So wird gerechnet“: Im fixierten Tooltip klappt ein Klick darauf den Rechenweg auf und zu; darunter folgen die allgemeinen Formeln aus dem Lexikon.
+- Beispiel Saisonform-Zuschlag: „Crest spielt gerade etwas besser als der eigene OVR. Die eigene Form ist über dem Schnitt, und die Team-Moral ist ausgeglichen. Gegen Saisonende wird dieser Effekt größer.“ Die Texte vermeiden Pronomen (Spielerinnen und Spieler).
+- Lexikon-Einträge sind zweistufig: oben „Kurz“ (wie der Tooltip, für Spieler), darunter aufklappbar „So wird gerechnet“ mit Formeln, Zahlen und Rechenweg. In `lexikon.csv` als zwei Spalten `kurz` und `details`. Automatische Einträge legen ihre Zahlen aus den Daten (OVR-Gewichte, Vorstandsgewichte, Importe, Budget) unter die Details.
+- Lexikon-Kategorien: Werte, Traits, Teamwerte, Match, Markt, Wettbewerbe. Automatische ids: `wert:<Kürzel>` (mit den OVR-Gewichten je Rolle), `rolle:<Rolle>`, `trait:<Name>`, `vorstand:<id>`, `liga:<id>`. Steht eine automatische id auch in lexikon.csv, ersetzt der CSV-Kurztext die Beschreibung; die Zahlen aus den Daten kommen unter die Details.
+- Die Lexikon-Seite liegt unter Welt › Lexikon (Adresse `welt/lexikon/<id>`) mit Suche, Kategorien, Liste und „Verweise hierher“; Zurück/Vor über den Spielrahmen.
+- Teamnamen im Turnierbaum sind Links auf die Teamseite; Klick auf das Kästchen öffnet weiter das Match. Bei neu gesetzten Liga-Playoffs (Viertelfinale noch offen) steht an den offenen Linien ein Hinweis „?“, der den Setzplatz erklärt.
 
 ## 16. Ausblick: Was noch kommt
 
@@ -1319,7 +1338,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 
 ### 16.1 Nächste Schritte
 
-1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon; Seiten befüllen.
+1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon (UI3) sind gebaut; als Nächstes Seiten befüllen (UI4).
 2. **V7 Rücktritte und Professionalität:**
    - Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt.
    - Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3).
@@ -1465,7 +1484,7 @@ Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft
 
 ### 17.18 Oberfläche
 
-Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b und UI2c (06.12.2026), Plan `docs/PLAN_UI.md`:
+Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b, UI2c und UI3 (06.12.2026), Plan `docs/PLAN_UI.md`:
 
 - **Hauptszene** `scenes/main.tscn`: Hauptmenü (`scenes/menu/main_menu.gd`), Spielrahmen (`scenes/game/game_frame.gd`) und die bisherigen Bildschirme unter „Entwicklung“ (`scenes/dev/dev_screens.tscn`).
 - **GameState** (`autoload/game_state.gd`): Welt, „dein Team“, Name des Spielstands; Neues Spiel, Weiter, Laden und Speichern im Hintergrund-Thread mit Overlay. Weiterspielen und Autosave laufen wie im Welt-Bildschirm, die Ergebnisse sind dieselben. Die Oberfläche greift über `App.state()` zu, damit das Spiel auch startet, solange der Autoload noch nicht im Editor eingetragen ist.
@@ -1479,7 +1498,9 @@ Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b und UI2c (06.12.2026), Plan
 - **Match-Adresse** `match/<nr>/<spiel>`: Match-Seite `scenes/pages/match_page.gd` mit Goldverlauf (`gold_graph.gd`); GameState merkt sich die Serie bis zum nächsten Laden oder neuen Spiel (nicht im Spielstand).
 - **UI2c:** Turnierbaum der Liga-Playoffs als Baustein `playoff_bracket.gd` (aus BracketMatch und BracketLines, wie im Saison-Bildschirm), Turniere über BracketView (Swiss nach Bilanz gruppiert); Umschalter Baum/Liste mit `UiSettings` (`user://ui.cfg`); Turnierseite `wettbewerbe/international/<id>` mit Reitern je Turnier; Liga-Statistiken mit Bestenlisten und Spiele-Filter; Tabellen mit fester Namensspalte (`SortTable.NAME_WIDTH`); Akzent-Rand über `UiBuild.accent_border`.
 
-Vereinfachungen: Portal-Kalender, Aufstellung, Transfers, Verträge und die Verein-Seiten sind noch Platzhalter (UI4). In den Turnierbäumen sind die Teamnamen noch keine Links (Klick auf die Paarung öffnet das Match). Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
+- **UI3:** eigener Tooltip-Dienst `scripts/ui/tooltips.gd` (kein Autoload; hängt sich an die Wurzel, GameState legt ihn beim Start an; übernimmt vorhandene `tooltip_text`), Lexikon `scripts/ui/lexikon.gd` mit `data/default/lexikon.csv` und automatischen Einträgen, Seite `scenes/pages/lexikon_page.gd`. Tooltips an Werten, OVR, Traits, Saisonform, Potential, Vertrag, Rollen-Badges, Tabellenköpfen, Teamseite (Vorstand, Budget, Chemistry, Moral, Coach) und Turnierstufen. Erfolge des laufenden Jahres über `WorldQuery.current_achievements`. Richtungsentscheidung (06.12.2026): Tooltip-Inhalt als Dictionary (Titel, Text in Worten, Details, Lexikon-Eintrag), Formulierungen in `scripts/ui/tip_text.gd`, „So wird gerechnet“ aufklappbar im fixierten Tooltip und auf der Lexikon-Seite; `lexikon.csv` mit Spalten `kurz` und `details`. Titel: `World._update_reputation` bucht Titel je Spieler des Kaders zum Zeitpunkt des Titels (`_add_roster_bonus`), Spieler ohne Einsatz mit Schlüssel `<titel>_ohne_einsatz` in `honors` und ohne REP-Bonus.
+
+Vereinfachungen: Portal-Kalender, Aufstellung, Transfers, Verträge und die Verein-Seiten sind noch Platzhalter (UI4). Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
 
 ### 17.19 Sollwerte und Prüfung
 
@@ -1493,7 +1514,7 @@ Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüf
 4. **Traits als Daten und Trait-Abgleich** (20.11. und 27.11.2026).
 5. **Weltbau** (27.11.2026): Ligen als Daten, Weltkalender, Speichern und Laden, internationale Turniere, Offseason.
 6. **Verträge, Transfers, Nachwuchs, Saisonform** (27.11. bis 05.12.2026): Schritte P0, V1–V6e.
-7. **Oberfläche UI1–UI2c** (05.–06.12.2026): Theme mit Schrift Inter, Hauptmenü, Spielrahmen mit Oberleiste und Weiter, „dein Team“ im Spielstand; Spielerakte, Teamseite, Links und sortierbare Tabellen; Feinschliff mit Rollen-Badges, Flaggen, Geldformat, Liga-Seiten mit Statistiken, Turnierbäumen und Match-Seite.
+7. **Oberfläche UI1–UI3** (05.–06.12.2026): Theme mit Schrift Inter, Hauptmenü, Spielrahmen mit Oberleiste und Weiter, „dein Team“ im Spielstand; Spielerakte, Teamseite, Links und sortierbare Tabellen; Feinschliff mit Rollen-Badges, Flaggen, Geldformat, Liga-Seiten mit Statistiken, Turnierbäumen und Match-Seite.
 
 ## 18. Backlog
 
@@ -1531,10 +1552,17 @@ Plan: `docs/PLAN_UI.md`.
 - [x] UI2b Feinschliff: Tabellen ausgerichtet ohne interne Nummern, ein Geldformat, Potential als Sterne (geglättet), Rollen-Badges, Form „–“ vor dem ersten Spiel, Sprachen mit Flagge (`flags.csv`); Spielerakte mit Trait-Arten und Legende, OVR-Gewichten, letzten Spielen nach Serie mit Match-Links; Wettbewerbe-Übersicht mit Kacheln, Liga-Seite mit Reitern und Split-Auswahl – 06.12.2026
   - [x] Turnierbaum für Liga-Playoffs – 06.12.2026 (mit UI2c)
 - [x] UI2c: Akzent-Rand ohne Stilverlust, Turnierbaum mit Umschalter Baum/Liste (Liga-Playoffs, First Stand, MSI, Worlds, Swiss nach Bilanz), Tabellen mit fester Namensspalte, Liga-Statistiken mit Bestenlisten und Spiele-Filter, Match-Seite im Rahmen mit Goldverlauf und Links, Spielerakte (Overall bündig, gleiche Reihenfolge) – 06.12.2026
-  - [ ] Teamnamen im Turnierbaum als Links
+  - [x] Teamnamen im Turnierbaum als Links – 06.12.2026 (mit UI3)
   - [ ] Liga-Seite für frühere Jahre (Tabelle und Auszeichnungen aus der Chronik)
 - [ ] Statistiken, die die Simulation noch nicht erfasst (für Liga-Statistiken wie bei Games of Legends; erst erfassen, dann zeigen): CS bzw. CS pro Minute, Vision/Wards, Schaden, Türme und Inhibitoren als Zahl (bisher nur Text im Spielverlauf), Herolde und Barone als Zahl (ebenso nur Text; Drachen sind erfasst), Blue/Red-Side, Champions mit Picks und Bans (bisher nur Comp-Archetyp), First Blood als Wert (bisher nur Text im Spielverlauf)
-- [ ] UI3 Tooltips wie in Crusader Kings 3 (Verzögerung, Festhalten, verschachtelt, Links ins Lexikon) und Lexikon (`lexikon.csv`, automatische Einträge aus den CSV-Daten)
+- [x] UI3 Tooltips wie in Crusader Kings 3 (Verzögerung, Festhalten, verschachtelt, Links ins Lexikon) und Lexikon (`lexikon.csv`, automatische Einträge aus den CSV-Daten), Tooltips mit Rechenweg an Akte, Teamseite, Tabellenköpfen und Turnierstufen, Hinweis an neu gesetzten Playoffs – 06.12.2026
+  - [x] Fehler: Erfolge in der Spielerakte erst am Jahresende – 06.12.2026 (jetzt sofort aus den Ergebnissen des Jahres)
+  - [ ] Lexikon-Texte lesen (Designer) und bei Bedarf in `lexikon.csv` anpassen
+  - [x] Richtungsentscheidung Tooltips: Worte statt Formeln, „Mehr im Lexikon“, Rechenweg aufklappbar; Lexikon zweistufig (`kurz`, `details`) – 06.12.2026
+  - [x] Titel für den ganzen Kader zum Zeitpunkt des Titels, „ohne Einsatz“, REP-Bonus nur mit Einsatz – 06.12.2026
+  - [ ] Weitere Rechenwege unter „So wird gerechnet“: Marktwert und Forderung mit den echten Faktoren, Saisonleistung, Gehaltsrahmen auf der Teamseite (sobald dort gezeigt)
+  - Prüfung nach der Titel-Regel (06.12.2026): schnelle Prüfung 46 OK, volle Prüfung 60 OK; die zwei bekannten Abweichungen verschieben sich leicht (Liga-Schnitt 3,58 → 4,06, Rücktritte 3,9 → 4,1 %), weil Ersatzspieler keinen Titel-REP mehr bekommen und sich dadurch der Markt ändert. Keine Sollwerte betroffen.
+  - [ ] Gewichte ×0,25 an den Wertebalken der Spielerakte: bleiben vorerst sichtbar (Seite, nicht Tooltip); prüfen, ob sie zur Richtung „Worte statt Formeln“ passen
 - [ ] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt
 
 ### 18.3 Verträge und Weltentwicklung

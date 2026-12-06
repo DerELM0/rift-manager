@@ -30,5 +30,8 @@ func setup(role: String) -> void:
 	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	custom_minimum_size.x = WIDTH
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tooltip_text = WorldQuery.ROLE_NAMES.get(role, role)
+	if Lexikon.has("rolle:" + role):
+		Tooltips.attach_entry(self, "rolle:" + role)  # Rolle mit OVR-Gewichten (Plan UI3)
+	else:
+		tooltip_text = WorldQuery.ROLE_NAMES.get(role, role)
 	mouse_filter = Control.MOUSE_FILTER_PASS

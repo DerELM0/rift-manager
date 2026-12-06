@@ -337,13 +337,91 @@ static func team_titles(world: World, short: String) -> Array[String]:
 	return result
 
 
-## Erfolge eines Spielers aus honors als Text, z. B. "2× Liga-Titel, 1× MSI".
-static func honors_text(player: Player) -> String:
-	var names: Dictionary = {"liga_titel": "Liga-Titel", "first_stand": "First Stand", "msi": "MSI",
-			"worlds": "Worlds", "mvp": "MVP", "all_pro": "All-Pro"}
+const HONOR_NAMES: Dictionary = {"liga_titel": "Liga-Titel", "first_stand": "First Stand", "msi": "MSI",
+		"worlds": "Worlds", "mvp": "MVP", "all_pro": "All-Pro"}
+## Zusatz für Titel ohne Einsatz (Spieler im Kader, aber kein Spiel im Wettbewerb).
+const NO_PLAY: String = "_ohne_einsatz"
+
+
+## Erfolge eines Spielers aus honors als Text, z. B. "2× Liga-Titel, 1× MSI (ohne Einsatz)".
+## extra: zusätzliche Zähler (z. B. das laufende Jahr), gleiche Schlüssel wie honors.
+static func honors_text(player: Player, extra: Dictionary = {}) -> String:
 	var parts: PackedStringArray = []
-	for key: String in names:
-		var count: int = int(player.honors.get(key, 0))
-		if count > 0:
-			parts.append("%d× %s" % [count, names[key]])
+	for key: String in HONOR_NAMES:
+		for suffix: String in ["", NO_PLAY]:
+			var count: int = int(player.honors.get(key + suffix, 0)) + int(extra.get(key + suffix, 0))
+			if count > 0:
+				parts.append("%d× %s%s" % [count, HONOR_NAMES[key], " (ohne Einsatz)" if not suffix.is_empty() else ""])
 	return ", ".join(parts) if not parts.is_empty() else "–"
+
+
+## Erfolge des laufenden Jahres sofort, aus den gespeicherten Ergebnissen (Splits mit
+## Saison, Turniere). Es zählt der Kader zum Zeitpunkt des Wettbewerbs; wer kein Spiel
+## gemacht hat, bekommt den Zusatz "ohne Einsatz" (Entscheidung 06.12.2026, wie die Chronik).
+## {"items": ["LCK Split 2: Meister", "MSI: Sieger (ohne Einsatz)", "LCK Split 2: All-Pro"],
+##  "counts": {"liga_titel": 1, "msi_ohne_einsatz": 1, ...} (nur wenn das Jahr noch nicht
+##  in honors steht)}. honors wird erst in der Offseason gebucht (Chronik); danach zählen
+## die Einträge des Jahres schon dort mit und counts bleibt leer.
+static func current_achievements(world: World, tag: String) -> Dictionary:
+	var items: Array[String] = []
+	var counts: Dictionary = {}
+	var booked: bool = false
+	for yr: World.YearRecord in world.year_records:
+		if yr.year == world.year:
+			booked = true
+	for wl: World.WorldLeague in world.leagues:
+		for split: int in range(1, 4):
+			var rec: World.SplitRecord = wl.record_for(world.year, split)
+			if rec == null:
+				continue
+			var name: String = "%s Split %d" % [wl.id(), split]
+			var where: Dictionary = _roster_of(rec.season, tag)
+			if where.is_empty():
+				continue
+			var team: String = where["team"]
+			var note: String = "" if where["played"] else " (ohne Einsatz)"
+			var suffix: String = "" if where["played"] else NO_PLAY
+			if team == rec.champion:
+				items.append(name + ": Meister" + note)
+				counts["liga_titel" + suffix] = int(counts.get("liga_titel" + suffix, 0)) + 1
+			elif team == rec.runner_up:
+				items.append(name + ": Finale" + note)
+			var label: String = "%s (%s)" % [tag, team]
+			if str(rec.awards.get("mvp", "")) == label:
+				items.append(name + ": MVP")
+				counts["mvp"] = int(counts.get("mvp", 0)) + 1
+			if (rec.awards.get("all_pro", []) as Array).has(label):
+				items.append(name + ": All-Pro")
+				counts["all_pro"] = int(counts.get("all_pro", 0)) + 1
+	for t: Tournament in world.tournaments:
+		if t.year != world.year or not t.done:
+			continue
+		var where: Dictionary = _roster_of(t.engine, tag)
+		if where.is_empty():
+			continue
+		var team: String = where["team"]
+		var note: String = "" if where["played"] else " (ohne Einsatz)"
+		var place: int = t.placements().find(team)
+		if place == 0:
+			items.append(t.name + ": Sieger" + note)
+			var key: String = t.id + ("" if where["played"] else NO_PLAY)
+			counts[key] = int(counts.get(key, 0)) + 1
+		elif place == 1:
+			items.append(t.name + ": Finale" + note)
+		elif place >= 2 and place <= 3 and t.id == "worlds":
+			items.append(t.name + ": Halbfinale" + note)
+		elif place >= 0:
+			items.append("%s: Platz %d%s" % [t.name, place + 1, note])
+	return {"items": items, "counts": {} if booked else counts}
+
+
+## Team des Spielers in dieser Saison (Kader zum Zeitpunkt des Wettbewerbs) und ob er
+## mindestens ein Spiel gemacht hat: {"team", "played"} oder {}.
+static func _roster_of(s: Season, tag: String) -> Dictionary:
+	if s == null:
+		return {}
+	for st: SeasonTeam in s.teams:
+		for sp: SeasonPlayer in st.players:
+			if sp.player.display_name() == tag:
+				return {"team": st.short(), "played": sp.games > 0}
+	return {}

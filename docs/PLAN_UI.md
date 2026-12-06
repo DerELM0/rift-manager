@@ -61,7 +61,7 @@ Die Debug-Szenen (`debug_database.tscn`, `debug_database_full.tscn`) bleiben, wi
 
 ### 2.5 Tooltips wie in Crusader Kings 3
 
-Ein eigener Tooltip-Dienst (Autoload `Tooltips` mit eigener CanvasLayer), nicht die eingebauten Godot-Tooltips, weil die keine Links und kein Festhalten können.
+Ein eigener Tooltip-Dienst (`Tooltips` mit eigener CanvasLayer; gebaut ohne Autoload, siehe Stand UI3), nicht die eingebauten Godot-Tooltips, weil die keine Links und kein Festhalten können.
 
 1. **Öffnen:** Maus bleibt ca. 0,4 s auf einem Element mit Tooltip.
 2. **Festhalten:** Bleibt die Maus länger (ca. 1,5 s), läuft unten rechts im Tooltip ein kleiner Ladebalken; danach ist der Tooltip fixiert und die Maus darf hineinfahren.
@@ -176,6 +176,23 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 - Liga-Statistiken: Bestenlisten (Top 5) und volle Tabelle mit Filter „mindestens X Spiele“.
 - Match-Seite `scenes/pages/match_page.gd` statt eingebettetem Match-Bildschirm: echter Wettbewerb im Kopf, Teams und Spieler als Links, Goldverlauf `gold_graph.gd`, Zurück über den Rahmen. `match_screen.gd` ist wieder unverändert.
 - Spielerakte: Overall-Balken bündig (`StatBar.reserve_weight`), Liste der letzten Spiele in der Reihenfolge der Kurve; Liga-Wettbewerbe heißen jetzt z. B. „LCK Split 3“.
+
+**Stand UI3 (06.12.2026, Tooltips und Lexikon; Prüfung mit geladenem Theme, Bildschirmfotos, Debug-Prüfung headless):**
+
+- Erfolge-Fehler: Die Spielerakte zeigt Erfolge des laufenden Jahres sofort (`WorldQuery.current_achievements`: Split-Titel, Finale, MVP/All-Pro, Turnierplatzierungen aus den gespeicherten Ergebnissen; gezählt für Spieler mit Einsatz im Wettbewerb). Bisher kamen sie erst mit der Chronik in der Offseason.
+- Tooltip-Dienst `scripts/ui/tooltips.gd` (`Tooltips`, eigene CanvasLayer): Verzögerung, Ladebalken unten rechts, Fixieren, Links mit verschachtelten Tooltips (beliebig tief), Klick → Lexikon, Gnadenzeit (0,1 s lose, 0,35 s fixiert), Schließen von innen nach außen, Esc und Klick daneben schließen alle, Rand-Kollision. **Abweichung vom Plan:** kein Autoload; der Dienst hängt sich selbst an die Wurzel, GameState legt ihn beim Start an (nichts zu registrieren, ein Autoload mit dem Namen `Tooltips` würde mit dem Klassennamen kollidieren). Vorhandene `tooltip_text` übernimmt er beim ersten Hover (ohne Links), Godots Tooltip erscheint nicht mehr.
+- Zeiten als Einstellung im Hauptmenü (Tooltip-Verzögerung, Fixieren nach), gespeichert in `user://ui.cfg` (`UiSettings.TOOLTIP_DELAY`, `TOOLTIP_FIX`).
+- Lexikon `scripts/ui/lexikon.gd` mit `data/default/lexikon.csv` (`id, kategorie, titel, text`, Links `[[id]]`/`[[id|Text]]`); automatische Einträge `wert:*` (mit OVR-Gewichten je Rolle), `rolle:*`, `trait:*` (traits.csv), `vorstand:*` (boards.csv inkl. Beschreibung), `liga:*` (leagues.csv). Steht eine automatische id in der CSV, ersetzt ihr Text die Beschreibung, die Zusätze aus den Daten bleiben. Kategorien: Werte, Traits, Teamwerte, Match, Markt, Wettbewerbe.
+- Seite Welt › Lexikon (`scenes/pages/lexikon_page.gd`, Adresse `welt/lexikon/<id>`): Suche, Kategorien, Liste, Eintrag mit Links und „Verweise hierher“; Zurück/Vor über den Rahmen.
+- Angeschlossen: Werte und Gewichte, OVR (mit Rechnung), Traits, Spielerform/Moral/Zuschlag (mit Rechnung), Potential-Sterne, Reputation, Vertrag (Gehalt, Buyout, Marktwert, Forderung), Rollen-Badges überall, Tabellenköpfe (`SortTable.HEADER_ENTRIES`), Teamseite (Vorstand, Budget, Reputation, Chemistry mit Teamwork-Faktor, Moral, Team-OVR, Coach-Werte mit Faktor), Formate der Turnierstufen.
+- Turnierbaum: Teamnamen sind Links auf die Teamseite (Klick aufs Kästchen öffnet weiter das Match). Neu gesetzte Liga-Playoffs: Hinweis „?“ an den offenen Linien Viertelfinale → Halbfinale mit Erklärung des Setzplatzes.
+
+**Stand UI3, Richtungsentscheidung (06.12.2026):**
+
+- Tooltips in Worten: Titel, 2–3 Sätze, was der Wert hier bedeutet, am Ende „Mehr im Lexikon ›“. Keine Formeln, keine Gewichte im Tooltip. Rechenwege mit den aktuellen Zahlen stehen im aufklappbaren Teil „▸ So wird gerechnet“ (Klick im fixierten Tooltip). Inhalt als Dictionary `{"title", "text", "details", "entry", "note"}`; `Tooltips.attach_entry(control, id, hier, rechenweg, hinweis)`; Formulierungen in `scripts/ui/tip_text.gd` (Liga-Mitte, Bedeutung je Rolle, Form, Moral, Chemistry, Zuschlag), ohne Pronomen.
+- Lexikon zweistufig: `lexikon.csv` mit Spalten `kurz` und `details`, alle Texte aufgeteilt; Lexikon-Seite zeigt den Kurztext und darunter aufklappbar „So wird gerechnet“.
+- Titel: Akte und Chronik zählen den ganzen Kader zum Zeitpunkt des Titels, Spieler ohne Einsatz mit „(ohne Einsatz)“; Reputations-Bonus (Titel, Finale, Turnierplatzierungen) nur mit Einsatz.
+- `Tooltips` ist kein Autoload (in CLAUDE.md festgehalten).
 
 **Reihenfolge danach:** V7 (Rücktritte und Professionalität).
 

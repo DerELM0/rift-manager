@@ -247,6 +247,9 @@ func _add_playoffs(s: Season, label: String) -> void:
 
 func _playoff_tree(content: VBoxContainer, s: Season, label: String) -> void:
 	var box: VBoxContainer = UiBuild.tile_box(content, "Playoffs Split %d" % _split, 0, true)
+	(box.get_child(0) as Control).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	Tooltips.attach_entry(box.get_child(0) as Control, "playoffs", "Die besten sechs Teams der Tabelle spielen den Meister aus, alle Serien im Bo5. "
+			+ "Platz 1 und 2 steigen erst im Halbfinale ein.")
 	var bracket := PlayoffBracket.new()
 	bracket.setup(s, func(short: String) -> Team: return WorldQuery.current_team(_world, short))
 	bracket.series_pressed.connect(func(series: Season.Series, round_name: String) -> void:

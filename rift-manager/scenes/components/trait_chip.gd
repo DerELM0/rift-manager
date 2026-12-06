@@ -14,9 +14,8 @@ func setup(trait_name: String) -> void:
 		return
 	text = "%s %s" % [UiPalette.TRAIT_SYMBOLS.get(info.art, "•"), trait_name]
 	add_theme_color_override("font_color", UiPalette.TRAIT_COLORS.get(info.art, UiPalette.TEXT))
-	var tip: String = info.tooltip if not info.tooltip.is_empty() else "Noch keine Beschreibung."
-	tooltip_text = "%s (%s)\n%s" % [trait_name, info.art, tip]
-	mouse_filter = Control.MOUSE_FILTER_PASS
+	# Tooltip aus dem Lexikon (Beschreibung aus traits.csv, Art als Link, Plan UI3)
+	Tooltips.attach_entry(self, "trait:" + trait_name)
 
 
 ## Kleine Legende der Trait-Arten (▲ positiv · ◆ gemischt · ▼ negativ).

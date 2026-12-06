@@ -47,11 +47,25 @@ func _add_header(world: World, team: Team, wl: World.WorldLeague) -> void:
 	var grid: GridContainer = UiBuild.kv_grid()
 	grid.columns = 4
 	info.add_child(grid)
-	UiBuild.kv(grid, "Vorstand", MarketRules.board_name(team.board) if not team.board.is_empty() else "–")
-	UiBuild.kv(grid, "Budget", UiFormat.money_full(team.budget) if team.budget >= 0 else "–")
-	UiBuild.kv(grid, "Reputation", str(team.reputation) if team.reputation >= 0 else "–")
-	UiBuild.kv(grid, "Chemistry", "%.0f" % team.chemistry)
-	UiBuild.kv(grid, "Team-Moral", "%+.2f" % team.morale)
+	PlayerPage.kv_tip(grid, "Vorstand", MarketRules.board_name(team.board) if not team.board.is_empty() else "–",
+			"vorstand:" + team.board if Lexikon.has("vorstand:" + team.board) else "vorstand")
+	PlayerPage.kv_tip(grid, "Budget", UiFormat.money_full(team.budget) if team.budget >= 0 else "–", "budget",
+			("Das Konto ist im Minus: Der [[vorstand|Vorstand]] gleicht aus, und das Team muss sparen."
+			if team.budget < 0 else "Der Kontostand des Teams. Sponsoren und Preisgeld kommen einmal im Jahr dazu, "
+			+ "Gehälter gehen ab.") + " Wie viel für Gehälter da ist, sagt der [[gehaltsrahmen|Gehaltsrahmen]].")
+	PlayerPage.kv_tip(grid, "Reputation", str(team.reputation) if team.reputation >= 0 else "–", "wert:REP",
+			"Der Ruf von %s: %s. Er wächst mit guten Platzierungen und Titeln und lockt Sponsoren." % [
+			team.short, TipText.reputation(team.reputation)],
+			"Team-Reputation: nähert sich jedes Jahr um 30 % der Leistung an (Split-Platzierungen, Titel).")
+	var tea_factor: float = 0.80 + 0.40 * team.chemistry / 100.0
+	var tea_word: String = "verstärkt" if tea_factor > 1.02 else ("geschwächt" if tea_factor < 0.98 else "voll")
+	PlayerPage.kv_tip(grid, "Chemistry", "%.0f" % team.chemistry, "chemistry",
+			"%s ist %s: [[wert:TEA|Teamwork]] kommt im Fight %s an." % [team.short, TipText.chemistry(team.chemistry),
+			tea_word] + " Ein neues Line-up braucht lange, um zusammenzuwachsen.",
+			"Im Match: Teamwork × (0,80 + 0,40 × %s / 100) = × %s" % [UiFormat.decimal(team.chemistry, 0),
+			UiFormat.decimal(tea_factor, 2)])
+	PlayerPage.kv_tip(grid, "Team-Moral", "%+.2f" % team.morale, "team_moral", PlayerPage.morale_words(team),
+			"Moral %+.2f zählt mit 0,5 in den [[zuschlag|Saisonform-Zuschlag]] jedes Spielers." % team.morale)
 	var place: int = WorldQuery.table_place(world, team.short)
 	UiBuild.kv(grid, "Tabellenplatz", "%d. von %d" % [place, wl.teams.size()] if place > 0 and wl != null else "–")
 
@@ -67,6 +81,22 @@ func _add_header(world: World, team: Team, wl: World.WorldLeague) -> void:
 	var caption := UiBuild.label("Team-OVR (Starter)", &"SmallMutedLabel")
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ovr_box.add_child(caption)
+	var starters: PackedStringArray = []
+	var best: Player = null
+	var worst: Player = null
+	for p: Player in team.starters():
+		starters.append("%s %s" % [p.role, UiFormat.decimal(p.overall(), 1)])
+		if best == null or p.overall() > best.overall():
+			best = p
+		if worst == null or p.overall() < worst.overall():
+			worst = p
+	var ovr_here: String = "Der Schnitt der fünf Starter."
+	if best != null and worst != null:
+		ovr_here += " Stärkster Starter ist %s (%s), am schwächsten besetzt ist %s mit %s." % [
+				Lexikon.escape(best.display_name()), WorldQuery.ROLE_NAMES.get(best.role, best.role),
+				WorldQuery.ROLE_NAMES.get(worst.role, worst.role), Lexikon.escape(worst.display_name())]
+	Tooltips.attach_entry(ovr_box, "ovr", ovr_here, "Team-OVR = (%s) / 5 = %s" % [
+			" + ".join(starters), UiFormat.decimal(team.overall(), 1)])
 	head.add_child(ovr_box)
 	add_child(UiBuild.panel(&"Tile", head))
 
@@ -98,11 +128,31 @@ func _add_coach(parent: Control, team: Team) -> void:
 	var grid: GridContainer = UiBuild.kv_grid()
 	grid.columns = 4
 	box.add_child(grid)
-	UiBuild.kv(grid, "DRA", team.coach.drafting)
-	UiBuild.kv(grid, "DEV", team.coach.development)
-	UiBuild.kv(grid, "MOT", team.coach.motivation)
-	UiBuild.kv(grid, "TAC", team.coach.tactics)
-	UiBuild.kv(grid, "MAN", team.coach.management)
+	var c: Coach = team.coach
+	PlayerPage.kv_tip(grid, "DRA", str(c.drafting), "coach",
+			"Drafting %d (%s): wie oft das Team im [[draft|Draft]] den besten Counter findet." % [c.drafting,
+			TipText.coach_level(c.drafting)],
+			"Counter-Chance im Draft 0,30 + 0,50 × %d / 100 = %s" % [c.drafting,
+			UiFormat.decimal(0.30 + 0.50 * c.drafting / 100.0, 2)])
+	PlayerPage.kv_tip(grid, "DEV", str(c.development), "coach",
+			"Development %d (%s): wie schnell sich die Spieler im [[training|Training]] verbessern." % [c.development,
+			TipText.coach_level(c.development)],
+			"Training × (0,6 + 0,8 × %d / 100) = × %s" % [c.development,
+			UiFormat.decimal(0.6 + 0.8 * c.development / 100.0, 2)])
+	PlayerPage.kv_tip(grid, "MOT", str(c.motivation), "coach",
+			"Motivation %d (%s): fängt Formeinbrüche ab, wenn es nicht läuft." % [c.motivation,
+			TipText.coach_level(c.motivation)],
+			"Formeinbrüche × (1 − 0,4 × %d / 100) = × %s" % [c.motivation,
+			UiFormat.decimal(1.0 - 0.4 * c.motivation / 100.0, 2)])
+	PlayerPage.kv_tip(grid, "TAC", str(c.tactics), "coach",
+			"Tactics %d (%s): hilft dem Team im Midgame beim [[wert:MAC|Macro]]." % [c.tactics,
+			TipText.coach_level(c.tactics)],
+			"Team-Macro + (%d − 50) / 10 = %s" % [c.tactics, UiFormat.decimal((c.tactics - 50) / 10.0, 1)])
+	PlayerPage.kv_tip(grid, "MAN", str(c.management), "coach",
+			"Man-Management %d (%s): wie schnell das Team zusammenwächst ([[chemistry|Chemistry]])." % [c.management,
+			TipText.coach_level(c.management)],
+			"Chemistry-Wachstum × (0,8 + 0,4 × %d / 100) = × %s" % [c.management,
+			UiFormat.decimal(0.8 + 0.4 * c.management / 100.0, 2)])
 
 
 func _add_titles(parent: Control, world: World, team: Team) -> void:

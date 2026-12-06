@@ -34,6 +34,15 @@ const NAME_WIDTH: int = 220
 ## Zeilenhöhe der Link-Zellen (sie werden abgeschnitten statt die Zeile zu verbreitern).
 const LINK_HEIGHT: int = 26
 const STAR_SIZE: float = 12.0
+## Tooltips der Tabellenköpfe (Plan UI3): Spaltentitel -> Lexikon-Eintrag. Eine Spalte
+## kann mit "tip_id" einen anderen Eintrag oder mit "tip" einen eigenen Text setzen.
+const HEADER_ENTRIES: Dictionary = {
+	"OVR": "ovr", "KDA": "kda", "Kill-Bet. %": "kill_beteiligung", "Gold/Min": "gold_min",
+	"Form": "spielerform", "REP": "wert:REP", "Potential": "wert:POT", "Ø Note": "note", "Note": "note",
+	"MVPs": "mvp", "Forderung": "gehalt", "Gehalt": "gehalt", "Vertrag bis": "vertrag", "Sprachen": "sprache",
+	"MEC": "wert:MEC", "LAN": "wert:LAN", "MAC": "wert:MAC", "TEA": "wert:TEA", "MEN": "wert:MEN",
+	"vereinslos seit": "vereinslos", "Qualifiziert als": "jahr",
+}
 
 var _columns: Array[Dictionary] = []
 var _rows: Array[Dictionary] = []
@@ -94,7 +103,14 @@ func _header_cell(col: Dictionary) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.clip_text = true
 	b.alignment = _h_align(align)
-	b.tooltip_text = col.get("tip", "Sortieren nach " + str(col["title"]))
+	var entry: String = str(col.get("tip_id", HEADER_ENTRIES.get(str(col["title"]), "")))
+	var sort_hint: String = "Klick: sortieren nach %s" % Lexikon.escape(str(col["title"]))
+	if col.has("tip"):
+		Tooltips.attach(b, {"text": Lexikon.escape(str(col["tip"])), "note": sort_hint})
+	elif not entry.is_empty() and Lexikon.has(entry):
+		Tooltips.attach_entry(b, entry, "", "", sort_hint)
+	else:
+		Tooltips.attach(b, "[i]%s[/i]" % sort_hint)
 	b.add_theme_color_override("font_color", UiPalette.TEXT_MUTED)
 	b.add_theme_color_override("font_hover_color", UiPalette.TEXT)
 	b.add_theme_color_override("font_pressed_color", UiPalette.TEXT)
@@ -187,7 +203,8 @@ func _cell(row: Dictionary, col: Dictionary) -> Control:
 		"stars":
 			if _is_number(value):
 				var stars := Stars.new()
-				stars.setup(float(value), "%.1f von 5 Sternen" % float(value), STAR_SIZE)
+				stars.setup(float(value), "", STAR_SIZE)
+				Tooltips.attach_entry(stars, "wert:POT", TipText.stars(float(value)))
 				return _box(stars, align)
 		"money":
 			if _is_number(value):

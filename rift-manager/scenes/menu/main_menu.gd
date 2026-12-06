@@ -362,7 +362,10 @@ func _build_settings() -> Control:
 		UiTheme.save_scale(percent)
 		UiTheme.apply_scale(get_tree().root, percent))
 	_setting_row(ui_grid, "UI-Skalierung", scale_option, "zusätzlich zur Fenstergröße (1080p/1440p)")
-	body.add_child(UiBuild.label("Tooltip-Zeiten kommen mit den neuen Tooltips (UI3).", &"SmallMutedLabel"))
+	_setting_row(ui_grid, "Tooltip-Verzögerung", _seconds_spin(UiSettings.TOOLTIP_DELAY, Tooltips.DEFAULT_DELAY, 0.0, 2.0),
+			"Sekunden Hover, bis ein Tooltip erscheint (Standard 0,4)")
+	_setting_row(ui_grid, "Tooltip fixieren nach", _seconds_spin(UiSettings.TOOLTIP_FIX, Tooltips.DEFAULT_FIX, 0.3, 5.0),
+			"weitere Sekunden, bis er fixiert ist und Links hat (Standard 1,5)")
 	return _view("Einstellungen", body)
 
 
@@ -371,6 +374,22 @@ func _setting_row(grid: GridContainer, title: String, control: Control, note: St
 	control.custom_minimum_size = Vector2(220, 0)
 	grid.add_child(control)
 	grid.add_child(UiBuild.label(note, &"SmallMutedLabel"))
+
+
+## Sekunden-Feld für eine Tooltip-Zeit (gespeichert in user://ui.cfg, sofort wirksam).
+func _seconds_spin(key: String, default: float, low: float, high: float) -> SpinBox:
+	var spin := SpinBox.new()
+	spin.min_value = low
+	spin.max_value = high
+	spin.step = 0.1
+	spin.suffix = "s"
+	spin.value = UiSettings.get_float(key, default)
+	spin.value_changed.connect(func(v: float) -> void:
+		UiSettings.set_float(key, v)
+		var tips: Tooltips = Tooltips.service()
+		if tips != null:
+			tips.reload_settings())
+	return spin
 
 
 ## Auswahlfeld, vorerst gesperrt (Einstellung ohne Wirkung).

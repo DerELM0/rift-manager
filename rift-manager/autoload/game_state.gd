@@ -56,6 +56,7 @@ func _ready() -> void:
 	_overlay.cancel_requested.connect(_on_overlay_cancel_requested)
 	_fx = ButtonFx.new()
 	add_child(_fx)
+	Tooltips.service()  # eigene Tooltips (Plan UI3) statt der eingebauten
 	new_game_settings = GameSettings.current().duplicate()
 
 

@@ -19,7 +19,7 @@ func open(world: World, tag: String) -> String:
 	var p: Player = found["player"]
 	var team: Team = found["team"]
 	var wl: World.WorldLeague = found["league"]
-	_add_header(world, p, team, found["region"])
+	_add_header(world, p, team, found["region"], wl)
 
 	var row := UiBuild.hbox(16)
 	add_child(row)
@@ -31,7 +31,7 @@ func open(world: World, tag: String) -> String:
 	row.add_child(right)
 	_add_stats(left, world, p, wl)
 	_add_traits(left, p)
-	_add_contract(left, p)
+	_add_contract(left, world, p)
 	_add_season_form(right, world, p, team, wl)
 	_add_recent(right, world, p, team)
 	_add_season_stats(self, world, p, team)
@@ -42,7 +42,7 @@ func open(world: World, tag: String) -> String:
 
 # --- Kopf -----------------------------------------------------------------------
 
-func _add_header(world: World, p: Player, team: Team, region: String) -> void:
+func _add_header(world: World, p: Player, team: Team, region: String, wl: World.WorldLeague) -> void:
 	var head := UiBuild.hbox(24)
 	var color: Color = UiPalette.team_color(team.short, team.name) if team != null else UiPalette.BG_HOVER
 	var portrait := TeamCrest.new()
@@ -97,16 +97,22 @@ func _add_header(world: World, p: Player, team: Team, region: String) -> void:
 	var ovr_caption := UiBuild.label("OVR (%s)" % WorldQuery.ROLE_NAMES.get(p.role, p.role), &"SmallMutedLabel")
 	ovr_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ovr_box.add_child(ovr_caption)
+	Tooltips.attach_entry(ovr_box, "ovr", _ovr_words(world, p, wl), ovr_formula(p))
 	head.add_child(ovr_box)
 
 	var side := UiBuild.vbox(6)
 	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var stars := Stars.new()
-	stars.setup(WorldQuery.potential_stars(p.potential), "Schätzung, Scouting kommt später")
+	var star_value: float = WorldQuery.potential_stars(p.potential)
+	stars.setup(star_value)
+	Tooltips.attach_entry(stars, "wert:POT", TipText.stars(star_value))
 	side.add_child(UiBuild.label("Potential", &"SmallMutedLabel"))
 	side.add_child(stars)
 	side.add_child(UiBuild.label("Schätzung, Scouting kommt später", &"SmallMutedLabel"))
-	side.add_child(UiBuild.label("Reputation %d" % p.reputation if p.reputation >= 0 else "Reputation –"))
+	var rep := UiBuild.label("Reputation %d" % p.reputation if p.reputation >= 0 else "Reputation –")
+	Tooltips.attach_entry(rep, "wert:REP", "%s ist %s. Reputation wirkt auf [[marktwert|Marktwert]], [[gehalt|Gehalt]] und Sponsoren, nicht im Match. Titel steigern sie, wenn der Spieler im Wettbewerb gespielt hat." % [
+			Lexikon.escape(p.display_name()), TipText.reputation(p.reputation)])
+	side.add_child(rep)
 	head.add_child(side)
 	add_child(UiBuild.panel(&"Tile", head))
 
@@ -126,17 +132,76 @@ func _add_stats(parent: Control, world: World, p: Player, wl: World.WorldLeague)
 		var weight: float = float(weights[i]) if weights.size() == 5 else -1.0
 		bar.setup(WorldQuery.STAT_NAMES[i], stats[i], float(b[0]), float(b[1]), weight,
 				weight >= 0.0 and weight >= key_min)
+		var where: String = TipText.band(stats[i], float(b[0]), float(b[1]))
+		var here: String = "%s %s%s. %s" % [WorldQuery.STAT_NAMES[i], UiFormat.decimal(stats[i], 1),
+				" liegt " + where + " der " + _role_plural(p.role) if not where.is_empty() else "",
+				TipText.weight_rank(weights, i, WorldQuery.ROLE_NAMES.get(p.role, p.role))]
+		var calc: PackedStringArray = []
+		if float(b[0]) >= 0.0:
+			calc.append("Liga-Mitte (mittlere 50 %% der Starter dieser Rolle): %s–%s." % [
+					UiFormat.decimal(float(b[0]), 1), UiFormat.decimal(float(b[1]), 1)])
+		if weight >= 0.0:
+			calc.append("Gewicht im OVR als %s: %s × %s = %s OVR-Punkte." % [WorldQuery.ROLE_NAMES.get(p.role, p.role),
+					UiFormat.decimal(weight, 2), UiFormat.decimal(stats[i], 1), UiFormat.decimal(weight * stats[i], 1)])
+		Tooltips.attach_entry(bar, "wert:" + key, here, "\n".join(calc))
 		box.add_child(bar)
 	var ovr_bar := StatBar.new()
 	var ob: Array = band.get("OVR", [-1.0, -1.0])
 	ovr_bar.reserve_weight = weights.size() == 5
 	ovr_bar.setup("Overall", p.overall(), float(ob[0]), float(ob[1]))
+	var ovr_calc: String = ovr_formula(p)
+	if float(ob[0]) >= 0.0:
+		ovr_calc = "Liga-Mitte (mittlere 50 %% der Starter dieser Rolle): %s–%s.\n%s" % [
+				UiFormat.decimal(float(ob[0]), 1), UiFormat.decimal(float(ob[1]), 1), ovr_calc]
+	Tooltips.attach_entry(ovr_bar, "ovr", _ovr_words(world, p, wl), ovr_calc)
 	box.add_child(ovr_bar)
 	var league_name: String = wl.league.id if wl != null else "–"
 	box.add_child(UiBuild.label("×: Gewicht des Werts im OVR als %s; hervorgehoben die zwei wichtigsten "
 			% WorldQuery.ROLE_NAMES.get(p.role, p.role) + "(bei Gleichstand beide). Graues Band: Liga-Mitte, die "
 			+ "mittleren 50 %% der Starter auf %s in der %s." % [WorldQuery.ROLE_NAMES.get(p.role, p.role), league_name],
 			&"SmallMutedLabel", true))
+
+
+## OVR in Worten: Einordnung gegen die Liga-Mitte und die stärksten Werte.
+static func _ovr_words(world: World, p: Player, wl: World.WorldLeague) -> String:
+	var ob: Array = WorldQuery.league_band(world, wl, p.role).get("OVR", [-1.0, -1.0])
+	var where: String = TipText.band(p.overall(), float(ob[0]), float(ob[1]))
+	var text: String = "Der Overall fasst die fünf Werte für die Rolle %s zusammen." % WorldQuery.ROLE_NAMES.get(p.role, p.role)
+	if not where.is_empty():
+		text += " Damit liegt %s %s der %s." % [Lexikon.escape(p.display_name()), where, _role_plural(p.role)]
+	return text + " Stärkste Werte: %s." % TipText.strongest(p)
+
+
+## "Tops", "Jungler", "Mids", "ADCs", "Supports" (für "Liga-Mitte der …").
+static func _role_plural(role: String) -> String:
+	return {"TOP": "Tops", "JGL": "Jungler", "MID": "Mids", "ADC": "ADCs", "SUP": "Supports"}.get(role, role)
+
+
+## Woraus der OVR besteht: "OVR als Mid = 0,30 × MEC 85,0 + … = 77,0" (BBCode).
+static func ovr_formula(p: Player) -> String:
+	var weights: Array = RiftSim.W.get(p.role, [])
+	if weights.size() != 5:
+		return "OVR %s" % UiFormat.decimal(p.overall(), 1)
+	var stats: Array[float] = p.stats()
+	var parts: PackedStringArray = []
+	for i: int in 5:
+		parts.append("%s × %s %s" % [UiFormat.decimal(float(weights[i]), 2), WorldQuery.STAT_KEYS[i],
+				UiFormat.decimal(stats[i], 1)])
+	return "OVR als %s = %s = [b]%s[/b]" % [WorldQuery.ROLE_NAMES.get(p.role, p.role), " + ".join(parts),
+			UiFormat.decimal(p.overall(), 1)]
+
+
+## Schlüssel-Wert-Zeile mit Tooltip auf beiden Seiten (Lexikon-Eintrag; here: Sätze in
+## Worten, calc: Rechenweg mit den aktuellen Zahlen, siehe Tooltips.attach_entry).
+static func kv_tip(grid: GridContainer, key: String, value: String, entry: String, here: String = "",
+		calc: String = "") -> void:
+	var k := UiBuild.label(key, &"MutedLabel")
+	var v := UiBuild.label(value)
+	v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if value.contains("\n") else TextServer.AUTOWRAP_OFF
+	grid.add_child(k)
+	grid.add_child(v)
+	for c: Label in [k, v]:
+		Tooltips.attach_entry(c, entry, here, calc)
 
 
 ## Zweitgrößtes Gewicht (Schwelle für die zwei wichtigsten Werte).
@@ -162,19 +227,50 @@ func _add_traits(parent: Control, p: Player) -> void:
 	box.add_child(TraitChip.legend())
 
 
-func _add_contract(parent: Control, p: Player) -> void:
+func _add_contract(parent: Control, world: World, p: Player) -> void:
 	var box: VBoxContainer = UiBuild.tile_box(parent, "Vertrag")
 	var grid: GridContainer = UiBuild.kv_grid()
 	box.add_child(grid)
+	var tag: String = Lexikon.escape(p.display_name())
 	if p.contract != null:
-		UiBuild.kv(grid, "Gehalt", UiFormat.money_full(p.contract.salary) + " / Jahr")
-		UiBuild.kv(grid, "Laufzeit", "%d–%d" % [p.contract.start_year, p.contract.end_year])
-		UiBuild.kv(grid, "Buyout", UiFormat.money_full(p.contract.buyout))
+		var ends: String = ("Der Vertrag läuft in dieser [[offseason|Offseason]] aus." if p.contract.end_year <= world.year
+				else "Der Vertrag läuft bis zur [[offseason|Offseason]] %d." % p.contract.end_year)
+		kv_tip(grid, "Gehalt", UiFormat.money_full(p.contract.salary) + " / Jahr", "vertrag",
+				"Festes Gehalt pro Jahr. " + ends)
+		kv_tip(grid, "Laufzeit", "%d–%d" % [p.contract.start_year, p.contract.end_year], "vertrag",
+				ends + " Danach wird verlängert, oder %s sucht ein neues Team." % tag)
+		kv_tip(grid, "Buyout", UiFormat.money_full(p.contract.buyout), "buyout",
+				"Zahlt ein anderes Team diese Summe, muss %s den Spieler ziehen lassen; darunter wird verhandelt." % (
+				p.contract.team if not p.contract.team.is_empty() else "das Team"))
 	else:
-		UiBuild.kv(grid, "Vertrag", "keiner (vereinslos)")
-	UiBuild.kv(grid, "Marktwert", UiFormat.money_full(int(MarketRules.market_value(p))))
-	UiBuild.kv(grid, "Forderung", UiFormat.money_full(int(MarketRules.salary_demand(p))) + " / Jahr")
-	UiBuild.kv(grid, "Erfolge", WorldQuery.honors_text(p))
+		kv_tip(grid, "Vertrag", "keiner (vereinslos)", "vereinslos")
+	var age_text: String = "Mit %d Jahren ist ein Spieler noch mehr wert." % p.age if p.age <= 21 else (
+			"Ab Mitte 20 sinkt der Wert mit jedem Jahr." if p.age >= 26 else "Im besten Alter für den Markt.")
+	kv_tip(grid, "Marktwert", UiFormat.money_full(int(MarketRules.market_value(p))), "marktwert",
+			"Vor allem der OVR bestimmt den Wert, dazu Alter und [[wert:REP|Reputation]]. " + age_text,
+			"Hier: OVR %s, Alter %d, REP %s." % [UiFormat.decimal(p.overall(), 1), p.age,
+			str(p.reputation) if p.reputation >= 0 else "–"])
+	kv_tip(grid, "Forderung", UiFormat.money_full(int(MarketRules.salary_demand(p))) + " / Jahr", "gehalt",
+			"So viel würde %s bei einer Verlängerung oder einem Wechsel pro Jahr verlangen." % tag)
+	var current: Dictionary = WorldQuery.current_achievements(world, p.display_name())
+	var honors_tip: Dictionary = {"title": "Erfolge",
+			"text": "Titel mit dem Team, dazu [[mvp|MVP]] und [[all_pro|All-Pro]]. Wer zum Kader gehörte, aber kein Spiel "
+			+ "gemacht hat, bekommt den Titel mit „ohne Einsatz“. [[wert:REP|Reputation]] bringt nur ein Titel mit Einsatz.",
+			"details": "Es zählt der Kader zum Zeitpunkt des Titels (Entscheidung 06.12.2026). Titel des laufenden Jahres "
+			+ "stehen hier, sobald der Wettbewerb entschieden ist; in der [[offseason|Offseason]] bucht die Chronik sie "
+			+ "in die Karriere. Für den Legendenstatus zählen nur Titel mit Einsatz."}
+	var k := UiBuild.label("Erfolge", &"MutedLabel")
+	var v := UiBuild.label(WorldQuery.honors_text(p, current["counts"]))
+	grid.add_child(k)
+	grid.add_child(v)
+	for c: Label in [k, v]:
+		Tooltips.attach(c, honors_tip)
+	var items: Array = current["items"]
+	if not items.is_empty():
+		var list := UiBuild.label("\n".join(PackedStringArray(items)))
+		list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.custom_minimum_size.x = 240
+		UiBuild.kv(grid, "%d" % world.year, list)
 
 
 # --- Saison -------------------------------------------------------------------------
@@ -183,11 +279,21 @@ func _add_season_form(parent: Control, world: World, p: Player, team: Team, wl: 
 	var box: VBoxContainer = UiBuild.tile_box(parent, "Saisonform")
 	var grid: GridContainer = UiBuild.kv_grid()
 	box.add_child(grid)
-	UiBuild.kv(grid, "Spielerform", "%.1f (Mitte 71)" % p.form if p.has_form() else UiFormat.NONE + " (noch kein Spiel)")
+	var form_div: float = maxf(1.0, PlayerGenerator.param("sf_form_div", 15))
+	var form_part: float = clampf((p.form - 71.0) / form_div, -1.0, 1.0) if p.has_form() else 0.0
+	var tag: String = Lexikon.escape(p.display_name())
+	kv_tip(grid, "Spielerform", "%.1f (Mitte 71)" % p.form if p.has_form() else UiFormat.NONE + " (noch kein Spiel)",
+			"spielerform", "%s spielt zuletzt %s. Die Form vergleicht die [[note|Noten]] mit dem, was man nach dem OVR erwarten würde." % [
+			tag, TipText.form(form_part)] if p.has_form()
+			else "%s hat in diesem Jahr noch kein Spiel gemacht, deshalb gibt es noch keine Form." % tag,
+			"Formanteil = (Form − 71) / %s = (%s − 71) / %s = %s, begrenzt auf ±1." % [UiFormat.decimal(form_div, 0),
+			UiFormat.decimal(p.form, 1), UiFormat.decimal(form_div, 0), _signed(form_part)] if p.has_form()
+			else "Noch kein Spiel: Formanteil 0.")
 	if team == null:
-		UiBuild.kv(grid, "Team-Moral", "–")
+		kv_tip(grid, "Team-Moral", "–", "team_moral", "Ohne Team gibt es keine Team-Moral.")
 		return
-	UiBuild.kv(grid, "Team-Moral", "%+.2f" % team.morale)
+	kv_tip(grid, "Team-Moral", "%+.2f" % team.morale, "team_moral", morale_words(team),
+			"Moral %s zählt mit 0,5 in den [[zuschlag|Zuschlag]] jedes Spielers." % _signed(team.morale))
 	var span: float = 0.0
 	var t: Tournament = WorldQuery.running_tournament(world)
 	if wl != null and wl.season != null:
@@ -195,9 +301,40 @@ func _add_season_form(parent: Control, world: World, p: Player, team: Team, wl: 
 	elif t != null and t.engine != null and t.engine.get_team(team.short) != null:
 		span = float(t.engine.opt.get("formSpan", 0.0))
 	if span > 0.0:
-		UiBuild.kv(grid, "Zuschlag", "%+.2f OVR (Spanne ±%.1f)" % [Season.season_form_bonus(p, team.morale, span), span])
+		var bonus: float = Season.season_form_bonus(p, team.morale, span)
+		kv_tip(grid, "Zuschlag", "%+.2f OVR (Spanne ±%.1f)" % [bonus, span], "zuschlag",
+				TipText.season_bonus(p.display_name(), bonus, span, form_part, p.has_form(), team.morale),
+				_bonus_formula(p, team.morale, span, form_part, bonus))
 	else:
-		UiBuild.kv(grid, "Zuschlag", "– (gerade kein Wettbewerb)")
+		kv_tip(grid, "Zuschlag", "– (gerade kein Wettbewerb)", "zuschlag",
+				"Gerade läuft für dieses Team kein Wettbewerb, deshalb gibt es keinen Zuschlag.")
+
+
+## Team-Moral in Worten (auch für die Teamseite).
+static func morale_words(team: Team) -> String:
+	return "Die Stimmung bei %s ist %s. Siege heben sie, Niederlagen drücken sie; hohe [[chemistry|Chemistry]] fängt Rückschläge ab." % [
+			team.short, TipText.morale(team.morale)]
+
+
+## Woraus der Zuschlag besteht, mit den echten Zahlen (wie Season.season_form_bonus).
+static func _bonus_formula(p: Player, morale: float, span: float, form_part: float, bonus: float) -> String:
+	var w_form: float = PlayerGenerator.param("sf_gewicht_form", 0.5)
+	var w_morale: float = PlayerGenerator.param("sf_gewicht_moral", 0.5)
+	var morale_part: float = morale
+	var note: String = ""
+	if morale < 0.0:
+		var factor: float = TraitRules.defeat_morale_factor(p)
+		morale_part *= factor
+		if not is_equal_approx(factor, 1.0):
+			note = "\nNegative Moral zählt × %s (Trait)." % UiFormat.decimal(factor, 2)
+	return "Zuschlag = Spanne × (%s × Formanteil + %s × Moral)\n= %s × (%s × %s + %s × %s) = %s OVR%s" % [
+			UiFormat.decimal(w_form, 1), UiFormat.decimal(w_morale, 1), UiFormat.decimal(span, 1),
+			UiFormat.decimal(w_form, 1), _signed(form_part), UiFormat.decimal(w_morale, 1), _signed(morale_part),
+			_signed(bonus), note]
+
+
+static func _signed(v: float) -> String:
+	return ("+" if v >= 0.0 else "−") + UiFormat.decimal(absf(v), 2)
 
 
 func _add_recent(parent: Control, world: World, p: Player, team: Team) -> void:

@@ -152,6 +152,12 @@ static func tournament(parent: Control, world: World, tournament_id: String) -> 
 static func _tournament_tree(content: VBoxContainer, world: World, t: Tournament) -> void:
 	for stage: TournamentStage in t.stages:
 		var box: VBoxContainer = UiBuild.tile_box(content, stage.name, 0, true)
+		var stage_title: Label = box.get_child(0) as Label
+		stage_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # Tooltip nur über dem Titel
+		var entry: Array[String] = [""]
+		var format: String = stage_format(stage, entry)
+		Tooltips.attach(stage_title, {"title": Lexikon.escape(stage.name), "entry": entry[0],
+				"text": format + " Format: " + Lexikon.link(entry[0]) + "."})
 		if stage is GroupStage:
 			var flow := HFlowContainer.new()
 			flow.add_theme_constant_override("h_separation", 32)
@@ -168,6 +174,32 @@ static func _tournament_tree(content: VBoxContainer, world: World, t: Tournament
 		content.add_child(UiBuild.label("Noch keine Stufe gespielt.", &"MutedLabel"))
 	content.add_child(UiBuild.label("Klick auf eine gespielte Paarung öffnet das Match. Swiss: je Runde nach Bilanz "
 			+ "vor dem Spiel gruppiert.", &"SmallMutedLabel", true))
+
+
+## Format einer Turnierstufe in Worten für den Tooltip (Plan UI3); entry[0] bekommt
+## den passenden Lexikon-Eintrag (swiss, double_elimination, ko).
+static func stage_format(stage: TournamentStage, entry: Array[String]) -> String:
+	var c: Dictionary = stage.config
+	if stage is SwissStage:
+		entry[0] = "swiss"
+		return "Swiss, Bo%d, Serien um Weiterkommen oder Aus im Bo%d; %d Siege weiter, %d Niederlagen raus." % [
+				int(c.get("best_of", 1)), int(c.get("best_of_decider", c.get("best_of", 1))),
+				int(c.get("wins", 3)), int(c.get("losses", 3))]
+	if stage is GroupStage:
+		var inner: Dictionary = c.get("group", {})
+		var double: bool = str(inner.get("type", "")) == "double_elim"
+		entry[0] = "double_elimination" if double else "ko"
+		return "%d Gruppen, je %s im Bo%d; aus jeder Gruppe kommen %d weiter." % [int(c.get("groups", 1)),
+				"Double Elimination" if double else "K.-o.", int(inner.get("best_of", 1)), int(inner.get("advance", 1))]
+	var is_double: bool = str(c.get("type", "")) == "double_elim"
+	entry[0] = "double_elimination" if is_double else "ko"
+	var bo: int = int(c.get("best_of", 1))
+	var text: String = "%s im Bo%d" % ["Double Elimination" if is_double else "K.-o.", bo]
+	if int(c.get("best_of_final", bo)) != bo:
+		text += ", Finale im Bo%d" % int(c.get("best_of_final", bo))
+	if is_double:
+		text += "; %d %s weiter" % [int(c.get("advance", 1)), "kommt" if int(c.get("advance", 1)) == 1 else "kommen"]
+	return text + "."
 
 
 ## Vorhandener Baustein BracketView; er braucht beim Füllen den Szenenbaum.

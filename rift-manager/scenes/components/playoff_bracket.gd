@@ -18,6 +18,11 @@ var _season: Season = null
 var _team_lookup: Callable = Callable()
 var _lines: BracketLines = null
 var _columns: HBoxContainer = null
+## Hinweis an den offenen Linien Viertelfinale -> Halbfinale (neu gesetzte Playoffs).
+var _hint: Label = null
+var _overlay: Control = null
+var _hint_from: Array[BracketMatch] = []
+var _hint_to: Array[BracketMatch] = []
 
 
 func _init() -> void:
@@ -32,7 +37,12 @@ func _init() -> void:
 	_columns = HBoxContainer.new()
 	_columns.add_theme_constant_override("separation", 48)
 	_columns.sort_children.connect(_lines.queue_redraw)
+	_columns.sort_children.connect(_place_hint.call_deferred)
 	bracket.add_child(_columns)
+	# Ebene über den Spalten für den Hinweis (sonst bekäme er keine Maus)
+	_overlay = Control.new()
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bracket.add_child(_overlay)
 
 
 ## season: Liga-Saison. team_lookup(short) -> Team liefert die Teams zur Anzeige
@@ -51,6 +61,9 @@ func _ready() -> void:
 
 func _build() -> void:
 	UiBuild.clear(_columns)
+	if _hint != null and is_instance_valid(_hint):
+		_hint.queue_free()
+	_hint = null
 	var seeds: Array[String] = _season.playoff_seeds()
 	if seeds.size() < 6:
 		return
@@ -80,10 +93,49 @@ func _build() -> void:
 		for q: BracketMatch in quarters:
 			for semi: BracketMatch in semis:
 				connections.append([q, semi, false])
+		_add_hint(quarters, semis)
 	for semi: BracketMatch in semis:
 		connections.append([semi, finals[0], played >= 2])
 	connections.append([finals[0], champion_box, played >= 3])
 	_lines.set_connections(connections)
+
+
+## Kleiner Hinweis „?“ an den offenen Linien: Die Halbfinal-Gegner hängen vom
+## Setzplatz der Viertelfinal-Sieger ab (Plan UI3).
+func _add_hint(quarters: Array[BracketMatch], semis: Array[BracketMatch]) -> void:
+	_hint = Label.new()
+	_hint.text = "?"
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint.custom_minimum_size = Vector2(22, 22)
+	_hint.size = Vector2(22, 22)
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.BG_RAISED
+	box.border_color = UiPalette.ACCENT
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(11)
+	_hint.add_theme_stylebox_override("normal", box)
+	_hint.add_theme_color_override("font_color", UiPalette.ACCENT)
+	_hint.add_theme_font_size_override("font_size", 13)
+	_hint.mouse_default_cursor_shape = Control.CURSOR_HELP
+	Tooltips.attach_entry(_hint, "setzplatz", "Die Linien sind noch offen: Wer im Halbfinale gegen wen spielt, "
+			+ "steht erst nach dem Viertelfinale fest. Der Tabellenerste bekommt den schwächer gesetzten Sieger, "
+			+ "der Zweite den anderen.")
+	_hint_from = quarters
+	_hint_to = semis
+	_overlay.add_child(_hint)
+
+
+func _place_hint() -> void:
+	if _hint == null or not is_instance_valid(_hint) or _hint_from.size() < 2 or _hint_to.size() < 2:
+		return
+	var origin: Vector2 = _overlay.get_global_rect().position
+	var x: float = (_hint_from[0].get_global_rect().end.x + _hint_to[0].get_global_rect().position.x) / 2.0
+	var y: float = 0.0
+	for box: BracketMatch in _hint_from + _hint_to:
+		y += box.get_global_rect().get_center().y
+	y /= 4.0
+	_hint.position = Vector2(x, y) - origin - _hint.size / 2.0
 
 
 ## Spalte mit Titel und count Paarungs-Boxen (eingehängt, damit sie ihr _ready haben).

@@ -75,6 +75,8 @@ Strikte Trennung von Daten, Simulation und Darstellung, damit Modelle und Simula
 - `scenes/` – nur Darstellung, holt Daten über Autoloads. `scenes/main.tscn` ist das Hauptmenü mit Spielrahmen (`scenes/menu/`, `scenes/game/`), `scenes/dev/` die bisherigen Bildschirme Match/Saison/Welt („Entwicklung“), `scenes/screens/` für Vollbild-Screens und Debug-Szenen, `scenes/components/` für wiederverwendbare UI-Bausteine.
 - `scripts/ui/` – Oberflächen-Hilfen ohne Szenen: Farben (`UiPalette`, Akzentfarbe nur dort), Theme-Aufbau (`UiTheme`), Knopf-Effekte, Router, `App.state()` als Zugriff auf GameState (funktioniert auch, solange der Autoload nicht registriert ist). Die Oberfläche liest die Welt nur; ändern dürfen nur die Vorgänge in GameState (Neues Spiel, Weiter, Laden, Speichern) im Hintergrund-Thread.
 - `autoload/` – globale Singletons: `GameState`, `Database` (CSV-Laden), `SimClock` (Zeitfortschritt). Im Editor als Autoload registrieren.
+- Tooltip-Dienst `Tooltips` (`scripts/ui/tooltips.gd`) **nicht** als Autoload eintragen: Er hat eine `class_name` (ein Autoload gleichen Namens kollidiert damit) und hängt sich selbst an die Wurzel des Szenenbaums; `GameState._ready` startet ihn über `Tooltips.service()`.
+- Tooltips erklären in Worten (2–3 Sätze, was der Wert hier bedeutet, dann „Mehr im Lexikon“); Formeln und Rechenwege nur im aufklappbaren Teil „So wird gerechnet“ bzw. in der Spalte `details` von `data/default/lexikon.csv` (GDD 15.5).
 - `data/default/` – Standard-Spieldaten als CSV.
 - `themes/` – Godot-Themes für die UI; `assets/` – Grafiken, Fonts, Sounds.
 

@@ -1038,10 +1038,14 @@ func _book_finances(rec: YearRecord) -> void:
 ## Liga und Erfahrung + Erfolge des Jahres (Titel, Finale, Awards, internationale
 ## Turniere, gedeckelt), Annäherung 30 %. Teams: Grundwert + Platzierungen der Splits
 ## + internationale Erfolge. Erfolge zählen auch in der Karriere (honors).
+## Titel (Entscheidung 06.12.2026): Es zählt der Kader zum Zeitpunkt des Titels (aus der
+## gespeicherten Saison bzw. Turnier-Engine). Spieler mit Einsatz bekommen Titel und
+## REP-Bonus, Spieler ohne Einsatz nur den Titel mit dem Zusatz "_ohne_einsatz" (zählt
+## nicht für den Legendenstatus). Fehlt die Saison, gilt der Kader am Jahresende.
 func _update_reputation() -> void:
-	var player_bonus: Dictionary = {}  # "Team|Gamertag" oder "Team|*" -> Bonus
+	var player_bonus: Dictionary = {}  # "Team|Gamertag", "Team|*" oder "@Gamertag" -> Bonus
 	var team_bonus: Dictionary = {}  # Kürzel -> Bonus
-	var honors: Dictionary = {}  # "Team|Gamertag" oder "Team|*" -> Array[String]
+	var honors: Dictionary = {}  # "Team|Gamertag", "Team|*" oder "@Gamertag" -> Array[String]
 	for wl: WorldLeague in leagues:
 		var place_bonus: Dictionary = {}
 		for split: int in range(1, 4):
@@ -1051,8 +1055,8 @@ func _update_reputation() -> void:
 			for i: int in r.final_ranking.size():
 				place_bonus[r.final_ranking[i]] = float(place_bonus.get(r.final_ranking[i], 0.0)) \
 						+ MarketRules.team_place_bonus(i + 1) / 3.0
-			_add_bonus(player_bonus, honors, r.champion + "|*", MarketRules.param("rep_bonus_liga_titel", 6), "liga_titel")
-			_add_bonus(player_bonus, honors, r.runner_up + "|*", MarketRules.param("rep_bonus_liga_finale", 2), "")
+			_add_roster_bonus(player_bonus, honors, r.season, r.champion, MarketRules.param("rep_bonus_liga_titel", 6), "liga_titel")
+			_add_roster_bonus(player_bonus, honors, r.season, r.runner_up, MarketRules.param("rep_bonus_liga_finale", 2), "")
 			_add_award(player_bonus, honors, str(r.awards.get("mvp", "")), MarketRules.param("rep_bonus_mvp", 6), "mvp")
 			for label: Variant in r.awards.get("all_pro", []):
 				_add_award(player_bonus, honors, str(label), MarketRules.param("rep_bonus_all_pro", 3), "all_pro")
@@ -1073,7 +1077,7 @@ func _update_reputation() -> void:
 				bonus += MarketRules.param("rep_bonus_%s_finale" % t.id, 0)
 			elif i <= 3 and t.id == "worlds":
 				bonus += MarketRules.param("rep_bonus_worlds_halbfinale", 0)
-			_add_bonus(player_bonus, honors, places[i] + "|*", bonus, honor)
+			_add_roster_bonus(player_bonus, honors, t.engine, places[i], bonus, honor)
 			team_bonus[places[i]] = float(team_bonus.get(places[i], 0.0)) + bonus
 
 	var cap: float = MarketRules.param("rep_bonus_max", 25)
@@ -1082,10 +1086,12 @@ func _update_reputation() -> void:
 			for p: Player in team.players:
 				var own: String = team.short + "|" + p.display_name()
 				var all: String = team.short + "|*"
-				for key: String in [all, own]:
+				var tag: String = "@" + p.display_name()
+				for key: String in [all, own, tag]:
 					for honor: Variant in honors.get(key, []):
 						p.honors[honor] = int(p.honors.get(honor, 0)) + 1
-				var bonus: float = minf(cap, float(player_bonus.get(all, 0.0)) + float(player_bonus.get(own, 0.0)))
+				var bonus: float = minf(cap, float(player_bonus.get(all, 0.0)) + float(player_bonus.get(own, 0.0))
+						+ float(player_bonus.get(tag, 0.0)))
 				var target: float = MarketRules.base_reputation(p, wl.league.tier) + bonus
 				p.reputation = MarketRules.next_reputation(maxi(0, p.reputation), clampf(target, 1.0, 99.0),
 						TraitRules.reputation_growth_factor(p), MarketRules.is_legend(p))
@@ -1094,6 +1100,9 @@ func _update_reputation() -> void:
 			team.reputation = MarketRules.next_reputation(maxi(0, team.reputation), clampf(team_target, 1.0, 99.0), 1.0, false)
 	for region: String in regions():
 		for p: Player in free_agents_in(region):
+			# Titel des Jahres, auch wenn der Spieler inzwischen vereinslos ist (REP ohne Bonus wie bisher)
+			for honor: Variant in honors.get("@" + p.display_name(), []):
+				p.honors[honor] = int(p.honors.get(honor, 0)) + 1
 			p.reputation = MarketRules.next_reputation(maxi(0, p.reputation),
 					clampf(MarketRules.base_reputation(p, 0), 1.0, 99.0), TraitRules.reputation_growth_factor(p),
 					MarketRules.is_legend(p))
@@ -1105,6 +1114,23 @@ static func _add_bonus(bonus: Dictionary, honors: Dictionary, key: String, value
 		if not honors.has(key):
 			honors[key] = []
 		(honors[key] as Array).append(honor)
+
+
+## Titel bzw. Platzierung eines Teams an den Kader zum Zeitpunkt des Wettbewerbs:
+## mit Einsatz (mindestens ein Spiel) Bonus und Titel, ohne Einsatz nur der Titel mit
+## Zusatz "_ohne_einsatz". Ohne gespeicherte Saison: ganzer Kader am Jahresende ("|*").
+static func _add_roster_bonus(bonus: Dictionary, honors: Dictionary, season: Season, short: String,
+		value: float, honor: String) -> void:
+	var st: SeasonTeam = season.get_team(short) if season != null else null
+	if st == null:
+		_add_bonus(bonus, honors, short + "|*", value, honor)
+		return
+	for sp: SeasonPlayer in st.players:
+		var key: String = "@" + sp.player.display_name()
+		if sp.games > 0:
+			_add_bonus(bonus, honors, key, value, honor)
+		elif not honor.is_empty():
+			_add_bonus(bonus, honors, key, 0.0, honor + "_ohne_einsatz")
 
 
 ## Auszeichnung aus einem Text "Gamertag (KÜRZEL)".
