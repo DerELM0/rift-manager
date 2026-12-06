@@ -26,7 +26,7 @@ const AREAS: Array[Dictionary] = [
 		"pages": [["vereinslose", "Vereinslose"], ["transfers", "Transfers"], ["vertraege", "Verträge"]],
 		"later": [["angebote", "Angebote"], ["scouting", "Scouting"]]},
 	{"id": "wettbewerbe", "title": "Wettbewerbe",
-		"pages": [["tabellen", "Tabellen"], ["playoffs", "Playoffs"], ["international", "First Stand · MSI · Worlds"]],
+		"pages": [["uebersicht", "Übersicht"], ["international", "First Stand · MSI · Worlds"]],
 		"later": [["tier2", "Tier 2/3"]]},
 	{"id": "verein", "title": "Verein",
 		"pages": [["finanzen", "Finanzen"], ["vorstand", "Vorstand"], ["coach", "Coach"]],
@@ -45,8 +45,6 @@ const PAGE_NOTES: Dictionary[String, String] = {
 	"markt/vereinslose": "Vereinslose Spieler je Region, filterbar.",
 	"markt/transfers": "Chronik des Jahres: Verpflichtungen, Ablösen, kleine Fenster.",
 	"markt/vertraege": "Kader mit Gehalt, Vertragsende, Buyout und Gehaltsrahmen.",
-	"wettbewerbe/tabellen": "Tabellen je Liga (der bisherige Saison-Bildschirm wird hierher übernommen).",
-	"wettbewerbe/playoffs": "Turnierbaum der Playoffs.",
 	"wettbewerbe/international": "First Stand, MSI und Worlds mit Turnierbaum und Serien (Match-Bildschirm).",
 	"verein/finanzen": "Bilanz je Jahr und Gehaltsrahmen.",
 	"verein/vorstand": "Vorstandsprofil und seine Werte.",
@@ -92,6 +90,7 @@ func _ready() -> void:
 	state.team_changed.connect(_refresh_team)
 	state.busy_changed.connect(_on_busy_changed)
 	state.message.connect(_show_message)
+	state.open_requested.connect(_on_open_requested)
 	set_process(false)
 
 
@@ -100,7 +99,8 @@ func _exit_tree() -> void:
 	if state == null:
 		return
 	for pair: Array in [[state.world_changed, _on_world_changed], [state.team_changed, _refresh_team],
-			[state.busy_changed, _on_busy_changed], [state.message, _show_message]]:
+			[state.busy_changed, _on_busy_changed], [state.message, _show_message],
+			[state.open_requested, _on_open_requested]]:
 		var sig: Signal = pair[0]
 		if sig.is_connected(pair[1]):
 			sig.disconnect(pair[1])
@@ -262,6 +262,12 @@ func _on_route_changed(route: String) -> void:
 	_show_page(route)
 
 
+## Link geklickt (App.open): Seite öffnen und in den Verlauf aufnehmen.
+func _on_open_requested(route: String) -> void:
+	if is_visible_in_tree():
+		_router.go(route)
+
+
 func _show_page(route: String) -> void:
 	var area_id: String = _router.area()
 	for id: String in _area_buttons:
@@ -273,6 +279,10 @@ func _show_page(route: String) -> void:
 	if App.state().is_busy() or not App.state().has_world():
 		return
 	_page_host.add_child(_build_page(route))
+	# Neue Seite beginnt oben
+	var scroll: ScrollContainer = _page_host.get_parent() as ScrollContainer
+	if scroll != null:
+		scroll.scroll_vertical = 0
 
 
 func _build_sub_tabs(area_id: String, route: String) -> void:
@@ -287,7 +297,8 @@ func _build_sub_tabs(area_id: String, route: String) -> void:
 		tab.toggle_mode = true
 		tab.button_group = group
 		tab.focus_mode = Control.FOCUS_NONE
-		tab.set_pressed_no_signal(target == route)
+		tab.set_pressed_no_signal(route == target or route.begins_with(target + "/")
+				or (target == "wettbewerbe/uebersicht" and route.begins_with("wettbewerbe/liga/")))
 		tab.pressed.connect(_router.go.bind(target))
 		_sub_row.add_child(tab)
 	for entry: Array in area["later"]:
@@ -316,11 +327,40 @@ func _page_title(route: String) -> String:
 	return area["title"]
 
 
-# --- Seiten (UI1: Platzhalter) --------------------------------------------------
+# --- Seiten ----------------------------------------------------------------------
 
+## Baut die Seite zu einer Adresse. Spielerakte und Teamseite (UI2) sowie Kader,
+## Vereinslose, Tabellen und Turniere sind befüllt; die übrigen Seiten sind Platzhalter.
 func _build_page(route: String) -> Control:
+	var world: World = App.state().world
+	if route.begins_with("spieler/"):
+		var player_page := PlayerPage.new()
+		player_page.open(world, route.substr("spieler/".length()))
+		return player_page
+	if route.begins_with("team/"):
+		var team_page := TeamPage.new()
+		team_page.open(world, route.substr("team/".length()))
+		return team_page
+	if route.begins_with("match/"):
+		return _match_page(world, int(route.get_slice("/", 1)), int(route.get_slice("/", 2)))
+	if route.begins_with("wettbewerbe/liga/"):
+		var league_page := LeaguePage.new()
+		league_page.open(world, route.get_slice("/", 2), route.get_slice("/", 3), int(route.get_slice("/", 4)))
+		return league_page
 	var page := UiBuild.vbox(18)
 	page.add_child(UiBuild.label(_page_title(route), &"PageTitleLabel"))
+	if route == "kader/kader":
+		ListPages.squad(page, world)
+		return page
+	if route == "markt/vereinslose" or route.begins_with("markt/vereinslose/"):
+		ListPages.free_agents(page, world, route.get_slice("/", 2) if route.count("/") >= 2 else "")
+		return page
+	if route == "wettbewerbe/uebersicht":
+		CompetitionPages.overview(page, world)
+		return page
+	if route == "wettbewerbe/international" or route.begins_with("wettbewerbe/international/"):
+		CompetitionPages.tournament(page, world, route.get_slice("/", 2) if route.count("/") >= 2 else "")
+		return page
 	if route == "portal/uebersicht":
 		page.add_child(_overview_tiles())
 	var note: String = PAGE_NOTES.get(route, "")
@@ -330,6 +370,20 @@ func _build_page(route: String) -> Control:
 	if not note.is_empty():
 		placeholder.add_child(UiBuild.label("Geplant: " + note, &"MutedLabel", true))
 	page.add_child(UiBuild.panel(&"Tile", placeholder))
+	return page
+
+
+## Match-Seite einer gespielten Serie (Adresse match/<nr>/<spiel>, Plan UI2c).
+func _match_page(world: World, id: int, game_index: int) -> Control:
+	var ref: Dictionary = App.state().match_ref(id)
+	if ref.is_empty() or (ref["series"] as Season.Series).games.is_empty():
+		var box := UiBuild.vbox(8)
+		box.add_child(UiBuild.label("Match", &"PageTitleLabel"))
+		box.add_child(UiBuild.label("Dieses Match ist nicht mehr gespeichert (nach Laden oder neuem Spiel). "
+				+ "Öffne es neu über die Spielerakte oder die Liga-Seite.", &"MutedLabel", true))
+		return box
+	var page := MatchPage.new()
+	page.open(world, ref["series"], str(ref["label"]), game_index)
 	return page
 
 
@@ -348,7 +402,9 @@ func _overview_tiles() -> Control:
 	crest.setup(team.short, team.name, 64)
 	team_box.add_child(crest)
 	var team_text := UiBuild.vbox(2)
-	team_text.add_child(UiBuild.label(team.name, &"DateLabel"))
+	var team_link: GameLink = GameLink.team(team)
+	team_link.add_theme_font_size_override("font_size", 17)
+	team_text.add_child(team_link)
 	team_text.add_child(UiBuild.label("%s · Teamsprache %s" % [team.league, UiBuild.language_name(team.language)], &"MutedLabel"))
 	team_box.add_child(team_text)
 	var team_tile := UiBuild.vbox(8)
@@ -365,6 +421,20 @@ func _overview_tiles() -> Control:
 		row.add_child(_tile("Coach", [team.coach.name, "DRA %d · DEV %d · MOT %d" % [team.coach.drafting,
 				team.coach.development, team.coach.motivation], "TAC %d · MAN %d" % [team.coach.tactics,
 				team.coach.management]]))
+	var starters := UiBuild.vbox(4)
+	starters.add_child(UiBuild.label("Starter", &"SectionLabel"))
+	for p: Player in team.starters():
+		var line := UiBuild.hbox(8)
+		var role := UiBuild.label(WorldQuery.ROLE_NAMES.get(p.role, p.role), &"MutedLabel")
+		role.custom_minimum_size.x = 70
+		line.add_child(role)
+		line.add_child(GameLink.player(p, team))
+		line.add_child(UiBuild.spacer())
+		line.add_child(UiBuild.label("%.1f" % p.overall()))
+		starters.add_child(line)
+	var starter_tile := UiBuild.panel(&"Tile", starters)
+	starter_tile.custom_minimum_size = Vector2(300, 0)
+	row.add_child(starter_tile)
 	return row
 
 

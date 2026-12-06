@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 05.12.2026 (Schritt UI1, Hauptmenü und Spielrahmen)
+Stand: 06.12.2026 (Schritt UI2c, Turnierbäume, Match-Seite, Liga-Statistiken)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -1260,7 +1260,7 @@ Eine Oberleiste wie im Football Manager mit Bereichen und Unterseiten:
 | Portal | Übersicht, Kalender |
 | Kader | Kader, Aufstellung |
 | Markt | Vereinslose, Transfers, Verträge |
-| Wettbewerbe | Tabellen je Liga, Playoffs, First Stand / MSI / Worlds |
+| Wettbewerbe | Übersicht (Kachel je Liga und Turnier), Liga-Seite mit Reitern, First Stand / MSI / Worlds |
 | Verein | Finanzen, Vorstand, Coach |
 | Welt | Ligen, Statistiken, Historie, Lexikon |
 
@@ -1269,13 +1269,19 @@ Rechts stehen Datum, Woche und Phase und ein großer **Weiter**-Knopf (eine Woch
 - **Tasten** (Entscheidung 05.12.2026): Leertaste = Weiter (eine Woche), Alt+Pfeil links/rechts und Maustasten 4/5 = Zurück/Vor. F-Tasten für Bereiche kommen, wenn die Seiten feststehen.
 - **Kalender** (Entscheidung 05.12.2026): eine Liste mit einer Zeile je Woche (Phase, Spiele deines Teams), die aktuelle Woche hervorgehoben.
 - **Match- und Saison-Bildschirm** werden in Wettbewerbe weiterverwendet und ans Theme angepasst (Entscheidung 05.12.2026).
+- **Wettbewerbe** (Entscheidung 06.12.2026, UI2b): Die Übersicht zeigt je Liga (nach Tier) und je internationalem Turnier eine Kachel statt aller Tabellen untereinander. Die Liga-Seite hat die Reiter Übersicht (Meister, Bilanz des Meisters, Tabellenerster, Split-MVP, Spiele, Ø Spieldauer, Kills pro Spiel, kürzestes und längstes Spiel, meiste Kills in einem Spiel, je mit Link aufs Match), Tabelle, Playoffs und Statistiken (Spieler: Spiele, MVPs, KDA, Kills pro Spiel, Kill-Beteiligung, Gold pro Minute, Ø Note; Teams: Siegquote, Kills pro Spiel, Gold pro Minute, Drachen pro Spiel, Ø Spieldauer), dazu die Split-Auswahl 1–3 des laufenden Jahres. Vorbild: Liga-Seiten von Games of Legends. Gezeigt wird nur, was die Simulation erfasst; fehlende Werte stehen im Backlog.
+- **Match-Seite aus Links** (Entscheidung 06.12.2026, UI2b, überarbeitet mit UI2c): Spiele des laufenden Jahres öffnen eine Match-Seite im Spielrahmen mit dem angeklickten Spiel aufgeklappt. Kopf mit dem echten Wettbewerb (z. B. „Worlds · Swiss Stage · Runde 2 · 1-0 · Bo1“), Teams als Links und Serienstand; je Spiel Kennzahlen, Goldverlauf pro Minute (Golddifferenz, Markierung bei Minute 14), Spielverlauf und Bewertungen mit Spieler-Links. Zurück über den Rahmen, kein eigener Zurück-Knopf. Spiele früherer Jahre sind nicht gespeichert (Speicherregeln) und deshalb nicht klickbar. Der alte Match-Bildschirm bleibt unter „Entwicklung“.
+- **Turnierbaum oder Liste** (Entscheidung 06.12.2026, UI2c): Liga-Playoffs und First Stand, MSI, Worlds stehen standardmäßig als Turnierbaum (vorhandene Bausteine), umschaltbar auf eine Liste („Baum / Liste“ oben rechts). Die Wahl merkt sich das Spiel in `user://ui.cfg`, nicht im Spielstand. Die Swiss Stage steht je Runde nach Bilanz vor dem Spiel gruppiert. Jede gespielte Serie im Baum öffnet das Match.
+- **Liga-Statistiken** (Entscheidung 06.12.2026, UI2c): oben Bestenlisten (Top 5: MVPs, KDA, Kill-Beteiligung, Gold pro Minute, Ø Note), darunter die volle Tabelle; beide mit dem Filter „mindestens X Spiele“, Standard die halbe Spielzahl des Splits (Team mit den meisten Spielen). Teams als Wappen und Kürzel mit Link.
 
 ### 15.3 Spielerakte und Teamseite
 
 Jeder Spielername ist ein Link auf die Spielerakte:
 
 - **Kopf:** Name, Gamertag, Alter, Herkunft und Sprachen, Team, Rolle, Status (Starter, Ersatz, vereinslos), OVR groß, Potential als Sterne, Reputation. Das Potential steht für alle Spieler als Sterne mit dem Hinweis „Schätzung, Scouting kommt später“ (Entscheidung 05.12.2026).
-- **Werte** als Balken mit der Liga-Mitte (mittlere 50 % der Starter derselben Rolle) als grauem Band.
+- **Werte** als Balken mit der Liga-Mitte (mittlere 50 % der Starter derselben Rolle) als grauem Band. Neben jedem Wert steht sein Gewicht im OVR der Rolle (z. B. „×0,35“), die zwei wichtigsten Werte sind hervorgehoben, bei Gleichstand alle gleich gewichteten (Entscheidung 06.12.2026). Der Overall-Balken steht bündig darunter (leerer Platz statt Gewicht).
+- **Traits** zeigen ihre Art an Farbe und Symbol: ▲ positiv (grün), ◆ gemischt (gelb), ▼ negativ (rot), mit kleiner Legende (Entscheidung 06.12.2026).
+- **Form der letzten 5 Spiele** nach Serie gruppiert („LCK Split 3 · Playoffs · Finale vs GFB 1:3 Bo5“), Gegner als Team-Link, jedes Spiel öffnet das Match; Liga- und Turnierspiele. Kurve und Liste in derselben Reihenfolge, ältestes Spiel zuerst (Entscheidung 06.12.2026).
 - **Traits** mit Tooltip, **Saisonform** (Spielerform, Team-Moral, Zuschlag), **Form der letzten 5 Spiele** als Kurve, **Saisonstatistik**, **Vertrag** (Gehalt, Ende, Buyout, Marktwert), **Karriereverlauf** je Jahr.
 - Verdeckte Werte (Professionalität, Charisma, Potential als genaue Zahl) nur als Debug-Info mit dem Hinweis „Debug“; später über Scouting als Spanne.
 - **Porträts und Wappen:** vorerst Platzhalter, Initialen auf der Teamfarbe (Entscheidung 05.12.2026). Die Teamfarbe steht in teams.csv (Spalte `farbe`, Hex wie `#C8102E`); fehlt sie, wird sie aus dem Teamnamen erzeugt (gleicher Name, gleiche Farbe).
@@ -1287,7 +1293,13 @@ Die Teamseite ist analog aufgebaut: Kopf mit Liga, Teamsprache, Vorstand, Reputa
 - **Einheitliches Theme:** dunkel, eine Akzentfarbe, dazu Signalfarben für Werte und Ergebnisse. Entscheidung 05.12.2026: Akzent vorerst Blau (#5B93FF) als ein zentraler Wert, aus dem alle Akzent-Töne abgeleitet werden.
 - **Schrift:** Inter (SIL Open Font License 1.1), Lizenzdatei im Repo; Ziffern gleich breit (Entscheidung 05.12.2026).
 - **Knöpfe** leuchten beim Hover auf und geben beim Klick kurzes Feedback (Tweens).
-- **Tabellen** sind sortierbar; Namen und Teams sind Links.
+- **Tabellen** sind sortierbar; Namen und Teams sind Links. Werte stehen genau unter ihrem Kopf: Zahlen rechtsbündig, Text linksbündig, Bausteine (Sterne, Sprachen, Rollen) zentriert; keine internen Nummern (Entscheidung 06.12.2026). Wie im Football Manager hat die Namensspalte eine feste Breite und die Datenspalten stehen direkt daneben; eine Tabelle darf schmaler als die Seite sein, zu lange Namen werden abgeschnitten (Entscheidung 06.12.2026, UI2c).
+- **Hervorhebungen** (z. B. die Kachel deiner Liga) ergänzen nur einen Rand in der Akzentfarbe am Stil aus dem Theme; Farbe und Innenabstand bleiben (Entscheidung 06.12.2026).
+- **Geld** (Entscheidung 06.12.2026): ein Formatierer für das ganze Spiel (`scripts/ui/ui_format.gd`). In Tabellen kurz („116k €“, „1,29 Mio. €“), in Akte und Teamkopf ausgeschrieben („116.000 €“).
+- **Rollen** als kleines Badge mit fester Farbe je Rolle, zentral in `UiPalette.ROLE_COLORS` (Entscheidung 06.12.2026).
+- **Potential** auch in Tabellen als Sterne mit halben Sternen; Sterne mit geglätteten Kanten (Entscheidung 06.12.2026).
+- **Form** vor dem ersten Spiel als „–“ statt 0.0 (Entscheidung 06.12.2026).
+- **Sprachen** (Entscheidung 06.12.2026): kleine Flagge der Herkunft, Kürzel der Muttersprache und Englisch als Zahl. Die Zuordnung Muttersprache (und, wo nötig, Region) → Flagge steht als Daten in `data/default/flags.csv` (z. B. Englisch in Nordamerika → USA, sonst Großbritannien). Fehlt eine Flagge, steht ein neutraler grauer Platzhalter. Die Flaggen stammen aus flag-icons (MIT-Lizenz, `assets/flags/LICENSE.txt`).
 - **Skalierung** für 1080p und 1440p, zusätzlich als Einstellung.
 
 ### 15.5 Tooltips und Lexikon
@@ -1307,7 +1319,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 
 ### 16.1 Nächste Schritte
 
-1. **Oberfläche UI2–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen ist gebaut): Spielerakte, Teamseite und Links; Tooltips und Lexikon; Seiten befüllen.
+1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon; Seiten befüllen.
 2. **V7 Rücktritte und Professionalität:**
    - Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt.
    - Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3).
@@ -1453,15 +1465,21 @@ Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft
 
 ### 17.18 Oberfläche
 
-Gebaut ist Schritt UI1 (05.12.2026, Plan `docs/PLAN_UI.md`):
+Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b und UI2c (06.12.2026), Plan `docs/PLAN_UI.md`:
 
 - **Hauptszene** `scenes/main.tscn`: Hauptmenü (`scenes/menu/main_menu.gd`), Spielrahmen (`scenes/game/game_frame.gd`) und die bisherigen Bildschirme unter „Entwicklung“ (`scenes/dev/dev_screens.tscn`).
 - **GameState** (`autoload/game_state.gd`): Welt, „dein Team“, Name des Spielstands; Neues Spiel, Weiter, Laden und Speichern im Hintergrund-Thread mit Overlay. Weiterspielen und Autosave laufen wie im Welt-Bildschirm, die Ergebnisse sind dieselben. Die Oberfläche greift über `App.state()` zu, damit das Spiel auch startet, solange der Autoload noch nicht im Editor eingetragen ist.
 - **Theme:** Akzentfarbe zentral in `scripts/ui/ui_palette.gd`, Schrift Inter, neue Stile für Oberleiste, Reiter, Menüknöpfe und Weiter (`scripts/ui/ui_theme.gd`); Hover-Aufleuchten und Klick-Feedback für alle Knöpfe (`scripts/ui/button_fx.gd`).
 - **Navigation:** `scripts/ui/router.gd` mit Adressen wie `kader/aufstellung`, Zurück/Vor wie im Browser.
 - **Speicherformat 16:** Welt und Infodatei haben `user_team`. Ältere Stände laden ohne Team und fragen danach.
+- **Spielerakte und Teamseite** (UI2, `scenes/pages/`): Kopf, Werte als Balken mit Liga-Mitte (Quartile der Starter derselben Rolle in der Liga, bei Vereinslosen die Liga der Region), Traits, Saisonform, Form der letzten 5, Saisonstatistik je Wettbewerb, Vertrag mit Marktwert und Forderung, Karriere aus der Chronik, verdeckte Werte als Debug-Info; Teamseite mit Vorstand, Budget, Reputation, Chemistry, Moral, Coach, Saisonbilanz, Titeln und sortierbarem Kader. Die Lese-Hilfen stehen in `scripts/util/world_query.gd`.
+- **Links und Tabellen** (UI2): Spieler- und Teamnamen sind Links (Übersicht, Kader, Vereinslose, Tabellen, Turniere, Akten); Kader und Vereinslose sind sortierbare Tabellen. Potential-Sterne: 50 → 1 Stern, 90 → 5 Sterne, in halben Schritten.
+- **Feinschliff UI2b:** `SortTable` baut Kopf und Zeilen gleich (feste Breiten, kein Innenabstand im Kopf, Zellarten für Rolle, Sterne, Geld, Sprachen); Geld über `UiFormat`; Rollen-Badges (`role_badge.gd`); Flaggen über `UiFlags` aus `flags.csv` (`flag_icon.gd`); Traits mit Symbol und Legende; OVR-Gewichte in der Akte; „Form der letzten 5“ nach Serie gruppiert, jetzt auch mit Gegner und Ergebnis bei Turnierspielen (`WorldQuery.recent_series`).
+- **Wettbewerbe** (UI2b, `scenes/pages/competition_pages.gd`, `league_page.gd`): Übersicht mit Kacheln, Liga-Seite `wettbewerbe/liga/<id>/<reiter>/<split>` mit Übersicht, Tabelle, Playoffs (als Liste), Statistiken und Split-Auswahl. Statistiken werden aus den gespeicherten Spielen der Saison berechnet (reguläre Saison und Playoffs).
+- **Match-Adresse** `match/<nr>/<spiel>`: Match-Seite `scenes/pages/match_page.gd` mit Goldverlauf (`gold_graph.gd`); GameState merkt sich die Serie bis zum nächsten Laden oder neuen Spiel (nicht im Spielstand).
+- **UI2c:** Turnierbaum der Liga-Playoffs als Baustein `playoff_bracket.gd` (aus BracketMatch und BracketLines, wie im Saison-Bildschirm), Turniere über BracketView (Swiss nach Bilanz gruppiert); Umschalter Baum/Liste mit `UiSettings` (`user://ui.cfg`); Turnierseite `wettbewerbe/international/<id>` mit Reitern je Turnier; Liga-Statistiken mit Bestenlisten und Spiele-Filter; Tabellen mit fester Namensspalte (`SortTable.NAME_WIDTH`); Akzent-Rand über `UiBuild.accent_border`.
 
-Vereinfachungen: Die Seiten sind noch Platzhalter (bis auf ein paar Kacheln in der Übersicht); sie werden in UI2–UI4 befüllt. Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
+Vereinfachungen: Portal-Kalender, Aufstellung, Transfers, Verträge und die Verein-Seiten sind noch Platzhalter (UI4). In den Turnierbäumen sind die Teamnamen noch keine Links (Klick auf die Paarung öffnet das Match). Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
 
 ### 17.19 Sollwerte und Prüfung
 
@@ -1475,7 +1493,7 @@ Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüf
 4. **Traits als Daten und Trait-Abgleich** (20.11. und 27.11.2026).
 5. **Weltbau** (27.11.2026): Ligen als Daten, Weltkalender, Speichern und Laden, internationale Turniere, Offseason.
 6. **Verträge, Transfers, Nachwuchs, Saisonform** (27.11. bis 05.12.2026): Schritte P0, V1–V6e.
-7. **Oberfläche UI1** (05.12.2026): Theme mit Schrift Inter, Hauptmenü, Spielrahmen mit Oberleiste und Weiter, „dein Team“ im Spielstand.
+7. **Oberfläche UI1–UI2c** (05.–06.12.2026): Theme mit Schrift Inter, Hauptmenü, Spielrahmen mit Oberleiste und Weiter, „dein Team“ im Spielstand; Spielerakte, Teamseite, Links und sortierbare Tabellen; Feinschliff mit Rollen-Badges, Flaggen, Geldformat, Liga-Seiten mit Statistiken, Turnierbäumen und Match-Seite.
 
 ## 18. Backlog
 
@@ -1508,7 +1526,14 @@ Plan: `docs/PLAN_UI.md`.
 - [x] UI1 Theme, Hauptmenü, Spielrahmen: Autoload GameState, eine Akzentfarbe, Schrift Inter, Knopf-Verhalten, Neues Spiel (Modus, Team, Seed), Laden, Einstellungen, Oberleiste mit Bereichen und Unterseiten, Zurück/Vor, Weiter mit Overlay, „dein Team“ im Spielstand (Speicherformat 16), Teamfarbe in teams.csv – 05.12.2026
   - [ ] Autoload `GameState` im Editor eintragen (`res://autoload/game_state.gd`)
   - [ ] Teamfarben in teams.csv eintragen (Spalte `farbe`; bis dahin aus dem Namen erzeugt)
-- [ ] UI2 Spielerakte, Teamseite, Links: Werte mit Liga-Mitte, Form der letzten 5, Vertrag, Karriere; sortierbare Tabellen
+- [x] UI2 Spielerakte, Teamseite, Links: Werte mit Liga-Mitte, Form der letzten 5, Vertrag, Karriere; sortierbare Tabellen (Kader, Vereinslose), Tabellen je Liga und Turnier-Platzierungen mit Links – 06.12.2026
+  - [x] Form der letzten 5: Gegner und Ergebnis auch bei Turnierspielen – 06.12.2026 (mit UI2b)
+- [x] UI2b Feinschliff: Tabellen ausgerichtet ohne interne Nummern, ein Geldformat, Potential als Sterne (geglättet), Rollen-Badges, Form „–“ vor dem ersten Spiel, Sprachen mit Flagge (`flags.csv`); Spielerakte mit Trait-Arten und Legende, OVR-Gewichten, letzten Spielen nach Serie mit Match-Links; Wettbewerbe-Übersicht mit Kacheln, Liga-Seite mit Reitern und Split-Auswahl – 06.12.2026
+  - [x] Turnierbaum für Liga-Playoffs – 06.12.2026 (mit UI2c)
+- [x] UI2c: Akzent-Rand ohne Stilverlust, Turnierbaum mit Umschalter Baum/Liste (Liga-Playoffs, First Stand, MSI, Worlds, Swiss nach Bilanz), Tabellen mit fester Namensspalte, Liga-Statistiken mit Bestenlisten und Spiele-Filter, Match-Seite im Rahmen mit Goldverlauf und Links, Spielerakte (Overall bündig, gleiche Reihenfolge) – 06.12.2026
+  - [ ] Teamnamen im Turnierbaum als Links
+  - [ ] Liga-Seite für frühere Jahre (Tabelle und Auszeichnungen aus der Chronik)
+- [ ] Statistiken, die die Simulation noch nicht erfasst (für Liga-Statistiken wie bei Games of Legends; erst erfassen, dann zeigen): CS bzw. CS pro Minute, Vision/Wards, Schaden, Türme und Inhibitoren als Zahl (bisher nur Text im Spielverlauf), Herolde und Barone als Zahl (ebenso nur Text; Drachen sind erfasst), Blue/Red-Side, Champions mit Picks und Bans (bisher nur Comp-Archetyp), First Blood als Wert (bisher nur Text im Spielverlauf)
 - [ ] UI3 Tooltips wie in Crusader Kings 3 (Verzögerung, Festhalten, verschachtelt, Links ins Lexikon) und Lexikon (`lexikon.csv`, automatische Einträge aus den CSV-Daten)
 - [ ] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt
 

@@ -36,3 +36,15 @@ func setup(short: String, team_name: String, edge: int = 40) -> void:
 	if UiTheme.bold_font() != null:
 		_label.add_theme_font_override("font", UiTheme.bold_font())
 	tooltip_text = "%s (%s)" % [team_name, short]
+
+
+## Platzhalter-Porträt: beliebiger Text (z. B. Initialen eines Spielers) auf einer Farbe.
+func setup_custom(text: String, color: Color, edge: int = 40, tip: String = "") -> void:
+	setup("", text, edge)
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(maxi(4, int(edge * 0.2)))
+	add_theme_stylebox_override("panel", box)
+	_label.text = text
+	_label.add_theme_color_override("font_color", UiPalette.text_on(color))
+	tooltip_text = tip

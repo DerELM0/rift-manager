@@ -34,3 +34,31 @@ static func ensure(host: Node) -> bool:
 		push_warning("GameState ist noch nicht als Autoload registriert (res://autoload/game_state.gd, "
 				+ "Name GameState). Die Hauptszene legt ihn vorerst selbst an.")
 	return false
+
+
+## Öffnet eine Seite im Spielrahmen, z. B. App.open("spieler/Faker") oder
+## App.open("team/T1"). Benutzt von Links (PlayerLink, TeamLink).
+static func open(route: String) -> void:
+	var gs: GAME_STATE_SCRIPT = state()
+	if gs != null and not gs.is_busy():
+		gs.open_requested.emit(route)
+
+
+static func player_route(tag: String) -> String:
+	return "spieler/" + tag
+
+
+static func team_route(short: String) -> String:
+	return "team/" + short
+
+
+## Öffnet den Match-Bildschirm für eine gespielte Serie; game_index wird aufgeklappt.
+static func open_match(series: Season.Series, label: String, game_index: int = 0) -> void:
+	var gs: GAME_STATE_SCRIPT = state()
+	if gs != null:
+		open(gs.match_route(series, label, game_index))
+
+
+## Liga-Seite: wettbewerbe/liga/<id>/<reiter>/<split> (split 0 = aktueller bzw. letzter).
+static func league_route(league_id: String, tab: String = "uebersicht", split: int = 0) -> String:
+	return "wettbewerbe/liga/%s/%s/%d" % [league_id, tab, split]

@@ -71,10 +71,53 @@ static func language_name(code: String) -> String:
 	return LANGUAGE_NAMES.get(code, code.to_upper())
 
 
-## Geld kurz: 1 250 000 -> "1,25 Mio.", 85 000 -> "85 Tsd.".
-static func money(value: int) -> String:
-	if absi(value) >= 1000000:
-		return ("%.2f" % (value / 1000000.0)).replace(".", ",") + " Mio."
-	if absi(value) >= 1000:
-		return "%d Tsd." % roundi(value / 1000.0)
-	return str(value)
+
+## Kachel mit Überschrift: legt sie in parent an und gibt den Inhaltsbereich zurück.
+## min_width 0 = so breit wie nötig; expand = Kachel dehnt sich in der Breite.
+static func tile_box(parent: Node, title: String, min_width: int = 0, expand: bool = false) -> VBoxContainer:
+	var box := vbox(8)
+	if not title.is_empty():
+		box.add_child(label(title, &"SectionLabel"))
+	var tile: PanelContainer = panel(&"Tile", box)
+	tile.custom_minimum_size.x = min_width
+	if expand:
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(tile)
+	return box
+
+
+## Raster für Schlüssel-Wert-Zeilen (zwei Spalten).
+static func kv_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 4)
+	return grid
+
+
+## Eine Zeile im kv_grid: Name links (gedämpft), Wert rechts (Text oder Control).
+static func kv(grid: GridContainer, key: String, value: Variant) -> void:
+	grid.add_child(label(key, &"MutedLabel"))
+	if value is Control:
+		grid.add_child(value)
+	else:
+		grid.add_child(label(str(value)))
+
+
+
+## Hebt ein Panel mit einem Rand in der Akzentfarbe hervor. Ergänzt den Rand am
+## Stil aus dem Theme (Farbe und Innenabstand bleiben), statt den Stil zu ersetzen.
+## Der Theme-Stil steht erst im Szenenbaum fest, deshalb geschieht das bei ready.
+static func accent_border(panel: PanelContainer, width: int = 2) -> void:
+	var apply := func() -> void:
+		var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+		if style == null:
+			return
+		var accent := style.duplicate() as StyleBoxFlat
+		accent.border_color = UiPalette.ACCENT
+		accent.set_border_width_all(width)
+		panel.add_theme_stylebox_override("panel", accent)
+	if panel.is_inside_tree():
+		apply.call()
+	else:
+		panel.ready.connect(apply, CONNECT_ONE_SHOT)

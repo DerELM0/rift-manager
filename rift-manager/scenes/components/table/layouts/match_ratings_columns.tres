@@ -8,8 +8,8 @@ script = ExtResource("2_column")
 key = &"role"
 title = "Rolle"
 width = 44
-muted = true
 align = 1
+muted = true
 
 [sub_resource type="Resource" id="Resource_name"]
 script = ExtResource("2_column")

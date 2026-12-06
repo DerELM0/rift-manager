@@ -22,8 +22,8 @@ script = ExtResource("2_column")
 key = &"group"
 title = "Gruppe"
 width = 70
-muted = true
 align = 1
+muted = true
 
 [sub_resource type="Resource" id="Resource_record"]
 script = ExtResource("2_column")

@@ -80,7 +80,11 @@ Strikte Trennung von Daten, Simulation und Darstellung, damit Modelle und Simula
 
 ## Befehle
 
-Godot ist nicht im PATH. Es gibt noch kein Test-Framework (z. B. GUT/gdUnit4) und keine Export-Presets.
+Godot ist nicht im PATH. Die Steam-Version (4.7) liegt unter
+`C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`
+(in Git Bash: `"/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe"`);
+damit vor jeder Meldung `--headless`-Prüfungen und die Debug-Prüfung laufen lassen.
+Es gibt noch kein Test-Framework (z. B. GUT/gdUnit4) und keine Export-Presets.
 Mit einer Godot-4.7-Binary sind diese Befehle möglich:
 
 ```bash

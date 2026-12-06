@@ -1,6 +1,6 @@
 # Plan: Oberfläche (UI1–UI4)
 
-Stand: 05.12.2026 · eingeschoben vor V7 · Entscheidungen in Abschnitt 5 · UI1 gebaut
+Stand: 06.12.2026 · eingeschoben vor V7 · Entscheidungen in Abschnitt 5 · UI1, UI2, UI2b und UI2c gebaut
 
 Grundlage: GDD Kapitel 15 „Oberfläche“ (Backlog 18.2). Vorbilder (Bilder im Ordner `docs/referenz UI`, nicht im Repo): Football Manager (Oberleiste mit Bereichen und Unterseiten, Spielerprofil mit Kacheln, „Letzte 5 Spiele“ als Kurve), Teamfight Manager 2 (Spielerprofil mit Werte-Balken und grauem Band für die Liga-Mitte, Taktik-Bildschirm), Crusader Kings 3 (Charakterseite, Tooltips mit Links, die man festhalten kann).
 
@@ -134,11 +134,11 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 | Schritt | Inhalt | Wie du prüfst |
 | --- | --- | --- |
 | **UI1** Theme, Hauptmenü, Rahmen | Autoload `GameState` (du registrierst ihn im Editor), Theme überarbeitet (eine Akzentfarbe, Schriftstufen), Knopf-Verhalten (Hover, Klick), Hauptmenü mit Neues Spiel (Modus, Team, Seed), Laden, Einstellungen, Beenden; Spielrahmen mit Oberleiste, Bereichen und Unterseiten (Platzhalter bzw. ausgegraut), Zurück/Vor, Datum/Woche/Phase, Weiter (Woche, Phasenende) mit Overlay; „dein Team“ im Spielstand (Speicherformat erhöhen). Die bisherigen Bildschirme bleiben über „Entwicklung“ erreichbar | Spiel starten → Hauptmenü; Neues Spiel mit Team und Seed; Weiter 1 Woche und bis Phasenende (Overlay, Abbrechen); Zurück/Vor über mehrere Seiten; Speichern, Beenden, Laden → gleiche Woche und gleiches Team; Fenster auf 1440p (oder UI-Skalierung) → alles lesbar; Debug-Prüfung [OK] |
-| **UI2** Spielerakte, Teamseite, Links | `world_query.gd`, Komponenten `StatBar`, `Stars`, `FormCurve`, `PlayerLink`/`TeamLink`, `SortTable`; Spielerakte und Teamseite vollständig; Kader-Seite und Tabellen je Liga mit Links | Aus Kader, Tabelle, Turnierbaum und Vereinslosen-Liste je einen Spieler öffnen; Werte und Band plausibel (Band = mittlere 50 % der Liga); Form-Kurve stimmt mit den letzten 5 Noten im Match-Bildschirm überein; Vertrag und Karriere stimmen mit der Debug-Ausgabe; Tabellen sortieren |
+| **UI2** Spielerakte, Teamseite, Links (mit Feinschliff UI2b) | `world_query.gd`, Komponenten `StatBar`, `Stars`, `FormCurve`, `PlayerLink`/`TeamLink`, `SortTable`; Spielerakte und Teamseite vollständig; Kader-Seite und Tabellen je Liga mit Links; UI2b: Rollen-Badges, Flaggen, Geldformat, Liga-Seiten mit Statistiken, Match-Links | Aus Kader, Tabelle, Turnierbaum und Vereinslosen-Liste je einen Spieler öffnen; Werte und Band plausibel (Band = mittlere 50 % der Liga); Form-Kurve stimmt mit den letzten 5 Noten im Match-Bildschirm überein; Vertrag und Karriere stimmen mit der Debug-Ausgabe; Tabellen sortieren |
 | **UI3** Tooltips und Lexikon | Tooltip-Dienst (Verzögerung, Festhalten mit Ladebalken, verschachtelt, Gnadenzeit, Schließen von innen nach außen), `lexikon.csv` mit ersten Einträgen, automatische Einträge aus traits.csv, Werten, boards.csv, leagues.csv; Lexikon-Seite mit Suche | Über einem Trait warten → Tooltip nach ~0,4 s, Ladebalken, fixiert nach ~1,5 s; in den Tooltip fahren, über einen Link → zweiter Tooltip; drei Ebenen tief; Maus raus → schließen von innen nach außen; Klick auf Link → Lexikon-Eintrag; jeder Trait und Wert hat einen Eintrag |
 | **UI4** Seiten befüllen | Portal (Übersicht, Kalender), Kader (Aufstellung mit Importplätzen), Markt (Vereinslose, Transfers, Verträge), Wettbewerbe (Tabellen, Playoffs, Turniere mit vorhandenem Turnierbaum), Verein (Finanzen, Vorstand, Coach), Welt (Ligen, Statistiken, Historie) | Ein Jahr durchspielen und jede Seite einmal öffnen: keine leeren Seiten außer den ausgegrauten; Zahlen stimmen mit Debug-Ausgaben (Bilanz, Transfers, Meister); nach Laden eines Spielstands gleiche Inhalte |
 
-**Stand UI1 (05.12.2026, gebaut, noch nicht im Editor geprüft):**
+**Stand UI1 (05.12.2026, gebaut und geprüft):**
 
 - Hauptszene `scenes/main.tscn` mit Hauptmenü (`scenes/menu/main_menu.gd`), Spielrahmen (`scenes/game/game_frame.gd`) und „Entwicklung“ (`scenes/dev/dev_screens.tscn`, die bisherige Hauptszene).
 - `autoload/game_state.gd` (Welt, dein Team, Vorgänge im Hintergrund); Zugriff aus der Oberfläche über `App.state()` (`scripts/ui/app.gd`), funktioniert auch vor dem Eintragen als Autoload.
@@ -146,6 +146,36 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 - Komponenten: `team_crest.gd` (Initialen auf Teamfarbe), `team_picker.gd` (Teamwahl nach Liga).
 - Speicherformat 16 (`user_team`), teams.csv Spalte `farbe`, Schrift `assets/fonts/Inter-Variable.ttf` mit `OFL.txt`.
 - Hauptmenü und Spielrahmen sind im Code aufgebaut, nicht als .tscn-Layout; die Seiten sind Platzhalter.
+
+**Stand UI2 (06.12.2026, gebaut; Rauchtest und Debug-Prüfung headless mit Godot 4.7):**
+
+- `scripts/util/world_query.gd`: aktueller Stand eines Teams (laufender Split oder laufendes Turnier haben eigene Kopien), Spieler über den Gamertag, Liga-Mitte (Quartile der Starter derselben Rolle), Saisonstatistik je Wettbewerb des Jahres, letzte Spiele, Karriere aus der Chronik, Titel.
+- Seiten unter `scenes/pages/`: `player_page.gd` (`spieler/<Gamertag>`), `team_page.gd` (`team/<Kürzel>`), `list_pages.gd` (Kader › Kader, Markt › Vereinslose mit Regionen-Reitern, Wettbewerbe › Tabellen, Wettbewerbe › First Stand · MSI · Worlds als Platzierungsliste).
+- Komponenten: `game_link.gd` (Spieler- und Team-Links, einfacher Tooltip), `stat_bar.gd` (Balken mit grauem Band), `stars.gd`, `form_curve.gd`, `sort_table.gd` (Klick auf Spalte sortiert).
+- Links öffnen Seiten über `App.open(route)` → Signal `GameState.open_requested` → Router des Spielrahmens; Zurück/Vor gilt auch für Akten.
+- Vereinfachungen: Bei Turnierspielen zeigt „Form der letzten 5“ nur die Note (ohne Gegner und Ergebnis). Die Saisonbilanz der Teamseite ist die laufende bzw. letzte Liga-Saison. Turnierbäume folgen mit UI4. Tooltips sind noch die eingebauten von Godot (UI3).
+- Karriere: je Jahr aus dem Chronik-Schnappschuss (vor der Alterung) plus aktueller Stand; Titel und Auszeichnungen der Spieler aus `honors`.
+
+**Stand UI2b (06.12.2026, Feinschliff vor UI3; Rauchtest und Debug-Prüfung headless mit Godot 4.7):**
+
+- Tabellen (`sort_table.gd`): Kopf und Zeilen mit denselben festen Breiten, Kopf ohne Innenabstand, Sortierpfeil auf der Außenseite; Zahlen rechts, Text links, Bausteine zentriert. Zellarten `role`, `stars`, `money`, `lang`; `_sort_<key>` sortiert nach einem anderen Wert (Form „–“, Rolle nach TOP–SUP). Interne Nummern entfernt.
+- `scripts/ui/ui_format.gd`: Geld kurz („116k €“, „1,29 Mio. €“) und lang („116.000 €“), Form „–“. `UiBuild.money`/`euro` entfallen.
+- `UiPalette.ROLE_COLORS` und `role_badge.gd`; `UiPalette.TRAIT_COLORS`/`TRAIT_SYMBOLS`, `TraitChip` mit Symbol und `TraitChip.legend()`.
+- Flaggen: `assets/flags/*.svg` (flag-icons, MIT, `LICENSE.txt`), Zuordnung in `data/default/flags.csv` (sprache, region, flagge, land), `scripts/ui/ui_flags.gd`, `flag_icon.gd` mit grauem Platzhalter.
+- `stars.gd` mit geglätteten Kanten und wählbarer Größe; `stat_bar.gd` mit OVR-Gewicht und Hervorhebung.
+- Spielerakte: Rollen-Badge, Flagge, Trait-Legende, Gewichte, letzte Spiele nach Serie (`WorldQuery.recent_series`, Liga und Turnier) mit Links aufs Match.
+- Wettbewerbe: Unterseiten jetzt Übersicht (`competition_pages.gd`, Kacheln je Liga und Turnier) und First Stand · MSI · Worlds; Liga-Seite `wettbewerbe/liga/<id>/<reiter>/<split>` (`league_page.gd`). Die bisherige Unterseite Playoffs ist ein Reiter der Liga-Seite.
+- Match: Adresse `match/<nr>/<spiel>`, `GameState.match_route` merkt sich die Serie; der Spielrahmen bettet `match_screen.tscn` ein („Zurück“ = Verlauf zurück). `MatchScreen.show_series` hat den neuen Parameter `expand_game`.
+- Nicht erfasst und deshalb nicht gezeigt (Backlog im GDD): CS, Vision/Wards, Schaden, Türme/Inhibitoren/Herolde/Barone als Zahl, Blue/Red-Side, Champions mit Picks und Bans, First Blood als Wert.
+
+**Stand UI2c (06.12.2026, Prüfung mit geladenem Theme wie die Hauptszene, Bildschirmfotos; Debug-Prüfung headless):**
+
+- Hervorhebung: `UiBuild.accent_border(panel)` ergänzt einen Akzent-Rand am Theme-Stil (bei `ready`), statt den Stil zu ersetzen; die Kachel deiner Liga behält Farbe und Innenabstand. Weitere Stil-Ersetzungen gab es nur bei Bausteinen mit eigenem Stil (Wappen, Rollen-Badge, Tabellenkopf).
+- Turnierbaum: `scenes/components/playoff_bracket.gd` für Liga-Playoffs (BracketMatch, BracketLines); Turniere über `BracketView`, Swiss je Runde nach Bilanz gruppiert. Umschalter „Baum / Liste“ (`CompetitionPages.switchable`), Wahl in `user://ui.cfg` über `scripts/ui/ui_settings.gd`. Turnierseite `wettbewerbe/international/<id>` mit Reitern First Stand, MSI, Worlds.
+- Tabellen: feste Namensspalte (`SortTable.NAME_WIDTH` 220), Tabelle nur so breit wie ihre Spalten; Link-Zellen werden abgeschnitten statt die Zeile zu verbreitern. Zellart `team_badge` (Wappen und Kürzel als Link).
+- Liga-Statistiken: Bestenlisten (Top 5) und volle Tabelle mit Filter „mindestens X Spiele“.
+- Match-Seite `scenes/pages/match_page.gd` statt eingebettetem Match-Bildschirm: echter Wettbewerb im Kopf, Teams und Spieler als Links, Goldverlauf `gold_graph.gd`, Zurück über den Rahmen. `match_screen.gd` ist wieder unverändert.
+- Spielerakte: Overall-Balken bündig (`StatBar.reserve_weight`), Liste der letzten Spiele in der Reihenfolge der Kurve; Liga-Wettbewerbe heißen jetzt z. B. „LCK Split 3“.
 
 **Reihenfolge danach:** V7 (Rücktritte und Professionalität).
 

@@ -2,7 +2,7 @@ class_name BracketView
 extends VBoxContainer
 ## Zeigt eine Turnier-Stufe (BracketStage oder SwissStage) als Spalten je Runde.
 ## Double Elimination getrennt nach Upper Bracket, Lower Bracket und Grand Final,
-## Swiss als Spalten je Runde mit Bilanz. Gespielte Paarungen sind klickbar
+## Swiss als Spalten je Runde, darin nach Bilanz gruppiert (Plan UI2c). Gespielte Paarungen sind klickbar
 ## (BracketMatch) und melden sich über series_pressed.
 ## Wiederverwendbar für alle Bausteine; Look über die Theme-Varianten von
 ## BracketMatch ("BracketBox") und die Label-Varianten GroupLabel / MutedLabel.
@@ -64,16 +64,43 @@ func _add_columns(matches: Array[TournamentMatch], stage: TournamentStage, tourn
 		var header := Label.new()
 		header.theme_type_variation = &"MutedLabel"
 		column.add_child(header)
+		var in_round: Array[TournamentMatch] = []
 		for m: TournamentMatch in matches:
-			if m.round_number != r:
-				continue
+			if m.round_number == r:
+				in_round.append(m)
+		# Swiss: nach Bilanz gruppiert (beste zuerst), je Gruppe eine kleine Überschrift
+		var swiss: bool = not in_round.is_empty() and in_round[0].bracket == "swiss"
+		if swiss:
+			in_round.sort_custom(func(x: TournamentMatch, y: TournamentMatch) -> bool:
+				var rx: Vector2i = _record(x)
+				var ry: Vector2i = _record(y)
+				return rx.x > ry.x or (rx.x == ry.x and (rx.y < ry.y or (rx.y == ry.y and x.id < y.id))))
+		var last_record: String = ""
+		for m: TournamentMatch in in_round:
 			header.text = _round_title(m)
+			if swiss:
+				var rec: Vector2i = _record(m)
+				var record_text: String = "Bilanz %d-%d" % [rec.x, rec.y]
+				if record_text != last_record:
+					last_record = record_text
+					var group := Label.new()
+					group.text = record_text
+					group.theme_type_variation = &"GroupLabel"
+					column.add_child(group)
 			var box: BracketMatch = BRACKET_MATCH.instantiate()
 			column.add_child(box)
 			_fill(box, m, stage, tournament)
 			if m.series != null:
 				_labels[m.series] = m.label
 			box.pressed.connect(_on_box_pressed)
+
+
+## Bilanz einer Swiss-Paarung vor dem Spiel aus dem Namen ("Runde 3 · 1-1" -> (1, 1)).
+static func _record(m: TournamentMatch) -> Vector2i:
+	var text: String = m.label.get_slice("·", 1).strip_edges() if m.label.contains("·") else ""
+	if not text.contains("-"):
+		return Vector2i(0, 0)
+	return Vector2i(int(text.get_slice("-", 0)), int(text.get_slice("-", 1)))
 
 
 ## Spaltentitel: Rundenname ohne Bilanz (Swiss: "Runde 2").

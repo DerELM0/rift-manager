@@ -23,6 +23,9 @@ signal busy_changed(busy: bool)
 signal team_changed
 ## Meldung für die Oberfläche (z. B. „3 Wochen gespielt. Autosave …“).
 signal message(text: String, is_error: bool)
+## Eine Seite soll geöffnet werden (Link auf Spieler oder Team, siehe App.open).
+## Der Spielrahmen nimmt sie in seinen Verlauf auf (Zurück/Vor).
+signal open_requested(route: String)
 
 const OVERLAY_SCENE: PackedScene = preload("res://scenes/components/progress_overlay.tscn")
 
@@ -37,6 +40,8 @@ var _job: BackgroundJob = null
 var _job_done: Callable = Callable()
 var _overlay: ProgressOverlay = null
 var _fx: ButtonFx = null
+## Serien für Match-Adressen (siehe match_route): laufende Nummer -> {"series", "label"}.
+var _match_refs: Dictionary = {}
 
 
 func _ready() -> void:
@@ -82,18 +87,14 @@ func user_team() -> String:
 func user_team_obj() -> Team:
 	if world == null or world.user_team.is_empty():
 		return null
-	return find_team(world.user_team)
+	return WorldQuery.current_team(world, world.user_team)
 
 
-## Team der Welt über das Kürzel, oder null.
+## Team der Welt über das Kürzel (aktueller Stand, auch während Split oder Turnier), oder null.
 func find_team(short: String) -> Team:
 	if world == null:
 		return null
-	for wl: World.WorldLeague in world.leagues:
-		for team: Team in wl.teams:
-			if team.short == short:
-				return team
-	return null
+	return WorldQuery.current_team(world, short)
 
 
 ## Liga (World.WorldLeague) eines Teams, oder null.
@@ -122,12 +123,33 @@ func date_info() -> Dictionary:
 
 ## Macht eine Welt zur aktuellen. Ihre Einstellungen werden die aktiven Einstellungen.
 func set_world(new_world: World, name_of_save: String = "") -> void:
+	if new_world != world:
+		_match_refs.clear()
 	world = new_world
 	save_name = name_of_save
 	if world != null:
 		GameSettings.set_current(world.settings)
 	world_changed.emit()
 	team_changed.emit()
+
+
+## Adresse für den Match-Bildschirm einer gespielten Serie: match/<id>/<spiel>
+## (spiel 0-basiert, wird aufgeklappt). Die Serie wird dafür bis zum nächsten Laden
+## oder neuen Spiel gemerkt (nur in dieser Sitzung, nicht im Spielstand).
+func match_route(series: Season.Series, label: String, game_index: int = 0) -> String:
+	var id: int = -1
+	for key: int in _match_refs:
+		if _match_refs[key]["series"] == series:
+			id = key
+	if id < 0:
+		id = _match_refs.size() + 1
+		_match_refs[id] = {"series": series, "label": label}
+	return "match/%d/%d" % [id, game_index]
+
+
+## Gemerkte Serie zu einer Match-Adresse: {"series", "label"} oder leer.
+func match_ref(id: int) -> Dictionary:
+	return _match_refs.get(id, {})
 
 
 ## Spiel schließen (zurück ins Hauptmenü ohne Welt).

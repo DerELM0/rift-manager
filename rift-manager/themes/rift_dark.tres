@@ -36,6 +36,22 @@ corner_radius_bottom_left = 6
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_background"]
 bg_color = Color(0.055, 0.071, 0.102, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bracket_box"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.106, 0.133, 0.188, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.227, 0.271, 0.376, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
 content_margin_left = 12.0
 content_margin_top = 6.0
@@ -128,6 +144,22 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_champion_box"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.106, 0.133, 0.188, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.886, 0.714, 0.298, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip"]
 content_margin_left = 10.0
 content_margin_top = 4.0
@@ -213,6 +245,41 @@ bg_color = Color(0, 0, 0, 0)
 border_width_bottom = 2
 border_color = Color(0, 0, 0, 0)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_dim"]
+bg_color = Color(0.02, 0.027, 0.043, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.086, 0.11, 0.153, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.357, 0.576, 1, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_bar_bg"]
+bg_color = Color(0.106, 0.133, 0.188, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_bar_fill"]
+bg_color = Color(0.357, 0.576, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup_hover"]
 bg_color = Color(0.157, 0.188, 0.263, 1)
 corner_radius_top_left = 4
@@ -287,73 +354,6 @@ bg_color = Color(0.106, 0.133, 0.188, 1)
 border_width_left = 3
 border_color = Color(0.357, 0.576, 1, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bracket_box"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.106, 0.133, 0.188, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.227, 0.271, 0.376, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_champion_box"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(0.106, 0.133, 0.188, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.886, 0.714, 0.298, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_dim"]
-bg_color = Color(0.02, 0.027, 0.043, 0.72)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_panel"]
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
-bg_color = Color(0.086, 0.11, 0.153, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.357, 0.576, 1, 0.55)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 18
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_bar_fill"]
-bg_color = Color(0.357, 0.576, 1, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay_bar_bg"]
-bg_color = Color(0.106, 0.133, 0.188, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-
 [resource]
 default_font_size = 15
 AccentButton/base_type = &"Button"
@@ -367,6 +367,11 @@ AccentButton/styles/normal = SubResource("StyleBoxFlat_accent")
 AccentButton/styles/pressed = SubResource("StyleBoxFlat_accent_pressed")
 Background/base_type = &"PanelContainer"
 Background/styles/panel = SubResource("StyleBoxFlat_background")
+BracketBox/base_type = &"PanelContainer"
+BracketBox/styles/panel = SubResource("StyleBoxFlat_bracket_box")
+BracketLines/colors/active_color = Color(0.886, 0.714, 0.298, 0.9)
+BracketLines/colors/line_color = Color(0.227, 0.271, 0.376, 1)
+BracketLines/constants/line_width = 2
 Button/colors/font_color = Color(0.906, 0.922, 0.953, 1)
 Button/colors/font_disabled_color = Color(0.592, 0.631, 0.714, 0.6)
 Button/colors/font_focus_color = Color(0.906, 0.922, 0.953, 1)
@@ -379,6 +384,8 @@ Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
 Card/base_type = &"PanelContainer"
 Card/styles/panel = SubResource("StyleBoxFlat_card")
+ChampionBox/base_type = &"PanelContainer"
+ChampionBox/styles/panel = SubResource("StyleBoxFlat_champion_box")
 ChampionLabel/base_type = &"Label"
 ChampionLabel/colors/font_color = Color(0.886, 0.714, 0.298, 1)
 ChampionLabel/font_sizes/font_size = 20
@@ -436,6 +443,15 @@ OptionButton/styles/focus = SubResource("StyleBoxFlat_focus")
 OptionButton/styles/hover = SubResource("StyleBoxFlat_button_hover")
 OptionButton/styles/normal = SubResource("StyleBoxFlat_button")
 OptionButton/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+OverlayDim/base_type = &"PanelContainer"
+OverlayDim/styles/panel = SubResource("StyleBoxFlat_overlay_dim")
+OverlayPanel/base_type = &"PanelContainer"
+OverlayPanel/styles/panel = SubResource("StyleBoxFlat_overlay_panel")
+OverlayProgressBar/base_type = &"ProgressBar"
+OverlayProgressBar/styles/background = SubResource("StyleBoxFlat_overlay_bar_bg")
+OverlayProgressBar/styles/fill = SubResource("StyleBoxFlat_overlay_bar_fill")
+OverlayTitleLabel/base_type = &"Label"
+OverlayTitleLabel/font_sizes/font_size = 18
 PopupMenu/colors/font_color = Color(0.906, 0.922, 0.953, 1)
 PopupMenu/colors/font_separator_color = Color(0.592, 0.631, 0.714, 1)
 PopupMenu/styles/hover = SubResource("StyleBoxFlat_popup_hover")
@@ -486,19 +502,3 @@ TraitPositiveChip/font_sizes/font_size = 14
 TraitPositiveChip/styles/normal = SubResource("StyleBoxFlat_chip")
 WinnerLabel/base_type = &"Label"
 WinnerLabel/colors/font_color = Color(1, 1, 1, 1)
-BracketBox/base_type = &"PanelContainer"
-BracketBox/styles/panel = SubResource("StyleBoxFlat_bracket_box")
-BracketLines/colors/active_color = Color(0.886, 0.714, 0.298, 0.9)
-BracketLines/colors/line_color = Color(0.227, 0.271, 0.376, 1)
-BracketLines/constants/line_width = 2
-ChampionBox/base_type = &"PanelContainer"
-ChampionBox/styles/panel = SubResource("StyleBoxFlat_champion_box")
-OverlayDim/base_type = &"PanelContainer"
-OverlayDim/styles/panel = SubResource("StyleBoxFlat_overlay_dim")
-OverlayPanel/base_type = &"PanelContainer"
-OverlayPanel/styles/panel = SubResource("StyleBoxFlat_overlay_panel")
-OverlayTitleLabel/base_type = &"Label"
-OverlayTitleLabel/font_sizes/font_size = 18
-OverlayProgressBar/base_type = &"ProgressBar"
-OverlayProgressBar/styles/background = SubResource("StyleBoxFlat_overlay_bar_bg")
-OverlayProgressBar/styles/fill = SubResource("StyleBoxFlat_overlay_bar_fill")

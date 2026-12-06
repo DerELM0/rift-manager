@@ -28,6 +28,23 @@ const GOOD: Color = Color(0.298, 0.761, 0.494)
 const WARN: Color = Color(0.886, 0.714, 0.298)
 const BAD: Color = Color(1.0, 0.478, 0.42)
 
+## Feste Farbe je Rolle für Rollen-Badges (Plan UI2b). Nur hier ändern.
+const ROLE_COLORS: Dictionary[String, Color] = {
+	"TOP": Color("#E0794A"),
+	"JGL": Color("#4FB477"),
+	"MID": Color("#5B93FF"),
+	"ADC": Color("#D9B23F"),
+	"SUP": Color("#B47FE0"),
+}
+
+## Farben der Trait-Arten (positiv ▲, gemischt ◆, negativ ▼).
+const TRAIT_COLORS: Dictionary[String, Color] = {
+	"positiv": Color(0.298, 0.761, 0.494),
+	"gemischt": Color(0.886, 0.714, 0.298),
+	"negativ": Color(1.0, 0.478, 0.42),
+}
+const TRAIT_SYMBOLS: Dictionary[String, String] = {"positiv": "▲", "gemischt": "◆", "negativ": "▼"}
+
 
 ## Akzent beim Hover (heller).
 static func accent_hover() -> Color:
@@ -72,3 +89,8 @@ static func initials(text: String, max_letters: int = 3) -> String:
 			break
 		result += word.substr(0, 1).to_upper()
 	return result if not result.is_empty() else "?"
+
+
+## Farbe einer Rolle (TOP, JGL, MID, ADC, SUP); unbekannt = gedämpft.
+static func role_color(role: String) -> Color:
+	return ROLE_COLORS.get(role, TEXT_MUTED)
