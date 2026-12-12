@@ -142,3 +142,6 @@ pokern_leistung_max,0.55,"Kein Pokern, wenn der eigene Starter eine gute Saison 
 pokern_eigen_ovr_max,88,"Kein Pokern, wenn der eigene Starter selbst so stark ist"
 chem_offseason_abbau,0.25,"Team-Chemistry geht in Offseason-Woche 1 um diesen Anteil Richtung 50 zurück (V8b; 0 = aus, 0,25 = ein Viertel des Abstands)"
 chem_neuer_starter,8,"Team-Chemistry sinkt in Offseason-Woche 6 um diesen Wert je neuem Starter (V7, bis es Chemistry je Spielerpaar gibt)"
+star_halten_ovr,80,"Eigene Starter ab diesem OVR gelten beim Verlängern als Star (V8e): Ersatz durch einen Vereinslosen nur mit star_halten_abstand OVR Vorsprung, Verlängerung auch über den Rahmen"
+star_halten_abstand,3,"Ein Vereinsloser ersetzt einen auslaufenden eigenen Star nur, wenn er mindestens so viel OVR besser ist (zusätzlich zur besseren Bewertung, V8e)"
+verl_ueber_rahmen_max,0.25,"Verlängerung eigener Stars über den Rahmen (V8e): Spielraum = ueber_rahmen_anteil des Vorstands × Kontostand, höchstens dieser Anteil des eigenen Gehaltsrahmens"

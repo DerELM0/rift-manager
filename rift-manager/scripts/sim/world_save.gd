@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 17
+const VERSION: int = 18
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -306,6 +306,12 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 17 -> 18 (Comebacks, Schritt V8e, 12.12.2026): keine Umbauten. Die Welt hat
+## "retired_pool" (zurückgetretene Spieler, die noch zurückkommen können, mit Rücktrittsjahr,
+## OVR beim Rücktritt, Region und letztem Team; fehlt er, leer: Spieler, die vor dem Laden
+## zurückgetreten sind, kommen nicht zurück). Spieler haben "comeback_year",
+## "comeback_rest" und "comeback_step" (fehlen sie, 0).
+## Die Transfer-Zahlen der Chronik können "comebacks" enthalten.
 ## Version 16 -> 17 (Rücktritte und Professionalität, Schritt V7, 12.12.2026): keine
 ## Umbauten. Rücktritte der Chronik haben "grund" ("alter", "kein_angebot", "nur_bank",
 ## "lange_vereinslos"; fehlt er, "alter") und "pro" (Professionalität, fehlt sie, -1). Die
@@ -466,6 +472,10 @@ static func _enc_world(w: World) -> Dictionary:
 	var years: Array = []
 	for r: World.YearRecord in w.year_records:
 		years.append(_enc_year(r))
+	var retired_pool: Array = []
+	for e: Dictionary in w.retired_pool:
+		retired_pool.append({"player": _enc_player(e["player"]), "year": e["year"], "ovr": _f(e["ovr"]),
+			"region": e["region"], "team": e["team"]})
 	var tournaments: Array = []
 	for t: Tournament in w.tournaments:
 		tournaments.append(_enc_tournament(t))
@@ -492,6 +502,7 @@ static func _enc_world(w: World) -> Dictionary:
 		"year_records": years,
 		"window_stats": w.window_stats,
 		"user_team": w.user_team,
+		"retired_pool": retired_pool,
 	}
 
 
@@ -552,6 +563,9 @@ static func _enc_player(p: Player) -> Dictionary:
 		"region_years": p.region_years,
 		"honors": p.honors,
 		"free_since": p.free_since,
+		"comeback_year": p.comeback_year,
+		"comeback_rest": _f(p.comeback_rest),
+		"comeback_step": _f(p.comeback_step),
 	}
 
 
@@ -858,6 +872,13 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		w.year_records.append(_dec_year(rd, rd.item(yv, "Chronik")))
 	_dec_counts(d.get("window_stats", {}), w.window_stats)
 	w.user_team = str(d.get("user_team", ""))
+	# ab Version 18 (Comebacks, V8e); fehlt es, ist der Ruhestand-Pool leer
+	var raw_pool: Variant = d.get("retired_pool", [])
+	for ev: Variant in (raw_pool if raw_pool is Array else []):
+		var e: Dictionary = rd.item(ev, "Ruhestand")
+		w.retired_pool.append({"player": _dec_player(rd, rd.dict(e, "player", "Ruhestand"), "Ruhestand"),
+			"year": rd.integer(e, "year", "Ruhestand"), "ovr": rd.num(e, "ovr", "Ruhestand"),
+			"region": rd.text(e, "region", "Ruhestand"), "team": rd.text(e, "team", "Ruhestand")})
 	return w
 
 
@@ -1210,6 +1231,9 @@ static func _dec_player(rd: Reader, pd: Dictionary, where: String) -> Player:
 		for key: Variant in honors:
 			p.honors[str(key)] = _as_int(honors[key])
 	p.free_since = _as_int(pd.get("free_since", 0))
+	p.comeback_year = _as_int(pd.get("comeback_year", 0))
+	p.comeback_rest = _to_float(pd.get("comeback_rest", 0.0))
+	p.comeback_step = _to_float(pd.get("comeback_step", 0.0))
 	return p
 
 

@@ -53,6 +53,13 @@ var honors: Dictionary = {}
 ## Jahr, seit dem der Spieler vereinslos ist (Release oder Rookie); 0 = unter Vertrag
 ## bzw. unbekannt. Die Forderung Vereinsloser sinkt mit den Jahren ohne Vertrag.
 var free_since: int = 0
+## Jahr des Comebacks nach einem Rücktritt (V8e); 0 = keins. Nach einem Comeback ist ein
+## erneuter Rücktritt endgültig.
+var comeback_year: int = 0
+## Comeback (V8e): noch aufzuholender Formverlust (OVR-Punkte auf alle fünf Werte) und
+## die Menge, die zu Beginn jedes Splits zurückkommt. 0 = nichts mehr offen.
+var comeback_rest: float = 0.0
+var comeback_step: float = 0.0
 
 ## Zwischenspeicher für TraitRules (Baustein-Typ -> Effekte dieses Spielers). Nicht
 ## gespeichert, wird bei neuen Traits und neu geladenen Traits geleert.
@@ -119,4 +126,7 @@ func copy() -> Player:
 	c.region_years = region_years.duplicate()
 	c.honors = honors.duplicate()
 	c.free_since = free_since
+	c.comeback_year = comeback_year
+	c.comeback_rest = comeback_rest
+	c.comeback_step = comeback_step
 	return c

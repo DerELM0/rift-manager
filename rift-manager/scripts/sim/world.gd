@@ -195,6 +195,11 @@ var window_stats: Dictionary = {}
 ## Hauptfenster ergeht (Kandidat, Angebote, Gründe ohne Angebot, Entscheidung). Leer =
 ## aus. Ändert nichts an der Simulation, wird nicht gespeichert.
 var watch: Dictionary = {}
+## Ruhestand (V8e, Comebacks): zurückgetretene Spieler, die noch zurückkommen können.
+## Einträge {"player", "year" (Rücktrittsjahr), "ovr" (beim Rücktritt), "region", "team"}.
+## Nur wer die Grenzen aus generator.csv erfüllt (rt_comeback_*), höchstens
+## rt_comeback_max_jahre lang; wird gespeichert.
+var retired_pool: Array[Dictionary] = []
 ## Nur Messung (Debug, V8d): Diagnose für Stars (OVR ab diag_ovr). An = Einträge in
 ## diag_log: Gründe, warum ein Star in Woche 1 nicht verlängert wird ("art" =
 ## "verlaengerung") und warum jedes Team ihm im Hauptfenster kein Angebot macht ("art" =
@@ -384,6 +389,8 @@ func advance_week() -> void:
 	var split: int = int(phase["split"])
 	if split > 0:
 		var weeks_left: int = int(phase["weeks"]) - week_in_phase()
+		if week_in_phase() == 0:
+			_comeback_recovery()
 		for wl: WorldLeague in leagues:
 			if week_in_phase() == 0:
 				_start_split(wl, split)
@@ -856,6 +863,7 @@ func _run_offseason() -> void:
 				rec.players_before += 1
 				if _retires(p, retire_rng):
 					rec.retired.append(_retired_entry(p, team.short, wl.league.region))
+					_remember_retired(p, wl.league.region, team.short)
 					vacancies.append({"team": team, "league": wl, "role": p.role, "name": p.display_name(),
 						"starter": team.is_starter(p)})
 					_add_role(retired_roles, wl.league.region, p.role)
@@ -868,6 +876,7 @@ func _run_offseason() -> void:
 			rec.players_before += 1
 			if _retires(p, retire_rng):
 				rec.retired.append(_retired_entry(p, "", region))
+				_remember_retired(p, region, "")
 				if _rookies_for_pool():
 					_add_role(retired_roles, region, p.role)
 			else:
@@ -890,6 +899,10 @@ func _run_offseason() -> void:
 			var role: String = roles[i] if i < roles.size() else RiftSim.ROLES[rookie_rng.int_range(0, 4)]
 			var female: bool = allow_female and _count_women(region, role) < women_min
 			_add_rookie(rec, region, role, female, allow_female, rookie_rng, name_rng, used)
+
+	# 4a. Comebacks (V8e): Zurückgetretene der letzten Jahre kommen selten zurück, als
+	# Vereinslose vor dem Transferfenster. Nach den Rookies, damit deren Zahl gleich bleibt.
+	_comebacks(rec)
 
 	# 4b. Vertragsende (Schritt V4): auslaufende Verträge, Angebot des Teams im
 	# Gehaltsrahmen, Entscheidung des Spielers. Wer geht, wird vereinslos und hinterlässt
@@ -1305,6 +1318,18 @@ func _committed_payroll(team: Team) -> int:
 	return total
 
 
+## Freier Rahmen für die Verlängerung eines eigenen Stars (V8e, 12.12.2026): Rahmen plus
+## Spielraum minus gebundene Gehälter. Spielraum = ueber_rahmen_anteil des Vorstands ×
+## Kontostand (wie beim Star-Angebot im Markt), höchstens verl_ueber_rahmen_max × Rahmen.
+## −1 = ohne Rahmen.
+func _star_extension_room(team: Team, limit: int) -> int:
+	if limit < 0:
+		return -1
+	var extra: int = mini(roundi(MarketRules.board_value(team.board, "ueber_rahmen_anteil", 0.0) * maxi(0, team.budget)),
+			roundi(MarketRules.param("verl_ueber_rahmen_max", 0.0) * limit))
+	return maxi(0, limit + maxi(0, extra) - _committed_payroll(team))
+
+
 ## Freier Gehaltsrahmen eines Teams (−1 = ohne Rahmen).
 func _payroll_room(team: Team, limits: Dictionary) -> int:
 	var limit: int = int(limits.get(team.short, -1))
@@ -1352,8 +1377,14 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 				var stays: bool = false
 				var wanted: bool = _team_wants(team, p, starter)
 				var rival: Player = null
+				# V8e: eigener Star (Starter ab star_halten_ovr) – Ersatz nur mit OVR-Vorsprung,
+				# Verlängerung auch über den Rahmen (_star_extension_room).
+				var star: bool = starter and p.overall() >= MarketRules.param("star_halten_ovr", 999.0)
+				var min_ovr: float = p.overall() + MarketRules.param("star_halten_abstand", 0.0) if star else 0.0
+				if star:
+					room = _star_extension_room(team, int(limits.get(team.short, -1)))
 				if wanted:
-					rival = _better_free_agent(team, region, p, perf, salary, room, performance, price_scale)
+					rival = _better_free_agent(team, region, p, perf, salary, room, performance, price_scale, min_ovr)
 				if rival != null:
 					if diag_on and p.overall() >= diag_ovr:
 						_diag_extension(team, p, starter, "Team holt besseren/günstigeren Vereinslosen", salary, room, perf,
@@ -1536,14 +1567,15 @@ func _release(team: Team, p: Player, region: String) -> void:
 ## Vorstands, mindestens wechsel_schwelle höher), sonst null. Bezahlbar: seine
 ## Forderung (mit Reputation, Leistung und Abschlag ohne Vertrag) passt in den freien
 ## Gehaltsrahmen. Die Sprache zählt in der Bewertung mit (K in der Teamsprache).
+## min_ovr (V8e): Mindest-OVR des Vereinslosen (für eigene Stars: OVR + star_halten_abstand).
 func _better_free_agent(team: Team, region: String, own: Player, own_perf: float, own_salary: int,
-		room: int, performance: Dictionary, price_scale: float) -> Player:
+		room: int, performance: Dictionary, price_scale: float, min_ovr: float = 0.0) -> Player:
 	var bar: float = MarketRules.deal_score(own, own_perf, team.board, own_salary, price_scale, team.language, region) \
 			+ MarketRules.param("wechsel_schwelle", 0.08)
 	var best: Player = null
 	var best_score: float = bar
 	for fa: Player in free_agents_in(region):
-		if fa.role != own.role:
+		if fa.role != own.role or fa.overall() < min_ovr:
 			continue
 		var perf: float = float(performance.get(fa.display_name(), 0.5))
 		var demand: float = MarketRules.demand_with_reputation(fa, perf, _fa_factor(fa, 1))
@@ -2455,15 +2487,19 @@ func _close_window() -> void:
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
 			var n: int = 0
+			var returning: int = 0  # Comeback-Spieler unter den neuen Startern (V8e)
 			for role: String in RiftSim.ROLES:
 				var key: String = team.short + "|" + role
 				var now: Player = team.get_player(role)
 				if before_map.has(key) and (now == null or now.display_name() != str(before_map[key])):
 					n += 1
+					if now != null and now.comeback_year == year:
+						returning += 1
 			_count(rec.transfers, "starterwechsel_teams|%d" % mini(n, 3), 1)
 			if n > 0 and chem_loss > 0.0:
 				var before_chem: float = team.chemistry
-				team.chemistry = maxf(0.0, team.chemistry - chem_loss * n)
+				team.chemistry = maxf(0.0, team.chemistry - chem_loss * n
+						- PlayerGenerator.param("rt_comeback_chem", 0.0) * returning)
 				_count(rec.transfers, "chem_abzug10", roundi((before_chem - team.chemistry) * 10.0))
 	var team_of: Dictionary = {}
 	for wl: WorldLeague in leagues:
@@ -2569,7 +2605,10 @@ func _price_scale(team: Team, limit: int, wl: WorldLeague) -> float:
 ## Vertrag (seit free_since) und Runden ohne Vertrag in diesem Fenster (Runde 1 = 0).
 func _fa_factor(p: Player, round_no: int) -> float:
 	var years: int = year - p.free_since if p.free_since > 0 else 0
-	return MarketRules.free_agent_factor(years, round_no - 1)
+	var f: float = MarketRules.free_agent_factor(years, round_no - 1)
+	if p.comeback_year > 0 and p.comeback_year == year:
+		f *= PlayerGenerator.param("rt_comeback_forderung", 1.0)  # Comeback (V8e): leicht gesenkt
+	return f
 
 
 ## Durchschnittsgehalt der Spieler einer Liga (Maßstab für den Preis ohne Rahmen).
@@ -2736,6 +2775,102 @@ func _retired_entry(p: Player, team_short: String, region: String, reason: Strin
 		"rep": p.reputation}
 
 
+## Merkt sich einen Zurückgetretenen für ein mögliches Comeback (V8e), wenn er die Grenzen
+## erfüllt: noch kein Comeback, OVR beim Rücktritt ab rt_comeback_min_ovr, im nächsten Jahr
+## höchstens rt_comeback_max_alter. Der Spieler verliert Vertrag und Team.
+func _remember_retired(p: Player, region: String, team_short: String) -> void:
+	if not PlayerGenerator.is_ready() or p.comeback_year > 0:
+		return
+	if p.overall() < PlayerGenerator.param("rt_comeback_min_ovr", 999.0) \
+			or p.age + 1 > int(PlayerGenerator.param("rt_comeback_max_alter", 0)):
+		return
+	p.contract = null
+	p.team_short = ""
+	retired_pool.append({"player": p, "year": year, "ovr": snappedf(p.overall(), 0.1), "region": region,
+		"team": team_short})
+
+
+## Comebacks (V8e, Offseason-Woche 1 vor dem Transferfenster). Zuerst fallen alle aus dem
+## Ruhestand, deren Rücktritt mehr als rt_comeback_max_jahre her ist oder die zu alt wären.
+## Jeder andere würfelt einmal: rt_comeback_chance, × rt_comeback_rep_faktor ab REP
+## rt_comeback_rep_ab, × rt_comeback_jahr2_faktor ab dem zweiten Jahr. Bei Rückkehr:
+## Alter nachgezogen, alle fünf Werte um einen Formverlust zwischen rt_comeback_verlust_min
+## und _max niedriger (kommt zu Beginn der drei Splits zu je einem Drittel zurück, siehe
+## _comeback_recovery), Form auf die Mitte, vereinslos in seiner Region (Forderung ×
+## rt_comeback_forderung, siehe _fa_factor). Chronik: transfers["comebacks"] als
+## "Gamertag|Rolle|Region|Alter|OVR beim Rücktritt|OVR jetzt|Rücktrittsjahr|letztes Team".
+func _comebacks(rec: YearRecord) -> void:
+	var max_years: int = int(PlayerGenerator.param("rt_comeback_max_jahre", 2))
+	var max_age: int = int(PlayerGenerator.param("rt_comeback_max_alter", 29))
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:comeback", 0))
+	var keep: Array[Dictionary] = []
+	var back: Array[String] = []
+	for e: Dictionary in retired_pool:
+		var p: Player = e["player"]
+		var since: int = year - int(e["year"])
+		var age_now: int = p.age + since
+		if since > max_years or age_now > max_age:
+			continue
+		if since < 1:
+			keep.append(e)
+			continue
+		var chance: float = PlayerGenerator.param("rt_comeback_chance", 0.0)
+		if p.reputation >= int(PlayerGenerator.param("rt_comeback_rep_ab", 70)):
+			chance *= PlayerGenerator.param("rt_comeback_rep_faktor", 1.0)
+		if since >= 2:
+			chance *= PlayerGenerator.param("rt_comeback_jahr2_faktor", 1.0)
+		if rng.next_float() >= chance:
+			keep.append(e)
+			continue
+		p.age = age_now
+		var loss: float = PlayerGenerator.param("rt_comeback_verlust_min", 2.0) + rng.next_float() \
+				* (PlayerGenerator.param("rt_comeback_verlust_max", 4.0) - PlayerGenerator.param("rt_comeback_verlust_min", 2.0))
+		p.mechanics = maxf(1.0, p.mechanics - loss)
+		p.laning = maxf(1.0, p.laning - loss)
+		p.macro = maxf(1.0, p.macro - loss)
+		p.teamwork = maxf(1.0, p.teamwork - loss)
+		p.mental = maxf(1.0, p.mental - loss)
+		if p.has_form():
+			p.form = float(RiftSim.DEFAULTS["formCenter"])
+		p.comeback_year = year
+		p.comeback_rest = loss
+		p.comeback_step = loss / 3.0
+		p.free_since = year
+		var region: String = e["region"]
+		if not free_agents.has(region):
+			free_agents[region] = []
+		(free_agents[region] as Array).append(p)
+		back.append("%s|%s|%s|%d|%.1f|%.1f|%d|%s" % [p.display_name(), p.role, region, p.age, float(e["ovr"]),
+				p.overall(), int(e["year"]), e["team"]])
+	retired_pool = keep
+	rec.transfers["comebacks"] = back
+
+
+## Aufholen nach einem Comeback (V8e): Zu Beginn jedes Splits bekommt jeder Spieler mit
+## offenem Formverlust comeback_step (ein Drittel des Verlusts) auf alle fünf Werte zurück,
+## bis comeback_rest aufgebraucht ist. So ist der Verlust nach dem ersten Jahr aufgeholt
+## (das normale Training wirkt mit 27–29 Jahren kaum). Ohne Zufall.
+func _comeback_recovery() -> void:
+	var everyone: Array[Player] = []
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			everyone.append_array(team.players)
+	for region: String in regions():
+		everyone.append_array(free_agents_in(region))
+	for p: Player in everyone:
+		if p.comeback_rest <= 0.0:
+			continue
+		var back: float = minf(p.comeback_rest, p.comeback_step)
+		p.mechanics = minf(99.0, p.mechanics + back)
+		p.laning = minf(99.0, p.laning + back)
+		p.macro = minf(99.0, p.macro + back)
+		p.teamwork = minf(99.0, p.teamwork + back)
+		p.mental = minf(99.0, p.mental + back)
+		p.comeback_rest = maxf(0.0, p.comeback_rest - back)
+		if p.comeback_rest < 0.001:
+			p.comeback_rest = 0.0
+
+
 ## Rücktritte aus Zuschlägen (V7), wenn das Fenster schließt (Offseason-Woche 6, vor der
 ## Notfallregel): Jeder Vereinslose würfelt einmal mit der Summe seiner Zuschläge
 ## (PlayerGenerator.retire_surcharges) × Professionalitäts-Faktor. Grund in der Chronik
@@ -2780,6 +2915,7 @@ func _late_retirements(rec: YearRecord) -> void:
 					reason = key
 			if total > 0.0 and rng.next_float() < clampf(total * PlayerGenerator.pro_retire_factor(p), 0.0, 1.0):
 				rec.retired.append(_retired_entry(p, "", region, reason))
+				_remember_retired(p, region, "")
 				if _rookies_for_pool():
 					_add_role(retired_roles, region, p.role)
 			else:

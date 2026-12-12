@@ -91,6 +91,17 @@ rt_nur_bank,0.15,"Rücktritts-Zuschlag Woche 6: früherer Tier-1-Stammspieler od
 rt_nur_bank_rep,60,Reputation ab der der Zuschlag nur Bankangebote gilt
 rt_lange_frei_ab_jahren,2,Vereinslose ab so vielen Jahren ohne Vertrag treten häufiger zurück (V7)
 rt_lange_frei_je_jahr,0.10,"Zuschlag je Jahr ohne Vertrag ab rt_lange_frei_ab_jahren: 2 Jahre +10 %, 3 Jahre +20 % …"
+rt_comeback_chance,0.20,"Comeback (V8e): Grundchance je Offseason-Woche 1 für einen Zurückgetretenen im Ruhestand-Pool"
+rt_comeback_rep_ab,70,Comeback: ab dieser Reputation gilt rt_comeback_rep_faktor
+rt_comeback_rep_faktor,1.5,Comeback: Faktor auf die Chance bei hoher Reputation
+rt_comeback_jahr2_faktor,0.5,Comeback: Faktor auf die Chance im zweiten Jahr nach dem Rücktritt
+rt_comeback_max_jahre,2,Comeback: Rücktritt höchstens so viele Jahre her
+rt_comeback_max_alter,29,Comeback: Alter beim Comeback höchstens
+rt_comeback_min_ovr,75,Comeback: OVR beim Rücktritt mindestens
+rt_comeback_verlust_min,2,"Comeback: Formverlust durch die Pause, kleinster Abzug auf alle fünf Werte (OVR)"
+rt_comeback_verlust_max,4,"Comeback: Formverlust durch die Pause, größter Abzug auf alle fünf Werte (OVR)"
+rt_comeback_forderung,0.9,Comeback: Faktor auf die Forderung im Jahr des Comebacks
+rt_comeback_chem,4,"Comeback: zusätzlicher Abzug Team-Chemistry, wenn der Rückkehrer neuer Starter wird (zu chem_neuer_starter)"
 rookie_aus_pool,0,"Erzeugen Rücktritte Vereinsloser Nachwuchs? 0 = nein, nur Rücktritte aus Kadern zählen (V7b, 12.12.2026); 1 = ja (vorher)"
 pool_ziel_je_team,1.0,"Rookie-Regler (V7c): Ziel-Pool der Vereinslosen je Region = dieser Wert × Teams der Region (gezählt in Offseason-Woche 1 nach den Rücktritten)"
 pool_ausgleich,1.0,"Rookie-Regler (V7c): Rookies = Rücktritte aus Kadern + round(Wert × (Ziel-Pool − Pool)), mindestens die Rücktritte, Grenzen je Region in regions.csv (V8a)"

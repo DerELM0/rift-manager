@@ -279,6 +279,23 @@ static func _history_year(body: VBoxContainer, world: World, year: int) -> void:
 			Tooltips.attach(line, {"title": str(e["name"]), "text": "Grund: %s. %s" % [_retire_reason(str(e["grund"])),
 					"Erfolge: " + honors_text if honors_text != "–" else "Ohne großen Titel."]})
 			ret_box.add_child(line)
+		var back: Array[Dictionary] = comebacks_of(yr.transfers)
+		if not back.is_empty():
+			var head := UiBuild.label("Comebacks %d" % yr.year, &"SectionLabel")
+			head.mouse_filter = Control.MOUSE_FILTER_PASS
+			Tooltips.attach_entry(head, "comeback")
+			ret_box.add_child(head)
+			for c: Dictionary in back:
+				var line := UiBuild.hbox(8)
+				var cell := _player_cell(world, str(c["name"]))
+				cell.custom_minimum_size.x = 120
+				line.add_child(cell)
+				var badge := RoleBadge.new()
+				badge.setup(str(c["role"]))
+				line.add_child(badge)
+				line.add_child(UiBuild.label("%d J. · Rücktritt %d · OVR %s → %s" % [int(c["age"]), int(c["ret_year"]),
+						UiFormat.decimal(float(c["ovr_ret"]), 1), UiFormat.decimal(float(c["ovr"]), 1)], &"MutedLabel"))
+				ret_box.add_child(line)
 
 	# Große Transfers
 	var tr_box: VBoxContainer = UiBuild.tile_box(lower, "Große Transfers", 560)
@@ -301,6 +318,35 @@ static func _history_year(body: VBoxContainer, world: World, year: int) -> void:
 		line.add_child(UiBuild.label(UiFormat.money_short(int(e["fee"])) if int(e["fee"]) > 0 else "ablösefrei",
 				&"SmallMutedLabel"))
 		tr_box.add_child(line)
+
+
+## Comebacks eines Jahres aus den Transfer-Zahlen der Chronik (V8e): {"name", "role",
+## "region", "age", "ovr_ret", "ovr", "ret_year", "team"}.
+static func comebacks_of(transfers: Dictionary) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for e: Variant in transfers.get("comebacks", []):
+		var parts: PackedStringArray = str(e).split("|")
+		if parts.size() < 8:
+			continue
+		result.append({"name": parts[0], "role": parts[1], "region": parts[2], "age": int(parts[3]),
+			"ovr_ret": float(parts[4]), "ovr": float(parts[5]), "ret_year": int(parts[6]), "team": parts[7]})
+	return result
+
+
+## Rücktritte und Comebacks eines Spielers aus der Chronik, als Zeilen in Worten.
+static func career_events(world: World, tag: String) -> Array[String]:
+	var lines: Array[String] = []
+	for yr: World.YearRecord in world.year_records:
+		for e: Dictionary in yr.retired:
+			if str(e["name"]) == tag:
+				lines.append("Rücktritt %d (%s, %d Jahre, OVR %s)" % [yr.year, _retire_reason(str(e["grund"])),
+						int(e["age"]), UiFormat.decimal(float(e["ovr"]), 1)])
+		for c: Dictionary in comebacks_of(yr.transfers):
+			if str(c["name"]) == tag:
+				lines.append("Comeback %d nach %d Jahr%s Pause (OVR %s → %s)" % [yr.year, yr.year - int(c["ret_year"]),
+						"" if yr.year - int(c["ret_year"]) == 1 else "en", UiFormat.decimal(float(c["ovr_ret"]), 1),
+						UiFormat.decimal(float(c["ovr"]), 1)])
+	return lines
 
 
 static func _retire_reason(code: String) -> String:
@@ -598,6 +644,22 @@ static func news_tile(world: World, short: String) -> Control:
 		if int(e["fee"]) > 0:
 			line.add_child(UiBuild.label(UiFormat.money_short(int(e["fee"])), &"SmallMutedLabel"))
 		items.append(line)
+	# Comebacks der laufenden Offseason (V8e), stärkste zuerst
+	var last_rec: World.YearRecord = world.get_year_record(world.year)
+	if last_rec != null:
+		var back: Array[Dictionary] = comebacks_of(last_rec.transfers)
+		back.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["ovr"]) > float(b["ovr"]))
+		for c: Dictionary in back.slice(0, 3):
+			var line := UiBuild.hbox(8)
+			var tag := UiBuild.label("Comeback", &"MutedLabel")
+			tag.custom_minimum_size.x = 82
+			tag.mouse_filter = Control.MOUSE_FILTER_PASS
+			Tooltips.attach_entry(tag, "comeback")
+			line.add_child(tag)
+			line.add_child(_player_cell(world, str(c["name"])))
+			line.add_child(UiBuild.label("(OVR %s, %d J.) kehrt nach dem Rücktritt %d zurück und sucht ein Team" % [
+					UiFormat.decimal(float(c["ovr"]), 1), int(c["age"]), int(c["ret_year"])], &"SmallMutedLabel"))
+			items.append(line)
 	if items.is_empty():
 		box.add_child(UiBuild.label("Noch nichts passiert. Mit „Weiter“ beginnt die Saison.", &"MutedLabel", true))
 	for c: Control in items:

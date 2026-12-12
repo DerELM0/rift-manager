@@ -1300,8 +1300,10 @@ func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> 
 	avg_rate /= rates.size()
 	print("Weltentwicklung Ziel Liga-Schnitt ±2 OVR: größte Abweichung %.2f  [%s]" % [max_dev,
 		"OK" if max_dev <= 2.0 else "ABWEICHUNG"])
-	print("Weltentwicklung Ziel rund 8 %% Rücktritte pro Jahr: Schnitt %.1f %%  [%s]" % [avg_rate * 100.0,
-		"OK" if avg_rate >= 0.06 and avg_rate <= 0.10 else "ABWEICHUNG"])
+	# Prüfband 5–10 % seit V8e (12.12.2026): Die mit V8d weggefallenen Rücktritte waren
+	# unrealistische Rücktritte junger Stars ohne Angebot (GDD, Rücktritts-Zuschläge).
+	print("Weltentwicklung Ziel 5–10 %% Rücktritte pro Jahr: Schnitt %.1f %%  [%s]" % [avg_rate * 100.0,
+		"OK" if avg_rate >= 0.05 and avg_rate <= 0.10 else "ABWEICHUNG"])
 
 	# Gamertags eindeutig (aktive Spieler und alle Schnappschüsse)
 	var seen: Dictionary = {}

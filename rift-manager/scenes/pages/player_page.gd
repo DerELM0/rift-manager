@@ -59,6 +59,8 @@ func _add_header(world: World, p: Player, team: Team, region: String, wl: World.
 		who.append(p.real_name)
 	who.append("%d Jahre" % p.age)
 	who.append(WorldQuery.status(p, team))
+	if p.comeback_year > 0:
+		who.append("Comeback %d" % p.comeback_year)
 	var who_row := UiBuild.hbox(8)
 	var badge := RoleBadge.new()
 	badge.setup(p.role)
@@ -460,6 +462,12 @@ func _add_career(world: World, tag: String, p: Player = null, team: Team = null)
 	var table := SortTable.new()
 	table.setup(SortTable.cols(spec), rows, "year", true)
 	box.add_child(table)
+	for line: String in WorldPages.career_events(world, tag):
+		var event := UiBuild.label(line, &"MutedLabel")
+		if line.begins_with("Comeback"):
+			event.mouse_filter = Control.MOUSE_FILTER_PASS
+			Tooltips.attach_entry(event, "comeback")
+		box.add_child(event)
 	box.add_child(UiBuild.label("Werte vor der Alterung am Jahresende (Chronik); die letzte Zeile ist der aktuelle Stand.",
 			&"SmallMutedLabel"))
 
