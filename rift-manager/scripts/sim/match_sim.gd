@@ -402,7 +402,12 @@ func _prep_team(team: Team) -> PreparedTeam:
 	var pt := PreparedTeam.new()
 	pt.team = team
 	pt.coach = team.coach if team.coach != null else Coach.fallback()
+	# Chemistry mit abnehmendem Nutzen (V8b): oberhalb von chem_knie wirkt sie nur noch
+	# × chem_oben_faktor. Standard (100 / 1,0) = volle Wirkung wie vorher.
+	var knee: float = PlayerGenerator.param("chem_knie", 100.0)
 	pt.chem = team.chemistry
+	if pt.chem > knee:
+		pt.chem = knee + (pt.chem - knee) * PlayerGenerator.param("chem_oben_faktor", 1.0)
 	var champ: float = 0.85 + 0.15 * _c["mastery"] / 100.0
 	for role: String in RiftSim.ROLES:
 		var p: Player = team.get_player(role)

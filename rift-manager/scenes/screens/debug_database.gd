@@ -117,9 +117,9 @@ func _print_season_check() -> void:
 	var dts_chem_before: float = Database.get_team("DTS").chemistry
 
 	var checks: Array = [
-		["LCK", "lck", 1, "Tabelle BYN 20-6, DTS 20-6, BMB 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.96, Form 66.31"],
+		["LCK", "lck", 1, "Tabelle BYN 21-5, DTS 20-6, BMB 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.96, Form 66.04"],
 		["LEC", "single3", 7, "Tabelle NRD 8-1, ALB 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 74.81"],
-		["LPL", "lpl", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Zongzi | Wochen 7 | Taishan OVR 76.91, Form 71.65"],
+		["LPL", "lpl", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Zongzi | Wochen 7 | Taishan OVR 76.91, Form 70.87"],
 	]
 	for check: Array in checks:
 		var season: Season = Season.create(Database.get_teams_in_league(check[0]),
@@ -285,6 +285,63 @@ func _print_balance_pairs(tier1: Array[Team]) -> void:
 			"OK" if wins == exp else ("NEU: %d (Sollwert eintragen)" % wins if exp < 0 else "ABWEICHUNG, erwartet: %d" % exp)])
 
 
+## Chemistry-Messung (V8b, nur Info): Wie viel OVR ist Chemistry wert? Dieselben Paare
+## wie die Balance-Prüfung mit 0 OVR Abstand, beide Seiten getauscht, je Paar und Seite
+## 50 Bo1. Erst die Siegquote bei +1 … +5 OVR auf allen Werten (beide Chemistry 50),
+## dann Chemistry 70 / 85 / 100 gegen 50; umgerechnet über die OVR-Kurve.
+func _print_chem_value(tier1: Array[Team]) -> void:
+	var all: Array = []
+	for i: int in tier1.size():
+		for j: int in range(i + 1, tier1.size()):
+			if absf(tier1[i].overall() - tier1[j].overall()) <= 0.5:
+				all.append([tier1[i], tier1[j]])
+	var pairs: Array = []
+	var step: float = maxf(1.0, float(all.size()) / 40.0)
+	var x: float = 0.0
+	while int(x) < all.size() and pairs.size() < 40:
+		pairs.append(all[int(x)])
+		x += step
+	var curve: Array = []  # [OVR-Vorteil, Siegquote]
+	for bonus: float in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]:
+		var rate: float = _chem_rate(pairs, 50.0, bonus)
+		curve.append([bonus, rate])
+		print("Chemistry-Info: OVR +%.0f (beide Chemistry 50): Siegquote %.1f %%" % [bonus, rate])
+	for chem: float in [70.0, 85.0, 100.0]:
+		var rate: float = _chem_rate(pairs, chem, 0.0)
+		var worth: float = 5.0
+		for k: int in range(1, curve.size()):
+			if rate <= float(curve[k][1]):
+				var lo: Array = curve[k - 1]
+				var hi: Array = curve[k]
+				worth = float(lo[0]) + (rate - float(lo[1])) / maxf(0.01, float(hi[1]) - float(lo[1]))
+				break
+		print("Chemistry-Info: Chemistry %.0f gegen 50: Siegquote %.1f %%, entspricht etwa %s%.1f OVR" % [
+			chem, rate, ">" if rate > float(curve[-1][1]) else "", worth])
+
+
+## Siegquote der Seite mit chem und OVR-Bonus gegen Chemistry 50 (Paare, beide Seiten).
+func _chem_rate(pairs: Array, chem: float, bonus: float) -> float:
+	var wins: int = 0
+	var games: int = 0
+	for pr: Array in pairs:
+		for side: int in 2:
+			var a: Team = (pr[side] as Team).copy()
+			var b: Team = (pr[1 - side] as Team).copy()
+			a.chemistry = chem
+			b.chemistry = 50.0
+			for q: Player in a.players:
+				q.mechanics += bonus
+				q.laning += bonus
+				q.macro += bonus
+				q.teamwork += bonus
+				q.mental += bonus
+			for seed_value: int in 50:
+				if MatchSim.simulate_game(a, b, {}, seed_value).winner == "A":
+					wins += 1
+				games += 1
+	return 100.0 * wins / maxi(1, games)
+
+
 ## Weltkalender (Teil 2): Welt Seed 1, ein ganzes Jahr mit allen Tier-1-Ligen.
 ## Sollwerte = Meister jeder Liga in Split 1, 2 und 3 (Godot-Stand seit 27.11.2026,
 ## aus dem Python-Spiegel berechnet; neu aus dem ersten Lauf nach fightDiv 90 und nach V8a
@@ -362,7 +419,7 @@ func _print_world_check() -> World:
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In CPV, ALB, BAB, ONI -> ALB | Zusatzplatz LTD (China) | Swiss weiter PTE, LTD, DTS, TQP, GSS, COLA, BPS, HPT | Viertelfinale PTE-COLA, TQP-GSS, LTD-BPS, DTS-HPT | Sieger DTS (Korea), Finalist TQP (China), Halbfinalisten PTE, BPS"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In CPV, ALB, BAB, ONI -> ALB | Zusatzplatz LTD (China) | Swiss weiter PTE, LTD, DTS, TQP, GSS, COLA, TAI, BMB | Viertelfinale PTE-COLA, TQP-GSS, LTD-BMB, DTS-TAI | Sieger DTS (Korea), Finalist TQP (China), Halbfinalisten PTE, BMB"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -912,6 +969,18 @@ func _retirement_info(world: World, rec: World.YearRecord) -> String:
 ## Mehr-Seed-Messung (siehe seed_run).
 func _world_seeds_run() -> void:
 	var seeds: Array[int] = [1, 2, 3, 4, 5]
+	# Datenwerte für Varianten überschreiben: -- set=chem_knie:70,chem_oben_faktor:0.5
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("set="):
+			for part: String in arg.substr(4).split(",", false):
+				var kv: PackedStringArray = part.split(":")
+				var target: Dictionary = MarketRules._params if MarketRules._params.has(kv[0]) else PlayerGenerator._params
+				target[kv[0]] = kv[1].to_float()
+				print("Variante: %s = %s" % [kv[0], kv[1]])
+	if OS.get_cmdline_user_args().has("chemtest"):
+		_print_balance_pairs(_tier1_teams())
+		_print_chem_value(_tier1_teams())
+		return
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("seeds="):
 			seeds.clear()

@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -482,7 +482,11 @@ Im Match wirkt Chemistry auf Teamwork:
 TEA_{eff} = TEA \cdot \left(0{,}80 + 0{,}40 \cdot \frac{Chem_{Team}}{100}\right) \cdot \left(0{,}80 + 0{,}20 \cdot \frac{K}{100}\right)
 ```
 
-Bei Chemistry 0 kommen also nur 80 % des Teamworks an, bei 50 sind es 100 %, bei 100 sind es 120 %. Ein Spieler ohne Teamsprache (K = 10) verliert zusätzlich 18 %.
+Bei Chemistry 0 kommen also nur 80 % des Teamworks an, bei 50 sind es 100 %. Ein Spieler ohne Teamsprache (K = 10) verliert zusätzlich 18 %.
+
+**Abnehmender Nutzen (Entscheidung 12.12.2026, V8b):** Oberhalb von Chemistry 70 wirkt jeder weitere Punkt nur noch halb so stark (`chem_knie` 70 und `chem_oben_faktor` 0,5 in generator.csv). Chem_Team in der Formel ist also bis 70 die echte Chemistry, darüber 70 + 0,5 × (Chemistry − 70). Bei 100 kommen damit 114 % statt 120 % des Teamworks an. Gemessen (40 gleich starke Paare, Bo1): Chemistry 100 gegen 50 war vorher etwa 3,7 OVR wert, jetzt etwa 2,7 OVR (70 gegen 50 unverändert etwa 1,5, 85 gegen 50 etwa 2,2). Grund: Meister hatten im Schnitt Chemistry 85 gegen 49 im Liga-Schnitt, und eingespielte Teams sollen im Vorteil sein, ohne dass volle Chemistry Titelserien trägt.
+
+**Offseason-Abbau (Entscheidung 12.12.2026, V8b):** In Offseason-Woche 1 geht jede Team-Chemistry um 25 % des Abstands Richtung 50 zurück (`chem_offseason_abbau` 0,25 in market.csv; aus 100 wird 87,5, aus 30 wird 35), zusätzlich zum Abzug für neue Starter in Woche 6. So muss auch ein unveränderter Kader seine Chemistry in jeder Saison wieder ein Stück aufbauen.
 
 ## 7. Konflikte
 
@@ -1372,7 +1376,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
    - Echte Importregeln je Liga, Salary Cap und Mindestverträge recherchieren und als Liga-Daten eintragen.
    - Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), im Markt und im Spiel gleich; Teamsprachen außer Englisch im Spiel lernbar.
    - Rookie-Stärke je Region als Anker für den Liga-Schnitt: gebaut mit V8a (12.12.2026).
-   - Dynastien eindämmen (nächster Schritt nach V8a), dann Finanzen.
+   - Dynastien eindämmen: Chemistry-Hebel gebaut mit V8b (12.12.2026); weitere Hebel offen (siehe Backlog), dann Finanzen.
    - Ablösen als eigene Zeile in der Jahresbilanz.
 5. **V9 Mitarbeitermarkt:** Coach- und Staff-Verträge, Wechsel, Rente; Assistant Coach, Analyst, Scout, Sportpsychologe.
 
@@ -1558,6 +1562,21 @@ Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft
 
 **Dynastie-Messung (nach V8a, alle Ligen und Splits, Seeds 1–5):** Der Meister ist nur in der Hälfte der Splits das OVR-stärkste Team (Ø Rang 2,1), sein Vorsprung vor dem stärksten anderen Team liegt im Mittel bei −0,2 OVR (vor dem zweitstärksten +1,6). Auffällig ist die Chemistry: Meister Ø 85 gegen Liga Ø 49, in der Hälfte der Splits 95 oder mehr. Der Meister hat im Schnitt 4,1 von 5 Startern aus dem Vorjahr, eine 1,6-fache Gehaltssumme und ein 1,4-faches Budget des Liga-Schnitts. Dynastien entstehen also vor allem über stabile Kader mit voller Chemistry, nicht über OVR-Vorsprung (Chemistry 100 statt 50 hebt Teamwork im Match um rund 20 %).
 
+**V8b Chemistry (12.12.2026), Seeds 1–5, Jahr 4–10:** Vier Varianten verglichen: heute, nur abnehmender Nutzen (a), nur Offseason-Abbau (b), beides (a+b). Die Balance-Prüfung ändert sich nicht, weil die Datenbank-Teams mit Chemistry 60–72 starten.
+
+| Messwert | heute | a | b | a+b (gebaut) |
+| --- | --- | --- | --- | --- |
+| Ligen mit Serie > 5 (von 30) | 20 | 13 | 17 | 12 |
+| Ligen mit Titelanteil > 40 % (von 30) | 24 | 19 | 21 | 17 |
+| längste Serie Ø / Titelanteil Top-Team Ø | 7,3 / 51 % | 6,3 / 47 % | 6,6 / 49 % | 5,5 / 46 % |
+| Chemistry Meister / Liga (Meister ≥ 95) | 85 / 49 (49 %) | 82 / 49 (41 %) | 78 / 47 (24 %) | 74 / 47 (19 %) |
+| Starter des Meisters aus dem Vorjahr | 4,08 | 4,06 | 4,07 | 4,01 |
+| Vorsprung Meister vor stärkstem / zweitstärkstem anderen Team | −0,2 / +1,6 | −0,2 / +1,6 | 0,0 / +1,9 | −0,2 / +1,7 |
+| größte Abweichung Liga-Schnitt | 3,4 | 3,0 | 3,2 | 3,0 |
+| Starterwechsel je Team | 1,41 | 1,40 | 1,37 | 1,39 |
+
+Längste Serie je Liga mit a+b (Seeds 1–5): LCK 4/3/6/7/5, LPL 11/6/4/2/4, LEC 3/3/7/5/12, LCS 10/3/4/4/7, CBLOL 5/3/6/4/6, LCP 13/3/3/10/3. Eine stärkere Info-Variante (Faktor 0,25 über 70, Abbau 50 %) brachte keine weitere Verbesserung (16 Ligen mit Serie > 5, 15 mit Anteil > 40 %, Ø Serie 6,4; im Rahmen des Zufalls). Die Chemistry ist als Hebel damit ausgereizt; das Ziel (meist ≤ 4–5, kein Team > ~40 %) ist noch nicht erreicht. Die Mess-Szene kann Datenwerte für Varianten überschreiben (`-- set=chem_knie:70,chem_oben_faktor:0.5`) und mit `-- chemtest` den OVR-Wert der Chemistry messen.
+
 **Korrektur Kadergröße (12.12.2026):** Hatte ein Team 8 Spieler, aber auf einer Rolle keinen, verpflichtete die Notfallregel trotzdem (9 Spieler, gefunden in Seed 1 nach V8a). Jetzt wird zuerst der schwächste Ersatzspieler freigestellt. Ebenso gibt ein Star-Angebot bei vollem Kader den schwächsten Ersatzspieler ab, wenn der verdrängte Starter schon weg ist.
 
 ### 17.18 Oberfläche
@@ -1727,7 +1746,8 @@ Plan: `docs/PLAN_UI.md`.
 - [x] Rookie-Regler: Mindest- und Höchstzahl je Region statt „höchstens das Doppelte“ (V8a): Pool 60, jede Region im Mittel ≥ 7, Notfälle 12 je Jahr – 12.12.2026
 - [x] Rookie-Stärke je Region (`rookie_ovr_delta`, `rookie_pot_delta` in regions.csv, V8a): CBLOL-Drift von +2,5 auf +0,8 – 12.12.2026
 - [x] Dynastie-Messung (Info-Zeilen Dynastie, Titel, Meister) und GDD-Ziel Titelserien neu gefasst – 12.12.2026
-- [ ] Dynastien eindämmen: Meister haben Chemistry Ø 85 (Liga 49), 4,1 von 5 Startern aus dem Vorjahr; 20 von 30 Ligen mit Serie > 5, 24 mit Titelanteil > 40 %. Hebel prüfen: Chemistry-Wirkung im Match, Obergrenze bzw. Abbau langer Chemistry, Gehaltsforderungen nach Titeln
+- [x] Chemistry gegen Dynastien (V8b): abnehmender Nutzen ab 70 (halb so stark), Offseason-Abbau 25 % Richtung 50; Ligen mit Serie > 5 von 20 auf 12, mit Titelanteil > 40 % von 24 auf 17 (von 30) – 12.12.2026
+- [ ] Dynastien weiter eindämmen: nach V8b noch 12 von 30 Ligen mit Serie > 5 und 17 mit Titelanteil > 40 %; Chemistry ausgereizt. Hebel prüfen: Moral und Saisonform nach Siegen (Schwung des Meisters), Gehaltsforderungen und Abwerbung nach Titeln, Playoff-Format (Bo5 verstärkt kleine Vorteile)
 - [ ] Restdrift Liga-Schnitt: nach V8a alle Ligen +0 bis +2 (LCP +2,2), größte Abweichung je Seed 2,8–4,8 in wechselnden Ligen; Ursache vermutlich Entwicklung der jungen Startdatenbank zum Potential
 - [ ] Anteil Jahre ohne Team stieg mit dem größeren Pool von 10 % auf 16 % beobachten
 - [ ] Spitzen bei Notfällen (bis 26 in einem Jahr) trotz Ø 12

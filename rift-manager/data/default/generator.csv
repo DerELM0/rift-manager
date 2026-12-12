@@ -91,4 +91,6 @@ rt_lange_frei_ab_jahren,2,Vereinslose ab so vielen Jahren ohne Vertrag treten h�
 rt_lange_frei_je_jahr,0.10,"Zuschlag je Jahr ohne Vertrag ab rt_lange_frei_ab_jahren: 2 Jahre +10 %, 3 Jahre +20 % …"
 rookie_aus_pool,0,"Erzeugen Rücktritte Vereinsloser Nachwuchs? 0 = nein, nur Rücktritte aus Kadern zählen (V7b, 12.12.2026); 1 = ja (vorher)"
 pool_ziel_je_team,1.0,"Rookie-Regler (V7c): Ziel-Pool der Vereinslosen je Region = dieser Wert × Teams der Region (gezählt in Offseason-Woche 1 nach den Rücktritten)"
-pool_ausgleich,1.0,"Rookie-Regler (V7c): Rookies = Rücktritte aus Kadern + round(Wert × (Ziel-Pool − Pool)), mindestens die Rücktritte, höchstens das Doppelte"
+pool_ausgleich,1.0,"Rookie-Regler (V7c): Rookies = Rücktritte aus Kadern + round(Wert × (Ziel-Pool − Pool)), mindestens die Rücktritte, Grenzen je Region in regions.csv (V8a)"
+chem_knie,70,"Chemistry im Match (V8b): bis zu diesem Wert wirkt Chemistry voll auf Teamwork; 100 = überall voll (Stand vor V8b)"
+chem_oben_faktor,0.5,"Chemistry im Match (V8b): Wirkung oberhalb von chem_knie × diesem Faktor (0,5 = halb so stark)"

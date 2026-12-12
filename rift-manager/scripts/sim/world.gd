@@ -755,6 +755,13 @@ func _run_offseason() -> void:
 		rec.transfers[key] = window_stats[key]
 	window_stats = {}
 	year_records.append(rec)
+	# Chemistry-Abbau (V8b): Jede Team-Chemistry geht um chem_offseason_abbau Richtung 50
+	# zurück (zusätzlich zum Abzug für neue Starter in Woche 6).
+	var chem_decay: float = MarketRules.param("chem_offseason_abbau", 0.0) if MarketRules.is_ready() else 0.0
+	if chem_decay > 0.0:
+		for wl: WorldLeague in leagues:
+			for team: Team in wl.teams:
+				team.chemistry += (50.0 - team.chemistry) * chem_decay
 	# Finanzen und Reputation (Schritt V2) vor der Alterung: Grundlage ist die
 	# abgelaufene Spielzeit. Ohne Zufall, ohne Wirkung auf den Sport.
 	if MarketRules.is_ready():

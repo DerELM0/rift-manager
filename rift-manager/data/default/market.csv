@@ -140,4 +140,5 @@ pokern_rep_min,65,Pokern nur auf Stars mit mindestens dieser Reputation
 pokern_max_teams,2,Höchstens so viele Teams pokern auf denselben Star: die mit dem besten U für ihn; die anderen verlängern normal
 pokern_leistung_max,0.55,"Kein Pokern, wenn der eigene Starter eine gute Saison hatte (Saisonleistung ab diesem Wert)"
 pokern_eigen_ovr_max,88,"Kein Pokern, wenn der eigene Starter selbst so stark ist"
+chem_offseason_abbau,0.25,"Team-Chemistry geht in Offseason-Woche 1 um diesen Anteil Richtung 50 zurück (V8b; 0 = aus, 0,25 = ein Viertel des Abstands)"
 chem_neuer_starter,8,"Team-Chemistry sinkt in Offseason-Woche 6 um diesen Wert je neuem Starter (V7, bis es Chemistry je Spielerpaar gibt)"
