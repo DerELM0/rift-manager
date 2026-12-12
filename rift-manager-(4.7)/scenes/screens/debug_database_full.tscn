@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cjfmwyvcm3ell"]
+
+[ext_resource type="PackedScene" path="res://scenes/screens/debug_database.tscn" id="1_debug"]
+
+[node name="DebugDatabaseFull" unique_id=200050238 instance=ExtResource("1_debug")]
+full_check = true

@@ -78,12 +78,57 @@ static func age_player(p: Player, rng: RiftSim.Rng, growth: float = 1.0) -> void
 	var row: Dictionary = _aging_row(p.age - TraitRules.aging_delay(p))
 	if not row.is_empty():
 		var loss: float = TraitRules.aging_loss_factor(p)
-		p.mechanics = clampf(p.mechanics + _between(row, "mec", r[0]) * loss, 20.0, 99.0)
-		p.laning = clampf(p.laning + _between(row, "lan", r[1]) * loss, 20.0, 99.0)
+		p.mechanics = clampf(p.mechanics + _aging_delta(_between(row, "mec", r[0]) * loss, p), 20.0, 99.0)
+		p.laning = clampf(p.laning + _aging_delta(_between(row, "lan", r[1]) * loss, p), 20.0, 99.0)
 		p.macro = _grow(p.macro, _between(row, "reife", r[2]) * growth, p.potential)
 		p.teamwork = _grow(p.teamwork, _between(row, "reife", r[3]) * growth, p.potential)
 		p.mental = _grow(p.mental, _between(row, "reife", r[4]) * growth, p.potential)
 	p.age += 1
+
+
+## Verluste der Alterung mit Professionalität (V7); Zuwächse bleiben unverändert.
+static func _aging_delta(delta: float, p: Player) -> float:
+	return delta * pro_aging_factor(p) if delta < 0.0 else delta
+
+
+## Professionalität (V7, GDD 4): PRO 50 ist neutral. Ohne Wert (PRO < 0) Faktor 1.
+## Alterungsverluste × (1,25 − 0,5 × PRO/100).
+static func pro_aging_factor(p: Player) -> float:
+	if p.professionalism < 0:
+		return 1.0
+	return param("pro_alterung_basis", 1.25) - param("pro_alterung_je_pro", 0.5) * p.professionalism / 100.0
+
+
+## Rücktrittschance × (1,3 − 0,6 × PRO/100).
+static func pro_retire_factor(p: Player) -> float:
+	if p.professionalism < 0:
+		return 1.0
+	return param("pro_ruecktritt_basis", 1.3) - param("pro_ruecktritt_je_pro", 0.6) * p.professionalism / 100.0
+
+
+## Sprachenlernen (Englisch im Spiel, Abbau des Sprachabzugs im Markt) × (0,8 + 0,4 × PRO/100).
+static func pro_language_factor(p: Player) -> float:
+	if p.professionalism < 0:
+		return 1.0
+	return param("pro_sprache_basis", 0.8) + param("pro_sprache_je_pro", 0.4) * p.professionalism / 100.0
+
+
+## Rücktritts-Zuschläge in Offseason-Woche 6 (V7) für einen Vereinslosen:
+## {"kein_angebot", "nur_bank", "lange_vereinslos"} als Chancen (0 = trifft nicht zu).
+## offered: hatte im Hauptfenster ein Angebot; starter_offer: davon eines als Starter;
+## former_starter: war vor der Offseason Stammspieler in Tier 1; free_years: Jahre ohne
+## Vertrag. Die Summe wird noch mit pro_retire_factor multipliziert.
+static func retire_surcharges(p: Player, offered: bool, starter_offer: bool, former_starter: bool,
+		free_years: int) -> Dictionary:
+	var result: Dictionary = {"kein_angebot": 0.0, "nur_bank": 0.0, "lange_vereinslos": 0.0}
+	if not offered and p.age >= int(param("rt_kein_angebot_ab_alter", 20)):
+		result["kein_angebot"] = param("rt_kein_angebot", 0.20)
+	if offered and not starter_offer and (former_starter or p.reputation >= int(param("rt_nur_bank_rep", 60))):
+		result["nur_bank"] = param("rt_nur_bank", 0.15)
+	var from_year: int = int(param("rt_lange_frei_ab_jahren", 2))
+	if free_years >= from_year:
+		result["lange_vereinslos"] = param("rt_lange_frei_je_jahr", 0.10) * (free_years - from_year + 1)
+	return result
 
 
 ## Reife-Schub (Offseason, Spieler im Team bis reife_schub_bis): alle fünf Werte steigen
@@ -143,8 +188,9 @@ static func _grow(value: float, delta: float, potential: int) -> float:
 	return maxf(value, minf(value + delta, float(potential)))
 
 
-## Rücktrittschance in dieser Offseason (Alter nach der Alterung). GDD: ab 27 Jahren
-## 4 % pro Jahr über 26.
+## Rücktrittschance nach Alter in dieser Offseason (Alter nach der Alterung). GDD: ab 27
+## Jahren 4 % pro Jahr über 26. Professionalität wirkt in World._retires
+## (pro_retire_factor).
 static func retire_chance(age: int) -> float:
 	var start: int = int(param("ruecktritt_ab", 27))
 	if age < start:

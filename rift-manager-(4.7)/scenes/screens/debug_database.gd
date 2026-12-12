@@ -1,0 +1,1916 @@
+extends Control
+## Testscreen: zeigt, was das Autoload "Database" geladen hat, und gibt die Prüfungen
+## mit Sollwerten in der Ausgabe aus ([OK] / [ABWEICHUNG]).
+## Alle Ligen (nach Tier sortiert) mit ihren Teams, absteigend nach Overall.
+##
+## Zwei Varianten:
+## - Schnelle Prüfung (Standard): alle Sollwerte, ein Welt-Jahr, Speichern/Laden im
+##   Speicher an mehreren Stellen dieses Jahres und über den Jahreswechsel.
+## - Volle Prüfung (full_check im Inspector an, oder Szene debug_database_full.tscn):
+##   dazu Plausibilität (2000 Spiele), wochenweise = am Stück, Speichern/Laden über
+##   Dateien an weiteren Stellen, Spielstandgröße, 10 Jahre Weltentwicklung und
+##   Speichern/Laden über zwei Jahre.
+
+## Volle Prüfung mit allen langen Läufen (siehe oben). Standard: aus.
+@export var full_check: bool = false
+
+@onready var _summary_label: Label = %SummaryLabel
+@onready var _league_tree: Tree = %LeagueTree
+
+
+func _ready() -> void:
+	var start_ms: int = Time.get_ticks_msec()
+	print("=== Prüfung: %s ===" % ("voll" if full_check else "schnell (volle Prüfung: full_check im Inspector)"))
+	_print_rng_check()
+	_print_match_check()
+	_print_season_check()
+	_print_playoff_rounds_check()
+	if full_check:
+		_print_plausibility_check()
+	var reference: World = _print_world_check()
+	_print_tournament_checks()
+	_print_save_check(reference)
+	_print_market_check(reference)
+	if full_check:
+		_print_offseason_check()
+	print("=== Prüfung %s fertig in %.1f s ===" % ["voll" if full_check else "schnell",
+			(Time.get_ticks_msec() - start_ms) / 1000.0])
+	_summary_label.text = "%d Teams, %d Spieler geladen" % [
+		Database.get_team_count(), Database.get_player_count()]
+
+	_league_tree.set_column_title(0, "Team")
+	_league_tree.set_column_title(1, "Overall")
+	_league_tree.set_column_expand(1, false)
+	_league_tree.set_column_custom_minimum_width(1, 100)
+
+	var root: TreeItem = _league_tree.create_item()
+	for league: String in Database.get_leagues():
+		var teams: Array[Team] = Database.get_teams_in_league(league)
+		teams.sort_custom(func(a: Team, b: Team) -> bool: return a.overall() > b.overall())
+
+		var league_item: TreeItem = _league_tree.create_item(root)
+		league_item.set_text(0, "%s  (Tier %d, %d Teams)" % [league, teams[0].tier, teams.size()])
+		league_item.set_selectable(0, false)
+		league_item.set_selectable(1, false)
+
+		for team: Team in teams:
+			var team_item: TreeItem = _league_tree.create_item(league_item)
+			team_item.set_text(0, "%s – %s" % [team.short, team.name])
+			team_item.set_text(1, "%.1f" % team.overall())
+			team_item.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## Gibt die ersten 5 Zufallszahlen für Seed 12345 aus, zum Vergleich mit
+## RiftSim.makeRng(12345) im Web-Simulator.
+func _print_rng_check() -> void:
+	var rng: RiftSim.Rng = RiftSim.make_rng(12345)
+	var numbers: PackedStringArray = []
+	for _i: int in 5:
+		numbers.append("%.17f" % rng.next_float())
+	print("RNG Seed 12345: ", ", ".join(numbers))
+
+
+## Sollwerte der Match-Simulation (consts = DEFAULTS). Seit dem Trait-Abgleich
+## (27.11.2026) ist der Godot-Stand die Referenz, nicht mehr der Web-Simulator.
+## Jede Zeile zeigt Godot-Ergebnis und Erwartung.
+func _print_match_check() -> void:
+	var cases: Array = [
+		["C7", "BYN", 1, "Sieger BYN, Dauer 34, Kills 14:16, MVP Zeph, Gold@14 2733"],
+		["C7", "BYN", 42, "Sieger BYN, Dauer 32, Kills 9:13, MVP Crest, Gold@14 598"],
+		["TAI", "DTS", 12345, "Sieger DTS, Dauer 35, Kills 10:23, MVP Gasi, Gold@14 -3481"],
+	]
+	for check: Array in cases:
+		var team_a: Team = Database.get_team(check[0])
+		var team_b: Team = Database.get_team(check[1])
+		var result: MatchResult = MatchSim.simulate_game(team_a, team_b, {}, check[2])
+		var got: String = result.summary() if result != null else "(nicht simuliert)"
+		print("Match %s vs %s, Seed %d: %s  [%s]" % [check[0], check[1], check[2], got,
+				"OK" if got == check[3] else "ABWEICHUNG, erwartet: " + check[3]])
+
+	var c7: Team = Database.get_team("C7")
+	var byn: Team = Database.get_team("BYN")
+	var wins: int = 0
+	for seed_value: int in 1000:
+		if MatchSim.simulate_game(c7, byn, {}, seed_value).winner == "A":
+			wins += 1
+	print("Match C7 vs BYN, Seeds 0-999: C7 gewinnt %d/1000  [%s]" % [wins,
+			"OK" if wins == 301 else "ABWEICHUNG, erwartet: 301/1000"])
+
+
+## Sollwerte des Saison-Loops (consts = DEFAULTS), Godot-Stand seit dem
+## Trait-Abgleich (27.11.2026). Kontrollspieler: Top-Laner des Tabellenersten,
+## OVR und Form nach den Playoffs. Prüft danach, dass die Database unverändert ist.
+func _print_season_check() -> void:
+	var gasi: Player = Database.get_team("DTS").get_player("TOP")
+	var gasi_ovr_before: float = gasi.overall()
+	var gasi_form_before: float = gasi.form
+	var dts_chem_before: float = Database.get_team("DTS").chemistry
+
+	var checks: Array = [
+		["LCK", "lck", 1, "Tabelle BYN 24-2, DTS 18-8, ALS 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.97, Form 74.30"],
+		["LEC", "single3", 7, "Tabelle ALB 7-2, NRD 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Hailstorm OVR 82.04, Form 88.98"],
+		["LPL", "lpl", 42, "Tabelle HPT 12-2, LTD 11-3, KER 8-6 | Meister TQP | MVP Lotus | Wochen 7 | Windmill OVR 82.18, Form 63.55"],
+	]
+	for check: Array in checks:
+		var season: Season = Season.create(Database.get_teams_in_league(check[0]),
+				{"seed": check[2], "preset": check[1], "bestOf": 3})
+		while season.play_week():
+			pass
+		var table: Array[SeasonTeam] = season.standings()
+		var top3: PackedStringArray = []
+		for i: int in 3:
+			top3.append("%s %d-%d" % [table[i].short(), table[i].wins, table[i].losses])
+		season.start_playoffs()
+		var awards: Season.Awards = season.awards()
+		var top: Player = table[0].team.get_player("TOP")
+		var got: String = "Tabelle %s | Meister %s | MVP %s | Wochen %d | %s OVR %.2f, Form %.2f" % [
+			", ".join(top3), season.playoffs.champion, awards.mvp.player.display_name(),
+			season.week, top.display_name(), top.overall(), top.form]
+		print("Saison %s, preset %s, Seed %d: %s  [%s]" % [check[0], check[1], check[2], got,
+				"OK" if got == check[3] else "ABWEICHUNG, erwartet: " + check[3]])
+
+	var unchanged: bool = gasi.overall() == gasi_ovr_before and gasi.form == gasi_form_before \
+			and Database.get_team("DTS").chemistry == dts_chem_before
+	print("Database nach den Saisons: Gasi OVR %.2f (vorher %.2f), Form %.1f, DTS Chemistry %.1f  [%s]" % [
+		gasi.overall(), gasi_ovr_before, gasi.form, Database.get_team("DTS").chemistry,
+		"OK" if unchanged else "ABWEICHUNG, Database wurde verändert"])
+
+
+## Drei Wege durch die Playoffs müssen bei gleichem Seed exakt dasselbe Bracket
+## ergeben: am Stück (start_playoffs), rundenweise (play_playoff_round) und eine
+## Runde plus Rest (play_playoff_round, dann play_remaining_playoffs).
+## Außerdem müssen die Seeds der Tabelle nach der regulären Saison entsprechen
+## (Platz 1–6, wie playoffSeeds im Web-Simulator).
+func _print_playoff_rounds_check() -> void:
+	var checks: Array = [["LCK", "lck", 1], ["LEC", "single3", 7], ["LPL", "lpl", 42]]
+	for check: Array in checks:
+		var opt: Dictionary = {"seed": check[2], "preset": check[1], "bestOf": 3}
+
+		var at_once: Season = _regular_season(check[0], opt)
+		var table_seeds: PackedStringArray = []
+		for t: SeasonTeam in at_once.standings().slice(0, 6):
+			table_seeds.append(t.short())
+		at_once.start_playoffs()
+
+		var by_round: Season = _regular_season(check[0], opt)
+		var rounds_played: int = 0
+		while by_round.play_playoff_round():
+			rounds_played += 1
+
+		var mixed: Season = _regular_season(check[0], opt)
+		mixed.play_playoff_round()
+		mixed.play_remaining_playoffs()
+
+		var a: String = _bracket_text(at_once)
+		var seeds_ok: bool = PackedStringArray(at_once.playoffs.seeds) == table_seeds
+		var ok: bool = seeds_ok and rounds_played == 3 and a == _bracket_text(by_round) \
+				and a == _bracket_text(mixed) and at_once.done and by_round.done and mixed.done
+		print("Playoffs %s Seed %d: Seeds %s, Meister %s, am Stück = rundenweise = 1 Runde + Rest  [%s]" % [
+			check[0], check[2], ", ".join(table_seeds), at_once.playoffs.champion,
+			"OK" if ok else "ABWEICHUNG"])
+		if not ok:
+			print("  am Stück:   %s" % a)
+			print("  rundenweise: %s" % _bracket_text(by_round))
+			print("  gemischt:   %s" % _bracket_text(mixed))
+
+
+func _regular_season(league: String, opt: Dictionary) -> Season:
+	var season: Season = Season.create(Database.get_teams_in_league(league), opt)
+	while season.play_week():
+		pass
+	return season
+
+
+## Bracket als Text inklusive Einzelspiel-Ergebnissen, MVP und Form der Spieler,
+## damit auch kleinste Unterschiede auffallen.
+func _bracket_text(season: Season) -> String:
+	var parts: PackedStringArray = []
+	for r: Season.PlayoffRound in season.playoffs.rounds:
+		for s: Season.Series in r.series:
+			var games: PackedStringArray = []
+			for g: MatchResult in s.games:
+				games.append("%s%d/%d" % [g.winner, g.duration, g.gold14])
+			parts.append("%s %s %d:%d %s [%s]" % [r.name, s.a, s.wins_a, s.wins_b, s.b, ",".join(games)])
+	parts.append("Meister %s" % season.playoffs.champion)
+	parts.append("MVP %s" % season.awards().mvp.player.display_name())
+	var form_sum: float = 0.0
+	for t: SeasonTeam in season.teams:
+		for sp: SeasonPlayer in t.players:
+			form_sum += sp.player.form
+	parts.append("Formsumme %.6f" % form_sum)
+	return " | ".join(parts)
+
+
+## Plausibilität der Balance: 1000 Spiele (Seeds 0–999) zwischen zwei gleich starken
+## Tier-1-Teams und zwischen zwei Tier-1-Teams mit 5 OVR Unterschied. Ausgewählt wird
+## automatisch das Paar mit dem kleinsten Abstand bzw. dem Abstand am nächsten an 5.
+## Kalibrierungsziel im GDD: gleich stark 50 %, 5 OVR rund 65 % für den Favoriten.
+## Ein einzelnes Paar streut je nach Traits, Chemistry und Coach um einige Prozent.
+func _print_plausibility_check() -> void:
+	var tier1: Array[Team] = []
+	for team: Team in Database.get_all_teams():  # Reihenfolge wie in teams.csv
+		if team.tier == 1:
+			tier1.append(team)
+	var equal_pair: Array = []
+	var five_pair: Array = []
+	for i: int in tier1.size():
+		for j: int in range(i + 1, tier1.size()):
+			var diff: float = absf(tier1[i].overall() - tier1[j].overall())
+			if equal_pair.is_empty() or diff < equal_pair[2]:
+				equal_pair = [tier1[i], tier1[j], diff]
+			if five_pair.is_empty() or absf(diff - 5.0) < absf(float(five_pair[2]) - 5.0):
+				five_pair = [tier1[i], tier1[j], diff]
+	var checks: Array = [["gleich stark", equal_pair, 577], ["5 OVR", five_pair, 606]]
+	for check: Array in checks:
+		var pair: Array = check[1]
+		var fav: Team = pair[0] if pair[0].overall() >= pair[1].overall() else pair[1]
+		var und: Team = pair[1] if fav == pair[0] else pair[0]
+		var wins: int = 0
+		for seed_value: int in 1000:
+			if MatchSim.simulate_game(fav, und, {}, seed_value).winner == "A":
+				wins += 1
+		print("Plausibilität %s: %s (%.2f) gegen %s (%.2f), Abstand %.2f: Favorit gewinnt %d/1000 = %.1f %%  [%s]" % [
+			check[0], fav.short, fav.overall(), und.short, und.overall(), pair[2], wins, wins / 10.0,
+			"OK" if wins == check[2] else "ABWEICHUNG, erwartet: %d/1000" % check[2]])
+
+
+## Weltkalender (Teil 2): Welt Seed 1, ein ganzes Jahr mit allen Tier-1-Ligen.
+## Sollwerte = Meister jeder Liga in Split 1, 2 und 3 (Godot-Stand seit 27.11.2026,
+## aus dem Python-Spiegel berechnet). Dazu drei Prüfungen:
+## wochenweise gespielt = "bis Jahresende" am Stück, Database danach unverändert,
+## und die Laufzeit eines Jahres.
+## Festgehaltene Spielstände aus dem Referenz-Jahr: Bezeichnung -> {"json", "state", "where"}.
+var _captures: Dictionary = {}
+
+
+func _print_world_check() -> World:
+	var expected: Dictionary = {
+		# Seit Schritt V3 (Kader 6–8): Jedes Team hat einen Ersatzspieler, der mittrainiert.
+		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
+		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
+		"LCK": "S1 DTS, S2 BYN, S3 DTS",
+		"LPL": "S1 HPT, S2 TCW, S3 TQP",
+		"LEC": "S1 BPS, S2 FJH, S3 BPS",
+		"LCS": "S1 C7, S2 COLA, S3 COLA",
+		"CBLOL": "S1 TAI, S2 TAI, S3 TAI",
+		"LCP": "S1 TUK, S2 PSS, S3 PSS",
+	}
+	var database_before: String = _database_fingerprint()
+
+	# Referenz-Jahr Woche für Woche. Dabei wird an drei Stellen der Zustand im
+	# Speicher als Spielstand festgehalten (für _print_save_check, ohne Extra-Läufe).
+	# Gemessen wird nur die Simulation (advance_week), aufgeteilt nach Phasenart; die
+	# Spielstände für die Prüfung werden extra gemessen.
+	var sim_us: Dictionary = {"Splits": 0, "Turniere": 0, "Offseason": 0, "leere Wochen": 0}
+	var capture_us: int = 0
+	var at_once: World = _new_world(1)
+	_captures.clear()
+	var stops: Array = [["mitten in Playoffs", _stop_in_playoffs], ["mitten in der Worlds-Swiss-Stage", _stop_in_worlds_swiss],
+		["vor der Offseason", _stop_before_offseason]]
+	while at_once.year == World.START_YEAR:
+		for stop: Array in stops:
+			var label: String = stop[0]
+			if not _captures.has(label) and (stop[1] as Callable).call(at_once):
+				if label == "vor der Offseason":
+					print("Kader-Info %d: %s" % [at_once.year, _bench_usage(at_once)])
+				var capture_start: int = Time.get_ticks_usec()
+				_captures[label] = {"json": WorldSave.to_json(at_once), "state": WorldSave.world_json(at_once),
+					"where": "Woche %d, %s" % [at_once.week + 1, at_once.current_phase()["name"]]}
+				capture_us += Time.get_ticks_usec() - capture_start
+		var phase: Dictionary = at_once.current_phase()
+		var kind: String = "Splits" if int(phase["split"]) > 0 else ("Turniere" if phase.has("tournament")
+				else ("Offseason" if phase.has("offseason") else "leere Wochen"))
+		var week_start: int = Time.get_ticks_usec()
+		at_once.advance_week()
+		sim_us[kind] = int(sim_us[kind]) + Time.get_ticks_usec() - week_start
+	var sim_total: int = 0
+	var breakdown: PackedStringArray = []
+	for kind: String in sim_us:
+		sim_total += int(sim_us[kind])
+		breakdown.append("%s %.2f s" % [kind, int(sim_us[kind]) / 1000000.0])
+	var seconds: float = sim_total / 1000000.0
+
+	for wl: World.WorldLeague in at_once.leagues:
+		var parts: PackedStringArray = []
+		for r: World.SplitRecord in wl.records:
+			parts.append("S%d %s" % [r.split, r.champion])
+		var got: String = ", ".join(parts)
+		var want: String = expected.get(wl.id(), "?")
+		print("Welt Seed 1, Jahr %d, %s: %s  [%s]" % [World.START_YEAR, wl.id(), got,
+				_verdict(got, want)])
+	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
+	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), TUK (LCP 1), BYN (LCK 2), TCW (LPL 2) | Gruppe A HPT, C7, TAI, BYN -> BYN, HPT | Gruppe B DTS, BPS, TUK, TCW -> BPS, DTS | K.-o. BYN 3:1 DTS, BPS 1:3 HPT, BYN 2:3 HPT | Sieger HPT (China)"
+	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
+			_verdict(fs_got, fs_want)])
+	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
+	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
+	var msi_want: String = "Direkt BYN, TCW, FJH, COLA, TAI, PSS, LTD (LPL 2 (First-Stand-Bonus)) | Play-In DTS, TOR, C7, ONI -> DTS | Sieger DTS (Korea), Finalist BYN (Korea)"
+	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
+			_verdict(msi_got, msi_want)])
+	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
+	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In SBD, FJH, GGG, HLB -> FJH | Zusatzplatz GSS (Korea) | Swiss weiter BYN, C7, COLA, PTE, HPT, DTS, BPS, FJH | Viertelfinale BYN-FJH, PTE-HPT, C7-DTS, COLA-BPS | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BYN, BPS"
+	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
+			_verdict(worlds_got, worlds_want)])
+	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
+		_print_swiss_rules("Welt Seed 1, Worlds Swiss Stage", worlds, worlds.stages[1] as SwissStage)
+	print("Welt: Jahr %d gespielt in %.2f s, nur Simulation (%d Ligen, %d Wochen; %s). Dazu %.2f s für die Prüf-Spielstände (nicht Teil der Simulation)." % [
+		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year(), ", ".join(breakdown),
+		capture_us / 1000000.0])
+
+	if full_check:
+		var in_one: World = _new_world(1)
+		in_one.advance_to_year_end()
+		var same: bool = _world_fingerprint(in_one) == _world_fingerprint(at_once) \
+				and WorldSave.world_json(in_one) == WorldSave.world_json(at_once)
+		print("Welt Seed 1: wochenweise (%d Wochen) = bis Jahresende am Stück  [%s]" % [World.weeks_per_year(),
+				"OK" if same else "ABWEICHUNG"])
+
+	print("Database nach dem Welt-Jahr unverändert  [%s]" % (
+			"OK" if _database_fingerprint() == database_before else "ABWEICHUNG, Database wurde verändert"))
+	return at_once
+
+
+func _new_world(seed_value: int) -> World:
+	return World.create(Database.get_all_teams(), Database.get_all_league_defs(), GameSettings.current(), seed_value)
+
+
+## Alles, was die Welt nach einem Jahr ausmacht, als Text: Ergebnisse jedes Splits
+## und der Stand aller Teams und Spieler.
+func _world_fingerprint(world: World) -> String:
+	var parts: PackedStringArray = ["%d/%d" % [world.year, world.week]]
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			var table: PackedStringArray = []
+			for row: Dictionary in r.table:
+				table.append("%s %d-%d %d:%d" % [row["short"], row["wins"], row["losses"], row["maps_won"], row["maps_lost"]])
+			parts.append("%s S%d %s/%s [%s] %s" % [wl.id(), r.split, r.champion, r.runner_up, ",".join(table), str(r.awards)])
+		for team: Team in wl.teams:
+			parts.append(_team_fingerprint(team))
+	for t: Tournament in world.tournaments:
+		parts.append(_tournament_fingerprint(t))
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			parts.append("frei %s: %s" % [region, _player_fingerprint(p)])
+	for r: World.YearRecord in world.year_records:
+		parts.append("Jahr %d: vorher %d, Rücktritte %s, Rookies %s, Nachrücker %s, Meister %s, Turniere %s, Transfers %s, Schnappschuss %s" % [
+			r.year, r.players_before, str(r.retired), str(r.rookies), str(r.promoted), str(r.champions),
+			str(r.tournament_winners), str(r.transfers), str(r.snapshot)])
+	return "\n".join(parts)
+
+
+## Ergebnis eines Turniers als Text: alle Paarungen mit Einzelspielen, Platzierung
+## und der Stand der Turnier-Teams.
+func _tournament_fingerprint(t: Tournament) -> String:
+	var parts: PackedStringArray = ["%s %d: Sieger %s, Platzierung %s" % [t.id, t.year, t.champion,
+		",".join(PackedStringArray(t.placements()))]]
+	for m: TournamentMatch in t.all_matches():
+		if m.series == null:
+			parts.append("%s %s-%s offen" % [m.label, m.team_a, m.team_b])
+			continue
+		var games: PackedStringArray = []
+		for g: MatchResult in m.series.games:
+			games.append("%s%d/%d" % [g.winner, g.duration, g.gold14])
+		parts.append("%s %s %d:%d %s [%s]" % [m.label, m.team_a, m.series.wins_a, m.series.wins_b, m.team_b, ",".join(games)])
+	for team: Team in t.teams():
+		parts.append(_team_fingerprint(team))
+	return "\n".join(parts)
+
+
+## MSI kurz: Direkteinsteiger, Play-In mit Sieger, Sieger und Finalist mit Region.
+func _msi_text(t: Tournament) -> String:
+	var direct: PackedStringArray = []
+	var play_in: PackedStringArray = []
+	for e: Tournament.Entry in t.entries:
+		if e.stage == 1:
+			direct.append(e.short if e.label.ends_with(" 1") else "%s (%s)" % [e.short, e.label])
+		else:
+			play_in.append(e.short)
+	var pi_winner: String = ", ".join(PackedStringArray(t.stages[0].advancing())) if t.stages.size() > 0 else ""
+	return "Direkt %s | Play-In %s -> %s | Sieger %s (%s), Finalist %s (%s)" % [", ".join(direct),
+		", ".join(play_in), pi_winner, t.champion, t.champion_region(), t.runner_up(), t.runner_up_region()]
+
+
+## Worlds kurz: MSI-Sieger, Play-In, Zusatzplatz, Swiss-Weitergekommene, Viertelfinale,
+## Sieger, Finalist und Halbfinalisten.
+func _worlds_text(t: Tournament) -> String:
+	var msi_winner: String = ""
+	var extra: String = ""
+	var play_in: PackedStringArray = []
+	for e: Tournament.Entry in t.entries:
+		if e.label.begins_with("MSI-Sieger"):
+			msi_winner = e.short
+		elif e.label.ends_with("(MSI-Zusatzplatz)"):
+			extra = "%s (%s)" % [e.short, e.region]
+		elif e.stage == 0:
+			play_in.append(e.short)
+	var parts: PackedStringArray = ["MSI-Sieger " + msi_winner]
+	if t.stages.size() > 0:
+		parts.append("Play-In %s -> %s" % [", ".join(play_in), ", ".join(PackedStringArray(t.stages[0].advancing()))])
+	parts.append("Zusatzplatz " + extra)
+	if t.stages.size() > 1:
+		parts.append("Swiss weiter " + ", ".join(PackedStringArray(t.stages[1].advancing())))
+	if t.stages.size() > 2:
+		var qf: PackedStringArray = []
+		for m: TournamentMatch in t.stages[2].all_matches():
+			if m.round_number == 1:
+				qf.append("%s-%s" % [m.team_a, m.team_b])
+		parts.append("Viertelfinale " + ", ".join(qf))
+	parts.append("Sieger %s (%s), Finalist %s (%s), Halbfinalisten %s" % [t.champion, t.champion_region(),
+		t.runner_up(), t.runner_up_region(), ", ".join(PackedStringArray(t.semifinalists()))])
+	return " | ".join(parts)
+
+
+## Swiss-Regeln an einer gespielten Swiss-Stufe: jedes Team bei 3 Siegen oder 3
+## Niederlagen, keine doppelten Paarungen, Duelle derselben Region nur in Runden, in
+## denen die Paarung die Regionsregel lockern musste, Bo1/Bo3 und Ausscheiden richtig,
+## erste Runde obere gegen untere Hälfte der Setzliste.
+func _print_swiss_rules(label: String, t: Tournament, stage: SwissStage) -> void:
+	var ends_ok: bool = true
+	for short: String in stage.seeds:
+		var rec: Array = stage.records[short]
+		ends_ok = ends_ok and (int(rec[0]) == 3) != (int(rec[1]) == 3)
+	var seen: Dictionary = {}
+	var duplicates: int = 0
+	var region_duels: PackedStringArray = []
+	var region_ok: bool = true
+	var bo_ok: bool = true
+	var pots_ok: bool = true
+	var wins: Dictionary = {}
+	var lost: Dictionary = {}
+	var half: int = stage.seeds.size() / 2
+	for m: TournamentMatch in stage.matches:
+		var key: String = SwissStage._key(m.team_a, m.team_b)
+		if seen.has(key):
+			duplicates += 1
+		seen[key] = true
+		if t.region_of(m.team_a) == t.region_of(m.team_b):
+			region_duels.append("R%d %s-%s" % [m.round_number, m.team_a, m.team_b])
+			var level: int = stage.pairing_levels[m.round_number - 1] if m.round_number <= stage.pairing_levels.size() else 0
+			region_ok = region_ok and level >= 1
+		if m.round_number == 1:
+			pots_ok = pots_ok and stage.seeds.find(m.team_a) < half and stage.seeds.find(m.team_b) >= half
+		var wa: int = int(wins.get(m.team_a, 0))
+		var la: int = int(lost.get(m.team_a, 0))
+		var wb: int = int(wins.get(m.team_b, 0))
+		var lb: int = int(lost.get(m.team_b, 0))
+		var decider: bool = wa == 2 or la == 2 or wb == 2 or lb == 2
+		bo_ok = bo_ok and m.best_of == (3 if decider else 1) and m.elimination == (la == 2 or lb == 2)
+		wins[m.winner] = int(wins.get(m.winner, 0)) + 1
+		lost[m.loser] = int(lost.get(m.loser, 0)) + 1
+	var ok: bool = ends_ok and duplicates == 0 and region_ok and bo_ok and pots_ok and stage.qualified.size() == 8
+	print("%s: %d Runden, %d Serien, Lockerung je Runde %s; alle bei 3 Siegen oder 3 Niederlagen %s, doppelte Paarungen %d, Duelle derselben Region %s, Bo1/Bo3 und Ausscheiden richtig %s, Runde 1 nach Lostöpfen %s  [%s]" % [
+		label, stage.steps_played, stage.matches.size(), str(stage.pairing_levels), "ja" if ends_ok else "NEIN",
+		duplicates, ", ".join(region_duels) if not region_duels.is_empty() else "keine",
+		"ja" if bo_ok else "NEIN", "ja" if pots_ok else "NEIN", "OK" if ok else "ABWEICHUNG"])
+
+
+## First Stand kurz: Teilnehmer, Gruppen, K.-o.-Ergebnisse, Sieger.
+func _first_stand_text(t: Tournament) -> String:
+	var entries: PackedStringArray = []
+	for e: Tournament.Entry in t.entries:
+		entries.append("%s (%s)" % [e.short, e.label])
+	var parts: PackedStringArray = ["Teilnehmer " + ", ".join(entries)]
+	if t.stages.size() > 0 and t.stages[0] is GroupStage:
+		for g: TournamentStage in (t.stages[0] as GroupStage).groups:
+			parts.append("%s %s -> %s" % [g.name, ", ".join(PackedStringArray(g.seeds)),
+				", ".join(PackedStringArray(g.advancing()))])
+	if t.stages.size() > 1:
+		var ko: PackedStringArray = []
+		for m: TournamentMatch in t.stages[1].all_matches():
+			if m.series != null:
+				ko.append("%s %d:%d %s" % [m.team_a, m.series.wins_a, m.series.wins_b, m.team_b])
+		parts.append("K.-o. " + ", ".join(ko))
+	parts.append("Sieger %s (%s)" % [t.champion, t.champion_region()])
+	return " | ".join(parts)
+
+
+## Stand aller Teams in der Database als Text.
+func _database_fingerprint() -> String:
+	var parts: PackedStringArray = []
+	for team: Team in Database.get_all_teams():
+		parts.append(_team_fingerprint(team))
+	return "\n".join(parts)
+
+
+func _team_fingerprint(team: Team) -> String:
+	var players: PackedStringArray = []
+	for p: Player in team.players:
+		players.append(_player_fingerprint(p))
+	return "%s %.6f %s" % [team.short, team.chemistry, "; ".join(players)]
+
+
+## Spielstände (Teil 3): Welt Seed 1 an zwei Stellen speichern, in eine neue Welt
+## laden und bis Jahresende weiterspielen. Muss exakt dasselbe ergeben wie ohne
+## Speichern. Dazu Dateigröße, Speicher- und Ladezeit und die Fehlerfälle.
+const DEBUG_SAVE_ID: String = "_debug_pruefung"
+
+
+## Speichern/Laden. Schnell: die im Referenz-Jahr festgehaltenen Stände laden, bis
+## Jahresende weiterspielen und mit der Referenz vergleichen (Fingerabdruck und der
+## komplette Weltzustand als JSON, also auch Vereinslose, Chronik und Turniere);
+## dazu die Referenz nach dem Jahreswechsel über eine Datei. Voll: zusätzlich
+## Datei-Spielstände an weiteren Stellen und Größe des größten Stands im Jahr.
+func _print_save_check(reference: World) -> void:
+	var want: String = _world_fingerprint(reference)
+	var want_state: String = WorldSave.world_json(reference)
+	for label: String in _captures:
+		var capture: Dictionary = _captures[label]
+		var loaded: WorldSave.LoadResult = WorldSave.from_json(capture["json"])
+		if not loaded.ok():
+			print("Speichern/Laden %s: Laden fehlgeschlagen: %s  [ABWEICHUNG]" % [label, loaded.error])
+			continue
+		var same_state: bool = WorldSave.world_json(loaded.world) == capture["state"]
+		loaded.world.advance_to_year_end()
+		var same_end: bool = _world_fingerprint(loaded.world) == want and WorldSave.world_json(loaded.world) == want_state
+		print("Speichern/Laden %s (%s): Zustand gleich %s, bis Jahresende gleich wie ohne Speichern %s  [%s]" % [
+			label, capture["where"], "ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
+			"OK" if same_state and same_end else "ABWEICHUNG"])
+
+	# Nach dem Jahreswechsel über eine echte Datei (gzip, Infodatei)
+	var saved: WorldSave.SaveResult = WorldSave.save(reference, "Debug-Prüfung", DEBUG_SAVE_ID)
+	var loaded_file: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	var file_ok: bool = saved.ok() and loaded_file.ok() and WorldSave.world_json(loaded_file.world) == want_state
+	print("Speichern/Laden nach dem Jahreswechsel über Datei (Jahr %d, Woche %d): Datei %.1f KB (JSON %.1f KB), Zustand gleich %s  [%s]" % [
+		reference.year, reference.week + 1, saved.file_bytes / 1024.0, saved.json_bytes / 1024.0,
+		"ja" if file_ok else "NEIN", "OK" if file_ok else "ABWEICHUNG " + saved.error + loaded_file.error])
+
+	if full_check:
+		_save_load_case("Woche 20", want, _stop_at_week_20)
+		_save_load_case("mitten in Playoffs (Datei)", want, _stop_in_playoffs)
+		# Größter Stand im Jahr: letzte Woche der Offseason, alle drei Splits voll gespeichert
+		var full: World = _new_world(1)
+		while full.week < World.weeks_per_year() - 1:
+			full.advance_week()
+		var big: WorldSave.SaveResult = WorldSave.save(full, "Debug-Prüfung", DEBUG_SAVE_ID)
+		WorldSave.delete_save(DEBUG_SAVE_ID)
+		print("Spielstand Jahresende (3 volle Splits): Datei %.1f KB, JSON entpackt %.1f KB  [%s]" % [
+			big.file_bytes / 1024.0, big.json_bytes / 1024.0, "OK" if big.ok() else big.error])
+
+	_print_save_error_checks()
+
+
+func _stop_at_week_20(world: World) -> bool:
+	return world.week + 1 >= 20  # Anzeige "Woche 20" = 19 Wochen gespielt
+
+
+func _stop_in_worlds_swiss(world: World) -> bool:
+	var t: Tournament = world.get_tournament(world.year, "worlds")
+	if t == null or t.done or t.stage_index != 1:
+		return false
+	var steps: int = t.stages[1].steps_played
+	return steps > 0 and steps < 5
+
+
+func _stop_in_playoffs(world: World) -> bool:
+	for wl: World.WorldLeague in world.leagues:
+		if wl.season != null and wl.season.playoffs != null and not wl.season.done:
+			return true
+	return false
+
+
+func _save_load_case(label: String, want: String, stop_at: Callable) -> void:
+	var world: World = _new_world(1)
+	while world.year == World.START_YEAR and not stop_at.call(world):
+		world.advance_week()
+	var where: String = "Woche %d, %s" % [world.week + 1, world.current_phase()["name"]]
+	for wl: World.WorldLeague in world.leagues:
+		if wl.season != null and wl.season.playoffs != null and not wl.season.done:
+			where += ", %s nach %d Playoff-Runde(n)" % [wl.id(), wl.season.playoffs.rounds.size()]
+			break
+
+	var start_us: int = Time.get_ticks_usec()
+	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
+	var save_ms: float = (Time.get_ticks_usec() - start_us) / 1000.0
+	if not saved.ok():
+		print("Speichern/Laden %s: Speichern fehlgeschlagen: %s  [ABWEICHUNG]" % [label, saved.error])
+		return
+	start_us = Time.get_ticks_usec()
+	var loaded: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
+	var load_ms: float = (Time.get_ticks_usec() - start_us) / 1000.0
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	if not loaded.ok():
+		print("Speichern/Laden %s: Laden fehlgeschlagen: %s  [ABWEICHUNG]" % [label, loaded.error])
+		return
+
+	var same_state: bool = WorldSave.world_json(loaded.world) == WorldSave.world_json(world)
+	loaded.world.advance_to_year_end()
+	var same_end: bool = _world_fingerprint(loaded.world) == want
+	print("Speichern/Laden %s (%s): Datei %.1f KB (JSON %.1f KB), Speichern %.0f ms, Laden %.0f ms, Zustand gleich %s, bis Jahresende gleich wie ohne Speichern %s  [%s]" % [
+		label, where, saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, save_ms, load_ms,
+		"ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
+		"OK" if same_state and same_end else "ABWEICHUNG"])
+
+
+## Kaputte, fremde und zu neue Dateien müssen eine Meldung ergeben, keinen Absturz.
+func _print_save_error_checks() -> void:
+	var cases: Array = [
+		["kein JSON", WorldSave.from_json("{kaputt")],
+		["fremde Datei", WorldSave.from_json("{\"hallo\": 1}")],
+		["zu neue Version", WorldSave.from_json("{\"format\": \"%s\", \"version\": 99, \"world\": {}}" % WorldSave.FORMAT_ID)],
+		["Feld fehlt", WorldSave.from_json("{\"format\": \"%s\", \"version\": 1, \"world\": {\"year\": 2026}}" % WorldSave.FORMAT_ID)],
+		["fehlender Spielstand", WorldSave.load_save("_gibt_es_nicht")],
+	]
+	# Datei mit Müll statt gzip
+	DirAccess.make_dir_recursive_absolute(WorldSave.SAVE_DIR)
+	var file := FileAccess.open(WorldSave.data_path(DEBUG_SAVE_ID), FileAccess.WRITE)
+	if file != null:
+		file.store_string("das ist kein Spielstand")
+		file.close()
+	cases.append(["nicht entpackbar", WorldSave.load_save(DEBUG_SAVE_ID)])
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+
+	for case: Array in cases:
+		var result: WorldSave.LoadResult = case[1]
+		var handled: bool = not result.ok() and not result.error.is_empty()
+		print("Spielstand-Fehlerfall %s: „%s“  [%s]" % [case[0], result.error.replace("\n", " "),
+				"OK" if handled else "ABWEICHUNG, Fehler nicht erkannt"])
+
+
+## Turnier-Bausteine (Teil 4a) mit festen Seeds: Double Elimination (8 Teams, Sollwert
+## aus dem Python-Spiegel), Swiss (16 Teams, Regeln), Single Elimination mit
+## Freilosen (6 Teams) und Speichern/Laden mitten im Turnier.
+func _print_tournament_checks() -> void:
+	_check_double_elim()
+	_check_swiss()
+	_check_single_elim_byes()
+	_check_tournament_save()
+
+
+## Die ersten count Teams einer Liga in der Reihenfolge von teams.csv.
+func _first_teams(league: String, count: int) -> Array[Team]:
+	var result: Array[Team] = []
+	for team: Team in Database.get_teams_in_league(league):
+		if result.size() < count:
+			result.append(team)
+	return result
+
+
+## Teilnehmer aus Database-Teams; Region aus leagues.csv.
+func _entries_for(teams: Array[Team]) -> Array[Tournament.Entry]:
+	var result: Array[Tournament.Entry] = []
+	for team: Team in teams:
+		var e := Tournament.Entry.new()
+		e.short = team.short
+		e.name = team.name
+		var league: League = Database.get_league_def(team.league)
+		e.region = league.region if league != null else team.league
+		e.league_id = team.league
+		e.label = team.league
+		result.append(e)
+	return result
+
+
+func _check_double_elim() -> void:
+	var teams: Array[Team] = _first_teams("LCK", 8)
+	var t: Tournament = Tournament.create("test_de", 2026, 4711, teams, _entries_for(teams),
+			{"stages": [{"type": "double_elim", "best_of": 3, "best_of_final": 5}]})
+	while t.play_step():
+		pass
+	var stage: BracketStage = t.stages[0]
+	var played: int = 0
+	var losses: Dictionary = {}
+	for m: TournamentMatch in stage.matches:
+		if m.series != null:
+			played += 1
+			losses[m.loser] = int(losses.get(m.loser, 0)) + 1
+	var final_match: TournamentMatch = stage.matches[stage.matches.size() - 1]
+	var rules_ok: bool = t.done and played == 14 and t.placements().size() == 8
+	for team: Team in teams:
+		var n: int = int(losses.get(team.short, 0))
+		if team.short == t.champion:
+			rules_ok = rules_ok and n <= 1
+		elif team.short == final_match.loser:
+			rules_ok = rules_ok and (n == 1 or n == 2)
+		else:
+			rules_ok = rules_ok and n == 2
+	var got: String = "Sieger %s, %d Serien, Grand Final %s %d:%d %s" % [t.champion, played,
+		final_match.team_a, final_match.series.wins_a, final_match.series.wins_b, final_match.team_b]
+	var want: String = "Sieger BYN, 14 Serien, Grand Final BYN 3:1 DTS"
+	print("Turnier Double Elimination 8 Teams, Seed 4711: %s, Regeln %s  [%s]" % [got,
+		"ok" if rules_ok else "VERLETZT", "OK" if rules_ok and got == want else "ABWEICHUNG, erwartet: " + want])
+
+
+func _check_swiss() -> void:
+	var teams: Array[Team] = []
+	for pair: Array in [["LCK", 3], ["LPL", 3], ["LEC", 3], ["LCS", 3], ["CBLOL", 2], ["LCP", 2]]:
+		teams.append_array(_first_teams(pair[0], pair[1]))
+	var t: Tournament = Tournament.create("test_swiss", 2026, 99, teams, _entries_for(teams),
+			{"stages": [{"type": "swiss", "wins": 3, "losses": 3, "best_of": 1, "best_of_decider": 3,
+				"avoid_same_region": true}]})
+	while t.play_step():
+		pass
+	var stage: SwissStage = t.stages[0]
+	var ends_ok: bool = true
+	for team: Team in teams:
+		var rec: Array = stage.records[team.short]
+		ends_ok = ends_ok and (int(rec[0]) == 3) != (int(rec[1]) == 3)
+	var seen: Dictionary = {}
+	var duplicates: int = 0
+	var same_region: int = 0
+	var bo_ok: bool = true
+	var wins: Dictionary = {}
+	var lost: Dictionary = {}
+	for m: TournamentMatch in stage.matches:
+		var key: String = SwissStage._key(m.team_a, m.team_b)
+		if seen.has(key):
+			duplicates += 1
+		seen[key] = true
+		if t.region_of(m.team_a) == t.region_of(m.team_b):
+			same_region += 1
+		var wa: int = int(wins.get(m.team_a, 0))
+		var la: int = int(lost.get(m.team_a, 0))
+		var wb: int = int(wins.get(m.team_b, 0))
+		var lb: int = int(lost.get(m.team_b, 0))
+		var decider: bool = wa == 2 or la == 2 or wb == 2 or lb == 2
+		bo_ok = bo_ok and m.best_of == (3 if decider else 1) and m.elimination == (la == 2 or lb == 2)
+		wins[m.winner] = int(wins.get(m.winner, 0)) + 1
+		lost[m.loser] = int(lost.get(m.loser, 0)) + 1
+	var got: String = "%d Runden, %d Serien, weiter %s" % [stage.steps_played, stage.matches.size(),
+		", ".join(PackedStringArray(stage.qualified))]
+	var want: String = "5 Runden, 33 Serien, weiter GSS, LTD, BYN, TQP, TAI, DTS, HPT, PSS"
+	var ok: bool = t.done and ends_ok and duplicates == 0 and same_region == 0 and bo_ok \
+			and stage.qualified.size() == 8 and stage.eliminated.size() == 8 and stage.steps_played <= 5
+	print("Turnier Swiss 16 Teams, Seed 99: %s; alle bei 3 Siegen oder 3 Niederlagen %s, doppelte Paarungen %d, Duelle derselben Region %d, Bo1/Bo3 und Ausscheiden richtig %s  [%s]" % [
+		got, "ja" if ends_ok else "NEIN", duplicates, same_region, "ja" if bo_ok else "NEIN",
+		"OK" if ok and got == want else "ABWEICHUNG, erwartet: " + want])
+
+
+func _check_single_elim_byes() -> void:
+	var teams: Array[Team] = _first_teams("LEC", 6)
+	var t: Tournament = Tournament.create("test_ko", 2026, 7, teams, _entries_for(teams),
+			{"stages": [{"type": "single_elim", "best_of": 3}]})
+	var first_round: PackedStringArray = []
+	t.play_step()
+	for m: TournamentMatch in t.stages[0].all_matches():
+		if m.round_number == 1 and m.series != null:
+			first_round.append("%s-%s" % [m.team_a, m.team_b])
+	while t.play_step():
+		pass
+	var played: int = 0
+	for m: TournamentMatch in t.stages[0].all_matches():
+		if m.series != null:
+			played += 1
+	# Setzplatz 1 und 2 haben Freilose: In Runde 1 spielen nur 3-6 und 4-5.
+	var s: Array[String] = t.stages[0].seeds
+	var expected_r1: String = "%s-%s,%s-%s" % [s[3], s[4], s[2], s[5]]
+	var ok: bool = t.done and played == 5 and ",".join(first_round) == expected_r1 and not t.champion.is_empty()
+	print("Turnier K.-o. 6 Teams mit Freilosen: Runde 1 %s, %d Serien, Sieger %s  [%s]" % [
+		",".join(first_round), played, t.champion, "OK" if ok else "ABWEICHUNG, Runde 1 erwartet: " + expected_r1])
+
+
+## Speichern/Laden mitten im Turnier: First-Stand-Format mit den Tier-1-Teams, nach
+## zwei Schritten (mitten in der Gruppenphase) als JSON gespeichert und geladen.
+## Beide spielen zu Ende; das Ergebnis muss gleich sein.
+func _check_tournament_save() -> void:
+	var teams: Array[Team] = []
+	for league: String in ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP", "LCK", "LPL"]:
+		for team: Team in Database.get_teams_in_league(league):
+			if not teams.has(team):
+				teams.append(team)
+				break
+	var original: Tournament = Tournament.create("first_stand", 2026, 12345, teams, _entries_for(teams))
+	original.play_step()
+	original.play_step()
+	var json: String = WorldSave.tournament_json(original)
+	var errors: PackedStringArray = []
+	var loaded: Tournament = WorldSave.tournament_from_json(json, errors)
+	if loaded == null:
+		print("Turnier speichern/laden: Laden fehlgeschlagen: %s  [ABWEICHUNG]" % "; ".join(errors))
+		return
+	var same_state: bool = WorldSave.tournament_json(loaded) == json
+	original.advance_week(1)
+	loaded.advance_week(1)
+	var same_end: bool = _tournament_fingerprint(original) == _tournament_fingerprint(loaded)
+	print("Turnier speichern/laden mitten in der Gruppenphase: Zustand gleich %s, zu Ende gespielt gleich %s, Sieger %s  [%s]" % [
+		"ja" if same_state else "NEIN", "ja" if same_end else "NEIN", original.champion,
+		"OK" if same_state and same_end else "ABWEICHUNG"])
+
+
+func _player_fingerprint(p: Player) -> String:
+	return "%s %d %s %.6f %.6f %d %d %s" % [p.display_name(), p.age, str(p.stats()), p.form, p.english,
+		p.potential, p.charisma, ",".join(p.traits)]
+
+
+## Rücktritte eines Jahres (Info, Schritt V7): nach Grund (Alter in Woche 1; kein
+## Angebot, nur Bankangebote, lange vereinslos in Woche 6), Quote, Ø Alter der Starter,
+## Ø PRO aller aktiven Spieler und der Zurückgetretenen, ältester aktiver Spieler (Teams
+## und vereinslos), Starter ab 30, Chemistry-Abzug durch neue Starter.
+func _retirement_info(world: World, rec: World.YearRecord) -> String:
+	if rec == null:
+		return "keine Chronik"
+	var reasons: Dictionary = {"alter": 0, "kein_angebot": 0, "nur_bank": 0, "lange_vereinslos": 0}
+	var pro_sum: float = 0.0
+	var pro_n: int = 0
+	for e: Dictionary in rec.retired:
+		var reason: String = str(e.get("grund", "alter"))
+		reasons[reason] = int(reasons.get(reason, 0)) + 1
+		if int(e.get("pro", -1)) >= 0:
+			pro_sum += int(e["pro"])
+			pro_n += 1
+	var starter_age: float = 0.0
+	var starter_n: int = 0
+	var starters_30: int = 0
+	var all_pro: float = 0.0
+	var all_n: int = 0
+	var oldest: Player = null
+	var oldest_where: String = ""
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if p.professionalism >= 0:
+					all_pro += p.professionalism
+					all_n += 1
+				if oldest == null or p.age > oldest.age:
+					oldest = p
+					oldest_where = team.short
+				if team.is_starter(p):
+					starter_age += p.age
+					starter_n += 1
+					if p.age >= 30:
+						starters_30 += 1
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if p.professionalism >= 0:
+				all_pro += p.professionalism
+				all_n += 1
+			if oldest == null or p.age > oldest.age:
+				oldest = p
+				oldest_where = "vereinslos " + region
+	return "nach Grund Alter %d, kein Angebot %d, nur Bankangebote %d, lange vereinslos %d; Quote %.1f %%; Ø Alter Starter %.1f; Ø PRO alle %.1f, Zurückgetretene %.1f; ältester aktiver Spieler %s (%s, %d); Starter ab 30: %d; Chemistry-Abzug neue Starter gesamt %.0f" % [
+		int(reasons["alter"]), int(reasons["kein_angebot"]), int(reasons["nur_bank"]), int(reasons["lange_vereinslos"]),
+		100.0 * rec.retired.size() / maxi(1, rec.players_before), starter_age / maxi(1, starter_n),
+		all_pro / maxi(1, all_n), pro_sum / maxi(1, pro_n), oldest.display_name() if oldest != null else "-",
+		oldest_where, oldest.age if oldest != null else 0, starters_30,
+		int(rec.transfers.get("chem_abzug10", 0)) / 10.0]
+
+
+## Offseason (Teil 5) und Prüfung aus dem GDD-Abschnitt Weltentwicklung: Welt Seed 1
+## über 10 Jahre. Pro Jahr Liga-Schnitt OVR, Rücktritte, Rookies, Weltmeister,
+## ältester Stammspieler und Stammspieler ab 30. Ziele aus dem GDD: Liga-Schnitt
+## bleibt innerhalb von ±2 OVR, rund 8 % Rücktritte pro Jahr (geprüft: Schnitt 6–10 %).
+## Dazu: keine doppelten Gamertags, Spielerinnen je Rolle und Region (Info), Speichern/Laden
+## über den Jahreswechsel, Laufzeit und Spielstandgröße nach 10 Jahren.
+func _print_offseason_check() -> void:
+	_youth_years.clear()
+	var world: World = _new_world(1)
+	var base: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		base[wl.id()] = _league_average(wl)
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		parts.append("%s %.1f" % [wl.id(), base[wl.id()]])
+	print("Weltentwicklung Start: Liga-Schnitt OVR %s" % ", ".join(parts))
+	var finance_start: Dictionary = _league_money(world)
+	var subsidy_streak: Dictionary = {}  # Kürzel -> Jahre in Folge mit Zuschuss
+	var long_deficit: Dictionary = {}  # Kürzel -> längste Serie (ab 3)
+	var deficit_notes: Dictionary = {}  # Kürzel -> Array[String] (Bilanz der Jahre mit Zuschuss)
+	var starter_changes: int = 0  # Starterwechsel aller Teams über alle Jahre
+	var team_years: int = 0
+
+	var start_ms: int = Time.get_ticks_msec()
+	var max_dev: float = 0.0
+	var rates: Array[float] = []
+	var after_two_years: String = ""
+	var after_two_years_state: String = ""
+	for i: int in 10:
+		var year: int = world.year
+		while world.year == year and not _stop_before_offseason(world):
+			world.advance_week()
+		print("Kader-Info %d: %s" % [year, _bench_usage(world)])
+		print("Trainings-Info %d: %s" % [year, _training_info(world)])
+		print("Entwicklungs-Info %d: %s" % [year, _development_info(world)])
+		print("Saisonform-Info %d: %s" % [year, _season_form_info(world)])
+		world.advance_to_year_end()
+		var rec: World.YearRecord = world.get_year_record(year)
+		var averages: PackedStringArray = []
+		for wl: World.WorldLeague in world.leagues:
+			var avg: float = _league_average(wl)
+			max_dev = maxf(max_dev, absf(avg - float(base[wl.id()])))
+			averages.append("%s %.1f" % [wl.id(), avg])
+		var rate: float = float(rec.retired.size()) / maxi(1, rec.players_before) if rec != null else 0.0
+		rates.append(rate)
+		var oldest: Player = null
+		var oldest_team: String = ""
+		var over_30: int = 0
+		for wl: World.WorldLeague in world.leagues:
+			for team: Team in wl.teams:
+				for p: Player in team.players:
+					if p.age >= 30:
+						over_30 += 1
+					if oldest == null or p.age > oldest.age:
+						oldest = p
+						oldest_team = team.short
+		var worlds: Tournament = world.get_tournament(year, "worlds")
+		var pool: int = 0
+		for region: String in world.regions():
+			pool += world.free_agents_in(region).size()
+		print("Weltentwicklung %d: %s | Rücktritte %d (%.1f %%), Rookies %d, Vereinslose %d | Weltmeister %s | ältester Stammspieler %s (%s, %d) | Stammspieler ab 30: %d" % [
+			year, ", ".join(averages), rec.retired.size() if rec != null else 0, rate * 100.0,
+			rec.rookies.size() if rec != null else 0, pool, worlds.champion if worlds != null else "-",
+			oldest.display_name(), oldest_team, oldest.age, over_30])
+		print("Rücktritte-Info %d: %s" % [year, _retirement_info(world, rec)])
+		var money: Dictionary = _league_money(world)
+		var money_parts: PackedStringArray = []
+		for wl: World.WorldLeague in world.leagues:
+			var m: Dictionary = money[wl.id()]
+			money_parts.append("%s Budget Ø %s, Gehalt Ø %s, Spieler-REP Ø %.1f, Team-REP Ø %.1f" % [wl.id(),
+				SeasonFormat.money(int(m["budget"])), SeasonFormat.money(int(m["salary"])), m["player_rep"], m["team_rep"]])
+		print("Finanzen %d: %s" % [year, " | ".join(money_parts)])
+		print("Verträge-Info %d: %s" % [year, _contract_info(world, year)])
+		print("Transfer-Info %d: %s" % [year, _transfer_info(world, year)])
+		print("Ablöse-Info %d: %s" % [year, _fee_info(world, year)])
+		print("Vereinslose-Info %d: %s" % [year, _free_agent_aging_info(world, year)])
+		print("Star-Info %d: %s" % [year, _star_info(world, year)])
+		print("Alters-Info %d: %s" % [year, _age_info(world)])
+		print("Nachwuchs-Info %d: %s" % [year, _youth_info(world, year)])
+		if rec != null:
+			for line: Variant in rec.transfers.get("diagnose", []):
+				print("Diagnose %d: %s" % [year, line])
+		print("Wechsel-Info %d: %s" % [year, _move_matrix(world, year)])
+		print("Talent-Info %d: %s" % [year, _talent_info(world, year)])
+		if rec != null and rec.transfers.has("starterwechsel"):
+			starter_changes += int(rec.transfers["starterwechsel"])
+			for wl: World.WorldLeague in world.leagues:
+				team_years += wl.teams.size()
+		if rec != null:
+			for short: Variant in rec.finances:
+				if int(rec.finances[short]["zuschuss"]) > 0:
+					subsidy_streak[short] = int(subsidy_streak.get(short, 0)) + 1
+					var f: Dictionary = rec.finances[short]
+					var poked: bool = false
+					for e: Variant in rec.transfers.get("pokern", []):
+						if str(e).begins_with(str(short) + "|"):
+							poked = true
+					if not deficit_notes.has(short):
+						deficit_notes[short] = []
+					(deficit_notes[short] as Array).append("%d: Einnahmen %s, Gehälter %s, Staff %s, Zuschuss %s, Pokern %s" % [
+						year, SeasonFormat.money(int(f["sponsoren"]) + int(f["preisgeld"])), SeasonFormat.money(int(f["gehaelter"])),
+						SeasonFormat.money(int(f["staff"])), SeasonFormat.money(int(f["zuschuss"])), "ja" if poked else "nein"])
+					if int(subsidy_streak[short]) >= 3:
+						long_deficit[short] = maxi(int(long_deficit.get(short, 0)), int(subsidy_streak[short]))
+				else:
+					subsidy_streak[short] = 0
+		if i == 1:
+			after_two_years = _world_fingerprint(world)
+			after_two_years_state = WorldSave.world_json(world)
+	var seconds: float = (Time.get_ticks_msec() - start_ms) / 1000.0
+	var finance_end: Dictionary = _league_money(world)
+	var runaway: PackedStringArray = []
+	for league: Variant in finance_start:
+		var ratio: float = float(finance_end[league]["budget"]) / maxf(1.0, float(finance_start[league]["budget"]))
+		if ratio >= 2.0 or ratio <= 0.5:
+			runaway.append("%s ×%.2f" % [league, ratio])
+	print("Finanzen nach 10 Jahren: Liga-Budgets laufen davon (Ø verdoppelt oder halbiert)  [%s]" % (
+		"WARNUNG: " + ", ".join(runaway) if not runaway.is_empty() else "keine Auffälligkeit"))
+	var deficit_parts: PackedStringArray = []
+	for short: Variant in long_deficit:
+		deficit_parts.append("%s (%d Jahre in Folge)" % [short, long_deficit[short]])
+		var board: String = ""
+		for wl: World.WorldLeague in world.leagues:
+			for team: Team in wl.teams:
+				if team.short == str(short):
+					board = team.board
+		print("Defizit-Info %s (Vorstand %s): %s" % [short, board, " | ".join(PackedStringArray(deficit_notes.get(short, [])))])
+	print("Finanzen nach 10 Jahren: Teams mindestens 3 Jahre in Folge im Defizit  [%s]" % (
+		"WARNUNG: " + ", ".join(deficit_parts) if not deficit_parts.is_empty() else "keine Auffälligkeit"))
+	var avg_rate: float = 0.0
+	for r: float in rates:
+		avg_rate += r
+	avg_rate /= rates.size()
+	print("Weltentwicklung Ziel Liga-Schnitt ±2 OVR: größte Abweichung %.2f  [%s]" % [max_dev,
+		"OK" if max_dev <= 2.0 else "ABWEICHUNG"])
+	print("Weltentwicklung Ziel rund 8 %% Rücktritte pro Jahr: Schnitt %.1f %%  [%s]" % [avg_rate * 100.0,
+		"OK" if avg_rate >= 0.06 and avg_rate <= 0.10 else "ABWEICHUNG"])
+
+	# Gamertags eindeutig (aktive Spieler und alle Schnappschüsse)
+	var seen: Dictionary = {}
+	var duplicates: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				_note_name(p.display_name(), seen, duplicates)
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			_note_name(p.display_name(), seen, duplicates)
+	print("Weltentwicklung: Gamertags der aktiven Spieler eindeutig (%d Spieler)  [%s]" % [seen.size(),
+		"OK" if duplicates.is_empty() else "ABWEICHUNG, doppelt: " + ", ".join(duplicates)])
+
+	# Spielerinnen: nur Info (keine Quote), Anzahl je Region und Rolle (Teams und vereinslos)
+	var women_parts: PackedStringArray = []
+	var women_total: int = 0
+	for region: String in world.regions():
+		var counts: PackedStringArray = []
+		for role: String in RiftSim.ROLES:
+			var n: int = world._count_women(region, role)
+			women_total += n
+			counts.append(str(n))
+		women_parts.append("%s %s" % [region, "/".join(counts)])
+	print("Weltentwicklung Info: Spielerinnen je Region (TOP/JGL/MID/ADC/SUP) nach 10 Jahren: %s; gesamt %d" % [
+		", ".join(women_parts), women_total])
+
+	# Importanteil je Liga nach 10 Jahren (Analyse Regionen-Drift)
+	print("Weltentwicklung Info: %s" % _import_share(world))
+
+	var per_team: float = float(starter_changes) / maxi(1, team_years)
+	print("Weltentwicklung Ziel 1–2 Starterwechsel je Team und Jahr: Schnitt %.2f  [Info: %s]" % [per_team,
+		"im Ziel" if per_team >= 1.0 and per_team <= 2.0 else ("darunter" if per_team < 1.0 else "darüber")])
+	_check_rosters("Kader nach 10 Jahren", world)
+	_check_unique_players("Spieler nach 10 Jahren", world)
+	_check_import_rule("Importregel im Line-up nach 10 Jahren", world)
+	print("Weltentwicklung: 10 Jahre in %.1f s" % seconds)
+	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	print("Weltentwicklung: Spielstand nach 10 Jahren %.1f KB (JSON %.1f KB)  [%s]" % [
+		saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, "OK" if saved.ok() else saved.error])
+
+	_save_load_two_years("vor der Offseason", after_two_years, after_two_years_state, _stop_before_offseason)
+	_save_load_two_years("mitten im Transferfenster", after_two_years, after_two_years_state, _stop_in_transfer_window)
+	_save_load_two_years("nach dem Jahreswechsel", after_two_years, after_two_years_state, _stop_after_new_year)
+
+
+func _league_average(wl: World.WorldLeague) -> float:
+	var total: float = 0.0
+	var n: int = 0
+	for team: Team in wl.teams:
+		for p: Player in team.players:
+			total += p.overall()
+			n += 1
+	return total / maxi(1, n)
+
+
+static func _note_name(name_text: String, seen: Dictionary, duplicates: PackedStringArray) -> void:
+	var key: String = name_text.to_lower()
+	if seen.has(key):
+		duplicates.append(name_text)
+	seen[key] = true
+
+
+func _stop_before_offseason(world: World) -> bool:
+	return world.current_phase().has("offseason") and world.week_in_phase() == 0
+
+
+## Nach der zweiten Transferrunde (Offseason-Woche 4).
+func _stop_in_transfer_window(world: World) -> bool:
+	return world.current_phase().has("offseason") and world.week_in_phase() == 3
+
+
+func _stop_after_new_year(world: World) -> bool:
+	return world.year > World.START_YEAR
+
+
+## Speichern an einer Stelle im ersten Jahr (oder direkt danach), laden, bis Ende des
+## zweiten Jahres weiterspielen; muss dem Lauf ohne Speichern entsprechen.
+func _save_load_two_years(label: String, want: String, want_state: String, stop_at: Callable) -> void:
+	var world: World = _new_world(1)
+	while world.year <= World.START_YEAR and not stop_at.call(world):
+		world.advance_week()
+	var where: String = "Jahr %d, Woche %d, %s" % [world.year, world.week + 1, world.current_phase()["name"]]
+	var saved: WorldSave.SaveResult = WorldSave.save(world, "Debug-Prüfung", DEBUG_SAVE_ID)
+	var loaded: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
+	WorldSave.delete_save(DEBUG_SAVE_ID)
+	if not saved.ok() or not loaded.ok():
+		print("Speichern/Laden %s: fehlgeschlagen: %s%s  [ABWEICHUNG]" % [label, saved.error, loaded.error])
+		return
+	var same_state: bool = WorldSave.world_json(loaded.world) == WorldSave.world_json(world)
+	while loaded.world.year < World.START_YEAR + 2:
+		loaded.world.advance_week()
+	var same_end: bool = _world_fingerprint(loaded.world) == want and WorldSave.world_json(loaded.world) == want_state
+	print("Speichern/Laden %s (%s): Zustand gleich %s, nach zwei Jahren gleich wie ohne Speichern %s  [%s]" % [
+		label, where, "ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
+		"OK" if same_state and same_end else "ABWEICHUNG"])
+
+
+# --- Verträge und Markt (Schritt V1) -------------------------------------------
+
+## Schritt V1: Jeder Spieler hat einen gültigen Vertrag (beim Start und nach dem
+## ersten Jahr), Vertragsenden sind gestaffelt, jedes Team hat ein Vorstandsprofil,
+## neue Spieler haben REP, PRO und Residenz, alte Spielstände (Version 4) bekommen
+## die Werte beim Laden. Dazu Info-Ausgaben je Liga (nicht bewertet).
+func _print_market_check(after_year: World) -> void:
+	var start: World = _new_world(1)
+	_check_contracts("Verträge beim Start", start)
+	_check_contracts("Verträge nach dem ersten Jahr (Offseason mit Nachrückern und Verlängerung)", after_year)
+
+	var ends: Dictionary = {}
+	var unstaggered: PackedStringArray = []
+	var boards_ok: bool = true
+	for wl: World.WorldLeague in start.leagues:
+		for team: Team in wl.teams:
+			var team_ends: Dictionary = {}
+			for p: Player in team.players:
+				ends[p.contract.end_year] = int(ends.get(p.contract.end_year, 0)) + 1
+				team_ends[p.contract.end_year] = true
+			if team_ends.size() < 2:
+				unstaggered.append(team.short)
+			boards_ok = boards_ok and MarketRules.board_ids().has(team.board)
+	var end_parts: PackedStringArray = []
+	var years: Array = ends.keys()
+	years.sort()
+	for y: Variant in years:
+		end_parts.append("%d: %d" % [y, ends[y]])
+	print("Markt: Vertragsenden beim Start %s; jedes Team mit mindestens 2 verschiedenen Enden  [%s]" % [
+		", ".join(end_parts), "OK" if unstaggered.is_empty() else "ABWEICHUNG: " + ", ".join(unstaggered)])
+	print("Markt: jedes Team hat ein gültiges Vorstandsprofil  [%s]" % ("OK" if boards_ok else "ABWEICHUNG"))
+
+	# Neue Spieler (Rookies, Vereinslose) nach dem ersten Jahr
+	var missing: int = 0
+	var pool: int = 0
+	for region: String in after_year.regions():
+		for p: Player in after_year.free_agents_in(region):
+			pool += 1
+			if p.reputation < 0 or p.professionalism < 0 or p.region_years.is_empty():
+				missing += 1
+	print("Markt: Vereinslose nach dem ersten Jahr haben REP, PRO und Residenz (%d Spieler)  [%s]" % [pool,
+		"OK" if missing == 0 else "ABWEICHUNG: %d ohne Werte" % missing])
+
+	_check_old_save_migration(start)
+	_print_finance_year(after_year, World.START_YEAR)
+	_check_rosters("Kader beim Start", start)
+	_check_rosters("Kader nach dem ersten Jahr", after_year)
+	print("Verträge-Info %d: %s" % [World.START_YEAR, _contract_info(after_year, World.START_YEAR)])
+	print("Transfer-Info %d: %s" % [World.START_YEAR, _transfer_info(after_year, World.START_YEAR)])
+	print("Ablöse-Info %d: %s" % [World.START_YEAR, _fee_info(after_year, World.START_YEAR)])
+	_check_import_rule("Importregel im Line-up nach dem ersten Jahr", after_year)
+	_check_unique_players("Spieler nach dem ersten Jahr", after_year)
+
+	# Info je Liga (nicht bewertet)
+	var all_pro: Array[int] = []
+	for wl: World.WorldLeague in start.leagues:
+		var payrolls: Array[float] = []
+		var budgets: Array[float] = []
+		var ratios: Array[float] = []
+		var rep_sum: float = 0.0
+		var players: int = 0
+		var team_rep_sum: float = 0.0
+		var boards: Dictionary = {}
+		for team: Team in wl.teams:
+			var payroll: int = 0
+			for p: Player in team.players:
+				payroll += p.contract.salary
+				rep_sum += p.reputation
+				players += 1
+				all_pro.append(p.professionalism)
+			payrolls.append(payroll)
+			budgets.append(team.budget)
+			ratios.append(float(payroll) / maxi(1, team.budget))
+			team_rep_sum += team.reputation
+			boards[MarketRules.board_name(team.board)] = int(boards.get(MarketRules.board_name(team.board), 0)) + 1
+		var board_parts: PackedStringArray = []
+		for name_text: Variant in boards:
+			board_parts.append("%s %d" % [name_text, boards[name_text]])
+		print("Markt-Info %s: Gehaltssumme %s | Budget %s | Gehalt/Budget %s | Spieler-REP Ø %.1f, Team-REP Ø %.1f | Vorstand %s" % [
+			wl.id(), _spread_money(payrolls), _spread_money(budgets), _spread_ratio(ratios),
+			rep_sum / maxi(1, players), team_rep_sum / maxi(1, wl.teams.size()), ", ".join(board_parts)])
+	var low: int = 0
+	var high: int = 0
+	var total: float = 0.0
+	for v: int in all_pro:
+		total += v
+		if v < 40:
+			low += 1
+		elif v >= 80:
+			high += 1
+	all_pro.sort()
+	print("Markt-Info Professionalität (Stammspieler): min %d, Ø %.1f, max %d; unter 40: %d, 40–79: %d, ab 80: %d" % [
+		all_pro[0], total / all_pro.size(), all_pro[all_pro.size() - 1], low, all_pro.size() - low - high, high])
+
+
+func _check_contracts(label: String, world: World) -> void:
+	var bad: PackedStringArray = []
+	var count: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				count += 1
+				var c: Contract = p.contract
+				if c == null or c.team != team.short or c.end_year < world.year or c.start_year > world.year \
+						or c.salary <= 0 or c.buyout <= 0 or p.reputation < 0 or p.professionalism < 0 \
+						or p.region_years.is_empty():
+					bad.append("%s (%s)" % [p.display_name(), team.short])
+	print("Markt: %s: %d Spieler mit gültigem Vertrag, REP, PRO und Residenz  [%s]" % [label, count - bad.size(),
+		"OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad.slice(0, 8))])
+
+
+## Spielstand Version 4 (ohne Markt-Werte) laden: Die Werte müssen erzeugt werden.
+func _check_old_save_migration(world: World) -> void:
+	var data: Variant = JSON.parse_string(WorldSave.to_json(world))
+	data["version"] = 4
+	_strip_market_fields(data["world"])
+	var loaded: WorldSave.LoadResult = WorldSave.from_json(JSON.stringify(data))
+	var ok: bool = loaded.ok()
+	if ok:
+		for wl: World.WorldLeague in loaded.world.leagues:
+			for team: Team in wl.teams:
+				ok = ok and team.budget > 0 and not team.board.is_empty()
+				for p: Player in team.players:
+					ok = ok and p.contract != null and p.reputation >= 0 and p.professionalism >= 0
+	print("Markt: Spielstand Version 4 ohne Markt-Werte laden erzeugt Verträge, REP, PRO, Budget und Vorstand  [%s]" % (
+		"OK" if ok else "ABWEICHUNG " + loaded.error))
+
+
+static func _strip_market_fields(v: Variant) -> void:
+	if v is Dictionary:
+		for key: String in ["contract", "reputation", "professionalism", "region_years", "budget", "board",
+				"start_budget", "sponsor_basis", "import_max"]:
+			(v as Dictionary).erase(key)
+		for key: Variant in v:
+			_strip_market_fields(v[key])
+	elif v is Array:
+		for item: Variant in v:
+			_strip_market_fields(item)
+
+
+static func _spread_money(values: Array[float]) -> String:
+	var lo: float = values.min()
+	var hi: float = values.max()
+	var sum: float = 0.0
+	for v: float in values:
+		sum += v
+	return "%s / %s / %s" % [SeasonFormat.money(int(lo)), SeasonFormat.money(int(sum / values.size())),
+		SeasonFormat.money(int(hi))]
+
+
+static func _spread_ratio(values: Array[float]) -> String:
+	var sum: float = 0.0
+	for v: float in values:
+		sum += v
+	return "%.2f / %.2f / %.2f" % [values.min(), sum / values.size(), values.max()]
+
+
+## Bilanz eines Jahres je Liga als Info (nicht bewertet): Einnahmen (Sponsoren +
+## Preisgeld), Ausgaben (Gehälter + Staff), Budget nach der Buchung, Zuschüsse.
+func _print_finance_year(world: World, for_year: int) -> void:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null or rec.finances.is_empty():
+		print("Finanzen %d: keine Bilanz gefunden  [ABWEICHUNG]" % for_year)
+		return
+	for wl: World.WorldLeague in world.leagues:
+		var income: Array[float] = []
+		var costs: Array[float] = []
+		var budgets: Array[float] = []
+		var subsidies: int = 0
+		var withdrawals: int = 0
+		for team: Team in wl.teams:
+			var f: Dictionary = rec.finances.get(team.short, {})
+			if f.is_empty():
+				continue
+			if int(f.get("entnahme", 0)) > 0:
+				withdrawals += 1
+			income.append(int(f["sponsoren"]) + int(f["preisgeld"]))
+			costs.append(int(f["gehaelter"]) + int(f["staff"]))
+			budgets.append(int(f["nachher"]))
+			if int(f["zuschuss"]) > 0:
+				subsidies += 1
+		if budgets.is_empty():
+			continue
+		print("Finanzen-Info %d %s: Einnahmen %s | Ausgaben %s | Budget danach %s | Teams mit Zuschuss %d, mit Entnahme %d" % [
+			for_year, wl.id(), _spread_money(income), _spread_money(costs), _spread_money(budgets), subsidies, withdrawals])
+
+
+## Je Liga: Budget-Schnitt, Spieler-REP-Schnitt, Team-REP-Schnitt.
+func _league_money(world: World) -> Dictionary:
+	var result: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		var budget: float = 0.0
+		var team_rep: float = 0.0
+		var player_rep: float = 0.0
+		var salary: float = 0.0
+		var players: int = 0
+		for team: Team in wl.teams:
+			budget += team.budget
+			team_rep += team.reputation
+			for p: Player in team.players:
+				player_rep += p.reputation
+				salary += p.contract.salary if p.contract != null else 0
+				players += 1
+		var n: int = maxi(1, wl.teams.size())
+		result[wl.id()] = {"budget": budget / n, "team_rep": team_rep / n, "player_rep": player_rep / maxi(1, players),
+			"salary": salary / maxi(1, players)}
+	return result
+
+
+## Ergebnis einer Sollwert-Prüfung. Leerer Sollwert: neu, aus diesem Lauf übernehmen.
+static func _verdict(got: String, want: String) -> String:
+	if want.is_empty():
+		return "NEUER SOLLWERT, aus diesem Lauf übernehmen"
+	return "OK" if got == want else "ABWEICHUNG, erwartet: " + want
+
+
+# --- Kader (Schritt V3) -------------------------------------------------------
+
+## Jedes Team hat 6 bis 8 Spieler, je Rolle einen Starter aus dem eigenen Kader, und
+## jeder Spieler gehört zum Team (team_short).
+func _check_rosters(label: String, world: World) -> void:
+	var minimum: int = int(MarketRules.param("kader_min", 6))
+	var maximum: int = int(MarketRules.param("kader_max", 8))
+	var bad: PackedStringArray = []
+	var sizes: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			var n: int = team.players.size()
+			sizes[n] = int(sizes.get(n, 0)) + 1
+			var ok: bool = n >= minimum and n <= maximum
+			for role: String in RiftSim.ROLES:
+				var starter: Player = team.get_player(role)
+				ok = ok and starter != null and starter.role == role and team.players.has(starter)
+			for p: Player in team.players:
+				ok = ok and p.team_short == team.short
+			if not ok:
+				bad.append("%s (%d)" % [team.short, n])
+	var size_parts: PackedStringArray = []
+	var keys: Array = sizes.keys()
+	keys.sort()
+	for k: Variant in keys:
+		size_parts.append("%d Spieler: %d Teams" % [k, sizes[k]])
+	print("Kader: %s: %s; alle mit %d–%d Spielern und je Rolle einem Starter  [%s]" % [label, ", ".join(size_parts),
+		minimum, maximum, "OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad)])
+
+
+## Info: Wie oft spielen Ersatzspieler? Aus den Saisons und Turnieren des laufenden
+## Jahres: je Team die fünf Spieler mit den meisten Spielen gelten als Stammspieler,
+## die Spiele aller anderen sind Ersatz-Einsätze.
+func _bench_usage(world: World) -> String:
+	var bench_games: int = 0
+	var all_games: int = 0
+	var teams_with_bench: Dictionary = {}
+	var top: int = 0
+	var top_name: String = ""
+	var seasons: Array[Season] = []
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			if r.year == world.year and r.season != null:
+				seasons.append(r.season)
+	for t: Tournament in world.tournaments:
+		if t.year == world.year:
+			seasons.append(t.engine)
+	for s: Season in seasons:
+		for st: SeasonTeam in s.teams:
+			var by_games: Array = RiftSim.stable_sort(st.players, func(x: SeasonPlayer, y: SeasonPlayer) -> bool:
+				return x.games > y.games)
+			for i: int in by_games.size():
+				var sp: SeasonPlayer = by_games[i]
+				all_games += sp.games
+				if i >= 5 and sp.games > 0:
+					bench_games += sp.games
+					teams_with_bench[st.short()] = true
+					if sp.games > top:
+						top = sp.games
+						top_name = "%s (%s)" % [sp.player.display_name(), st.short()]
+	return "Ersatz-Einsätze %d von %d Spieler-Spielen (%.1f %%), %d Teams mit Ersatz-Einsatz, meiste Ersatz-Spiele in einem Wettbewerb: %s" % [
+		bench_games, all_games, 100.0 * bench_games / maxi(1, all_games), teams_with_bench.size(),
+		("%d, %s" % [top, top_name]) if top > 0 else "keine"]
+
+
+## Vertragsende eines Jahres (Schritt V4) als Info: auslaufende Verträge,
+## Verlängerungen, kein Angebot (Team), durch Vereinslose ersetzt (davon Starter, davon
+## mit schwacher Saison), abgelehnt (Spieler), neu vereinslos und die Nachrücker (aus
+## dem eigenen Kader bzw. verpflichtet).
+func _contract_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null or rec.contracts.is_empty():
+		return "keine Vertragsdaten"
+	var from_squad: int = 0
+	var signed: int = 0
+	for e: Dictionary in rec.promoted:
+		if str(e.get("aus", "")) == "Kader":
+			from_squad += 1
+		else:
+			signed += 1
+	var released: Array = rec.contracts.get("frei", [])
+	return "auslaufend %d, verlängert %d, kein Angebot (Team) %d, abgegeben für einen besseren Vereinslosen %d (davon Starter %d, davon Starter mit schwacher Saison %d), abgelehnt (Spieler) %d, neu vereinslos %d; Nachrücker aus dem Kader %d, verpflichtet (Runden und Notfall) %d; Rücktritte %d" % [
+		int(rec.contracts.get("auslaufend", 0)), int(rec.contracts.get("verlaengert", 0)),
+		int(rec.contracts.get("kein_angebot", 0)), int(rec.contracts.get("ersetzt", 0)),
+		int(rec.contracts.get("starter_ersetzt", 0)), int(rec.contracts.get("starter_schwach", 0)),
+		int(rec.contracts.get("abgelehnt", 0)), released.size(), from_squad, signed, rec.retired.size()]
+
+
+## Transferfenster eines Jahres (Schritt V5) als Info: Angebote je verpflichtetem
+## Spieler, Bieterwettbewerbe, Gehalt zur Forderung, Upgrades, Importe, Talente,
+## gewartet, Notfall, Starterwechsel je Team, Pool am Ende und wie viele davon schon
+## vor der Offseason vereinslos waren, Teams über dem Gehaltsrahmen.
+func _transfer_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null or not rec.transfers.has("geschlossen"):
+		return "keine Transferdaten"
+	var t: Dictionary = rec.transfers
+	var signed: int = int(t.get("verpflichtet", 0))
+	var teams: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		teams += wl.teams.size()
+	return "Angebote %d, verpflichtet %d (Ø %.2f Angebote je Verpflichtung), Bieterwettbewerbe %d, Gehalt/Forderung %.2f, Upgrades %d, Star-Angebote über den Rahmen %d (verdrängte Starter verkauft %d, aufgelöst %d), Importe %d, Talente %d, gewartet %d, Notfall %d; Starterwechsel %d (Ø %.2f je Team); Pool am Ende %d (davon schon vorher vereinslos %d); Teams über dem Gehaltsrahmen %d" % [
+		int(t.get("angebote", 0)), signed, float(t.get("angebote_verpflichtete", 0)) / maxi(1, signed),
+		int(t.get("bieterwettbewerbe", 0)),
+		float(t.get("gehalt_summe", 0)) / maxf(1.0, float(t.get("forderung_summe", 0))),
+		int(t.get("upgrades", 0)), int(t.get("stars", 0)), int(t.get("verkauft", 0)), int(t.get("aufgeloest", 0)), int(t.get("importe", 0)), int(t.get("talente", 0)), int(t.get("gewartet", 0)),
+		int(t.get("notfall", 0)), int(t.get("starterwechsel", 0)), float(t.get("starterwechsel", 0)) / maxi(1, teams),
+		int(t.get("pool_ende", 0)), int(t.get("pool_vorjahr", 0)), int(t.get("ueber_rahmen", 0))]
+
+
+## Keine doppelte Verpflichtung: Jeder Spieler steht genau einmal in einem Kader oder
+## im Pool, Kaderspieler haben einen gültigen Vertrag ihres Teams, Vereinslose keinen.
+func _check_unique_players(label: String, world: World) -> void:
+	var seen: Dictionary = {}
+	var bad: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if seen.has(p):
+					bad.append(p.display_name())
+				seen[p] = true
+				if p.contract == null or p.contract.team != team.short or p.contract.end_year <= world.year - 1:
+					bad.append("%s (Vertrag)" % p.display_name())
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if seen.has(p):
+				bad.append(p.display_name())
+			seen[p] = true
+			if p.contract != null or not p.team_short.is_empty():
+				bad.append("%s (vereinslos mit Team/Vertrag)" % p.display_name())
+	print("Transfers: %s: jeder Spieler genau einmal, Verträge passend (%d Spieler)  [%s]" % [label, seen.size(),
+		"OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad.slice(0, 10))])
+
+
+## Verpflichtungen eines Jahres als Matrix „von Region -> nach Region“ (Pool, aus dem
+## der Spieler kam -> Region des Teams) mit Anzahl und Ø OVR beim Wechsel. Zuerst die
+## Wechsel zwischen Regionen, dann je Region die Verpflichtungen aus dem eigenen Pool.
+func _move_matrix(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var cross: PackedStringArray = []
+	var own: PackedStringArray = []
+	for key: Variant in rec.transfers:
+		var k: String = str(key)
+		if not k.begins_with("wechsel|"):
+			continue
+		var parts: PackedStringArray = k.split("|")
+		var n: int = int(rec.transfers[k])
+		var ovr: float = float(rec.transfers.get("wechsel_ovr10|%s|%s" % [parts[1], parts[2]], 0)) / 10.0 / maxi(1, n)
+		if parts[1] == parts[2]:
+			own.append("%s %d (Ø %.1f)" % [parts[1], n, ovr])
+		else:
+			cross.append("%s -> %s %d (Ø %.1f)" % [parts[1], parts[2], n, ovr])
+	cross.sort()
+	own.sort()
+	return "zwischen Regionen: %s | aus dem eigenen Pool: %s" % [
+		", ".join(cross) if not cross.is_empty() else "keine", ", ".join(own) if not own.is_empty() else "keine"]
+
+
+## Ø OVR der Rookies des Jahres (beim Erzeugen) und des Vereinslosen-Pools (jetzt) je Region,
+## dazu der beste Vereinslose mit Jahren ohne Vertrag (bis zur nächsten Offseason) und
+## seiner Forderung zu Beginn des nächsten Fensters (mit und ohne Abschlag).
+func _talent_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	var parts: PackedStringArray = []
+	for region: String in world.regions():
+		var n: int = int(rec.transfers.get("rookie_n|" + region, 0)) if rec != null else 0
+		var rookie_ovr: float = float(rec.transfers.get("rookie_ovr10|" + region, 0)) / 10.0 / maxi(1, n) if rec != null else 0.0
+		var pool: Array[Player] = world.free_agents_in(region)
+		var pool_ovr: float = 0.0
+		var best: Player = null
+		for p: Player in pool:
+			pool_ovr += p.overall()
+			if best == null or p.overall() > best.overall():
+				best = p
+		var best_text: String = "-"
+		if best != null:
+			var years: int = world.year - best.free_since if best.free_since > 0 else 0
+			best_text = "%s %.1f, %d J., %d Jahre ohne Vertrag, Forderung %s (ohne Abschlag %s)" % [
+				best.display_name(), best.overall(), best.age, years,
+				SeasonFormat.money(roundi(MarketRules.demand_with_reputation(best, 0.5, world._fa_factor(best, 1)))),
+				SeasonFormat.money(roundi(MarketRules.demand_with_reputation(best, 0.5)))]
+		parts.append("%s Rookies %d (Ø %.1f), Pool %d (Ø %.1f), bester Vereinsloser: %s" % [region, n, rookie_ovr,
+			pool.size(), pool_ovr / maxi(1, pool.size()), best_text])
+	return " | ".join(parts)
+
+
+## Importe im Kader je Liga: Spieler ohne Muttersprache der Region (Ausländer) und
+## Nicht-Residenten (zählen gegen import_max), jeweils Anzahl/Kader und Ø OVR.
+func _import_share(world: World) -> String:
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		var region: String = wl.league.region
+		var total: int = 0
+		var foreign: int = 0
+		var foreign_ovr: float = 0.0
+		var non_res: int = 0
+		var foreign_starters: int = 0
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				total += 1
+				if not World._is_native(p, region):
+					foreign += 1
+					foreign_ovr += p.overall()
+					if team.is_starter(p):
+						foreign_starters += 1
+				if not World._counts_as_resident(p, region):
+					non_res += 1
+		parts.append("%s Ausländer %d/%d (%.0f %%, Ø OVR %.1f, davon Starter %d), Nicht-Residenten %d" % [wl.id(), foreign,
+			total, 100.0 * foreign / maxi(1, total), foreign_ovr / maxi(1, foreign), foreign_starters, non_res])
+	return "Importe im Kader nach 10 Jahren: " + " | ".join(parts)
+
+
+## Wechsel zwischen Teams eines Jahres (Schritt V6) als Info: Wechsel mit Ablöse
+## (Anzahl, Summe, Ø Ablöse im Verhältnis zum Buyout), Buyout-Zahlungen, abgelehnte
+## Angebote unter dem Buyout, Spieler, die trotz Angebot blieben, Einnahmen aus
+## Verkäufen je Liga, kleine Fenster (Wechsel, wechselwillige Spieler) und
+## wechselwillige Spieler im Hauptfenster.
+func _fee_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var t: Dictionary = rec.transfers
+	var n: int = int(t.get("ablose_n", 0))
+	var income: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		income.append("%s %s" % [wl.id(), SeasonFormat.money(int(t.get("verkauf_ein|" + wl.id(), 0)))])
+	return "Wechsel mit Ablöse %d, Summe %s, Ablöse/Buyout Ø %.2f, Buyout bezahlt %d, unter Buyout abgelehnt %d, trotz Angebot geblieben %d | Einnahmen aus Verkäufen: %s | kleines Fenster First Stand: Wechsel %d, wechselwillig %d; MSI: Wechsel %d, wechselwillig %d | wechselwillig im Hauptfenster %d" % [
+		n, SeasonFormat.money(int(t.get("ablose_summe", 0))),
+		float(t.get("ablose_summe", 0)) / maxf(1.0, float(t.get("ablose_buyout", 0))),
+		int(t.get("buyout_zahlungen", 0)), int(t.get("verkauf_abgelehnt", 0)), int(t.get("geblieben", 0)),
+		", ".join(income), int(t.get("fenster_wechsel|fs", 0)), int(t.get("wechselwillig|fs", 0)),
+		int(t.get("fenster_wechsel|msi", 0)), int(t.get("wechselwillig|msi", 0)), int(t.get("wechselwillig", 0))]
+
+
+## Importregel im Line-up: Kein Team hat mehr Nicht-Residenten in der Aufstellung als
+## import_max seiner Liga, außer es hat für keinen davon einen residenten Ersatz.
+func _check_import_rule(label: String, world: World) -> void:
+	var bad: PackedStringArray = []
+	var total: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		var region: String = wl.league.region
+		for team: Team in wl.teams:
+			var imports: Array[Player] = []
+			for s: Player in team.starters():
+				if not MarketRules.counts_as_resident(s, region):
+					imports.append(s)
+			total += imports.size()
+			if imports.size() <= wl.league.import_max:
+				continue
+			for s: Player in imports:
+				for q: Player in team.players:
+					if q.role == s.role and q != s and MarketRules.counts_as_resident(q, region):
+						bad.append("%s (%d Importe)" % [team.short, imports.size()])
+						break
+	print("Transfers: %s: höchstens import_max Nicht-Residenten je Aufstellung (%d Importe als Starter)  [%s]" % [
+		label, total, "OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad)])
+
+
+## Wertverlust der Vereinslosen in der Offseason eines Jahres (Alterung mit weniger
+## Reife plus Verlust ohne Team), Ø OVR-Veränderung je Jahre ohne Vertrag (0, 1, 2,
+## 3 und mehr), im Vergleich zur Ø Veränderung der Teamspieler durch die Alterung.
+func _free_agent_aging_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var t: Dictionary = rec.transfers
+	var parts: PackedStringArray = []
+	for group: String in ["0", "1", "2", "3"]:
+		var n: int = int(t.get("alterung_frei_n|" + group, 0))
+		if n == 0:
+			continue
+		parts.append("%s Jahre ohne Vertrag: %d Spieler, Ø OVR %+.2f" % [group + ("+" if group == "3" else ""), n,
+			float(t.get("alterung_frei_ovr10|" + group, 0)) / 10.0 / n])
+	var team_n: int = int(t.get("alterung_team_n", 0))
+	return "%s | Teamspieler: %d, Ø OVR %+.2f" % [" | ".join(parts) if not parts.is_empty() else "keine Vereinslosen",
+		team_n, float(t.get("alterung_team_ovr10", 0)) / 10.0 / maxi(1, team_n)]
+
+
+## Stars und Pokern eines Jahres (V6b) als Info: Pokern-Fälle (Wunsch-Star bekommen,
+## eigenen Spieler zurückgeholt, beide verloren), Verpflichtungen und Verlängerungen mit
+## Ambitions-Rabatt, Vereinslose ab OVR 88 und 90 am Ende der Offseason, bester
+## Vereinsloser und Stammspieler-Wechsel je Team (Anzahl Teams mit 0, 1, 2, 3+ Wechseln).
+func _star_info(world: World, for_year: int) -> String:
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec == null:
+		return "keine Daten"
+	var t: Dictionary = rec.transfers
+	var best: Array = t.get("bester_vereinsloser", [])
+	var dist: PackedStringArray = []
+	for k: int in 4:
+		dist.append("%s: %d" % [str(k) + ("+" if k == 3 else ""), int(t.get("starterwechsel_teams|%d" % k, 0))])
+	var stars: int = int(t.get("pokern_stars", 0))
+	return "Pokern %d (Star bekommen %d, eigenen zurückgeholt %d, verloren %d; Pokern je Star max %d, Ø %.1f Teams bei %d Stars) | Ambitions-Rabatt: Verpflichtungen %d, Verlängerungen %d | Vereinslose OVR 88+: %d, 90+: %d | bester Vereinsloser: %s | Starterwechsel je Team (Teams mit 0/1/2/3+): %s" % [
+		int(rec.contracts.get("pokern", 0)), int(t.get("pokern_erfolg", 0)), int(t.get("pokern_zurueck", 0)),
+		int(t.get("pokern_verloren", 0)), int(t.get("pokern_je_star_max", 0)),
+		float(rec.contracts.get("pokern", 0)) / maxi(1, stars), stars, int(t.get("ambitions_rabatt", 0)), int(t.get("ambitions_rabatt_verlaengert", 0)),
+		int(t.get("frei_88", 0)), int(t.get("frei_90", 0)), str(best[0]) if not best.is_empty() else "-", ", ".join(dist)]
+
+
+## Stammspieler nach Alter (Stand nach der Offseason): Anzahl und Ø OVR ab 30 und unter
+## 30, Ø Alter aller Stammspieler; dazu Ø OVR der Vereinslosen unter 22 (Nachwuchs).
+func _age_info(world: World) -> String:
+	var old_n: int = 0
+	var old_ovr: float = 0.0
+	var young_n: int = 0
+	var young_ovr: float = 0.0
+	var age_sum: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for s: Player in team.starters():
+				age_sum += s.age
+				if s.age >= 30:
+					old_n += 1
+					old_ovr += s.overall()
+				else:
+					young_n += 1
+					young_ovr += s.overall()
+	var pool_n: int = 0
+	var pool_ovr: float = 0.0
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if p.age < 22:
+				pool_n += 1
+				pool_ovr += p.overall()
+	return "Stammspieler ab 30: %d (Ø OVR %.1f), unter 30: %d (Ø OVR %.1f), Ø Alter %.1f | Vereinslose unter 22: %d (Ø OVR %.1f)" % [
+		old_n, old_ovr / maxi(1, old_n), young_n, young_ovr / maxi(1, young_n),
+		float(age_sum) / maxi(1, old_n + young_n), pool_n, pool_ovr / maxi(1, pool_n)]
+
+
+## Jahrgänge, deren Rookies die Nachwuchs-Info über die Jahre verfolgt.
+const YOUTH_COHORTS: Array[int] = [2027, 2029, 2031]
+## Je Gamertag eines verfolgten Rookies: [Jahresenden im Team, Jahresenden vereinslos].
+var _youth_years: Dictionary = {}
+
+
+## Nachwuchs (Info): die Rookies dieses Jahres (Anzahl, Ø OVR beim Eintritt, Ø
+## Potential) und die verfolgten Jahrgänge YOUTH_COHORTS, sobald sie mindestens eine
+## Saison gespielt haben: noch aktiv, Ø OVR, Ø Potential, wie viele in Teams und wie
+## viele Stammspieler sind, bester Spieler des Jahrgangs. Gezählt wird nach dem
+## Jahresende (Jahre = Saisons seit der Offseason des Jahrgangs).
+func _youth_info(world: World, for_year: int) -> String:
+	var where: Dictionary = {}  # Gamertag -> [Player, Team oder null]
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				where[p.display_name()] = [p, team]
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			where[p.display_name()] = [p, null]
+	var parts: PackedStringArray = []
+	var rec: World.YearRecord = world.get_year_record(for_year)
+	if rec != null:
+		parts.append("Rookies %d: %s" % [for_year, _cohort_text(rec.rookies, where, false)])
+	for cohort: int in YOUTH_COHORTS:
+		var years: int = for_year - cohort
+		var crec: World.YearRecord = world.get_year_record(cohort)
+		if years < 0 or crec == null:
+			continue
+		# Jahresende zählen: im Team oder vereinslos (gilt für die kommende Saison)
+		for name_text: String in crec.rookies:
+			if where.has(name_text):
+				var counts: Array = _youth_years.get(name_text, [0, 0])
+				counts[0 if where[name_text][1] != null else 1] += 1
+				_youth_years[name_text] = counts
+		if years < 1:
+			continue
+		var entry_n: int = 0
+		var entry_sum: float = 0.0
+		for key: Variant in crec.transfers:
+			if str(key).begins_with("rookie_n|"):
+				entry_n += int(crec.transfers[key])
+			elif str(key).begins_with("rookie_ovr10|"):
+				entry_sum += float(crec.transfers[key]) / 10.0
+		parts.append("Jahrgang %d nach %d %s (Eintritt %d, Ø OVR %.1f): %s" % [cohort, years,
+			"Jahr" if years == 1 else "Jahren", entry_n, entry_sum / maxi(1, entry_n),
+			_cohort_text(crec.rookies, where, true)])
+	return " | ".join(parts)
+
+
+func _cohort_text(names: Array[String], where: Dictionary, detail: bool) -> String:
+	var n: int = 0
+	var ovr: float = 0.0
+	var pot: float = 0.0
+	var in_team: int = 0
+	var starters: int = 0
+	var best: Player = null
+	var best_team: String = "vereinslos"
+	for name_text: String in names:
+		if not where.has(name_text):
+			continue
+		var p: Player = where[name_text][0]
+		var team: Team = where[name_text][1]
+		n += 1
+		ovr += p.overall()
+		pot += p.potential
+		if team != null:
+			in_team += 1
+			if team.is_starter(p):
+				starters += 1
+		if best == null or p.overall() > best.overall():
+			best = p
+			best_team = team.short if team != null else "vereinslos"
+	if n == 0:
+		return "keine aktiven Spieler"
+	var text: String = "%d aktiv, Ø OVR %.1f, Ø Potential %.1f" % [n, ovr / n, pot / n]
+	if detail:
+		text += ", in Teams %d, Stammspieler %d, bester %s %.1f (Pot %d, %s)" % [in_team, starters,
+			best.display_name(), best.overall(), best.potential, best_team]
+		# Getrennt: durchgehend im Team (jedes Jahresende) vs. mit Jahren ohne Team
+		var groups: Array = [[0, 0.0, 0.0], [0, 0.0, 0.0]]  # [Anzahl, Summe OVR, Summe Potential]
+		var team_years: int = 0
+		var free_years: int = 0
+		for name_text: String in names:
+			if not where.has(name_text):
+				continue
+			var p: Player = where[name_text][0]
+			var counts: Array = _youth_years.get(name_text, [0, 0])
+			team_years += int(counts[0])
+			free_years += int(counts[1])
+			var g: Array = groups[0 if int(counts[1]) == 0 else 1]
+			g[0] += 1
+			g[1] += p.overall()
+			g[2] += p.potential
+		text += "; durchgehend im Team %d (Ø OVR %.1f, Pot %.1f), mit Jahren ohne Team %d (Ø OVR %.1f, Pot %.1f); Anteil Jahre ohne Team %.0f %%" % [
+			groups[0][0], groups[0][1] / maxi(1, groups[0][0]), groups[0][2] / maxi(1, groups[0][0]),
+			groups[1][0], groups[1][1] / maxi(1, groups[1][0]), groups[1][2] / maxi(1, groups[1][0]),
+			100.0 * free_years / maxi(1, team_years + free_years)]
+	return text
+
+
+## Training im laufenden Jahr (vor der Offseason, die Saisons sind noch da): je Liga
+## die Trainingswochen der Ligasaisons (3 Splits), dazu im Schnitt je Team die Wochen
+## internationaler Turniere; Ø Coach-Faktor (0,6 + 0,8 × Development/100) und für junge
+## Spieler (bis 22) die tatsächlich trainierten Wochen und der Ø Form-Faktor
+## (1 + (Form − 71)/60) aus dem Wochenverlauf; dazu Reife-Schub und SoloQ der letzten
+## Offseason.
+func _training_info(world: World) -> String:
+	var parts: PackedStringArray = []
+	var coach_sum: float = 0.0
+	var teams: int = 0
+	var young_weeks: int = 0
+	var young_n: Dictionary = {}
+	var form_sum: float = 0.0
+	var form_n: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		var weeks: int = 0
+		for r: World.SplitRecord in wl.records:
+			if r.year != world.year or r.season == null:
+				continue
+			weeks += r.season.weeks.size()
+			var center: float = float(r.season._c["formCenter"])
+			for t: SeasonTeam in r.season.teams:
+				for sp: SeasonPlayer in t.players:
+					if sp.player.age > 22:
+						continue
+					young_n[sp.player.display_name()] = true
+					young_weeks += sp.history.size() - 1
+					for h: Dictionary in sp.history.slice(1):
+						form_sum += 1.0 + (float(h["form"]) - center) / 60.0
+						form_n += 1
+		var t_weeks: int = 0
+		for t: Tournament in world.tournaments:
+			if t.year != world.year:
+				continue
+			for team: Team in t.teams():
+				if team.league == wl.id():
+					t_weeks += t.weeks_played
+		parts.append("%s %d (+ Turniere Ø %.1f)" % [wl.id(), weeks, float(t_weeks) / maxi(1, wl.teams.size())])
+		for team: Team in wl.teams:
+			var coach: Coach = team.coach if team.coach != null else Coach.fallback()
+			coach_sum += 0.6 + 0.8 * coach.development / 100.0
+			teams += 1
+	var rec: World.YearRecord = world.get_year_record(world.year - 1)
+	var growth: String = ""
+	if rec != null:
+		growth = " | letzte Offseason: Reife-Schub %d Spieler (Ø %+.2f OVR inkl. Alterung), SoloQ %d Vereinslose (Ø %+.2f)" % [
+			int(rec.transfers.get("reife_n", 0)), float(rec.transfers.get("reife_ovr10", 0)) / 10.0 / maxi(1, int(rec.transfers.get("reife_n", 0))),
+			int(rec.transfers.get("soloq_n", 0)), float(rec.transfers.get("soloq_ovr10", 0)) / 10.0 / maxi(1, int(rec.transfers.get("soloq_n", 0)))]
+	return "Trainingswochen Liga je Jahr: %s | Ø Coach-Faktor %.2f | junge Spieler (bis 22) in Ligasaisons: %d, Ø %.1f Trainingswochen, Ø Form-Faktor %.2f%s" % [
+		", ".join(parts), coach_sum / maxi(1, teams), young_n.size(), float(young_weeks) / maxi(1, young_n.size()),
+		form_sum / maxi(1, form_n), growth]
+
+
+## Entwicklung junger Spieler (bis 22) im laufenden Jahr, aus allen Liga-Saisons und
+## Turnieren: Ø OVR-Gewinn aus dem Training und aus dem Spielbonus, getrennt für junge
+## Starter je Liga (mindestens die Hälfte der Spiele des meisteingesetzten Mitspielers)
+## und junge Ersatzspieler (höchstens ein Zehntel). Ohne Reife-Schub der Offseason.
+## Faire Kennzahl: Entwicklung in Prozent des Abstands zum Potential zu Jahresbeginn
+## (Summe der Gewinne / Summe der Abstände), weil das Training am Abstand hängt.
+func _development_info(world: World) -> String:
+	var seasons: Array[Season] = []
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			if r.year == world.year and r.season != null:
+				seasons.append(r.season)
+	for t: Tournament in world.tournaments:
+		if t.year == world.year and t.engine != null:
+			seasons.append(t.engine)
+	var per: Dictionary = {}  # Gamertag -> {"train", "game", "games", "team", "age"}
+	for s: Season in seasons:
+		for t: SeasonTeam in s.teams:
+			for sp: SeasonPlayer in t.players:
+				var key: String = sp.player.display_name()
+				if not per.has(key):
+					per[key] = {"train": 0.0, "game": 0.0, "games": 0, "team": t.short(), "age": sp.player.age,
+						"gap": maxf(0.0, sp.player.potential - sp.start_ovr)}
+				var e: Dictionary = per[key]
+				e["train"] = float(e["train"]) + sp.train_gain
+				e["game"] = float(e["game"]) + sp.game_gain
+				e["games"] = int(e["games"]) + sp.games
+	var most: Dictionary = {}  # Team -> meiste Spiele eines Spielers
+	for key: Variant in per:
+		var e: Dictionary = per[key]
+		most[e["team"]] = maxi(int(most.get(e["team"], 0)), int(e["games"]))
+	var league_of: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			league_of[team.short] = wl.id()
+	var sums: Dictionary = {}  # Liga oder "Ersatz" -> [Anzahl, Training, Spiel, Spiele, Abstand]
+	for key: Variant in per:
+		var e: Dictionary = per[key]
+		if int(e["age"]) > 22:
+			continue
+		var share: float = float(e["games"]) / maxi(1, int(most.get(e["team"], 0)))
+		var group: String = ""
+		if share >= 0.5:
+			group = str(league_of.get(e["team"], "?"))
+		elif share <= 0.1:
+			group = "Ersatz"
+		else:
+			continue
+		if not sums.has(group):
+			sums[group] = [0, 0.0, 0.0, 0, 0.0]
+		var g: Array = sums[group]
+		g[0] += 1
+		g[1] += float(e["train"])
+		g[2] += float(e["game"])
+		g[3] += int(e["games"])
+		g[4] += float(e["gap"])
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		if sums.has(wl.id()):
+			var g: Array = sums[wl.id()]
+			parts.append("%s %d Starter: Training %+.2f, Spielbonus %+.2f (Ø %.0f Spiele)%s" % [wl.id(), g[0],
+				g[1] / g[0], g[2] / g[0], float(g[3]) / g[0], _gap_share(g)])
+	if sums.has("Ersatz"):
+		var g: Array = sums["Ersatz"]
+		parts.append("junge Ersatzspieler %d: Training %+.2f, Spielbonus %+.2f%s" % [g[0], g[1] / g[0], g[2] / g[0],
+			_gap_share(g)])
+	return "junge Spieler (bis 22), Ø OVR je Jahr: " + " | ".join(parts)
+
+
+## Entwicklung einer Gruppe in Prozent des Abstands zum Potential (g: [Anzahl, Training,
+## Spiel, Spiele, Abstand]).
+static func _gap_share(g: Array) -> String:
+	var gap: float = maxf(0.001, float(g[4]))
+	return "; in %% des Abstands (Ø %.1f): Training %.1f %%, Spiel %.1f %%, gesamt %.1f %%" % [
+		float(g[4]) / maxi(1, int(g[0])), 100.0 * float(g[1]) / gap, 100.0 * float(g[2]) / gap,
+		100.0 * (float(g[1]) + float(g[2])) / gap]
+
+
+## Saisonform im laufenden Jahr (vor der Offseason): je Split die Verteilung des
+## Zuschlags aller Starter am Split-Ende (min/Ø/max in OVR), Peaks und Crashouts (Ligen
+## und Turniere), wie oft das Team mit der besten Saisonform am Ende der regulären Saison
+## (vor den Playoffs, Season.form_leader) auch Meister wurde, und die Teams mit der höchsten und niedrigsten Moral am Ende von Split 3.
+func _season_form_info(world: World) -> String:
+	var parts: PackedStringArray = []
+	var peaks: int = 0
+	var crashes: int = 0
+	var best_is_champion: int = 0
+	var splits: int = 0
+	var last_split: Array = []  # [Moral, Kürzel] am Ende von Split 3
+	for split: int in range(1, 4):
+		var lo: float = INF
+		var hi: float = -INF
+		var sum: float = 0.0
+		var n: int = 0
+		for wl: World.WorldLeague in world.leagues:
+			var r: World.SplitRecord = wl.record_for(world.year, split)
+			if r == null or r.season == null:
+				continue
+			var span: float = float(r.season.opt.get("formSpan", 0.0))
+			for t: SeasonTeam in r.season.teams:
+				peaks += t.peaks
+				crashes += t.crashouts
+				for p: Player in t.team.starters():
+					var bonus: float = Season.season_form_bonus(p, t.team.morale, span)
+					lo = minf(lo, bonus)
+					hi = maxf(hi, bonus)
+					sum += bonus
+					n += 1
+				if split == 3:
+					last_split.append([t.team.morale, t.short()])
+			if not r.season.form_leader.is_empty():
+				splits += 1
+				if r.season.form_leader == r.champion:
+					best_is_champion += 1
+		if n > 0:
+			parts.append("Split %d: min %+.2f, Ø %+.2f, max %+.2f" % [split, lo, sum / n, hi])
+	for t: Tournament in world.tournaments:
+		if t.year == world.year and t.engine != null:
+			for st: SeasonTeam in t.engine.teams:
+				peaks += st.peaks
+				crashes += st.crashouts
+	last_split.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	var top: PackedStringArray = []
+	var bottom: PackedStringArray = []
+	for i: int in mini(3, last_split.size()):
+		top.append("%s %+.2f" % [last_split[i][1], last_split[i][0]])
+		var j: int = last_split.size() - 1 - i
+		bottom.append("%s %+.2f" % [last_split[j][1], last_split[j][0]])
+	return "Zuschlag je Split (OVR, Starter am Split-Ende): %s | Peaks %d, Crashouts %d | beste Saisonform vor den Playoffs = Meister: %d von %d | Moral Ende Split 3: Peak %s; Crashout %s" % [
+		", ".join(parts), peaks, crashes, best_is_champion, splits, ", ".join(top), ", ".join(bottom)]

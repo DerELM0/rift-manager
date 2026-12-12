@@ -7,12 +7,15 @@ extends Control
 ##   var bar := StatBar.new()
 ##   bar.setup("Mechanics", 78.4, 70.0, 82.5)   # band_low/high < 0 = kein Band
 ##   bar.setup("Mechanics", 78.4, 70.0, 82.5, 0.35, true)   # Gewicht in der OVR-Formel,
-##                                                         # true = einer der zwei wichtigsten
+##                                                         # true = Schlüsselwert der Rolle
+## Schlüsselwerte der Rolle (die wichtigsten zwei, bei Gleichstand mehr) stehen fett mit
+## einem kleinen Punkt davor (wie im Football Manager). Die genauen Gewichte zeigt die
+## Seite nicht, nur der Tooltip unter „So wird gerechnet“ (Entscheidung 12.12.2026).
 
 const BAR_HEIGHT: float = 10.0
 const LABEL_WIDTH: float = 120.0
-## Platz für das Gewicht (z. B. "×0,35") zwischen Name und Balken.
-const WEIGHT_WIDTH: float = 52.0
+## Einzug des Namens; davor steht bei Schlüsselwerten der Punkt.
+const DOT_SPACE: float = 14.0
 const VALUE_WIDTH: float = 52.0
 
 var _title: String = ""
@@ -21,8 +24,8 @@ var _band_low: float = -1.0
 var _band_high: float = -1.0
 var _weight: float = -1.0
 var _key: bool = false
-## true = Platz für das Gewicht frei lassen, auch ohne Gewicht (z. B. Overall unter
-## den gewichteten Werten), damit alle Balken bündig stehen.
+## true = Einzug für den Punkt frei lassen, auch ohne Gewicht (z. B. Overall unter
+## den gewichteten Werten), damit alle Namen bündig stehen.
 var reserve_weight: bool = false
 
 
@@ -44,10 +47,8 @@ func setup(title: String, value: float, band_low: float = -1.0, band_high: float
 				title, value, band_low, band_high]
 	else:
 		tooltip_text = "%s %.1f" % [title, value]
-	if weight >= 0.0:
-		tooltip_text += "
-Zählt mit ×%s in den OVR dieser Rolle%s." % [UiFormat.decimal(weight, 2),
-				" (einer der zwei wichtigsten Werte)" if key else ""]
+	if key:
+		tooltip_text += " · einer der Schlüsselwerte dieser Rolle"
 	queue_redraw()
 
 
@@ -69,14 +70,12 @@ func _draw() -> void:
 	var title_font: Font = font
 	if _key and UiTheme.bold_font() != null:
 		title_font = UiTheme.bold_font()
-	draw_string(title_font, Vector2(0, baseline), _title, HORIZONTAL_ALIGNMENT_LEFT, LABEL_WIDTH - 8,
+	var indent: float = DOT_SPACE if _weight >= 0.0 or reserve_weight else 0.0
+	if _key:
+		draw_circle(Vector2(4.0, size.y / 2.0), 3.0, UiPalette.ACCENT)
+	draw_string(title_font, Vector2(indent, baseline), _title, HORIZONTAL_ALIGNMENT_LEFT, LABEL_WIDTH - 8 - indent,
 			font_size, UiPalette.TEXT if _key else UiPalette.TEXT_MUTED)
-	var x0: float = LABEL_WIDTH
-	if _weight >= 0.0:
-		draw_string(font, Vector2(x0, baseline), "×" + UiFormat.decimal(_weight, 2), HORIZONTAL_ALIGNMENT_LEFT,
-				WEIGHT_WIDTH - 6, font_size - 2, UiPalette.ACCENT if _key else UiPalette.TEXT_MUTED)
-	if _weight >= 0.0 or reserve_weight:
-		x0 += WEIGHT_WIDTH
+	var x0: float = LABEL_WIDTH + indent
 	var width: float = maxf(20.0, size.x - x0 - VALUE_WIDTH)
 	var y: float = (size.y - BAR_HEIGHT) / 2.0
 	draw_rect(Rect2(x0, y, width, BAR_HEIGHT), UiPalette.BG_HOVER)

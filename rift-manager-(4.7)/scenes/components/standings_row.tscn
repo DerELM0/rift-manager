@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/components/standings_row.gd" id="1_stand"]
+[ext_resource type="Resource" path="res://scenes/components/table/layouts/standings_columns.tres" id="2_layout"]
+
+[node name="StandingsRow" type="PanelContainer"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TableRow"
+script = ExtResource("1_stand")
+layout = ExtResource("2_layout")

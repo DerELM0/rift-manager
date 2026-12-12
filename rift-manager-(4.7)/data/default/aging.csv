@@ -1,0 +1,5 @@
+alter_von,alter_bis,mec_min,mec_max,lan_min,lan_max,reife_min,reife_max,beschreibung
+16,25,0,0,0,0,0,0,keine Veränderung ohne Training
+26,27,0,0,0,0,0.5,0.5,"MAC, TEA und MEN +0,5"
+28,30,-2,-1,-0.8,-0.3,0.5,1,"MEC −1 bis −2, LAN −0,3 bis −0,8, MAC, TEA und MEN +0,5 bis +1"
+31,99,-3.5,-2,-1.5,-0.8,0.5,0.5,"MEC −2 bis −3,5, LAN −0,8 bis −1,5, MAC, TEA und MEN +0,5"

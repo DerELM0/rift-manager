@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://0nbg4mxurdqq"]
 
-[ext_resource type="Script" path="res://scenes/screens/world_screen.gd" id="1_screen"]
-[ext_resource type="Theme" path="res://themes/rift_dark.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/components/progress_overlay.tscn" id="3_overlay"]
+[ext_resource type="Script" uid="uid://dkehcfq1enxrl" path="res://scenes/screens/world_screen.gd" id="1_screen"]
+[ext_resource type="Theme" uid="uid://ddosw2ttprl01" path="res://themes/rift_dark.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://5ferpj6doc84" path="res://scenes/components/progress_overlay.tscn" id="3_overlay"]
 
-[node name="WorldScreen" type="PanelContainer"]
+[node name="WorldScreen" type="PanelContainer" unique_id=1622959053]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -14,87 +14,84 @@ theme = ExtResource("2_theme")
 theme_type_variation = &"Background"
 script = ExtResource("1_screen")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=1520920305]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="Scroll" type="ScrollContainer" parent="Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Margin" unique_id=1343028386]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Layout" type="VBoxContainer" parent="Margin/Scroll"]
+[node name="Layout" type="VBoxContainer" parent="Margin/Scroll" unique_id=1468020176]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="Margin/Scroll/Layout"]
+[node name="TitleLabel" type="Label" parent="Margin/Scroll/Layout" unique_id=452683158]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Welt"
 
-[node name="ControlPanel" type="PanelContainer" parent="Margin/Scroll/Layout"]
+[node name="ControlPanel" type="PanelContainer" parent="Margin/Scroll/Layout" unique_id=217629037]
 layout_mode = 2
 theme_type_variation = &"Card"
 
-[node name="ControlBox" type="VBoxContainer" parent="Margin/Scroll/Layout/ControlPanel"]
+[node name="ControlBox" type="VBoxContainer" parent="Margin/Scroll/Layout/ControlPanel" unique_id=426996716]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="InfoRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+[node name="InfoRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox" unique_id=323538824]
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 
-[node name="InfoLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/InfoRow"]
+[node name="InfoLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/InfoRow" unique_id=601838958]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"SectionLabel"
 text = "Jahr 2026 · Woche 1"
 
-[node name="PhaseChip" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/InfoRow"]
+[node name="PhaseChip" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/InfoRow" unique_id=194358540]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"ChipLabel"
 text = "Phase"
 
-[node name="ButtonRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+[node name="ButtonRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox" unique_id=1274338647]
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 
-[node name="NextWeekButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="NextWeekButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=1043925280]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentButton"
 text = "Nächste Woche"
 
-[node name="PhaseEndButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="PhaseEndButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=974516259]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Bis Phasenende"
 
-[node name="YearEndButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="YearEndButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=4145223]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Bis Jahresende"
 
-[node name="ButtonSpacer" type="Control" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="ButtonSpacer" type="Control" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=782479418]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 
-[node name="SeedLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="SeedLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=972089550]
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"MutedLabel"
 text = "Seed"
 
-[node name="SeedSpin" type="SpinBox" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="SeedSpin" type="SpinBox" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=229568869]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
@@ -102,114 +99,114 @@ max_value = 2147483647.0
 value = 1.0
 rounded = true
 
-[node name="RandomSeedButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="RandomSeedButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=1367738882]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Zufälligen Seed setzen"
 text = "Zufall"
 
-[node name="NewWorldButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow"]
+[node name="NewWorldButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow" unique_id=1602889063]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Neue Welt aus der Database mit diesem Seed anlegen"
 text = "Neue Welt"
 
-[node name="SaveRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+[node name="SaveRow" type="HFlowContainer" parent="Margin/Scroll/Layout/ControlPanel/ControlBox" unique_id=1892871623]
 layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 8
 
-[node name="SaveNameEdit" type="LineEdit" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow"]
+[node name="SaveNameEdit" type="LineEdit" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow" unique_id=1191311182]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 placeholder_text = "Name des Spielstands (leer = automatisch)"
 
-[node name="SaveButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow"]
+[node name="SaveButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow" unique_id=1695162226]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Spielstand unter diesem Namen speichern"
 text = "Speichern"
 
-[node name="LoadButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow"]
+[node name="LoadButton" type="Button" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow" unique_id=1119362675]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Liste der Spielstände ein- oder ausblenden"
 text = "Laden"
 
-[node name="AutosaveCheck" type="CheckBox" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow"]
+[node name="AutosaveCheck" type="CheckBox" parent="Margin/Scroll/Layout/ControlPanel/ControlBox/SaveRow" unique_id=633616658]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Speichert am Ende jeder Phase automatisch in den Spielstand „Autosave“ (Einstellung autosave)"
 button_pressed = true
 text = "Autosave am Phasenende"
 
-[node name="MessageLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+[node name="MessageLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox" unique_id=426760677]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 
-[node name="NoteLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+[node name="NoteLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox" unique_id=2111283319]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Prototyp: Alle Tier-1-Ligen spielen vorerst das Preset „Einheitlich“ (Split 1 Bo1, Split 2 und 3 Bo3, Top 6 in Bo5-Playoffs). First Stand, MSI und Worlds werden gespielt (Qualifikation nach Split 1, 2 und 3); die Offseason ist noch leer. Werte, Form und Chemistry tragen sich von Split zu Split weiter."
 autowrap_mode = 3
 
-[node name="TimingLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox"]
+[node name="TimingLabel" type="Label" parent="Margin/Scroll/Layout/ControlPanel/ControlBox" unique_id=773190216]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Rechenzeit"
 
-[node name="SavesPanel" type="PanelContainer" parent="Margin/Scroll/Layout"]
+[node name="SavesPanel" type="PanelContainer" parent="Margin/Scroll/Layout" unique_id=1499073412]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"Card"
 
-[node name="SavesBox" type="VBoxContainer" parent="Margin/Scroll/Layout/SavesPanel"]
+[node name="SavesBox" type="VBoxContainer" parent="Margin/Scroll/Layout/SavesPanel" unique_id=1424675779]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SavesTitleLabel" type="Label" parent="Margin/Scroll/Layout/SavesPanel/SavesBox"]
+[node name="SavesTitleLabel" type="Label" parent="Margin/Scroll/Layout/SavesPanel/SavesBox" unique_id=2056197148]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Spielstände"
 
-[node name="SavesEmptyLabel" type="Label" parent="Margin/Scroll/Layout/SavesPanel/SavesBox"]
+[node name="SavesEmptyLabel" type="Label" parent="Margin/Scroll/Layout/SavesPanel/SavesBox" unique_id=1148774619]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Noch keine Spielstände."
 
-[node name="SavesList" type="VBoxContainer" parent="Margin/Scroll/Layout/SavesPanel/SavesBox"]
+[node name="SavesList" type="VBoxContainer" parent="Margin/Scroll/Layout/SavesPanel/SavesBox" unique_id=1530516242]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="TournamentsBox" type="VBoxContainer" parent="Margin/Scroll/Layout"]
+[node name="TournamentsBox" type="VBoxContainer" parent="Margin/Scroll/Layout" unique_id=186499662]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="CardFlow" type="HFlowContainer" parent="Margin/Scroll/Layout"]
+[node name="CardFlow" type="HFlowContainer" parent="Margin/Scroll/Layout" unique_id=1737015710]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
 
-[node name="ProgressOverlay" parent="." instance=ExtResource("3_overlay")]
+[node name="ProgressOverlay" parent="." unique_id=863965497 instance=ExtResource("3_overlay")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ConfirmDialog" type="ConfirmationDialog" parent="."]
+[node name="ConfirmDialog" type="ConfirmationDialog" parent="." unique_id=1895709460]
 unique_name_in_owner = true
 title = "Bitte bestätigen"
 ok_button_text = "OK"
-cancel_button_text = "Abbrechen"
 dialog_autowrap = true
+cancel_button_text = "Abbrechen"
 
 [connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/NextWeekButton" to="." method="_on_next_week_button_pressed"]
 [connection signal="pressed" from="Margin/Scroll/Layout/ControlPanel/ControlBox/ButtonRow/PhaseEndButton" to="." method="_on_phase_end_button_pressed"]

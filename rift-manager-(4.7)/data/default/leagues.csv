@@ -1,0 +1,8 @@
+id,name,region,tier,teams,teams_einstellung,format_split1,format_split2,format_split3,first_stand,msi,worlds,tier1_modell,gastplaetze,parent,start_budget,sponsor_basis,import_max
+LCK,LCK,Korea,1,10,,geplant:lck_cup,lck,geplant:lck_legend_rise,2,2,3,franchise,0,,900000,490000,2
+LPL,LPL,China,1,14,16,geplant:lpl_gruppen3,geplant:lpl_gruppen2,geplant:lpl_ascend_nirvana,2,2,3,franchise,0,,950000,440000,2
+LEC,LEC,EMEA,1,10,,single1,single3,single3,1,2,3,franchise,0,,800000,360000,2
+LCS,LCS,Nordamerika,1,8,,geplant:lcs_lock_in,single3,single3,1,2,3,gast,1,,650000,290000,2
+CBLOL,CBLOL,Brasilien und Lateinamerika,1,8,,single1,single3,single3,1,1,2,gast,1,,420000,210000,2
+LCP,LCP,APAC,1,8,,single3,single3,geplant:lcp_swiss,1,2,3,gast,2,,400000,190000,2
+EMEA T3,EMEA Tier 3 (Platzhalter),EMEA,3,2,,geplant:tier3,geplant:tier3,geplant:tier3,0,0,0,,0,,40000,25000,2

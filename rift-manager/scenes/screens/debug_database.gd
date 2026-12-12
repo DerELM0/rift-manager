@@ -794,6 +794,59 @@ func _player_fingerprint(p: Player) -> String:
 		p.potential, p.charisma, ",".join(p.traits)]
 
 
+## Rücktritte eines Jahres (Info, Schritt V7): nach Grund (Alter in Woche 1; kein
+## Angebot, nur Bankangebote, lange vereinslos in Woche 6), Quote, Ø Alter der Starter,
+## Ø PRO aller aktiven Spieler und der Zurückgetretenen, ältester aktiver Spieler (Teams
+## und vereinslos), Starter ab 30, Chemistry-Abzug durch neue Starter.
+func _retirement_info(world: World, rec: World.YearRecord) -> String:
+	if rec == null:
+		return "keine Chronik"
+	var reasons: Dictionary = {"alter": 0, "kein_angebot": 0, "nur_bank": 0, "lange_vereinslos": 0}
+	var pro_sum: float = 0.0
+	var pro_n: int = 0
+	for e: Dictionary in rec.retired:
+		var reason: String = str(e.get("grund", "alter"))
+		reasons[reason] = int(reasons.get(reason, 0)) + 1
+		if int(e.get("pro", -1)) >= 0:
+			pro_sum += int(e["pro"])
+			pro_n += 1
+	var starter_age: float = 0.0
+	var starter_n: int = 0
+	var starters_30: int = 0
+	var all_pro: float = 0.0
+	var all_n: int = 0
+	var oldest: Player = null
+	var oldest_where: String = ""
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if p.professionalism >= 0:
+					all_pro += p.professionalism
+					all_n += 1
+				if oldest == null or p.age > oldest.age:
+					oldest = p
+					oldest_where = team.short
+				if team.is_starter(p):
+					starter_age += p.age
+					starter_n += 1
+					if p.age >= 30:
+						starters_30 += 1
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if p.professionalism >= 0:
+				all_pro += p.professionalism
+				all_n += 1
+			if oldest == null or p.age > oldest.age:
+				oldest = p
+				oldest_where = "vereinslos " + region
+	return "nach Grund Alter %d, kein Angebot %d, nur Bankangebote %d, lange vereinslos %d; Quote %.1f %%; Ø Alter Starter %.1f; Ø PRO alle %.1f, Zurückgetretene %.1f; ältester aktiver Spieler %s (%s, %d); Starter ab 30: %d; Chemistry-Abzug neue Starter gesamt %.0f" % [
+		int(reasons["alter"]), int(reasons["kein_angebot"]), int(reasons["nur_bank"]), int(reasons["lange_vereinslos"]),
+		100.0 * rec.retired.size() / maxi(1, rec.players_before), starter_age / maxi(1, starter_n),
+		all_pro / maxi(1, all_n), pro_sum / maxi(1, pro_n), oldest.display_name() if oldest != null else "-",
+		oldest_where, oldest.age if oldest != null else 0, starters_30,
+		int(rec.transfers.get("chem_abzug10", 0)) / 10.0]
+
+
 ## Offseason (Teil 5) und Prüfung aus dem GDD-Abschnitt Weltentwicklung: Welt Seed 1
 ## über 10 Jahre. Pro Jahr Liga-Schnitt OVR, Rücktritte, Rookies, Weltmeister,
 ## ältester Stammspieler und Stammspieler ab 30. Ziele aus dem GDD: Liga-Schnitt
@@ -858,6 +911,7 @@ func _print_offseason_check() -> void:
 			year, ", ".join(averages), rec.retired.size() if rec != null else 0, rate * 100.0,
 			rec.rookies.size() if rec != null else 0, pool, worlds.champion if worlds != null else "-",
 			oldest.display_name(), oldest_team, oldest.age, over_30])
+		print("Rücktritte-Info %d: %s" % [year, _retirement_info(world, rec)])
 		var money: Dictionary = _league_money(world)
 		var money_parts: PackedStringArray = []
 		for wl: World.WorldLeague in world.leagues:

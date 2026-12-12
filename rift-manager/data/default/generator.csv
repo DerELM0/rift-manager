@@ -30,7 +30,7 @@ name_kultur,0.3,Gewicht Namensmuster Kulturbegriff der Herkunft
 name_lehnwort,0.2,Gewicht Namensmuster Lehnwort
 name_realname,0.25,Gewicht Namensmuster Spielerei mit dem Realnamen
 name_englisch,0.25,Gewicht Namensmuster englisches Wort
-pro_mittel,60,Professionalität im Mittel (Entscheidung 7)
+pro_mittel,50,"Professionalität im Mittel; PRO 50 ist neutral (Entscheidung 05.12.2026, umgesetzt mit V7)"
 pro_streuung,15,Streuung Professionalität (Normalverteilung)
 pro_min,10,Untergrenze Professionalität
 pro_max,95,Obergrenze Professionalität
@@ -77,3 +77,15 @@ sf_moral_titel,0.25,Moral für den Meister eines Splits bzw. Turniersieger (Fina
 sf_moral_aus,0.15,Moral-Verlust bei frühem Ausscheiden (erste Playoff-Runde bzw. erste Turnierstufe)
 sf_moral_zug,0.08,Team-Moral: wöchentlicher Zug zur Mitte (Anteil)
 sf_chem_puffer,0.4,Hohe Chemistry dämpft Moral-Verluste: × (1 − dieser Wert × Chemistry/100)
+pro_alterung_basis,1.25,Alterungsverluste (MEC/LAN) × (pro_alterung_basis − pro_alterung_je_pro × PRO/100) (V7)
+pro_alterung_je_pro,0.5,"Siehe pro_alterung_basis; PRO 50 = × 1,0, PRO 90 = × 0,8"
+pro_ruecktritt_basis,1.3,Rücktrittschance × (pro_ruecktritt_basis − pro_ruecktritt_je_pro × PRO/100) (V7)
+pro_ruecktritt_je_pro,0.6,"Siehe pro_ruecktritt_basis; PRO 50 = × 1,0, PRO 90 = × 0,76"
+pro_sprache_basis,0.8,Sprachenlernen (Englisch im Spiel und Abbau des Sprachabzugs im Markt) × (pro_sprache_basis + pro_sprache_je_pro × PRO/100) (V7)
+pro_sprache_je_pro,0.4,"Siehe pro_sprache_basis; PRO 50 = × 1,0, PRO 90 = × 1,16"
+rt_kein_angebot,0.20,Rücktritts-Zuschlag in Offseason-Woche 6: Vereinsloser hatte im ganzen Hauptfenster kein Angebot (V7)
+rt_kein_angebot_ab_alter,20,"Zuschlag kein Angebot erst ab diesem Alter (jüngere spielen weiter SoloQ; Rookies des Jahres sind 16–17)"
+rt_nur_bank,0.15,"Rücktritts-Zuschlag Woche 6: früherer Tier-1-Stammspieler oder REP ab rt_nur_bank_rep, nur Ersatz-/Bankangebote (V7)"
+rt_nur_bank_rep,60,Reputation ab der der Zuschlag nur Bankangebote gilt
+rt_lange_frei_ab_jahren,2,Vereinslose ab so vielen Jahren ohne Vertrag treten häufiger zurück (V7)
+rt_lange_frei_je_jahr,0.10,"Zuschlag je Jahr ohne Vertrag ab rt_lange_frei_ab_jahren: 2 Jahre +10 %, 3 Jahre +20 % …"

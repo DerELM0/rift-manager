@@ -1,0 +1,91 @@
+schluessel,wert,beschreibung
+rookie_alter_min,16,Jüngstes Alter neuer Talente
+rookie_alter_max,17,Ältestes Alter neuer Talente
+rookie_ovr_mittel,64,"Ziel-Overall eines Rookies im Mittel (Annahme, GDD nennt keinen Wert)"
+rookie_ovr_streuung,5,Streuung des Ziel-Overall (Normalverteilung)
+rookie_ovr_min,50,Untergrenze Ziel-Overall
+rookie_ovr_max,76,Obergrenze Ziel-Overall
+rookie_wert_streuung,4,Streuung jedes Einzelwerts um den Ziel-Overall
+rookie_fokus_bonus,3,"Zuschlag auf den Fokuswert der Rolle (Top LAN, Jungle MAC, Mid/ADC MEC, Support TEA)"
+rookie_pot_basis_min,74,Potential: Grundwert gleichverteilt ab hier
+rookie_pot_basis_max,82,Potential: Grundwert gleichverteilt bis hier
+rookie_pot_streuung,6,"Potential: dazu gleichverteilt ± diese Streuung (seit 05.12.2026 Basis 74–82, realistisch 68–88)"
+rookie_pot_min,60,Untergrenze Potential
+rookie_pot_max,99,Obergrenze Potential
+rookie_genie_chance,0.015,Anteil Generational Talents unter den Rookies (1–2 %)
+rookie_genie_pot_min,88,Generational Talent: Potential gleichverteilt ab hier
+rookie_genie_pot_max,99,Generational Talent: Potential gleichverteilt bis hier
+rookie_pot_abstand,8,Ziel-Overall liegt mindestens so weit unter dem Potential
+rookie_cha_mittel,55,Charisma im Mittel
+rookie_cha_streuung,15,Streuung Charisma
+rookie_cha_min,15,Untergrenze Charisma
+rookie_cha_max,95,Obergrenze Charisma
+rookie_extra,0.05,Je Region so viele Rookies wie Rücktritte plus dieser Anteil (aufgerundet)
+traits_zwei_chance,0.4,Chance auf 2 statt 1 Start-Trait
+spielerinnen_anteil,0.08,Anteil Spielerinnen unter neuen Spielern (Einstellung Spielerinnen)
+spielerinnen_min_je_rolle,3,"Sanfte Regel, keine Quote: beim Anlegen der Welt und bei den Rookies eines Jahres werden neue Talente zu Spielerinnen, solange eine Rolle in einer Region weniger hat; kein Nachfüllen nach Transfers"
+ruecktritt_ab,27,Ab diesem Alter gibt es eine Rücktrittschance
+ruecktritt_je_jahr,0.04,Rücktrittschance pro Jahr über ruecktritt_ab minus 1 (GDD: 4 % pro Jahr über 26)
+name_kultur,0.3,Gewicht Namensmuster Kulturbegriff der Herkunft
+name_lehnwort,0.2,Gewicht Namensmuster Lehnwort
+name_realname,0.25,Gewicht Namensmuster Spielerei mit dem Realnamen
+name_englisch,0.25,Gewicht Namensmuster englisches Wort
+pro_mittel,50,"Professionalität im Mittel; PRO 50 ist neutral (Entscheidung 05.12.2026, umgesetzt mit V7)"
+pro_streuung,15,Streuung Professionalität (Normalverteilung)
+pro_min,10,Untergrenze Professionalität
+pro_max,95,Obergrenze Professionalität
+fa_reife_faktor,0.25,"Vereinslose (mindestens 1 Jahr ohne Vertrag): Altersbedingte Zuwächse bei MAC, TEA und MEN nur zu diesem Anteil; die Reife kommt durch Pro-Play (Annahme)"
+fa_verlust_tea,2.0,"Vereinslose: Verlust Teamwork je Jahr ohne Team (kein Teamspiel, keine Absprachen)"
+fa_verlust_mac,1.5,"Vereinslose: Verlust Macro je Jahr ohne Team (keine Scrims, keine Strategiearbeit)"
+fa_verlust_men,1.0,Vereinslose: Verlust Mental je Jahr ohne Team (keine Bühnen- und Druckerfahrung)
+fa_verlust_mec,0.3,Vereinslose: Verlust Mechanics je Jahr (SoloQ hält sie fast stabil)
+fa_verlust_lan,0.3,Vereinslose: Verlust Laning je Jahr (SoloQ hält es fast stabil)
+fa_verlust_steigerung,0.5,Vereinslose: Verlust × (1 + dieser Wert × (Jahre ohne Vertrag − 1)) …
+fa_verlust_max,2.0,… höchstens dieser Faktor (ab dem 3. Jahr doppelter Verlust)
+reife_schub_bis,23,Reife-Schub: Spieler im Team bis zu diesem Alter (vor der Alterung) wachsen in der Offseason zusätzlich (Reife durch Pro-Play)
+reife_schub_anteil,0.05,"Reife-Schub: Anteil des Abstands zum Potential, um den alle fünf Werte steigen (kalibriert: Ø-Rookie, Pot 76, durchgehend im Team, mit 23–24 etwa 1,5 unter dem Potential bei Training wie in 29 Wochen und Coach-Faktor 1,1)"
+fa_jung_bis,21,"Junge Vereinslose bis zu diesem Alter (vor der Alterung) verlieren keine Werte, sondern wachsen über SoloQ"
+soloq_mec_anteil,0.12,SoloQ: Mechanics steigen um diesen Anteil des Abstands zum Potential (vor allem Mechanik)
+soloq_lan_anteil,0.06,"SoloQ: Laning steigt um diesen Anteil des Abstands zum Potential (Macro, Teamwork, Mental wachsen ohne Team nicht)"
+form_offseason_rest,0,"Offseason: Anteil des Abstands der Form zur Mitte (71), der bleibt; seit der Saisonform 0 = Reset nach Worlds"
+training_faktor,0.8,Welt: Basistraining × diesen Faktor (seit dem Spielbonus; ein Starter einer mittleren Liga entwickelt sich insgesamt wie vorher)
+spiel_bonus,0.1,Welt: Entwicklungsbonus je gespieltem Pro-Spiel (als Starter auf dem Feld) in Trainingswochen (Richtung Potential wie Training)
+spiel_bonus_druck,1.5,Spielbonus × diesen Faktor in Playoff- und internationalen Spielen
+start_pot_alter_bis,23,Startwelt: Spieler bis zu diesem Alter bekommen ihr Potential nach der Rookie-Logik bezogen auf ihren OVR (gedämpft)
+start_pot_abstand_basis,13,"Startwelt: Abstand Potential − OVR mit 17 Jahren (wie bei Rookies: Ø-Potential 78, Ziel-OVR 64–65) …"
+start_pot_abstand_jahr,1.5,… je Lebensjahr darüber um so viel weniger …
+start_pot_abstand_min,2,… mindestens so viel
+start_pot_streuung,2,Startwelt: dazu gleichverteilt ± diese Streuung; nie höher als das Potential aus players.csv; Generationstalente (rookie_genie_chance) behalten ihr Potential
+sf_spanne_split1,1.0,Saisonform: höchster Zuschlag (OVR) in Split 1 …
+sf_spanne_first_stand,1.5,… beim First Stand
+sf_spanne_split2,2.0,… in Split 2
+sf_spanne_msi,2.0,… beim MSI
+sf_spanne_split3,3.0,… in Split 3
+sf_spanne_worlds,3.0,… bei Worlds (harte Obergrenze)
+sf_gewicht_form,0.5,"Saisonform = Spanne × (Gewicht Form × Spielerform + Gewicht Moral × Team-Moral), begrenzt −1 bis 1"
+sf_gewicht_moral,0.5,siehe sf_gewicht_form
+sf_form_div,15,"Spielerform-Anteil = (Form − 71) / dieser Wert, begrenzt −1 bis 1"
+sf_form_amp,2.0,"Form-Ziel nach einem Spiel = 71 + dieser Wert × (Note − erwartete Note), relativ zu allen Spielern des Spiels"
+sf_form_zug,0.1,Form: wöchentlicher Zug zur Mitte (Anteil des Abstands)
+sf_moral_sieg,0.06,"Team-Moral nach einer gewonnenen Serie (abnehmend, je näher an +1)"
+sf_moral_niederlage,0.06,"Team-Moral nach einer verlorenen Serie (abnehmend, je näher an −1)"
+sf_moral_druck,1.5,Moral-Änderung × diesen Faktor in Playoffs und internationalen Serien
+sf_moral_serie,3,Ab so vielen Siegen bzw. Niederlagen in Folge: Peak bzw. Crashout (einmal je Serie)
+sf_moral_peak,0.12,Zusätzliche Moral beim Peak
+sf_moral_crash,0.2,Zusätzlicher Moral-Verlust beim Crashout
+sf_moral_titel,0.25,Moral für den Meister eines Splits bzw. Turniersieger (Finalist die Hälfte)
+sf_moral_aus,0.15,Moral-Verlust bei frühem Ausscheiden (erste Playoff-Runde bzw. erste Turnierstufe)
+sf_moral_zug,0.08,Team-Moral: wöchentlicher Zug zur Mitte (Anteil)
+sf_chem_puffer,0.4,Hohe Chemistry dämpft Moral-Verluste: × (1 − dieser Wert × Chemistry/100)
+pro_alterung_basis,1.25,Alterungsverluste (MEC/LAN) × (pro_alterung_basis − pro_alterung_je_pro × PRO/100) (V7)
+pro_alterung_je_pro,0.5,"Siehe pro_alterung_basis; PRO 50 = × 1,0, PRO 90 = × 0,8"
+pro_ruecktritt_basis,1.3,Rücktrittschance × (pro_ruecktritt_basis − pro_ruecktritt_je_pro × PRO/100) (V7)
+pro_ruecktritt_je_pro,0.6,"Siehe pro_ruecktritt_basis; PRO 50 = × 1,0, PRO 90 = × 0,76"
+pro_sprache_basis,0.8,Sprachenlernen (Englisch im Spiel und Abbau des Sprachabzugs im Markt) × (pro_sprache_basis + pro_sprache_je_pro × PRO/100) (V7)
+pro_sprache_je_pro,0.4,"Siehe pro_sprache_basis; PRO 50 = × 1,0, PRO 90 = × 1,16"
+rt_kein_angebot,0.20,Rücktritts-Zuschlag in Offseason-Woche 6: Vereinsloser hatte im ganzen Hauptfenster kein Angebot (V7)
+rt_kein_angebot_ab_alter,20,"Zuschlag kein Angebot erst ab diesem Alter (jüngere spielen weiter SoloQ; Rookies des Jahres sind 16–17)"
+rt_nur_bank,0.15,"Rücktritts-Zuschlag Woche 6: früherer Tier-1-Stammspieler oder REP ab rt_nur_bank_rep, nur Ersatz-/Bankangebote (V7)"
+rt_nur_bank_rep,60,Reputation ab der der Zuschlag nur Bankangebote gilt
+rt_lange_frei_ab_jahren,2,Vereinslose ab so vielen Jahren ohne Vertrag treten häufiger zurück (V7)
+rt_lange_frei_je_jahr,0.10,"Zuschlag je Jahr ohne Vertrag ab rt_lange_frei_ab_jahren: 2 Jahre +10 %, 3 Jahre +20 % …"

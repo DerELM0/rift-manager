@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 06.12.2026 (Schritt UI3 mit Richtungsentscheidung: Tooltips in Worten, Lexikon zweistufig mit „So wird gerechnet“; Titel zählen für den ganzen Kader, Reputation nur mit Einsatz)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -185,7 +185,7 @@ Jeder Spieler hat fünf Leistungswerte, die in die Simulation eingehen, und eine
 | Professionalität | PRO | Wie gut ein Spieler auf sich achtet (Schlaf, Fitness, mentale Gesundheit). Bremst die Alterung, senkt den Burnout-Zuwachs und die Rücktrittschance | verdeckt, per Scouting als Spanne |
 | Rollenvertrautheit | FAM | Pro Rolle 0–100, Hauptrolle = 100 | ja |
 
-**Professionalität:** Startwert N(50; 15), begrenzt 10–95 (Entscheidung 05.12.2026, vorher N(60; 15): PRO 50 ist der neutrale Wert der Formeln; umgesetzt mit V7, bis dahin erzeugt der Code noch N(60; 15)). Sie wirkt ab Schritt V7 auf Alterung, Rücktrittschance und Sprachenlernen (siehe Ausblick). **Reputation:** Startwerte und jährliche Entwicklung siehe Markt, Verträge und Transfers.
+**Professionalität:** Startwert N(50; 15), begrenzt 10–95 (Entscheidung 05.12.2026, vorher N(60; 15): PRO 50 ist der neutrale Wert der Formeln; umgesetzt mit V7 am 12.12.2026). Sie wirkt seit Schritt V7 (12.12.2026): Alterungsverluste (Mechanics, Laning) × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen (Englisch im Team und Abbau des Sprachabzugs im Markt) × (0,8 + 0,4 × PRO/100). Vorgemerkt: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt. Alle Faktoren als Daten in `generator.csv` (`pro_*`). **Reputation:** Startwerte und jährliche Entwicklung siehe Markt, Verträge und Transfers.
 
 ### 3.1 Overall pro Rolle
 
@@ -870,7 +870,7 @@ Die Offseason dauert 6 Wochen:
 | --- | --- |
 | 1 | Chronik des Jahres; Finanzen verbuchen und Reputation fortschreiben; Alterung (mit Reife-Schub, SoloQ-Wachstum und Wertverlust der Vereinslosen); Rücktritte; Rookies in den Pool; Verträge laufen aus, Teams entscheiden über Verlängerungen (mit Pokern); Form und Moral zurück auf die Mitte |
 | 2–5 | Hauptfenster für Transfers, eine Runde pro Woche (siehe Markt, Verträge und Transfers) |
-| 6 | Fenster schließt: Notfallregel (jede Rolle besetzt, Kader 6–8), Aufstellungen setzen. Später: Rücktritts-Zuschlag „kein Angebot“ |
+| 6 | Fenster schließt: Notfallregel (jede Rolle besetzt, Kader 6–8), Aufstellungen setzen. Rücktritte aus Zuschlägen (kein Angebot, nur Bankangebote, lange vereinslos; V7) mit neuen Talenten, Chemistry-Abzug je neuem Starter |
 
 Dazu kommen später die Promotion- und Relegationsturniere (siehe oben). Kleinere Transferfenster liegen vor Split 2 und vor Split 3.
 
@@ -954,7 +954,15 @@ Die Welt verändert sich für alle Teams nach denselben Regeln wie für dein eig
 
 Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt, Verträge und Transfers.
 
-**Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26, plus 20 %, wenn kein Team ihm einen Vertrag anbietet. Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige SoloQ-Talente, wie Spieler zurückgetreten sind, plus 5 %.
+**Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26 (Offseason-Woche 1). Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige SoloQ-Talente, wie Spieler zurückgetreten sind, plus 5 %.
+
+**Rücktritts-Zuschläge (Schritt V7, Entscheidung 12.12.2026):** Rücktritte aus Zuschlägen gibt es erst, wenn das Fenster schließt (Offseason-Woche 6, vor der Notfallregel), nicht mitten im Fenster. Jeder Vereinslose würfelt dann einmal mit der Summe seiner Zuschläge × Professionalitäts-Faktor:
+
+- +20 %, wenn er im ganzen Hauptfenster kein Angebot hatte, ab 20 Jahren (jüngere spielen weiter SoloQ; ohne diese Grenze träfe der Zuschlag die Rookies desselben Jahres). Die Altersgrenze ist eine Ergänzung beim Bau (12.12.2026).
+- +15 % für frühere Tier-1-Stammspieler (Starter vor der Offseason) oder Spieler ab REP 60, die nur Ersatz- bzw. Bankangebote bekommen haben. Voll wirksam erst mit Tier 2/3; in der reinen Tier-1-Welt fast ohne Fälle.
+- Vereinslose ab 2 Jahren ohne Vertrag: +10 % je Jahr ab dem zweiten (2 Jahre +10 %, 3 Jahre +20 % …).
+
+Für diese Rücktritte kommen wie in Woche 1 neue Talente in den Pool (Anzahl plus 5 %). Die Chronik vermerkt den Grund (Alter, kein Angebot, nur Bankangebote, lange vereinslos; bei mehreren Zuschlägen der größte). Alle Werte als Daten in `generator.csv` (`rt_*`).
 
 **Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
 
@@ -1091,7 +1099,7 @@ Das **Hauptfenster** liegt in den Offseason-Wochen 2–5, eine Runde pro Woche. 
 
 Das kaufende Team bietet Buyout × Ablöse-Gebot seines Vorstands; Ablösen einer Runde zusammen höchstens 50 % des Kontostands. Ab dem Buyout muss das abgebende Team annehmen. Darunter nimmt es mit einer Chance an: Annahme-Wert des Vorstands + 0,2, wenn es einen Ersatz derselben Rolle hat (höchstens 3 OVR schwächer), + 0,2 für einen Ersatzspieler bzw. − 0,2 für einen Starter. Der Spieler entscheidet danach per U. Ein Spieler wechselt höchstens einmal je Fenster.
 
-**Chemistry bei Wechseln** (geplant, V7): −8 Team-Chemistry je neuem Starter, bis es Chemistry pro Spielerpaar gibt.
+**Chemistry bei Wechseln** (gebaut mit V7, 12.12.2026): Wenn das Fenster schließt, sinkt die Team-Chemistry um 8 je neuem Starter (Vergleich mit den Startern vor der Offseason, nicht unter 0; `chem_neuer_starter` in market.csv), bis es Chemistry pro Spielerpaar gibt.
 
 ### 12.11 KI-Bedarf langfristig
 
@@ -1279,7 +1287,7 @@ Rechts stehen Datum, Woche und Phase und ein großer **Weiter**-Knopf (eine Woch
 Jeder Spielername ist ein Link auf die Spielerakte:
 
 - **Kopf:** Name, Gamertag, Alter, Herkunft und Sprachen, Team, Rolle, Status (Starter, Ersatz, vereinslos), OVR groß, Potential als Sterne, Reputation. Das Potential steht für alle Spieler als Sterne mit dem Hinweis „Schätzung, Scouting kommt später“ (Entscheidung 05.12.2026).
-- **Werte** als Balken mit der Liga-Mitte (mittlere 50 % der Starter derselben Rolle) als grauem Band. Neben jedem Wert steht sein Gewicht im OVR der Rolle (z. B. „×0,35“), die zwei wichtigsten Werte sind hervorgehoben, bei Gleichstand alle gleich gewichteten (Entscheidung 06.12.2026). Der Overall-Balken steht bündig darunter (leerer Platz statt Gewicht).
+- **Werte** als Balken mit der Liga-Mitte (mittlere 50 % der Starter derselben Rolle) als grauem Band. Die Schlüsselwerte der Rolle (die zwei wichtigsten im OVR, bei Gleichstand alle gleich gewichteten, also 2–3) stehen fett mit einem kleinen Punkt davor wie im Football Manager; die genauen Gewichte zeigt die Seite nicht mehr, nur der Tooltip unter „So wird gerechnet“ (Entscheidung 12.12.2026, vorher „×0,35“ neben jedem Wert). Der Overall-Balken steht bündig darunter.
 - **Traits** zeigen ihre Art an Farbe und Symbol: ▲ positiv (grün), ◆ gemischt (gelb), ▼ negativ (rot), mit kleiner Legende (Entscheidung 06.12.2026).
 - **Form der letzten 5 Spiele** nach Serie gruppiert („LCK Split 3 · Playoffs · Finale vs GFB 1:3 Bo5“), Gegner als Team-Link, jedes Spiel öffnet das Match; Liga- und Turnierspiele. Kurve und Liste in derselben Reihenfolge, ältestes Spiel zuerst (Entscheidung 06.12.2026).
 - **Traits** mit Tooltip, **Saisonform** (Spielerform, Team-Moral, Zuschlag), **Form der letzten 5 Spiele** als Kurve, **Saisonstatistik**, **Vertrag** (Gehalt, Ende, Buyout, Marktwert), **Karriereverlauf** je Jahr.
@@ -1339,15 +1347,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 ### 16.1 Nächste Schritte
 
 1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon (UI3) sind gebaut; als Nächstes Seiten befüllen (UI4).
-2. **V7 Rücktritte und Professionalität:**
-   - Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt.
-   - Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3).
-   - Vereinslose, die schon mindestens 2 Jahre ohne Vertrag sind, treten häufiger zurück.
-   - Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO. Start N(50; 15) statt N(60; 15).
-   - Burnout-Teil vorgemerkt: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt.
-   - Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter, bis es Chemistry pro Paar gibt).
-   - Info-Ausgaben: Rücktritte nach Grund (Alter, kein Angebot, nur schwächere Angebote, lange vereinslos), Ø Alter, Ø PRO, ältester Spieler.
-   - Ziel: rund 8 % Rücktritte pro Jahr (heute 3,6–3,9 %).
+2. **V7 Rücktritte und Professionalität:** gebaut am 12.12.2026 (siehe Prototyp-Stand). Offen bleibt der Burnout-Teil der Professionalität (mit Burnout).
 3. **Match-Kalibrierung:** Das Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %) über die Zufallsstreuung im Match einstellen (sigmaBase bzw. σ\_d). Eigener Schritt, ändert alle Ergebnisse; danach neue Sollwerte.
 4. **V8 Kalibrierung der Weltentwicklung** über mehrere Seeds (Ziele siehe Weltentwicklung):
    - Gehaltskurve (1,12^OVR) und Budgets so abstimmen, dass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme).
@@ -1453,7 +1453,7 @@ Geladen werden nur `data/default/teams.csv` und `players.csv` im Exportformat de
 
 ### 17.14 Saison und Jahresablauf: Offseason
 
-Die Offseason läuft in `World._run_offseason` (Woche 1), `_transfer_round` (Wochen 2–5) und `_close_window` (Woche 6); Regeln in `scripts/sim/player_generator.gd` und `scripts/sim/market_rules.gd`, Daten in `generator.csv`, `aging.csv`, `regions.csv`, `names.csv`, `rookie_traits.csv`, `market.csv`, `boards.csv`. Vereinslose leben in einem Pool je Region (`World.free_agents`). Promotion-Turniere fehlen noch. Rücktritte noch ohne die Zuschläge „kein Angebot“ und „nur Tier-2/3-Angebote“ (V7).
+Die Offseason läuft in `World._run_offseason` (Woche 1), `_transfer_round` (Wochen 2–5) und `_close_window` (Woche 6); Regeln in `scripts/sim/player_generator.gd` und `scripts/sim/market_rules.gd`, Daten in `generator.csv`, `aging.csv`, `regions.csv`, `names.csv`, `rookie_traits.csv`, `market.csv`, `boards.csv`. Vereinslose leben in einem Pool je Region (`World.free_agents`). Promotion-Turniere fehlen noch. Rücktritte mit den Zuschlägen aus V7 in Woche 6 (`_late_retirements`); „nur Bankangebote“ wirkt erst richtig mit Tier 2/3.
 
 ### 17.15 Markt, Verträge und Transfers
 
@@ -1477,10 +1477,13 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 - **Messwerte Entwicklung (05.12.2026):** Entwicklung junger Starter in Prozent des Abstands zum Potential: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatzspieler 22,4 %. Der LPL-Vorteil aus dem Spielbonus ist noch nicht sichtbar (Prüfung in V8).
 - **Messwerte Nachwuchs:** Vor dem Reife-Schub wuchsen Jahrgänge nur etwa halb so schnell wie gerechnet (Jahrgang 2027: 64,0 → 66,7 nach 5 Jahren), weil Ligen mit wenigen Teams nur 12–15 Trainingswochen hatten und Vereinslose gar nicht trainierten. Mit Reife-Schub und normiertem Training: Summe aller Ligen bis 2035 +5,7 statt −9,6; Jahrgang 2027 durchgehend im Team nach 5 Jahren 76,2.
 - **Welt nach V6e:** größte Abweichung des Liga-Schnitts 3,58 OVR, Rücktritte 3,9 %, Starterwechsel Ø 1,42. Die Welt-Sollwerte für Jahr 1 stammen aus diesem Lauf.
+- **V7 Rücktritte und Professionalität (12.12.2026):** PRO wirkt in `PlayerGenerator` (`pro_aging_factor`, `pro_retire_factor`, `pro_language_factor`; Sprachabzug in `MarketRules.language_penalty`, Englisch in `Season`). Das Hauptfenster merkt sich die Vereinslosen mit Angebot (`fa_angebot`, `fa_angebot_start` in den Transfer-Zahlen der Chronik); `World._late_retirements` würfelt in Woche 6 die Zuschläge (`PlayerGenerator.retire_surcharges`) und erzeugt Talente dafür; der Chemistry-Abzug steht in `_close_window`. Rücktritte der Chronik haben `grund` und `pro`; Speicherformat 17. Info-Zeile „Rücktritte-Info“ in der vollen Prüfung.
+- **Schätzung vor dem Bau (12.12.2026, Welt Seed 1, 10 Jahre, Basis 4,1 %):** kein Angebot +3,9 Punkte ohne Altersgrenze, +3,1 ab 20 Jahren, +2,3 ab 22; nur Bankangebote ≈ 0 (in Tier 1 fast keine Fälle); lange vereinslos +0,3 (steigend auf etwa +0,6 im 10. Jahr); PRO im Mittel neutral. Erwartet etwa 7,5 %.
+- **Welt nach V7 (12.12.2026):** Rücktritte im Schnitt 6,6 % (Jahr 1–3 1,7–4,9 %, weil die Datenbank jung ist; ab Jahr 4 6,3–9,2 %), größte Abweichung des Liga-Schnitts 2,89 OVR (vorher 4,06), Starterwechsel Ø 1,36, Chemistry-Abzug rund 500–730 Punkte je Jahr über alle Teams. Gründe je Jahr etwa: Alter 7–24, kein Angebot 4–26, nur Bankangebote 0, lange vereinslos 0–3. Ø PRO aller Spieler 50, der Zurückgetretenen 46–53. Der Pool der Vereinslosen wächst über 10 Jahre von 44 auf 141 (wuchs schon vorher, Prüfung in V8).
 
 ### 17.17 Welt: Weltentwicklung
 
-Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft die Ziele. Stand der Läufe vom 05.12.2026: größte Abweichung des Liga-Schnitts 2,6–3,6 OVR (Ziel ±2, hängt bei einem Seed stark vom Zufall ab, daher in V8 über mehrere Seeds); Rücktritte im Schnitt 3,6–3,9 % (Ziel rund 8 %, die Datenbank ist jung und die Zuschläge aus V7 fehlen). Titelserien werden noch nicht geprüft.
+Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft die Ziele. Stand der Läufe vom 05.12.2026: größte Abweichung des Liga-Schnitts 2,6–3,6 OVR (Ziel ±2, hängt bei einem Seed stark vom Zufall ab, daher in V8 über mehrere Seeds); Rücktritte im Schnitt 3,6–3,9 % (Ziel rund 8 %, die Datenbank ist jung und die Zuschläge aus V7 fehlten). Lauf nach V7 (12.12.2026): Rücktritte 6,6 %, größte Abweichung des Liga-Schnitts 2,89 OVR. Titelserien werden noch nicht geprüft.
 
 ### 17.18 Oberfläche
 
@@ -1562,7 +1565,7 @@ Plan: `docs/PLAN_UI.md`.
   - [x] Titel für den ganzen Kader zum Zeitpunkt des Titels, „ohne Einsatz“, REP-Bonus nur mit Einsatz – 06.12.2026
   - [ ] Weitere Rechenwege unter „So wird gerechnet“: Marktwert und Forderung mit den echten Faktoren, Saisonleistung, Gehaltsrahmen auf der Teamseite (sobald dort gezeigt)
   - Prüfung nach der Titel-Regel (06.12.2026): schnelle Prüfung 46 OK, volle Prüfung 60 OK; die zwei bekannten Abweichungen verschieben sich leicht (Liga-Schnitt 3,58 → 4,06, Rücktritte 3,9 → 4,1 %), weil Ersatzspieler keinen Titel-REP mehr bekommen und sich dadurch der Markt ändert. Keine Sollwerte betroffen.
-  - [ ] Gewichte ×0,25 an den Wertebalken der Spielerakte: bleiben vorerst sichtbar (Seite, nicht Tooltip); prüfen, ob sie zur Richtung „Worte statt Formeln“ passen
+  - [x] Wertebalken: Schlüsselwerte der Rolle fett mit Punkt statt Gewichte „×0,25“; Gewichte nur unter „So wird gerechnet“ – 12.12.2026
 - [ ] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt
 
 ### 18.3 Verträge und Weltentwicklung
@@ -1573,14 +1576,14 @@ Plan: `docs/PLAN_UI.md`.
 
 #### V7 Rücktritte und Professionalität
 
-- [ ] Rücktritts-Zuschlag +20 %, wenn ein Spieler ohne Vertrag in der Offseason kein Angebot bekommt
-- [ ] Erhöhte Rücktrittschance für ehemalige Tier-1-Stammspieler und Spieler mit hoher Reputation, die nur schwächere Angebote bekommen (voll wirksam mit Tier 2/3)
-- [ ] Vereinslose ab 2 Jahren ohne Vertrag treten häufiger zurück
-- [ ] Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO (Markt und Spiel)
-- [ ] Startwert Professionalität N(50; 15) statt N(60; 15): `pro_mittel` in generator.csv von 60 auf 50 (vorgemerkt 05.12.2026)
+- [x] Rücktritts-Zuschlag +20 %, wenn ein Vereinsloser im ganzen Hauptfenster kein Angebot hatte (ab 20 Jahren, Rücktritt in Woche 6) – 12.12.2026
+- [x] Erhöhte Rücktrittschance (+15 %) für ehemalige Tier-1-Stammspieler und Spieler ab REP 60, die nur Bankangebote bekommen (voll wirksam mit Tier 2/3) – 12.12.2026
+- [x] Vereinslose ab 2 Jahren ohne Vertrag treten häufiger zurück (+10 % je Jahr) – 12.12.2026
+- [x] Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO (Markt und Spiel) – 12.12.2026
+- [x] Startwert Professionalität N(50; 15) statt N(60; 15): `pro_mittel` in generator.csv von 60 auf 50 – 12.12.2026
 - [ ] Burnout-Teil vormerken: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt
-- [ ] Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter)
-- [ ] Info-Ausgaben: Rücktritte nach Grund, Ø Alter, Ø PRO, ältester Spieler; Ziel rund 8 % Rücktritte pro Jahr (heute 3,6–3,9 %)
+- [x] Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter) – 12.12.2026
+- [x] Info-Ausgaben: Rücktritte nach Grund, Quote, Ø Alter der Starter, Ø PRO, ältester Spieler, Starter ab 30; Rücktritte im Schnitt 6,6 % (Ziel rund 8 %, Prüfung 6–10 % OK) – 12.12.2026
 
 #### Match-Kalibrierung
 

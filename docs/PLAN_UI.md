@@ -189,6 +189,7 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 
 **Stand UI3, Richtungsentscheidung (06.12.2026):**
 
+- Wertebalken (12.12.2026): Schlüsselwerte der Rolle fett mit kleinem Punkt (wie FM), keine Gewichte „×0,25“ mehr an den Balken; Gewichte nur unter „So wird gerechnet“.
 - Tooltips in Worten: Titel, 2–3 Sätze, was der Wert hier bedeutet, am Ende „Mehr im Lexikon ›“. Keine Formeln, keine Gewichte im Tooltip. Rechenwege mit den aktuellen Zahlen stehen im aufklappbaren Teil „▸ So wird gerechnet“ (Klick im fixierten Tooltip). Inhalt als Dictionary `{"title", "text", "details", "entry", "note"}`; `Tooltips.attach_entry(control, id, hier, rechenweg, hinweis)`; Formulierungen in `scripts/ui/tip_text.gd` (Liga-Mitte, Bedeutung je Rolle, Form, Moral, Chemistry, Zuschlag), ohne Pronomen.
 - Lexikon zweistufig: `lexikon.csv` mit Spalten `kurz` und `details`, alle Texte aufgeteilt; Lexikon-Seite zeigt den Kurztext und darunter aufklappbar „So wird gerechnet“.
 - Titel: Akte und Chronik zählen den ganzen Kader zum Zeitpunkt des Titels, Spieler ohne Einsatz mit „(ohne Einsatz)“; Reputations-Bonus (Titel, Finale, Turnierplatzierungen) nur mit Einsatz.

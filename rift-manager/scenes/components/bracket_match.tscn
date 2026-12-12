@@ -1,28 +1,28 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bgnkpdjvve8j1"]
 
-[ext_resource type="Script" path="res://scenes/components/bracket_match.gd" id="1_match"]
+[ext_resource type="Script" uid="uid://hpsixlna1o4v" path="res://scenes/components/bracket_match.gd" id="1_match"]
 
-[node name="BracketMatch" type="PanelContainer"]
+[node name="BracketMatch" type="PanelContainer" unique_id=818563320]
 custom_minimum_size = Vector2(230, 0)
 theme_type_variation = &"BracketBox"
 script = ExtResource("1_match")
 
-[node name="Rows" type="VBoxContainer" parent="."]
+[node name="Rows" type="VBoxContainer" parent="." unique_id=1390249987]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="SlotA" type="HBoxContainer" parent="Rows"]
+[node name="SlotA" type="HBoxContainer" parent="Rows" unique_id=1969456244]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SeedALabel" type="Label" parent="Rows/SlotA"]
+[node name="SeedALabel" type="Label" parent="Rows/SlotA" unique_id=1145552726]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(26, 0)
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "#3"
 
-[node name="NameALabel" type="Label" parent="Rows/SlotA"]
+[node name="NameALabel" type="Label" parent="Rows/SlotA" unique_id=2051455323]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
@@ -30,25 +30,24 @@ size_flags_horizontal = 3
 mouse_filter = 1
 text = "Team A"
 
-[node name="ScoreALabel" type="Label" parent="Rows/SlotA"]
+[node name="ScoreALabel" type="Label" parent="Rows/SlotA" unique_id=2109130624]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(18, 0)
 layout_mode = 2
-text = ""
 horizontal_alignment = 2
 
-[node name="SlotB" type="HBoxContainer" parent="Rows"]
+[node name="SlotB" type="HBoxContainer" parent="Rows" unique_id=1580768020]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SeedBLabel" type="Label" parent="Rows/SlotB"]
+[node name="SeedBLabel" type="Label" parent="Rows/SlotB" unique_id=1408521629]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(26, 0)
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "#6"
 
-[node name="NameBLabel" type="Label" parent="Rows/SlotB"]
+[node name="NameBLabel" type="Label" parent="Rows/SlotB" unique_id=1361835922]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
@@ -56,9 +55,8 @@ size_flags_horizontal = 3
 mouse_filter = 1
 text = "Team B"
 
-[node name="ScoreBLabel" type="Label" parent="Rows/SlotB"]
+[node name="ScoreBLabel" type="Label" parent="Rows/SlotB" unique_id=1153049851]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(18, 0)
 layout_mode = 2
-text = ""
 horizontal_alignment = 2

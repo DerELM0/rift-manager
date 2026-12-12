@@ -275,10 +275,11 @@ static func deal_score(p: Player, performance: float, board_id: String, salary: 
 
 ## Sprachabzug der KI (nur Markt): k_abzug × (1 − K/100), sinkt je Jahr, das der Spieler
 ## in der Region des Teams verbracht hat, um sprach_abbau_jahr (nach 4 Jahren 0).
-## Zählung: region_years (dieselben Jahre wie für die Residenz).
+## Zählung: region_years (dieselben Jahre wie für die Residenz). Professionalität
+## beschleunigt den Abbau (PlayerGenerator.pro_language_factor, V7).
 static func language_penalty(p: Player, team_language: String, region: String) -> float:
 	var years: int = int(p.region_years.get(region, 0)) if not region.is_empty() else 0
-	var learned: float = maxf(0.0, 1.0 - param("sprach_abbau_jahr", 0.25) * years)
+	var learned: float = maxf(0.0, 1.0 - param("sprach_abbau_jahr", 0.25) * years * PlayerGenerator.pro_language_factor(p))
 	return param("k_abzug", 0.15) * (1.0 - RiftSim.comm_k(p, team_language) / 100.0) * learned
 
 
@@ -407,7 +408,7 @@ static func initial_reputation(p: Player, tier: int, rng: RiftSim.Rng) -> int:
 
 ## Professionalität am Start (Entscheidung 7): Normalverteilung aus generator.csv.
 static func initial_professionalism(rng: RiftSim.Rng) -> int:
-	return clampi(roundi(PlayerGenerator.param("pro_mittel", 60) + rng.gauss() * PlayerGenerator.param("pro_streuung", 15)),
+	return clampi(roundi(PlayerGenerator.param("pro_mittel", 50) + rng.gauss() * PlayerGenerator.param("pro_streuung", 15)),
 			int(PlayerGenerator.param("pro_min", 10)), int(PlayerGenerator.param("pro_max", 95)))
 
 

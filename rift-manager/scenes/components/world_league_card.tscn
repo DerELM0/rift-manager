@@ -1,61 +1,60 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bnq1va3x0l380"]
 
-[ext_resource type="Script" path="res://scenes/components/world_league_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://rh3o60pmg0dc" path="res://scenes/components/world_league_card.gd" id="1_card"]
 
-[node name="WorldLeagueCard" type="PanelContainer"]
+[node name="WorldLeagueCard" type="PanelContainer" unique_id=1379347637]
 custom_minimum_size = Vector2(340, 0)
 size_flags_horizontal = 3
 theme_type_variation = &"Card"
 script = ExtResource("1_card")
 
-[node name="Box" type="VBoxContainer" parent="."]
+[node name="Box" type="VBoxContainer" parent="." unique_id=1866895188]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HeaderRow" type="HBoxContainer" parent="Box"]
+[node name="HeaderRow" type="HBoxContainer" parent="Box" unique_id=980038067]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="NameLabel" type="Label" parent="Box/HeaderRow"]
+[node name="NameLabel" type="Label" parent="Box/HeaderRow" unique_id=635007151]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
 text = "Liga"
 
-[node name="RegionChip" type="Label" parent="Box/HeaderRow"]
+[node name="RegionChip" type="Label" parent="Box/HeaderRow" unique_id=1016432307]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"ChipLabel"
 text = "Region"
 
-[node name="StatusLabel" type="Label" parent="Box"]
+[node name="StatusLabel" type="Label" parent="Box" unique_id=1289494423]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Status"
 autowrap_mode = 3
 
-[node name="TableRows" type="VBoxContainer" parent="Box"]
+[node name="TableRows" type="VBoxContainer" parent="Box" unique_id=1809217796]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="ChampionsLabel" type="Label" parent="Box"]
+[node name="ChampionsLabel" type="Label" parent="Box" unique_id=815367576]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Meister"
 autowrap_mode = 3
 
-[node name="BudgetLabel" type="Label" parent="Box"]
+[node name="BudgetLabel" type="Label" parent="Box" unique_id=822916344]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Budgets"
 autowrap_mode = 3
 
-[node name="OpenButton" type="Button" parent="Box"]
+[node name="OpenButton" type="Button" parent="Box" unique_id=1499733602]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0

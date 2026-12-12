@@ -1,18 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cc3ncjraqqu01"]
 
-[ext_resource type="Script" path="res://scenes/components/stat_bar_row.gd" id="1_stat"]
+[ext_resource type="Script" uid="uid://ncb8eeodjvh5" path="res://scenes/components/stat_bar_row.gd" id="1_stat"]
 
-[node name="StatBarRow" type="HBoxContainer"]
+[node name="StatBarRow" type="HBoxContainer" unique_id=2018926869]
 theme_override_constants/separation = 8
 script = ExtResource("1_stat")
 
-[node name="NameLabel" type="Label" parent="."]
+[node name="NameLabel" type="Label" parent="." unique_id=756779526]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Mechanics"
 
-[node name="Bar" type="ProgressBar" parent="."]
+[node name="Bar" type="ProgressBar" parent="." unique_id=1566347264]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 12)
 layout_mode = 2
@@ -21,9 +21,10 @@ size_flags_vertical = 4
 value = 50.0
 show_percentage = false
 
-[node name="StartMarker" type="ColorRect" parent="Bar"]
+[node name="StartMarker" type="ColorRect" parent="Bar" unique_id=927617862]
 unique_name_in_owner = true
 layout_mode = 1
+anchors_preset = 13
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_bottom = 1.0
@@ -34,17 +35,15 @@ offset_bottom = 3.0
 mouse_filter = 2
 color = Color(0.906, 0.922, 0.953, 1)
 
-[node name="ValueLabel" type="Label" parent="."]
+[node name="ValueLabel" type="Label" parent="." unique_id=855838198]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 text = "50.0"
 horizontal_alignment = 2
 
-[node name="DeltaLabel" type="Label" parent="."]
+[node name="DeltaLabel" type="Label" parent="." unique_id=1529638065]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 theme_type_variation = &"DeltaUpLabel"
-text = ""
-

@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dw8iboi5ex3xu"]
 
-[ext_resource type="Script" path="res://scenes/components/trait_chip.gd" id="1_trait"]
+[ext_resource type="Script" uid="uid://b287gg0uqeyx7" path="res://scenes/components/trait_chip.gd" id="1_trait"]
 
-[node name="TraitChip" type="Label"]
+[node name="TraitChip" type="Label" unique_id=1959441823]
 mouse_filter = 0
 mouse_default_cursor_shape = 16
 theme_type_variation = &"ChipLabel"

@@ -1,5 +1,5 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c4qu5n3i47fra"]
 
-[node name="TableGroupHeader" type="Label"]
+[node name="TableGroupHeader" type="Label" unique_id=190268396]
 theme_type_variation = &"GroupLabel"
 text = "Group"

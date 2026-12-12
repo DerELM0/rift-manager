@@ -1931,6 +1931,8 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 		var c: Dictionary = (list[0] as Dictionary)["cand"]
 		var seller: Team = c["seller"]
 		_count(stats, "angebote", list.size())
+		if seller == null and (ctx["window"] as String).is_empty():
+			_note_free_agent_offers(stats, p, list)
 		if seller != null:
 			var kept: Array = []
 			for o: Dictionary in list:
@@ -1974,6 +1976,24 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 			_count(stats, "gewartet" if seller == null else "geblieben", 1)
 			continue
 		_sign_offer(ctx, best, best_salary, list.size())
+
+
+## Merkt für die Rücktritts-Zuschläge in Woche 6 (Schritt V7), welche Vereinslosen im
+## Hauptfenster ein Angebot hatten ("fa_angebot") und welche davon ein Angebot als
+## Starter ("fa_angebot_start"). Gamertags, je Spieler einmal.
+static func _note_free_agent_offers(stats: Dictionary, p: Player, list: Array) -> void:
+	var tag: String = p.display_name()
+	var any: Array = stats.get("fa_angebot", [])
+	if not any.has(tag):
+		any.append(tag)
+	stats["fa_angebot"] = any
+	for o: Dictionary in list:
+		if bool(o["starter"]):
+			var start: Array = stats.get("fa_angebot_start", [])
+			if not start.has(tag):
+				start.append(tag)
+			stats["fa_angebot_start"] = start
+			break
 
 
 ## Nimmt das abgebende Team ein Angebot unter dem Buyout an? Chance =
@@ -2207,6 +2227,7 @@ func _close_window() -> void:
 	var name_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:notfall:namen", 0))
 	var market_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:notfall:markt", 0)) \
 			if MarketRules.is_ready() else null
+	_late_retirements(rec)
 	var used: Dictionary = _used_names()
 	var allow_female: bool = settings == null or settings.spielerinnen
 	var limits: Dictionary = {}
@@ -2250,6 +2271,8 @@ func _close_window() -> void:
 				over += 1
 	rec.transfers["starterwechsel"] = changes
 	rec.transfers["ueber_rahmen"] = over
+	# Chemistry-Abzug (V7): je neuem Starter chem_neuer_starter weniger Team-Chemistry.
+	var chem_loss: float = MarketRules.param("chem_neuer_starter", 8) if MarketRules.is_ready() else 0.0
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
 			var n: int = 0
@@ -2259,6 +2282,10 @@ func _close_window() -> void:
 				if before_map.has(key) and (now == null or now.display_name() != str(before_map[key])):
 					n += 1
 			_count(rec.transfers, "starterwechsel_teams|%d" % mini(n, 3), 1)
+			if n > 0 and chem_loss > 0.0:
+				var before_chem: float = team.chemistry
+				team.chemistry = maxf(0.0, team.chemistry - chem_loss * n)
+				_count(rec.transfers, "chem_abzug10", roundi((before_chem - team.chemistry) * 10.0))
 	var team_of: Dictionary = {}
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
@@ -2477,16 +2504,82 @@ static func _remove_from_team(team: Team, p: Player) -> void:
 			team.lineup.erase(role)
 
 
+## Rücktritt nach Alter (Offseason-Woche 1), mit Professionalität (V7).
 func _retires(p: Player, rng: RiftSim.Rng) -> bool:
 	var chance: float = PlayerGenerator.retire_chance(p.age)
 	if chance <= 0.0:
 		return false
-	return rng.next_float() < chance
+	return rng.next_float() < chance * PlayerGenerator.pro_retire_factor(p)
 
 
-func _retired_entry(p: Player, team_short: String, region: String) -> Dictionary:
+## Eintrag der Chronik. reason: "alter", "kein_angebot", "nur_bank", "lange_vereinslos" (V7).
+func _retired_entry(p: Player, team_short: String, region: String, reason: String = "alter") -> Dictionary:
 	return {"name": p.display_name(), "team": team_short, "region": region, "role": p.role, "age": p.age,
-		"ovr": snappedf(p.overall(), 0.1)}
+		"ovr": snappedf(p.overall(), 0.1), "grund": reason, "pro": p.professionalism}
+
+
+## Rücktritte aus Zuschlägen (V7), wenn das Fenster schließt (Offseason-Woche 6, vor der
+## Notfallregel): Jeder Vereinslose würfelt einmal mit der Summe seiner Zuschläge
+## (PlayerGenerator.retire_surcharges) × Professionalitäts-Faktor. Grund in der Chronik
+## ist der größte Zuschlag. Für die Zurückgetretenen kommen wie in Woche 1 neue Talente
+## in den Pool (so viele plus rookie_extra, aufgerundet, auf ihren Rollen).
+func _late_retirements(rec: YearRecord) -> void:
+	if rec == null or int(rec.transfers.get("ruecktritt_w6", 0)) == 1:
+		return
+	rec.transfers["ruecktritt_w6"] = 1
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:retire:w6", 0))
+	var rookie_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:rookies:w6", 0))
+	var name_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:names:w6", 0))
+	var offered: Dictionary = {}
+	for tag: Variant in rec.transfers.get("fa_angebot", []):
+		offered[str(tag)] = true
+	var starter_offer: Dictionary = {}
+	for tag: Variant in rec.transfers.get("fa_angebot_start", []):
+		starter_offer[str(tag)] = true
+	var tier_of: Dictionary = {}
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			tier_of[team.short] = wl.league.tier
+	var former_starter: Dictionary = {}
+	for e: Variant in rec.transfers.get("starter_vorher", []):
+		var parts: PackedStringArray = str(e).split("|")
+		if parts.size() == 3 and int(tier_of.get(parts[0], 0)) == 1:
+			former_starter[parts[2]] = true
+	var retired_roles: Dictionary = {}
+	for region: String in regions():
+		var stay: Array[Player] = []
+		for p: Player in free_agents_in(region):
+			var tag: String = p.display_name()
+			var free_years: int = year - p.free_since if p.free_since > 0 else 0
+			var parts: Dictionary = PlayerGenerator.retire_surcharges(p, offered.has(tag), starter_offer.has(tag),
+					former_starter.has(tag), free_years)
+			var total: float = 0.0
+			var reason: String = ""
+			for key: String in ["kein_angebot", "nur_bank", "lange_vereinslos"]:
+				var part: float = float(parts[key])
+				total += part
+				if part > 0.0 and (reason.is_empty() or part > float(parts[reason])):
+					reason = key
+			if total > 0.0 and rng.next_float() < clampf(total * PlayerGenerator.pro_retire_factor(p), 0.0, 1.0):
+				rec.retired.append(_retired_entry(p, "", region, reason))
+				_add_role(retired_roles, region, p.role)
+			else:
+				stay.append(p)
+		free_agents[region] = stay
+	var used: Dictionary = _used_names()
+	var allow_female: bool = settings == null or settings.spielerinnen
+	var women_min: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
+	var market_rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "offseason:markt:w6", 0))
+	for region: String in regions():
+		var roles: Array = retired_roles.get(region, [])
+		var count: int = ceili(roles.size() * (1.0 + PlayerGenerator.param("rookie_extra", 0.05)) - 1e-9)
+		var natives: PackedStringArray = PlayerGenerator.region_languages(region)
+		for i: int in count:
+			var role: String = roles[i] if i < roles.size() else RiftSim.ROLES[rookie_rng.int_range(0, 4)]
+			var female: bool = allow_female and _count_women(region, role) < women_min
+			var rookie: Player = _add_rookie(rec, region, role, female, allow_female, rookie_rng, name_rng, used)
+			if MarketRules.is_ready():
+				_fill_player_market(rookie, 0, region, natives, market_rng)
 
 
 static func _add_role(map: Dictionary, region: String, role: String) -> void:

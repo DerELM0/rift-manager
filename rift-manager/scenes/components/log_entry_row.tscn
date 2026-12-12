@@ -1,18 +1,18 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cvt7x0dv52283"]
 
-[ext_resource type="Script" path="res://scenes/components/log_entry_row.gd" id="1_log"]
+[ext_resource type="Script" uid="uid://c7iysy4advwwd" path="res://scenes/components/log_entry_row.gd" id="1_log"]
 
-[node name="LogEntryRow" type="HBoxContainer"]
+[node name="LogEntryRow" type="HBoxContainer" unique_id=1796312496]
 theme_override_constants/separation = 8
 script = ExtResource("1_log")
 
-[node name="SideBar" type="ColorRect" parent="."]
+[node name="SideBar" type="ColorRect" parent="." unique_id=609776290]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(3, 0)
 layout_mode = 2
 color = Color(1, 1, 1, 0)
 
-[node name="MinuteLabel" type="Label" parent="."]
+[node name="MinuteLabel" type="Label" parent="." unique_id=670476255]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(34, 0)
 layout_mode = 2
@@ -21,7 +21,7 @@ theme_type_variation = &"MutedLabel"
 text = "0'"
 horizontal_alignment = 2
 
-[node name="TextLabel" type="Label" parent="."]
+[node name="TextLabel" type="Label" parent="." unique_id=1027787017]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

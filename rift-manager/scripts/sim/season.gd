@@ -842,7 +842,8 @@ func _weekly_development() -> void:
 		# Englisch lernen, wenn die Teamsprache Englisch ist
 		for p: Player in t.team.players:
 			if not p.languages.has(t.team.language) and t.team.language == "en":
-				p.english = minf(100.0, p.english + (2.5 if p.age <= 21 else 1.5) * TraitRules.language_factor(p))
+				p.english = minf(100.0, p.english + (2.5 if p.age <= 21 else 1.5) * TraitRules.language_factor(p) \
+						* PlayerGenerator.pro_language_factor(p))
 
 
 # --- Hilfsfunktionen --------------------------------------------------------

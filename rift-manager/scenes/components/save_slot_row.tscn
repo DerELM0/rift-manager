@@ -1,41 +1,41 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://mankksg7aoi3"]
 
-[ext_resource type="Script" path="res://scenes/components/save_slot_row.gd" id="1_row"]
+[ext_resource type="Script" uid="uid://bp4lwdronbaws" path="res://scenes/components/save_slot_row.gd" id="1_row"]
 
-[node name="SaveSlotRow" type="PanelContainer"]
+[node name="SaveSlotRow" type="PanelContainer" unique_id=1348859903]
 size_flags_horizontal = 3
 theme_type_variation = &"TableRow"
 script = ExtResource("1_row")
 
-[node name="Row" type="HBoxContainer" parent="."]
+[node name="Row" type="HBoxContainer" parent="." unique_id=1902134114]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TextBox" type="VBoxContainer" parent="Row"]
+[node name="TextBox" type="VBoxContainer" parent="Row" unique_id=463700239]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="NameLabel" type="Label" parent="Row/TextBox"]
+[node name="NameLabel" type="Label" parent="Row/TextBox" unique_id=413742740]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Name"
 text_overrun_behavior = 3
 
-[node name="InfoLabel" type="Label" parent="Row/TextBox"]
+[node name="InfoLabel" type="Label" parent="Row/TextBox" unique_id=1817068969]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Datum · Jahr · Woche"
 text_overrun_behavior = 3
 
-[node name="LoadButton" type="Button" parent="Row"]
+[node name="LoadButton" type="Button" parent="Row" unique_id=1429263339]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 text = "Laden"
 
-[node name="DeleteButton" type="Button" parent="Row"]
+[node name="DeleteButton" type="Button" parent="Row" unique_id=2121531891]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4

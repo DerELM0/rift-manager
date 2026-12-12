@@ -1,13 +1,6 @@
-[gd_resource type="Resource" script_class="GameSettings" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="GameSettings" format=3 uid="uid://bax8cie7vn8qy"]
 
-[ext_resource type="Script" path="res://scripts/models/game_settings.gd" id="1_settings"]
+[ext_resource type="Script" uid="uid://bvp4870e62sqd" path="res://scripts/models/game_settings.gd" id="1_settings"]
 
 [resource]
 script = ExtResource("1_settings")
-tier1_modell = 1
-formate = 0
-lpl_16_teams = false
-burnout = true
-draft = 0
-spielerinnen = true
-autosave = true

@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://ciuhncm4djfb"]
 
-[ext_resource type="Script" path="res://scenes/components/roster_row.gd" id="1_roster"]
-[ext_resource type="Resource" path="res://scenes/components/table/layouts/roster_columns.tres" id="2_layout"]
+[ext_resource type="Script" uid="uid://belsvlbd07u68" path="res://scenes/components/roster_row.gd" id="1_roster"]
+[ext_resource type="Resource" uid="uid://dcjcues6bfi4x" path="res://scenes/components/table/layouts/roster_columns.tres" id="2_layout"]
 
-[node name="RosterRow" type="PanelContainer"]
+[node name="RosterRow" type="PanelContainer" unique_id=170409273]
 mouse_default_cursor_shape = 2
 theme_type_variation = &"TableRow"
 script = ExtResource("1_roster")

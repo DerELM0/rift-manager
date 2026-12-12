@@ -1,18 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://ca5aoouidevmp"]
 
-[ext_resource type="Script" path="res://scenes/components/game_panel.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://cxdchjjbdubai" path="res://scenes/components/game_panel.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/components/table/table_row.tscn" id="2_row"]
-[ext_resource type="Resource" path="res://scenes/components/table/layouts/match_ratings_columns.tres" id="3_layout"]
+[ext_resource type="Resource" uid="uid://blnng6yggkq74" path="res://scenes/components/table/layouts/match_ratings_columns.tres" id="3_layout"]
 
-[node name="GamePanel" type="PanelContainer"]
+[node name="GamePanel" type="PanelContainer" unique_id=1120782155]
 theme_type_variation = &"Card"
 script = ExtResource("1_game")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=955467422]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderButton" type="Button" parent="VBox"]
+[node name="HeaderButton" type="Button" parent="VBox" unique_id=502526834]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"GameHeaderButton"
@@ -20,126 +20,128 @@ toggle_mode = true
 text = "[+] Spiel 1"
 alignment = 0
 
-[node name="Details" type="VBoxContainer" parent="VBox"]
+[node name="Details" type="VBoxContainer" parent="VBox" unique_id=771728519]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Facts" type="HFlowContainer" parent="VBox/Details"]
+[node name="Facts" type="HFlowContainer" parent="VBox/Details" unique_id=817997725]
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 
-[node name="WinnerChip" type="Label" parent="VBox/Details/Facts"]
+[node name="WinnerChip" type="Label" parent="VBox/Details/Facts" unique_id=380150368]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Sieg"
 
-[node name="KillsChip" type="Label" parent="VBox/Details/Facts"]
+[node name="KillsChip" type="Label" parent="VBox/Details/Facts" unique_id=1548189781]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Kills"
 
-[node name="Gold14Chip" type="Label" parent="VBox/Details/Facts"]
+[node name="Gold14Chip" type="Label" parent="VBox/Details/Facts" unique_id=1459497164]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Gold @14"
 
-[node name="MvpChip" type="Label" parent="VBox/Details/Facts"]
+[node name="MvpChip" type="Label" parent="VBox/Details/Facts" unique_id=1920506879]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MvpChipLabel"
 text = "MVP"
 
-[node name="DraftChip" type="Label" parent="VBox/Details/Facts"]
+[node name="DraftChip" type="Label" parent="VBox/Details/Facts" unique_id=1432376615]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Comps"
 
-[node name="PlansChip" type="Label" parent="VBox/Details/Facts"]
+[node name="PlansChip" type="Label" parent="VBox/Details/Facts" unique_id=1354949737]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Jungle"
 
-[node name="DrakesChip" type="Label" parent="VBox/Details/Facts"]
+[node name="DrakesChip" type="Label" parent="VBox/Details/Facts" unique_id=231556575]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Drachen"
 
-[node name="TeamGoldChip" type="Label" parent="VBox/Details/Facts"]
+[node name="TeamGoldChip" type="Label" parent="VBox/Details/Facts" unique_id=1003084926]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ChipLabel"
 text = "Gold"
 
-[node name="Columns" type="HBoxContainer" parent="VBox/Details"]
+[node name="Columns" type="HBoxContainer" parent="VBox/Details" unique_id=1269115743]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="LogColumn" type="VBoxContainer" parent="VBox/Details/Columns"]
+[node name="LogColumn" type="VBoxContainer" parent="VBox/Details/Columns" unique_id=1573576016]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LogTitle" type="Label" parent="VBox/Details/Columns/LogColumn"]
+[node name="LogTitle" type="Label" parent="VBox/Details/Columns/LogColumn" unique_id=1957245417]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Spielverlauf"
 
-[node name="LogScroll" type="ScrollContainer" parent="VBox/Details/Columns/LogColumn"]
+[node name="LogScroll" type="ScrollContainer" parent="VBox/Details/Columns/LogColumn" unique_id=409364249]
 custom_minimum_size = Vector2(0, 360)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="LogList" type="VBoxContainer" parent="VBox/Details/Columns/LogColumn/LogScroll"]
+[node name="LogList" type="VBoxContainer" parent="VBox/Details/Columns/LogColumn/LogScroll" unique_id=1026148556]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="RatingsColumn" type="VBoxContainer" parent="VBox/Details/Columns"]
+[node name="RatingsColumn" type="VBoxContainer" parent="VBox/Details/Columns" unique_id=1535845210]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="TeamATitle" type="Label" parent="VBox/Details/Columns/RatingsColumn"]
+[node name="TeamATitle" type="Label" parent="VBox/Details/Columns/RatingsColumn" unique_id=410370750]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TeamALabel"
 text = "Team A"
 
-[node name="RatingsHeaderA" parent="VBox/Details/Columns/RatingsColumn" instance=ExtResource("2_row")]
+[node name="RatingsHeaderA" parent="VBox/Details/Columns/RatingsColumn" unique_id=297514366 instance=ExtResource("2_row")]
 layout_mode = 2
+theme_type_variation = &"TableHeaderRow"
 layout = ExtResource("3_layout")
 header = true
 
-[node name="RatingsListA" type="VBoxContainer" parent="VBox/Details/Columns/RatingsColumn"]
+[node name="RatingsListA" type="VBoxContainer" parent="VBox/Details/Columns/RatingsColumn" unique_id=1416249202]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Spacer" type="Control" parent="VBox/Details/Columns/RatingsColumn"]
+[node name="Spacer" type="Control" parent="VBox/Details/Columns/RatingsColumn" unique_id=1163196687]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="TeamBTitle" type="Label" parent="VBox/Details/Columns/RatingsColumn"]
+[node name="TeamBTitle" type="Label" parent="VBox/Details/Columns/RatingsColumn" unique_id=1588062807]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TeamBLabel"
 text = "Team B"
 
-[node name="RatingsHeaderB" parent="VBox/Details/Columns/RatingsColumn" instance=ExtResource("2_row")]
+[node name="RatingsHeaderB" parent="VBox/Details/Columns/RatingsColumn" unique_id=472259819 instance=ExtResource("2_row")]
 layout_mode = 2
+theme_type_variation = &"TableHeaderRow"
 layout = ExtResource("3_layout")
 header = true
 
-[node name="RatingsListB" type="VBoxContainer" parent="VBox/Details/Columns/RatingsColumn"]
+[node name="RatingsListB" type="VBoxContainer" parent="VBox/Details/Columns/RatingsColumn" unique_id=869847353]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0

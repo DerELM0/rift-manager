@@ -1,50 +1,49 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c20upwir6vxun"]
 
-[ext_resource type="Script" path="res://scenes/components/tournament_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://p367t74x7reo" path="res://scenes/components/tournament_card.gd" id="1_card"]
 
-[node name="TournamentCard" type="PanelContainer"]
+[node name="TournamentCard" type="PanelContainer" unique_id=315341638]
 size_flags_horizontal = 3
 theme_type_variation = &"Card"
 script = ExtResource("1_card")
 
-[node name="Box" type="VBoxContainer" parent="."]
+[node name="Box" type="VBoxContainer" parent="." unique_id=981787249]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderRow" type="HBoxContainer" parent="Box"]
+[node name="HeaderRow" type="HBoxContainer" parent="Box" unique_id=576197144]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="Box/HeaderRow"]
+[node name="TitleLabel" type="Label" parent="Box/HeaderRow" unique_id=878388726]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Turnier"
 
-[node name="StatusChip" type="Label" parent="Box/HeaderRow"]
+[node name="StatusChip" type="Label" parent="Box/HeaderRow" unique_id=915528425]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 4
 theme_type_variation = &"ChipLabel"
 text = "Status"
 
-[node name="FormatLabel" type="Label" parent="Box"]
+[node name="FormatLabel" type="Label" parent="Box" unique_id=679433235]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 
-[node name="EntriesLabel" type="Label" parent="Box"]
+[node name="EntriesLabel" type="Label" parent="Box" unique_id=607169473]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="StagesBox" type="VBoxContainer" parent="Box"]
+[node name="StagesBox" type="VBoxContainer" parent="Box" unique_id=469571684]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ChampionLabel" type="Label" parent="Box"]
+[node name="ChampionLabel" type="Label" parent="Box" unique_id=1261051941]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

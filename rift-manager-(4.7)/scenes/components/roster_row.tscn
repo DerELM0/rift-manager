@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/components/roster_row.gd" id="1_roster"]
+[ext_resource type="Resource" path="res://scenes/components/table/layouts/roster_columns.tres" id="2_layout"]
+
+[node name="RosterRow" type="PanelContainer"]
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TableRow"
+script = ExtResource("1_roster")
+layout = ExtResource("2_layout")

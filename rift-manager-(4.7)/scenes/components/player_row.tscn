@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/components/player_row.gd" id="1_row"]
+[ext_resource type="Resource" path="res://scenes/components/table/layouts/match_ratings_columns.tres" id="2_layout"]
+
+[node name="PlayerRow" type="PanelContainer"]
+theme_type_variation = &"TableRow"
+script = ExtResource("1_row")
+layout = ExtResource("2_layout")

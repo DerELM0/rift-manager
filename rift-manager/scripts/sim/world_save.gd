@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 16
+const VERSION: int = 17
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -306,6 +306,12 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 16 -> 17 (Rücktritte und Professionalität, Schritt V7, 12.12.2026): keine
+## Umbauten. Rücktritte der Chronik haben "grund" ("alter", "kein_angebot", "nur_bank",
+## "lange_vereinslos"; fehlt er, "alter") und "pro" (Professionalität, fehlt sie, -1). Die
+## Transfer-Zahlen der Chronik können "fa_angebot", "fa_angebot_start" (Gamertags) und
+## "ruecktritt_w6" enthalten (fehlen sie in einem alten Stand mitten im Fenster, zählen die
+## Vereinslosen als ohne Angebot).
 ## Version 15 -> 16 (Oberfläche UI1, 05.12.2026): keine Umbauten. Die Welt hat "user_team"
 ## (Kürzel von „dein Team“, nur Blickwinkel der Oberfläche; fehlt es, leer = kein Team
 ## gewählt). Die Infodatei hat dasselbe Feld.
@@ -877,7 +883,8 @@ static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 		var e: Dictionary = rd.item(v, where)
 		r.retired.append({"name": str(e.get("name", "")), "team": str(e.get("team", "")),
 			"region": str(e.get("region", "")), "role": str(e.get("role", "")),
-			"age": _as_int(e.get("age", 0)), "ovr": WorldSave._to_float(e.get("ovr", 0.0))})
+			"age": _as_int(e.get("age", 0)), "ovr": WorldSave._to_float(e.get("ovr", 0.0)),
+			"grund": str(e.get("grund", "alter")), "pro": _as_int(e.get("pro", -1))})
 	r.rookies = rd.strings(d, "rookies", where)
 	for v: Variant in rd.arr(d, "promoted", where):
 		var e: Dictionary = rd.item(v, where)

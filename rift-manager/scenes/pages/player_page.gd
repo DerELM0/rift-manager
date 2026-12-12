@@ -156,10 +156,9 @@ func _add_stats(parent: Control, world: World, p: Player, wl: World.WorldLeague)
 	Tooltips.attach_entry(ovr_bar, "ovr", _ovr_words(world, p, wl), ovr_calc)
 	box.add_child(ovr_bar)
 	var league_name: String = wl.league.id if wl != null else "–"
-	box.add_child(UiBuild.label("×: Gewicht des Werts im OVR als %s; hervorgehoben die zwei wichtigsten "
-			% WorldQuery.ROLE_NAMES.get(p.role, p.role) + "(bei Gleichstand beide). Graues Band: Liga-Mitte, die "
-			+ "mittleren 50 %% der Starter auf %s in der %s." % [WorldQuery.ROLE_NAMES.get(p.role, p.role), league_name],
-			&"SmallMutedLabel", true))
+	box.add_child(UiBuild.label("Fett mit Punkt: Schlüsselwerte für %s (die wichtigsten im OVR). " % WorldQuery.ROLE_NAMES.get(
+			p.role, p.role) + "Graues Band: Liga-Mitte, die mittleren 50 %% der Starter auf %s in der %s." % [
+			WorldQuery.ROLE_NAMES.get(p.role, p.role), league_name], &"SmallMutedLabel", true))
 
 
 ## OVR in Worten: Einordnung gegen die Liga-Mitte und die stärksten Werte.

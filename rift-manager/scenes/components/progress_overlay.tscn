@@ -1,49 +1,48 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://5ferpj6doc84"]
 
-[ext_resource type="Script" path="res://scenes/components/progress_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" uid="uid://cwkxvrtdid5bd" path="res://scenes/components/progress_overlay.gd" id="1_overlay"]
 
-[node name="ProgressOverlay" type="PanelContainer"]
+[node name="ProgressOverlay" type="PanelContainer" unique_id=1056573048]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 theme_type_variation = &"OverlayDim"
 script = ExtResource("1_overlay")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=945662701]
 layout_mode = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=836357360]
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_type_variation = &"OverlayPanel"
 
-[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+[node name="Box" type="VBoxContainer" parent="Center/Panel" unique_id=521622958]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="Center/Panel/Box"]
+[node name="TitleLabel" type="Label" parent="Center/Panel/Box" unique_id=1203284449]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"OverlayTitleLabel"
 text = "Bitte warten …"
 
-[node name="ProgressBar" type="ProgressBar" parent="Center/Panel/Box"]
+[node name="ProgressBar" type="ProgressBar" parent="Center/Panel/Box" unique_id=142017417]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 theme_type_variation = &"OverlayProgressBar"
 show_percentage = false
 
-[node name="DetailLabel" type="Label" parent="Center/Panel/Box"]
+[node name="DetailLabel" type="Label" parent="Center/Panel/Box" unique_id=1944166807]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 
-[node name="CancelButton" type="Button" parent="Center/Panel/Box"]
+[node name="CancelButton" type="Button" parent="Center/Panel/Box" unique_id=533641415]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8

@@ -1,0 +1,143 @@
+schluessel,wert,beschreibung
+wert_basis,10000,Marktwert: Grundbetrag in € bei OVR 50 (GDD)
+wert_faktor,1.12,Marktwert: Faktor je OVR-Punkt über 50 (GDD)
+alter_mult_jung,1.3,AltersMult bis alter_jung_bis Jahre (GDD)
+alter_jung_bis,21,Grenze für alter_mult_jung
+alter_mult_mitte_bis,25,"Bis zu diesem Alter AltersMult 1,0 (GDD)"
+alter_mult_abzug,0.1,Danach sinkt der AltersMult um so viel pro Jahr (GDD)
+alter_mult_min,0.3,Untergrenze AltersMult (Annahme)
+gehalt_anteil,0.25,Gehaltsforderung = Anteil am Marktwert pro Jahr (GDD)
+gehalt_streuung,0.1,"Startverträge: Gehalt = Forderung × (1 ± so viel), gleichverteilt (Annahme)"
+gehalt_runden,1000,Gehalt und Buyout auf so viele € runden
+buyout_faktor_1,1.0,Buyout = Marktwert × Faktor bei 1 Jahr Laufzeit (Annahme)
+buyout_faktor_2,1.5,Buyout-Faktor bei 2 Jahren (Annahme)
+buyout_faktor_3,2.0,Buyout-Faktor bei 3 Jahren (Annahme)
+vertrag_min,1,Kürzeste Laufzeit in Jahren (Entscheidung)
+vertrag_max,3,Längste Laufzeit in Jahren (Entscheidung)
+rookie_vertrag,2,Laufzeit von Rookie-Verträgen (Entscheidung)
+residenz_jahre,4,Ab so vielen Jahren in einer Region gilt ein Spieler dort als Resident (GDD)
+residenz_import_start,2,Importe der Standarddatenbank starten mit so vielen Jahren (Entscheidung)
+rep_basis,20,Spieler-REP am Start: Grundwert (Annahme)
+rep_je_ovr,2,Spieler-REP: + so viel je OVR-Punkt über rep_ovr_null (Annahme)
+rep_ovr_null,60,"Spieler-REP: OVR, ab dem REP über dem Grundwert liegt (Annahme)"
+rep_tier1,10,Spieler-REP: Zuschlag in Tier 1 (Annahme)
+rep_tier2,0,Spieler-REP: Zuschlag in Tier 2 (Annahme)
+rep_tier3,-10,Spieler-REP: Zuschlag in Tier 3 (Annahme)
+rep_vereinslos,-10,"Spieler-REP: Zuschlag für Vereinslose, z. B. Rookies (Annahme)"
+rep_je_jahr,1,"Spieler-REP: + so viel je Jahr Erfahrung über 17, höchstens rep_erfahrung_max (Annahme)"
+rep_erfahrung_max,8,Höchster Erfahrungszuschlag
+rep_streuung,5,Spieler-REP: Normalverteilte Streuung (Annahme)
+team_rep_basis,50,Team-REP am Start: Grundwert (Annahme)
+team_rep_je_ovr,3,Team-REP: + so viel je OVR-Punkt über dem Liga-Schnitt (Annahme)
+team_rep_tier1,10,Team-REP: Zuschlag in Tier 1 (Annahme)
+budget_rep_min,0.6,"Startbudget = Liga-Startbudget × (budget_rep_min + budget_rep_faktor × Team-REP/100) (Annahme, wie Sponsor-Formel)"
+budget_rep_faktor,0.8,siehe budget_rep_min
+budget_runden,10000,Budget auf so viele € runden
+vorstand_hohe_rep,70,Ab dieser Team-REP zählt der Bonus für Titeljagd (Entscheidung 15)
+vorstand_kleines_budget,0.8,Unter diesem Anteil am Liga-Schnitt der Budgets zählt der Bonus für Sparkurs (Entscheidung 15)
+start_budget_standard,600000,"Startbudget, wenn eine Liga keins angibt (z. B. Spielstände vor Version 5)"
+sponsor_rep_min,0.6,Sponsoren = Sponsor-Basis der Liga × (sponsor_rep_min + sponsor_rep_faktor × Team-REP/100) (Entscheidung 5)
+sponsor_rep_faktor,0.8,siehe sponsor_rep_min
+preisgeld_referenz_sponsor,480000,"Liga-Preisgeld aus prize_money.csv × Sponsor-Basis der Liga / diesen Wert (kleinere Ligen zahlen weniger, Annahme)"
+coach_kosten_basis,20000,Staff-Kosten Head Coach pro Jahr: Basis × Faktor^(Schnitt der Coach-Werte − 50) (GDD Mitarbeitermarkt)
+coach_kosten_faktor,1.08,siehe coach_kosten_basis
+rep_annaeherung,0.3,Reputation nähert sich pro Jahr um diesen Anteil der Leistungs-REP (Entscheidung 6)
+rep_bonus_max,25,Höchstens so viel Leistungs-REP durch Erfolge eines Jahres (Annahme)
+rep_bonus_liga_titel,6,Leistungs-REP: Meistertitel in einem Split (Annahme)
+rep_bonus_liga_finale,2,Leistungs-REP: Finalist in einem Split (Annahme)
+rep_bonus_mvp,6,Leistungs-REP: Split-MVP (Annahme)
+rep_bonus_all_pro,3,Leistungs-REP: All-Pro in einem Split (Annahme)
+rep_bonus_rookie,3,Leistungs-REP: Rookie des Splits (Annahme)
+rep_bonus_teilnahme,1,Leistungs-REP: Teilnahme an einem internationalen Turnier (Annahme)
+rep_bonus_fs_sieg,5,Leistungs-REP: Sieg First Stand (Annahme)
+rep_bonus_msi_sieg,8,Leistungs-REP: Sieg MSI (Annahme)
+rep_bonus_msi_finale,4,Leistungs-REP: Finalist MSI (Annahme)
+rep_bonus_worlds_sieg,15,Leistungs-REP: Weltmeister (Annahme)
+rep_bonus_worlds_finale,8,Leistungs-REP: Finalist Worlds (Annahme)
+rep_bonus_worlds_halbfinale,4,Leistungs-REP: Halbfinalist Worlds (Annahme)
+rep_legende_titel,3,"Vorschlag Legendenstatus: ab so vielen großen Titeln (Liga-Splits, First Stand, MSI, Worlds; Worlds zählt doppelt)"
+rep_legende_faktor,0.5,Vorschlag Legendenstatus: Reputation sinkt nur mit diesem Anteil der normalen Annäherung
+team_rep_platz_1,20,"Team-Leistungs-REP: Zuschlag für Platz 1 in einem Split (Mittel über die 3 Splits, Annahme)"
+team_rep_platz_2,12,Team-Leistungs-REP: Platz 2
+team_rep_platz_3_4,6,Team-Leistungs-REP: Platz 3–4
+team_rep_platz_5_6,2,Team-Leistungs-REP: Platz 5–6
+team_rep_platz_rest,-6,Team-Leistungs-REP: ab Platz 7
+kader_min,6,"Kader: mindestens so viele Spieler (5 Starter + mindestens 1 Ersatz, Entscheidung 1)"
+kader_max,8,Kader: höchstens so viele Spieler (Entscheidung 1)
+gehalt_budget_anteil,0.8,Gehaltsrahmen fürs nächste Jahr = (Einnahmen des Jahres − Staff-Kosten) × dieser Anteil + Budget × gehalt_ruecklage_anteil (Annahme)
+gehalt_ruecklage_anteil,0.15,"Anteil des Budgets (Rücklage), der zusätzlich für Gehälter eingeplant werden darf (Annahme)"
+spar_faktor_zuschuss,0.85,"Hatte ein Team im Jahr einen Zuschuss, wird der Gehaltsrahmen damit multipliziert (muss sparen)"
+laufzeit_jung_bis,22,Verlängerung: bis zu diesem Alter 3 Jahre Laufzeit (Annahme)
+laufzeit_alt_ab,28,"Verlängerung: ab diesem Alter 1 Jahr, dazwischen 2 Jahre (Annahme)"
+ersatz_alter_grenze,31,Ersatzspieler ab diesem Alter bekommen kein Verlängerungsangebot (Annahme)
+talent_alter_bis,21,"Ersatzspieler bis zu diesem Alter gelten als Talent und werden verlängert, wenn ihr Potential weit genug über dem OVR liegt"
+talent_pot_abstand,8,Mindestabstand Potential − OVR für ein Talent
+rep_forderung_ab,60,Spieler mit Reputation über diesem Wert fordern mehr als die Grundforderung
+rep_forderung_aufschlag,0.25,"Aufschlag auf die Forderung bei Reputation 100, linear ab rep_forderung_ab (Annahme)"
+u_gehalt,0.35,Nutzen U: Gewicht Gehalt (GDD)
+u_team,0.3,Nutzen U: Gewicht Teamstärke (GDD)
+u_spielzeit,0.2,Nutzen U: Gewicht Spielzeit (GDD)
+u_heimat,0.25,"Nutzen U: Gewicht Heimat (GDD 0,15; seit 05.12.2026 0,25 gegen die Abwanderung in starke Regionen)"
+u_jung_bis,21,Bis zu diesem Alter zählt Spielzeit doppelt (GDD: junge Spieler)
+u_alt_ab,28,Ab diesem Alter zählen Heimat und Gehalt × u_alt_faktor (GDD)
+u_alt_faktor,1.5,siehe u_alt_ab (Annahme für „stärker“)
+u_team_null,60,"Teamstärke = (Team-OVR − u_team_null) / u_team_spanne, begrenzt 0–1 (Entscheidung 8)"
+u_team_spanne,30,siehe u_team_null
+u_bank_spielzeit,0.3,"Spielzeit-Wert auf der Bank (Starter = 1, Entscheidung 8)"
+u_treue,0.05,Treue-Bonus für das aktuelle Team (Entscheidung 8)
+u_schwelle,0.6,"Bis es fremde Angebote gibt (V5): Der Spieler nimmt eine Verlängerung an, wenn U mindestens so hoch ist (Annahme)"
+leistung_min_spiele,6,"Saisonleistung: unter so vielen Ligaspielen im Jahr gilt sie als neutral (0,5)"
+leistung_ovr_steigung,0.28,"Erwartete Spielnote = Ligaschnitt der Noten des Splits + Steigung × (OVR − Liga-Ø-OVR); 0,28 = 0,4 × 0,7 aus der Notenformel"
+leistung_note_spanne,5,"Notenschnitt so viele Punkte über der Erwartung = Note-Anteil 1 (darunter 0); genau erwartet = 0,5 (Annahme)"
+leistung_mvp_schnitt,0.1,"MVP je Spiel, die als normal gelten (1 von 10 Spielern)"
+leistung_mvp_spanne,0.15,MVP-Quote so weit über dem Schnitt = MVP-Anteil 1 (Annahme)
+leistung_form_spanne,10,Ø-Form im Jahr so weit über der Formmitte (71) = Form-Anteil 1 (Annahme)
+leistung_w_note,0.6,Saisonleistung: Gewicht Notenschnitt gegen Erwartung
+leistung_w_mvp,0.2,Saisonleistung: Gewicht MVP-Quote
+leistung_w_form,0.2,Saisonleistung: Gewicht Formverlauf (Ø-Form im Jahr)
+leistung_forderung,0.15,"Forderung bei Saisonleistung 1 um so viel höher, bei 0 um so viel niedriger (linear, Annahme)"
+leistung_schwach,0.45,Info: Saisonleistung darunter gilt als schwache Saison
+spielerwert_ovr_null,50,"Spielerwert: OVR-Anteil = (OVR − dieser Wert) / spielerwert_ovr_spanne, begrenzt 0–1"
+spielerwert_ovr_spanne,40,siehe spielerwert_ovr_null
+spielerwert_pot_spanne,15,Spielerwert: Zukunfts-Anteil = (Potential − OVR) / dieser Wert …
+spielerwert_alter_ab,27,"… minus spielerwert_alter_abzug je Jahr ab diesem Alter, begrenzt 0–1"
+spielerwert_alter_abzug,0.1,siehe spielerwert_alter_ab
+wechsel_schwelle,0.08,"Ein bezahlbarer Vereinsloser derselben Rolle ersetzt einen auslaufenden Spieler, wenn seine Bewertung (Spielerwert − Preis) um mindestens so viel höher ist (Annahme)"
+transfer_runden,4,"Transferrunden im Hauptfenster, eine je Offseason-Woche ab Woche 2; die Woche danach schließt das Fenster (Notfallregel)"
+fa_schwelle_start,0.55,"Ein Vereinsloser nimmt das beste Angebot der Runde an, wenn sein Nutzen U mindestens so hoch ist; sonst wartet er auf die nächste Runde (Annahme)"
+fa_schwelle_senkung,0.1,"Die Schwelle sinkt mit jeder Runde um so viel (Runde 1 bis 4: 0,55 / 0,45 / 0,35 / 0,25)"
+u_gehalt_max,1.3,"Nutzen U: Gehalt = Angebot / Forderung, höchstens so viel (über der Forderung zählt mehr Geld noch, z. B. im Bieterwettbewerb)"
+upgrade_ovr_min,3,Upgrade: Der Vereinslose muss den Starter seiner Rolle um mindestens so viel OVR übertreffen (GDD)
+k_abzug,0.15,"KI-Bewertung: Abzug × (1 − K/100) mit K = Kommunikationswert in der Teamsprache (GDD); K 10 kostet 0,135"
+preis_kaderplaetze,6,"Preis-Maßstab der KI: Gehalt / (Gehaltsrahmen des Teams / diese Zahl); ein Spieler, der ein Sechstel des Rahmens kostet, hat Preis 1"
+fa_abschlag_runde,0.08,Vereinslose: Forderung sinkt je Transferrunde ohne Vertrag um diesen Anteil (Annahme)
+fa_abschlag_jahr,0.2,Vereinslose: Forderung sinkt je Jahr ohne Vertrag um diesen Anteil (Annahme)
+fa_forderung_min,0.4,Vereinslose: Untergrenze dieses Faktors (Annahme)
+star_ovr_abstand,6,Star-Angebot über den Rahmen: Der Vereinslose muss den Starter seiner Rolle um mindestens so viel OVR übertreffen (Annahme)
+ablose_budget_anteil,0.5,Ablösen einer Runde zusammen höchstens dieser Anteil am Kontostand des kaufenden Teams (Annahme)
+wechsel_huerde,0.03,"Spieler unter Vertrag wechselt, wenn das beste U um so viel über seinem U im aktuellen Team liegt (Annahme)"
+u_bank_unzufrieden,0.15,Unzufriedenheit Bank: höchstens so viel weniger U im aktuellen Team (bei 0 Spielen)
+bank_grenze,0.5,Unzufriedenheit Bank: ab so wenig Spielanteil im Jahr (Spiele / Spiele des meisteingesetzten Mitspielers) linear bis 0 Spiele
+u_lohn_unzufrieden,0.2,"Unzufriedenheit Gehalt: so viel × (Forderung / Gehalt − 1), begrenzt 0–1 (Annahme)"
+wechselwillig_ab,0.05,Info: ab dieser Unzufriedenheit gilt ein Spieler als wechselwillig
+verkauf_ersatz_abstand,3,Abgebendes Team: Ersatz derselben Rolle höchstens so viel OVR schwächer …
+verkauf_ersatz_bonus,0.2,"… erhöht die Chance, ein Angebot unter dem Buyout anzunehmen"
+verkauf_starter_malus,0.2,Abgebendes Team: Starter senkt die Chance
+verkauf_bank_bonus,0.2,Abgebendes Team: Ersatzspieler erhöht die Chance
+verkauf_anteil,0.5,"Verdrängter Starter (Star-Angebot, voller Kader): Verkauf für Buyout × diesen Anteil (Annahme)"
+verkauf_u_schwelle,0.4,"Verdrängter Starter nimmt den Verkauf an, wenn sein U beim Käufer mindestens so hoch ist"
+fenster_schwelle,0.45,"Kleines Fenster: Vereinsloser nimmt an, wenn U mindestens so hoch ist"
+fenster_budget_anteil,0.1,Kleines Fenster: zusätzliche Gehälter eines Jahres höchstens dieser Anteil am Kontostand (Annahme)
+diagnose_ovr,85,"Info: Vereinslose ab diesem OVR, die mindestens ein Jahr ohne Vertrag sind, werden in Runde 1 und der letzten Runde protokolliert (warum kein Team bietet)"
+sprach_abbau_jahr,0.25,Sprachabzug der KI sinkt je Jahr in der Region des Teams um diesen Anteil (nach 4 Jahren 0); nur Markt
+pokern_ovr_abstand,3,Pokern: Der Star muss mindestens so viel OVR über dem eigenen auslaufenden Starter liegen
+pokern_star_ovr,85,Pokern nur auf Stars ab diesem OVR (die frühere +5-OVR-Regel allein reicht nicht mehr)
+star_rep_min,50,Ambitions-Rabatt nur für Spieler mit mindestens dieser Reputation (Stars mit schlechtem Ruf bleiben länger vereinslos)
+star_rabatt_ovr,85,Ambitions-Rabatt: Spieler ab diesem OVR …
+star_rabatt,0.15,… fordern bei Spitzenteams so viel weniger (Annahme 10–20 %)
+spitze_platz,2,Spitzenteam: Vorstand mit ambition = 1 oder höchstens dieser Platz im letzten Split seiner Liga
+pokern_rep_min,65,Pokern nur auf Stars mit mindestens dieser Reputation
+pokern_max_teams,2,Höchstens so viele Teams pokern auf denselben Star: die mit dem besten U für ihn; die anderen verlängern normal
+pokern_leistung_max,0.55,"Kein Pokern, wenn der eigene Starter eine gute Saison hatte (Saisonleistung ab diesem Wert)"
+pokern_eigen_ovr_max,88,"Kein Pokern, wenn der eigene Starter selbst so stark ist"
+chem_neuer_starter,8,"Team-Chemistry sinkt in Offseason-Woche 6 um diesen Wert je neuem Starter (V7, bis es Chemistry je Spielerpaar gibt)"
