@@ -72,6 +72,7 @@ func _print_rng_check() -> void:
 
 ## Sollwerte der Match-Simulation (consts = DEFAULTS). Seit dem Trait-Abgleich
 ## (27.11.2026) ist der Godot-Stand die Referenz, nicht mehr der Web-Simulator.
+## Neu erzeugt nach der Match-Kalibrierung (fightDiv 80 -> 90, 12.12.2026).
 ## Jede Zeile zeigt Godot-Ergebnis und Erwartung.
 func _print_match_check() -> void:
 	var cases: Array = [
@@ -94,11 +95,11 @@ func _print_match_check() -> void:
 		if MatchSim.simulate_game(c7, byn, {}, seed_value).winner == "A":
 			wins += 1
 	print("Match C7 vs BYN, Seeds 0-999: C7 gewinnt %d/1000  [%s]" % [wins,
-			"OK" if wins == 301 else "ABWEICHUNG, erwartet: 301/1000"])
+			"OK" if wins == 315 else "ABWEICHUNG, erwartet: 315/1000"])
 
 
 ## Sollwerte des Saison-Loops (consts = DEFAULTS), Godot-Stand seit dem
-## Trait-Abgleich (27.11.2026). Kontrollspieler: Top-Laner des Tabellenersten,
+## Trait-Abgleich (27.11.2026), neu erzeugt nach fightDiv 90 (12.12.2026). Kontrollspieler: Top-Laner des Tabellenersten,
 ## OVR und Form nach den Playoffs. Prüft danach, dass die Database unverändert ist.
 func _print_season_check() -> void:
 	var gasi: Player = Database.get_team("DTS").get_player("TOP")
@@ -107,9 +108,9 @@ func _print_season_check() -> void:
 	var dts_chem_before: float = Database.get_team("DTS").chemistry
 
 	var checks: Array = [
-		["LCK", "lck", 1, "Tabelle BYN 24-2, DTS 18-8, ALS 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.97, Form 74.30"],
-		["LEC", "single3", 7, "Tabelle ALB 7-2, NRD 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Hailstorm OVR 82.04, Form 88.98"],
-		["LPL", "lpl", 42, "Tabelle HPT 12-2, LTD 11-3, KER 8-6 | Meister TQP | MVP Lotus | Wochen 7 | Windmill OVR 82.18, Form 63.55"],
+		["LCK", "lck", 1, "Tabelle BYN 20-6, DTS 20-6, BMB 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.96, Form 66.31"],
+		["LEC", "single3", 7, "Tabelle NRD 8-1, ALB 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 74.81"],
+		["LPL", "lpl", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Zongzi | Wochen 7 | Taishan OVR 76.91, Form 71.65"],
 	]
 	for check: Array in checks:
 		var season: Season = Season.create(Database.get_teams_in_league(check[0]),
@@ -201,16 +202,14 @@ func _bracket_text(season: Season) -> String:
 	return " | ".join(parts)
 
 
-## Plausibilität der Balance: 1000 Spiele (Seeds 0–999) zwischen zwei gleich starken
+## Plausibilität (Regressionstest): 1000 Spiele (Seeds 0–999) zwischen zwei gleich starken
 ## Tier-1-Teams und zwischen zwei Tier-1-Teams mit 5 OVR Unterschied. Ausgewählt wird
 ## automatisch das Paar mit dem kleinsten Abstand bzw. dem Abstand am nächsten an 5.
-## Kalibrierungsziel im GDD: gleich stark 50 %, 5 OVR rund 65 % für den Favoriten.
-## Ein einzelnes Paar streut je nach Traits, Chemistry und Coach um einige Prozent.
+## Ein einzelnes Paar streut je nach Traits, Chemistry, Coach und Verteilung des
+## Vorsprungs auf die Rollen um einige Prozent; deshalb ohne Bezug zum GDD-Ziel, nur
+## Sollwert. Das Ziel prüft _print_balance_pairs über viele Paare.
 func _print_plausibility_check() -> void:
-	var tier1: Array[Team] = []
-	for team: Team in Database.get_all_teams():  # Reihenfolge wie in teams.csv
-		if team.tier == 1:
-			tier1.append(team)
+	var tier1: Array[Team] = _tier1_teams()
 	var equal_pair: Array = []
 	var five_pair: Array = []
 	for i: int in tier1.size():
@@ -220,7 +219,7 @@ func _print_plausibility_check() -> void:
 				equal_pair = [tier1[i], tier1[j], diff]
 			if five_pair.is_empty() or absf(diff - 5.0) < absf(float(five_pair[2]) - 5.0):
 				five_pair = [tier1[i], tier1[j], diff]
-	var checks: Array = [["gleich stark", equal_pair, 577], ["5 OVR", five_pair, 606]]
+	var checks: Array = [["gleich stark", equal_pair, 570], ["5 OVR", five_pair, 597]]
 	for check: Array in checks:
 		var pair: Array = check[1]
 		var fav: Team = pair[0] if pair[0].overall() >= pair[1].overall() else pair[1]
@@ -229,14 +228,57 @@ func _print_plausibility_check() -> void:
 		for seed_value: int in 1000:
 			if MatchSim.simulate_game(fav, und, {}, seed_value).winner == "A":
 				wins += 1
-		print("Plausibilität %s: %s (%.2f) gegen %s (%.2f), Abstand %.2f: Favorit gewinnt %d/1000 = %.1f %%  [%s]" % [
-			check[0], fav.short, fav.overall(), und.short, und.overall(), pair[2], wins, wins / 10.0,
+		print("Plausibilität (ein Paar, Regressionstest) %s: %s (%.2f) gegen %s (%.2f), Abstand %.2f: Favorit gewinnt %d/1000  [%s]" % [
+			check[0], fav.short, fav.overall(), und.short, und.overall(), pair[2], wins,
 			"OK" if wins == check[2] else "ABWEICHUNG, erwartet: %d/1000" % check[2]])
+	_print_balance_pairs(tier1)
+
+
+func _tier1_teams() -> Array[Team]:
+	var tier1: Array[Team] = []
+	for team: Team in Database.get_all_teams():  # Reihenfolge wie in teams.csv
+		if team.tier == 1:
+			tier1.append(team)
+	return tier1
+
+
+## Balance über viele Paare (Match-Kalibrierung, 12.12.2026): je Abstand (0 und 5 OVR,
+## jeweils ±0,5) bis zu 40 Tier-1-Paare der Datenbank (ohne Saisonform), gleichmäßig aus
+## allen passenden Paaren gewählt, je 100 Bo1 (Seeds 0–99). Mittelwert als Info gegen
+## das GDD-Ziel (50 % bzw. 65 %), Summe der Siege als fester Sollwert.
+func _print_balance_pairs(tier1: Array[Team]) -> void:
+	var expected: Dictionary = {0.0: 1967, 5.0: 2568}  # Summe der Favoritensiege (fightDiv 90, 12.12.2026); -1 = neu festzulegen
+	var goals: Dictionary = {0.0: 50.0, 5.0: 65.0}
+	for target: float in [0.0, 5.0]:
+		var all: Array = []
+		for i: int in tier1.size():
+			for j: int in range(i + 1, tier1.size()):
+				var a: Team = tier1[i]
+				var b: Team = tier1[j]
+				if absf(absf(a.overall() - b.overall()) - target) <= 0.5:
+					var fav: Team = a if a.overall() >= b.overall() else b
+					all.append([fav, b if fav == a else a])
+		var pairs: Array = []
+		var step: float = maxf(1.0, float(all.size()) / 40.0)
+		var x: float = 0.0
+		while int(x) < all.size() and pairs.size() < 40:
+			pairs.append(all[int(x)])
+			x += step
+		var wins: int = 0
+		for pr: Array in pairs:
+			for seed_value: int in 100:
+				if MatchSim.simulate_game(pr[0], pr[1], {}, seed_value).winner == "A":
+					wins += 1
+		var games: int = pairs.size() * 100
+		var exp: int = int(expected[target])
+		print("Balance %.0f OVR (±0,5): %d von %d Paaren, je 100 Bo1: Favorit gewinnt %d/%d = %.1f %% (GDD-Ziel %.0f %%, Info)  [%s]" % [
+			target, pairs.size(), all.size(), wins, games, 100.0 * wins / maxi(1, games), goals[target],
+			"OK" if wins == exp else ("NEU: %d (Sollwert eintragen)" % wins if exp < 0 else "ABWEICHUNG, erwartet: %d" % exp)])
 
 
 ## Weltkalender (Teil 2): Welt Seed 1, ein ganzes Jahr mit allen Tier-1-Ligen.
 ## Sollwerte = Meister jeder Liga in Split 1, 2 und 3 (Godot-Stand seit 27.11.2026,
-## aus dem Python-Spiegel berechnet). Dazu drei Prüfungen:
+## aus dem Python-Spiegel berechnet; neu aus dem ersten Lauf nach fightDiv 90, 12.12.2026). Dazu drei Prüfungen:
 ## wochenweise gespielt = "bis Jahresende" am Stück, Database danach unverändert,
 ## und die Laufzeit eines Jahres.
 ## Festgehaltene Spielstände aus dem Referenz-Jahr: Bezeichnung -> {"json", "state", "where"}.
@@ -249,10 +291,10 @@ func _print_world_check() -> World:
 		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
 		"LCK": "S1 DTS, S2 BYN, S3 DTS",
-		"LPL": "S1 HPT, S2 TCW, S3 TQP",
-		"LEC": "S1 BPS, S2 FJH, S3 BPS",
-		"LCS": "S1 C7, S2 COLA, S3 COLA",
-		"CBLOL": "S1 TAI, S2 TAI, S3 TAI",
+		"LPL": "S1 TQP, S2 HPT, S3 TQP",
+		"LEC": "S1 BPS, S2 BPS, S3 FJH",
+		"LCS": "S1 C7, S2 COLA, S3 GGG",
+		"CBLOL": "S1 TAI, S2 ONC, S3 TAI",
 		"LCP": "S1 TUK, S2 PSS, S3 PSS",
 	}
 	var database_before: String = _database_fingerprint()
@@ -300,17 +342,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), TUK (LCP 1), BYN (LCK 2), TCW (LPL 2) | Gruppe A HPT, C7, TAI, BYN -> BYN, HPT | Gruppe B DTS, BPS, TUK, TCW -> BPS, DTS | K.-o. BYN 3:1 DTS, BPS 1:3 HPT, BYN 2:3 HPT | Sieger HPT (China)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), TQP (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), TUK (LCP 1), HSH (LCK 2), MHG (LPL 2) | Gruppe A TQP, C7, TAI, HSH -> TQP, C7 | Gruppe B DTS, BPS, TUK, MHG -> BPS, DTS | K.-o. TQP 1:3 DTS, BPS 3:0 C7, DTS 3:2 BPS | Sieger DTS (Korea)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt BYN, TCW, FJH, COLA, TAI, PSS, LTD (LPL 2 (First-Stand-Bonus)) | Play-In DTS, TOR, C7, ONI -> DTS | Sieger DTS (Korea), Finalist BYN (Korea)"
+	var msi_want: String = "Direkt BYN, HPT, BPS, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, BOS, C7, NMK -> BOS | Sieger BYN (Korea), Finalist HPT (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In SBD, FJH, GGG, HLB -> FJH | Zusatzplatz GSS (Korea) | Swiss weiter BYN, C7, COLA, PTE, HPT, DTS, BPS, FJH | Viertelfinale BYN-FJH, PTE-HPT, C7-DTS, COLA-BPS | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BYN, BPS"
+	var worlds_want: String = "MSI-Sieger BYN | Play-In CPV, ALB, COLA, HLB -> ALB | Zusatzplatz PTE (China) | Swiss weiter BYN, LTD, DTS, FJH, GGG, TQP, C7, ALB | Viertelfinale BYN-TQP, FJH-GGG, LTD-ALB, DTS-C7 | Sieger BYN (Korea), Finalist ALB (EMEA), Halbfinalisten FJH, C7"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:

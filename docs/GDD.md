@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -102,6 +102,7 @@ Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs n
   - [17.18 Oberfläche](#1718-oberfläche)
   - [17.19 Sollwerte und Prüfung](#1719-sollwerte-und-prüfung)
   - [17.20 Bisheriger Weg](#1720-bisheriger-weg)
+  - [17.21 Match-Simulation: Kalibrierung](#1721-match-simulation-kalibrierung)
 - [18. Backlog](#18-backlog)
   - [18.1 Roadmap Weltbau](#181-roadmap-weltbau)
   - [18.2 Oberfläche (UI1–UI4, vor V7)](#182-oberfläche-ui1ui4-vor-v7)
@@ -681,13 +682,19 @@ MVP ist der Spieler mit dem höchsten G im Siegerteam. Ausgegeben werden ein Gol
 
 Die Konstanten (60, 50, 10, 15, 3000) sind Startwerte. Sie werden mit 10.000 simulierten Spielen eingestellt, bis diese Ziele stimmen:
 
-| OVR-Differenz der Teams | Siegchance Favorit (Bo1) | Siegchance Favorit (Bo5) |
+| OVR-Differenz der Teams | Siegchance Favorit (Bo1, Grundziel) | Bo5 daraus abgeleitet |
 | --- | --- | --- |
 | 0 | 50 % | 50 % |
 | 3 | ca. 58 % | ca. 65 % |
 | 5 | ca. 65 % | ca. 77 % |
 | 10 | ca. 80 % | ca. 94 % |
 | 15 | ca. 90 % | ca. 99 % |
+
+**Bo1 ist das Grundziel, Bo5 abgeleitet (Entscheidung 12.12.2026):** Eingestellt wird nur auf die Bo1-Werte. Die Bo5-Werte sind keine eigenen Ziele, sondern folgen aus ihnen, wenn die Spiele einer Serie unabhängig sind: Bo5-Chance = p³ × (1 + 3q + 6q²) mit p = Bo1-Chance, q = 1 − p. Das ergibt 64,7 / 76,5 / 94,2 / 99,1 %, also genau die bisherigen Bo5-Werte. Gemessen über viele Paare liegt Bo5 etwas darüber, weil die Paare eines Abstands unterschiedlich stark sind und eine Serie kleine Vorteile verstärkt (mehr als sie kleine Nachteile ausgleicht).
+
+**Kalibrierungsgrundlage (Entscheidung 12.12.2026):** Die Engine wird an den Tier-1-Teams der Standarddatenbank ohne Saisonform eingestellt (über viele Paare je Abstand, nicht an einem einzelnen Paar). In der Welt sind Favoriten stärker, weil Chemistry im Laufe des Jahres wächst und die Saisonform mit der Teamstärke zusammenhängt (wer gewinnt, hat meist auch gute Form und Moral). Gemessen im Split 3 der Welt sind das 2–5 Punkte mehr Bo1-Siegchance für den Favoriten; das ist gewollt.
+
+**Kalibrierung 12.12.2026:** Teiler Fight-Stärke (`fightDiv`) von 80 auf 90. Getestet wurden auch sigmaBase (wirkt kaum), fightGold und shutdown (ändern die Form der Kurve kaum); Messwerte im Prototyp-Stand (Match-Kalibrierung).
 
 Dazu kommen Ziele für die Spieldauer (Schnitt 30–34 Minuten) und für Comebacks (etwa 20 % der Spiele gewinnt das Team, das bei Minute 14 hinten lag).
 
@@ -701,7 +708,7 @@ Dazu kommen Ziele für die Spieldauer (Schnitt 30–34 Minuten) und für Comebac
 | Kill-Events pro Lane bis Minute 14 | 1,5 | 2,5 |
 | Teiler Macro-Differenz bei Objectives | 10 | 50 |
 | Teiler Golddifferenz bei Objectives | 3000 | 3500 |
-| Teiler Fight-Stärke | 15 | 80 |
+| Teiler Fight-Stärke | 15 | 80 (seit 12.12.2026: 90) |
 | Fight-Bonus je 1000 Gold | 2 | 3 |
 | Shutdown-Anteil | 0,15 | 0,35 |
 | Anteil Lane-Kills für den Jungler | 0,3 | 0,2 |
@@ -1352,7 +1359,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 
 1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon (UI3) sind gebaut; als Nächstes Seiten befüllen (UI4).
 2. **V7 Rücktritte und Professionalität:** gebaut am 12.12.2026 (siehe Prototyp-Stand). Offen bleibt der Burnout-Teil der Professionalität (mit Burnout).
-3. **Match-Kalibrierung:** Das Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %) über die Zufallsstreuung im Match einstellen (sigmaBase bzw. σ\_d). Eigener Schritt, ändert alle Ergebnisse; danach neue Sollwerte.
+3. **Match-Kalibrierung:** gebaut am 12.12.2026 (fightDiv 90, Prüfung über viele Paare, neue Sollwerte; siehe Prototyp-Stand).
 4. **V8 Kalibrierung der Weltentwicklung** über mehrere Seeds (Ziele siehe Weltentwicklung):
    - Gehaltskurve (1,12^OVR) und Budgets so abstimmen, dass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme).
    - Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam abstimmen; Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten.
@@ -1544,7 +1551,7 @@ Vereinfachungen: Portal-Kalender, Aufstellung, Transfers, Verträge und die Vere
 
 ### 17.19 Sollwerte und Prüfung
 
-Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds.
+Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds. Nach der Match-Kalibrierung (fightDiv 90, 12.12.2026) sind alle ergebnisabhängigen Sollwerte neu aus dem ersten Lauf: Match C7 gegen BYN, Saisons LCK/LEC/LPL, Meister der Welt im Jahr 1 (LPL, LEC, LCS, CBLOL; LCK und LCP gleich), First Stand, MSI, Worlds, die Ein-Paar-Plausibilität und die neue Balance-Prüfung über viele Paare.
 
 ### 17.20 Bisheriger Weg
 
@@ -1555,6 +1562,58 @@ Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüf
 5. **Weltbau** (27.11.2026): Ligen als Daten, Weltkalender, Speichern und Laden, internationale Turniere, Offseason.
 6. **Verträge, Transfers, Nachwuchs, Saisonform** (27.11. bis 05.12.2026): Schritte P0, V1–V6e.
 7. **Oberfläche UI1–UI3** (05.–06.12.2026): Theme mit Schrift Inter, Hauptmenü, Spielrahmen mit Oberleiste und Weiter, „dein Team“ im Spielstand; Spielerakte, Teamseite, Links und sortierbare Tabellen; Feinschliff mit Rollen-Badges, Flaggen, Geldformat, Liga-Seiten mit Statistiken, Turnierbäumen und Match-Seite.
+
+### 17.21 Match-Simulation: Kalibrierung
+
+Messung vom 12.12.2026 (Bo1 = 200 Spiele je Paar mit Seeds 0–199, Bo5 = 200 Serien je Paar; bis zu 100 Paare je Abstand ±0,5 OVR; Comebacks = Spiele, die das bei Minute 14 hinten liegende Team gewinnt). A = Tier-1-Teams der Datenbank ohne Saisonform (Grundlage der Kalibrierung), B = Teams der Welt (Seed 1) in Split 3, Woche 8, ohne Saisonform, C = dieselben mit Saisonform (Spanne 3,0; Zuschlag der Starter −2,0 bis +2,9, Median −0,1).
+
+**Vorher (fightDiv 80):**
+
+| Abstand | A Bo1 | A Bo5 | B Bo1 / Bo5 | C Bo1 / Bo5 | Dauer A | Kills A |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 50,6 % | 52,5 % | 51,5 / 53,7 % | 51,8 / 53,6 % | 34,1 | 29,1 |
+| 3 | 59,9 % | 69,8 % | 61,9 / 70,1 % | 62,1 / 70,4 % | 34,1 | 29,0 |
+| 5 | 68,5 % | 80,3 % | 70,9 / 83,4 % | 71,9 / 84,6 % | 34,1 | 28,8 |
+| 10 | 80,8 % | 94,3 % | 84,4 / 96,7 % | 86,1 / 97,6 % | 33,6 | 27,7 |
+| 15 | 90,0 % | 99,7 % | 93,8 / 99,9 % | 95,4 / 100 % | 33,0 | 26,3 |
+
+**Varianten** (nur A, je 50 Paare, Konstanten über `opt.consts`, Bo1 bzw. Bo5 bei 3 / 5 / 10 / 15 OVR):
+
+| Variante | Bo1 | Bo5 |
+| --- | --- | --- |
+| fightDiv 80 (vorher) | 59,0 / 68,4 / 80,5 / 90,0 | 68,5 / 79,8 / 94,4 / 99,7 |
+| sigmaBase 9 | 59,2 / 67,4 / 79,7 / 89,5 | 68,3 / 79,4 / 94,4 / 99,3 |
+| sigmaBase 10 | 59,1 / 66,9 / 79,0 / 88,8 | 68,0 / 79,0 / 94,4 / 99,5 |
+| sigmaBase 9, fightGold 4 | 59,6 / 68,3 / 80,6 / 90,0 | 68,6 / 80,5 / 95,2 / 99,5 |
+| sigmaBase 10, fightGold 5 | 59,9 / 68,2 / 80,7 / 90,2 | 68,5 / 80,7 / 95,8 / 99,5 |
+| **fightDiv 90 (gewählt)** | 58,1 / 66,6 / 78,7 / 87,4 | 67,2 / 77,8 / 92,2 / 99,0 |
+| fightDiv 95, shutdown 0,25 | 58,4 / 66,8 / 79,1 / 89,1 | 67,0 / 77,2 / 91,3 / 98,7 |
+| fightDiv 100 | 57,3 / 64,9 / 77,0 / 85,5 | 65,8 / 75,8 / 90,2 / 97,8 |
+| fightDiv 100, fightGold 5 | 57,8 / 66,3 / 78,2 / 87,4 | 66,8 / 77,7 / 91,8 / 98,6 |
+| fightDiv 100, fightGold 6 | 58,1 / 66,9 / 78,7 / 88,3 | 67,1 / 78,4 / 92,9 / 98,8 |
+| fightDiv 110, fightGold 7 | 57,7 / 66,1 / 77,6 / 86,7 | 66,3 / 77,2 / 91,8 / 98,2 |
+
+Alle Stellschrauben verschieben die ganze Kurve: Was 3 und 5 OVR genau trifft, liegt bei 10 und 15 etwas darunter. fightDiv 90 halbiert etwa die größte Abweichung.
+
+**Nachher (fightDiv 90):**
+
+| Abstand | A Bo1 (Ziel) | A Bo5 (abgeleitet) | B Bo1 / Bo5 | C Bo1 / Bo5 | Dauer A | Kills A | Comebacks A |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 50,5 % (50) | 52,4 % (50) | 50,5 / 53,3 % | 51,3 / 53,4 % | 34,2 | 29,2 | 42,1 % |
+| 3 | 58,6 % (58) | 68,3 % (65) | 60,1 / 68,6 % | 60,7 / 69,0 % | 34,2 | 29,1 | 39,4 % |
+| 5 | 66,7 % (65) | 78,1 % (77) | 68,9 / 80,8 % | 70,3 / 81,9 % | 34,2 | 29,0 | 33,1 % |
+| 10 | 78,9 % (80) | 92,3 % (94) | 82,2 / 94,9 % | 84,0 / 96,1 % | 33,8 | 28,0 | 21,9 % |
+| 15 | 87,4 % (90) | 99,0 % (99) | 91,0 / 99,6 % | 91,8 / 100 % | 33,1 | 26,5 | 12,4 % |
+
+15 OVR hat nur 5 Paare (unsicher). In der Welt (C gegen A) gewinnt der Favorit 2,1 / 3,6 / 5,1 / 4,4 Punkte öfter (bei 3 / 5 / 10 / 15 OVR); Chemistry erklärt davon etwa 1,5–3,3 Punkte (B gegen A), die Saisonform 0,6–1,8 Punkte (C gegen B). Die Saisonform macht Favoriten also stärker, sie bringt keine zusätzliche Streuung.
+
+**Comebacks nach Rückstand bei Minute 14** (A, gleich starke Teams, nachher): 0–1000 Gold 48 %, 1000–2000 42 %, 2000–3000 39 %, 3000–4000 30 %, 4000–5000 29 % (Ziel 30), 5000–6000 32 % (Ziel 25), 6000–7000 16 % (Ziel 20, nur 51 Spiele). Die Comeback-Quote über alle Spiele (30–42 % bei kleinen Abständen) ist mit „etwa 20 %“ nicht direkt vergleichbar, weil die meisten Rückstände bei Minute 14 klein sind.
+
+**Spieldauer:** 34,2 Minuten bei kleinen Abständen (vorher 34,1), damit knapp über dem Ziel 30–34; noch nicht gegengesteuert.
+
+**Plausibilitäts-Prüfung:** Die alte Prüfung misst ein einziges Paar (NRD gegen ONC, vorher 60,6 %, jetzt 59,7 %). Über alle 170 Paare mit 5 OVR Abstand streut die Siegchance mit 5,4 Punkten (bei 200 Spielen ist reiner Zufall etwa 3,3 Punkte); der Rest kommt aus den Teams: auf welchen Rollen und Werten der Vorsprung liegt, Traits, Coach, Kommunikation. NRD gegen ONC liegt auf Rang 17 von 170, also am unteren Rand. Sie bleibt als reiner Regressionstest ohne Bezug zum Ziel. Neu ist die Balance-Prüfung über viele Paare (je 40 Paare bei 0 und 5 OVR, je 100 Bo1, volle Prüfung): 49,2 % bzw. 64,2 % (Ziel 50 % bzw. 65 %), Summe der Siege als Sollwert.
+
+**Welt danach** (volle Prüfung, Seed 1, 10 Jahre): größte Abweichung des Liga-Schnitts 3,76 OVR (vorher 4,13), Rücktritte 6,3 %, Starterwechsel Ø 1,34.
 
 ## 18. Backlog
 
@@ -1626,7 +1685,10 @@ Plan: `docs/PLAN_UI.md`.
 
 #### Match-Kalibrierung
 
-- [ ] GDD-Ziel 65 % Siegchance bei 5 OVR Abstand (heute rund 61 %): Zufallsstreuung im Match (sigmaBase) anpassen; ändert alle Ergebnisse, danach neue Sollwerte
+- [x] Match-Kalibrierung über viele Paare: fightDiv 80 → 90, Bo1 als Grundziel, Bo5 abgeleitet, Balance-Prüfung über viele Paare, alle Sollwerte neu – 12.12.2026
+- [ ] Spieldauer 34,2 Minuten bei kleinen Abständen, knapp über dem Ziel 30–34 (nach fightDiv 90 leicht gestiegen); prüfen, ob gegensteuern
+- [ ] Comebacks bei 5000–6000 Gold Rückstand 32 % (Ziel 25 %) beobachten
+- [ ] Engine-Konstanten (`RiftSim.DEFAULTS`, z. B. fightDiv) als Daten in eine CSV verlegen (heute im Code, über `opt.consts` überschreibbar)
 
 #### V8 Kalibrierung der Weltentwicklung
 

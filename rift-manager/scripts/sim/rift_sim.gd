@@ -44,7 +44,7 @@ const BEATS: Array = [
 ## Einzige Änderung: kdaBase ist nach den CSV-Rollen (TOP, JGL …) benannt.
 const DEFAULTS: Dictionary = {
 	"lane": 50, "jgl": 25, "kill": 400, "objDiv": 50, "objGold": 3500, "compDiv": 10,
-	"fightDiv": 80, "fightGold": 3, "throwBase": 0.10, "shutdown": 0.35, "sigmaBase": 8,
+	"fightDiv": 90, "fightGold": 3, "throwBase": 0.10, "shutdown": 0.35, "sigmaBase": 8,
 	"mastery": 85, "killsPerLane": 2.5, "fightKills": 3.4, "skirmish": 0.6, "ratingBase": 60,
 	"ratingCompress": 0.7, "formCenter": 71, "formDiv": 12, "formAmp": 1.8, "formWeight": 0.3,
 	"morale": 2, "formDrift": 1.5, "chemLoss": 2, "chemWin": 1, "chemGrowth": 1.2,
