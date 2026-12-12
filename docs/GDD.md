@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -984,7 +984,9 @@ Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt
 
 Seit V7b (12.12.2026) gibt es für diese Rücktritte keinen Nachwuchs, es sind nur Vereinslose. Die Chronik vermerkt den Grund (Alter, kein Angebot, nur Bankangebote, lange vereinslos; bei mehreren Zuschlägen der größte). Alle Werte als Daten in `generator.csv` (`rt_*`).
 
-**Messung Rücktritte von Stars (12.12.2026, 5 Welt-Seeds × 10 Jahre, nur Info, nichts geändert):** 1403 Rücktritte. Grund „kein Angebot“: 468 unter OVR 80, 72 mit OVR 80–85, 55 ab OVR 85, also rund 2,5 Spieler ab OVR 80 pro Welt-Jahr. Diese Stars sind fast alle jung (20–22 Jahre: 39, 23–26: 78, 27–29: 9, 30+: 1), 48 von 127 haben große Titel, 101 wurden in Woche 1 frei (Vertrag nicht verlängert). Bei 106 von 127 gab es in der Region ein Tier-1-Team, dessen Starter mindestens 2 OVR schwächer war und dessen Gehaltsrahmen die Forderung gedeckt hätte; der Gehaltsrahmen ist also meist nicht der Grund, eher die Auswahl der Teams (ein Angebot je Team und Runde, Preis gegen Spielerwert). Rücktritte aus Altersgründen ab OVR 80: 320, davon 127 mit 27–29 Jahren (4 % je Jahr ab 27, wie entschieden). Vorschlag offen, siehe Backlog V7.
+**Messung Rücktritte von Stars (12.12.2026, 5 Welt-Seeds × 10 Jahre, nur Info, nichts geändert):** 1403 Rücktritte. Grund „kein Angebot“: 468 unter OVR 80, 72 mit OVR 80–85, 55 ab OVR 85, also rund 2,5 Spieler ab OVR 80 pro Welt-Jahr. Diese Stars sind fast alle jung (20–22 Jahre: 39, 23–26: 78, 27–29: 9, 30+: 1), 48 von 127 haben große Titel, 101 wurden in Woche 1 frei (Vertrag nicht verlängert). Bei 106 von 127 gab es in der Region ein Tier-1-Team, dessen Starter mindestens 2 OVR schwächer war und dessen Gehaltsrahmen die Forderung gedeckt hätte; der Gehaltsrahmen schien also meist nicht der Grund (grobe Schätzung mit dem größten freien Rahmen der Region; die genaue Diagnose in V8d zeigt dagegen Rahmen und Preis/Wert-Bewertung als Hauptgründe). Rücktritte aus Altersgründen ab OVR 80: 320, davon 127 mit 27–29 Jahren (4 % je Jahr ab 27, wie entschieden; dass beide Zahlen 127 sind, ist Zufall).
+
+**Grenze für „kein Angebot“ (Schritt V8d, Entscheidung 12.12.2026):** Der Zuschlag „kein Angebot“ gilt nur, wenn OVR unter 78 **und** Reputation unter 70 liegen (`rt_kein_angebot_ovr_max`, `rt_kein_angebot_rep_max` in `generator.csv`). Stars bleiben vereinslos, ihre Forderung sinkt mit den Jahren ohne Vertrag, „lange vereinslos“ greift weiter ab 2 Jahren. Wirkung und Diagnose der Ursachen: Prototyp-Stand, Abschnitt Weltentwicklung (V8d).
 
 **Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
 
@@ -1604,6 +1606,35 @@ Längste Serie je Liga mit a+b (Seeds 1–5): LCK 4/3/6/7/5, LPL 11/6/4/2/4, LEC
 - **Rückkopplung Rücklage/Rahmen:** Weniger Gehälter senken die Rücklage-Obergrenze (Faktor × Ausgaben), damit mehr Entnahme, ein kleineres Budget und über den Budget-Anteil (0,15) ein kleinerer Rahmen. Das erklärt etwa 20–30 Tsd. € des Rahmen-Rückgangs (LCK 575 → 540); schwach, aber gleichgerichtet.
 - **Kaum Gegendruck nach Titeln:** Die Forderung der Meister-Starter sinkt nach dem Titel (Jahr 4–10 131 → 123 Tsd. €), obwohl ihre REP steigt (77 → 82): Der REP-Aufschlag bringt für +5 REP nur etwa +3 %, Alterung wiegt mehr. Meister verlängern billig (Gehalt 96 → 92 bei Forderung 126, also etwa 0,73), 72 % der auslaufenden Meister-Starter bleiben (andere Starter 53 %). Nur 17 % der Meister-Starter unter Vertrag sind überhaupt Kandidaten am Markt, weil Spieler eines Teams mit kader_min (6) Spielern nicht angeboten werden; von 791 bekamen 9 ein Angebot, 4 wechselten. Ohne Angebot ist meist der Starter des anderen Teams „stark genug“ (kein Upgrade unter +3 OVR), dann Gehaltsrahmen und Bewertung. Treue oder Heimat geben kaum je den Ausschlag (0–3 Fälle).
 
+**V8d Grenze „kein Angebot“ und Diagnose des Star-Markts (12.12.2026):** Zuschlag „kein Angebot“ nur unter OVR 78 und REP 70 (`PlayerGenerator.retire_surcharges`). Dazu eine reine Messung `World.diag_on` / `diag_log` (im Spiel aus, verbraucht keinen Zufall, wird nicht gespeichert; gleiche Ergebnisse mit und ohne geprüft): für jeden Star ab OVR 80 der Grund, warum er in Woche 1 nicht verlängert wird, und je Runde des Hauptfensters für jeden vereinslosen Star der erste Grund je Team ohne Angebot. Auswerter `tools/world_seeds/agg_v8d.py` mit der Mess-Szene `tools/world_seeds/v8d_probe.gd` und `debug_world_seeds.tscn`.
+
+| 5 Seeds × 10 Jahre | vorher | nachher |
+|---|---|---|
+| Rücktritte gesamt | 1403 | 1267 |
+| „kein Angebot“ unter OVR 80 / 80–85 / ab 85 | 468 / 72 / 55 | 440 / 0 / 0 |
+| Alter unter OVR 80 / 80–85 / ab 85 | 451 / 208 / 112 | 468 / 205 / 125 |
+| Rücktrittsquote (Seeds) | 6,2–6,6 % | 5,4–5,9 % |
+| vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85 (Ø) | 8,1 / 3,4 | 13,6 / 5,5 |
+| größte Abweichung Liga-Schnitt (Ø der Seeds) | 3,03 | 3,53 |
+| längste Titelserie je Liga Ø, Ligen mit Serie > 5 (von 30) | 5,5 / 12 | 6,6 / 14 |
+
+Die volle Prüfung zeigt damit neu „Rücktritte pro Jahr“ 5,7 % als [ABWEICHUNG] (Band 6–10 %), der Liga-Schnitt steigt von 2,76 auf 3,23 (war schon Abweichung). Die Meister-Sollwerte (erstes Jahr) bleiben gleich.
+
+Diagnose (vor der Grenze, Stars ab OVR 80):
+
+| Warum nicht verlängert (Woche 1) | OVR 80–85 (728) | ab 85 (400) |
+|---|---|---|
+| Team holt einen besseren bzw. günstigeren Vereinslosen (`_better_free_agent`) | 49 % | 43 % |
+| Gehaltsrahmen zu klein (Ø Angebot 156 Tsd. €, Ø freier Rahmen 80 Tsd. €) | 34 % | 49 % |
+| Angebot zu niedrig für den Spieler (Ø 83 % seiner Forderung) | 7 % | 5 % |
+| Team will ihn nicht (Ersatz, Alter) | 5 % | 1 % |
+| Team pokert um einen anderen Star | 3 % | 1 % |
+| Spieler will weg (unzufrieden) | 3 % | 0 % |
+
+Von den 127 Stars, die wegen „kein Angebot“ zurücktraten, wurden 63 ersetzt (ihr Team nahm einen günstigeren Vereinslosen), 33 nicht verlängert, weil der Rahmen fehlte, 26 waren schon vorher vereinslos.
+
+Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angebot, Ø Teams je Star, alle 60 Teams / eigene Region): Runde 1: kein Bedarf (Starter höchstens 3 OVR schwächer) 15,5 / 3,3; Gehaltsrahmen 27,5 / 4,8; Preis/Wert-Bewertung unter dem eigenen Starter 10,8 / 2,0; anderes Ziel gewählt 5,0 / 1,4; Importplatz 1,1 / 0; Kader voll 0. In Runde 4 kaum noch „anderes Ziel“ (0,6), dafür mehr Bewertung (11,9). Hauptgründe sind also der Rahmen und die Bewertung „Preis gegen Wert“, nicht die eine Wahl je Runde.
+
 **Korrektur Kadergröße (12.12.2026):** Hatte ein Team 8 Spieler, aber auf einer Rolle keinen, verpflichtete die Notfallregel trotzdem (9 Spieler, gefunden in Seed 1 nach V8a). Jetzt wird zuerst der schwächste Ersatzspieler freigestellt. Ebenso gibt ein Star-Angebot bei vollem Kader den schwächsten Ersatzspieler ab, wenn der verdrängte Starter schon weg ist.
 
 ### 17.18 Oberfläche
@@ -1767,7 +1798,8 @@ Plan: `docs/PLAN_UI.md`.
 - [x] Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO (Markt und Spiel) – 12.12.2026
 - [x] Startwert Professionalität N(50; 15) statt N(60; 15): `pro_mittel` in generator.csv von 60 auf 50 – 12.12.2026
 - [ ] Burnout-Teil vormerken: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt
-- [ ] Vorschlag (Messung 12.12.2026, noch nicht entschieden): Junge Stars treten wegen „kein Angebot“ zurück (rund 2,5 ab OVR 80 pro Welt-Jahr, meist 20–26 Jahre, oft mit Titeln), obwohl meist ein Team mit Bedarf und Rahmen da war.
+- [x] V8d: Zuschlag „kein Angebot“ nur unter OVR 78 und REP 70 (Vorschlag a) – 12.12.2026
+- [x] Vorschlag (Messung 12.12.2026) umgesetzt als V8d: (a) und Diagnose (c), Markt-Korrektur offen im Backlog V8 – 12.12.2026. Ursprünglicher Text: Junge Stars treten wegen „kein Angebot“ zurück (rund 2,5 ab OVR 80 pro Welt-Jahr, meist 20–26 Jahre, oft mit Titeln), obwohl meist ein Team mit Bedarf und Rahmen da war.
   - (a) Schnelle Lösung als Daten: Zuschlag „kein Angebot“ nur unter einer Grenze, z. B. OVR unter 78 oder REP unter 70 (`rt_kein_angebot_ovr_max`, `rt_kein_angebot_rep_max`). Stars bleiben vereinslos, ihre Forderung sinkt mit den Jahren ohne Vertrag, die kleinen Fenster und das nächste Jahr geben neue Chancen; „lange vereinslos“ greift weiter ab 2 Jahren.
   - (b) Alternativ abhängig von der Forderungssenkung: Zuschlag erst, wenn die Forderung schon um mindestens x % gesunken ist (also frühestens im zweiten Jahr ohne Vertrag).
   - (c) Ursache im Markt: Warum bietet kein Team mit Bedarf und Rahmen? Die vorhandene Diagnose (`_diagnose_free_agent`, bisher nur ab einem Jahr ohne Vertrag) auch für frisch frei gewordene Stars messen, dann über Auswahl der Teams (ein Angebot je Runde, Preisgewicht) entscheiden.
@@ -1791,6 +1823,9 @@ Plan: `docs/PLAN_UI.md`.
 - [x] Rookie-Stärke je Region (`rookie_ovr_delta`, `rookie_pot_delta` in regions.csv, V8a): CBLOL-Drift von +2,5 auf +0,8 – 12.12.2026
 - [x] Dynastie-Messung (Info-Zeilen Dynastie, Titel, Meister) und GDD-Ziel Titelserien neu gefasst – 12.12.2026
 - [x] Chemistry gegen Dynastien (V8b): abnehmender Nutzen ab 70 (halb so stark), Offseason-Abbau 25 % Richtung 50; Ligen mit Serie > 5 von 20 auf 12, mit Titelanteil > 40 % von 24 auf 17 (von 30) – 12.12.2026
+- [x] V8d: Grenze für den Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts (Gründe für Nicht-Verlängerung und fehlende Angebote) – 12.12.2026
+- [ ] **Offen nach V8d:** Rücktrittsquote 5,4–5,9 % liegt unter dem Prüfband 6–10 %. Entweder den Zuschlag „kein Angebot“ für Spieler unter der Grenze anheben (`rt_kein_angebot` 0,20 → etwa 0,26 bringt rund die fehlenden Rücktritte zurück, dann treten schwächere Vereinslose häufiger zurück) oder das Prüfband auf 5–10 % senken.
+- [ ] **Vorschlag Markt-Korrektur (V8d, noch nicht entschieden):** Austausch Star gegen Billigeren bremsen. In `_better_free_agent` vergleicht das Team die Bewertung seines Stars mit dessen neuer Forderung gegen einen Vereinslosen mit Abschlag; fast die Hälfte der nicht verlängerten Stars wird so ersetzt und findet danach keinen Rahmen. Vorschlag: (1) für eigene Starter ab OVR 80 mindestens upgrade_ovr_min OVR Vorsprung des Vereinslosen verlangen (nicht nur bessere Bewertung), (2) Verlängerung über den Rahmen hinaus erlauben wie beim Star-Bedarf (`ueber_rahmen_anteil` × Kontostand, gilt bisher nur für neue Stars). Erwartet: weniger vereinslose Stars, Stars bleiben bei ihren Teams (mehr Kontinuität, Titelserien prüfen).
 - [ ] **Zurückgestellt (V8c, Entscheidung 12.12.2026), Gegendruck nach Titeln** (erwartete Wirkung aus der Messung):
   - Marktzugang bei 6er-Kader: Spieler unter Vertrag werden auch bei Teams mit kader_min Spielern Kandidat, das abgebende Team füllt per Notfallregel auf (ggf. nur ab Unzufriedenheit oder bei bezahltem Buyout). Erwartet: alle Meister-Starter erreichbar statt 17 %, grob ein Starter-Abgang je Meister und Jahr mehr, Notfälle +5–10 je Jahr.
   - Verlängerung zum fairen Preis (mindestens Forderung mit REP) plus Titelaufschlag (z. B. +8 % je Ligatitel, +8 % für MVP, als Daten). Erwartet: Meister-Gehälter +25–35 %, Gehaltssumme des Meisters ×1,9 statt ×1,6 des Liga-Schnitts, der Rahmen erzwingt öfter Abgänge.

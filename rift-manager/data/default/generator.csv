@@ -85,6 +85,8 @@ pro_sprache_basis,0.8,Sprachenlernen (Englisch im Spiel und Abbau des Sprachabzu
 pro_sprache_je_pro,0.4,"Siehe pro_sprache_basis; PRO 50 = × 1,0, PRO 90 = × 1,16"
 rt_kein_angebot,0.20,Rücktritts-Zuschlag in Offseason-Woche 6: Vereinsloser hatte im ganzen Hauptfenster kein Angebot (V7)
 rt_kein_angebot_ab_alter,20,"Zuschlag kein Angebot erst ab diesem Alter (jüngere spielen weiter SoloQ; Rookies des Jahres sind 16–17)"
+rt_kein_angebot_ovr_max,78,"Zuschlag kein Angebot nur unter diesem OVR (und unter rt_kein_angebot_rep_max); Stars warten weiter auf ein Angebot (V8d)"
+rt_kein_angebot_rep_max,70,"Zuschlag kein Angebot nur unter dieser Reputation (und unter rt_kein_angebot_ovr_max) (V8d)"
 rt_nur_bank,0.15,"Rücktritts-Zuschlag Woche 6: früherer Tier-1-Stammspieler oder REP ab rt_nur_bank_rep, nur Ersatz-/Bankangebote (V7)"
 rt_nur_bank_rep,60,Reputation ab der der Zuschlag nur Bankangebote gilt
 rt_lange_frei_ab_jahren,2,Vereinslose ab so vielen Jahren ohne Vertrag treten häufiger zurück (V7)

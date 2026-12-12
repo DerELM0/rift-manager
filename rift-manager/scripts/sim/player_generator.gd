@@ -125,10 +125,15 @@ static func pro_language_factor(p: Player) -> float:
 ## offered: hatte im Hauptfenster ein Angebot; starter_offer: davon eines als Starter;
 ## former_starter: war vor der Offseason Stammspieler in Tier 1; free_years: Jahre ohne
 ## Vertrag. Die Summe wird noch mit pro_retire_factor multipliziert.
+## V8d (12.12.2026): „kein Angebot“ nur, wenn OVR unter rt_kein_angebot_ovr_max UND
+## Reputation unter rt_kein_angebot_rep_max liegen (Stars warten weiter; fehlt der Wert,
+## gibt es keine Grenze).
 static func retire_surcharges(p: Player, offered: bool, starter_offer: bool, former_starter: bool,
 		free_years: int) -> Dictionary:
 	var result: Dictionary = {"kein_angebot": 0.0, "nur_bank": 0.0, "lange_vereinslos": 0.0}
-	if not offered and p.age >= int(param("rt_kein_angebot_ab_alter", 20)):
+	var below: bool = p.overall() < param("rt_kein_angebot_ovr_max", 999.0) \
+			and float(p.reputation) < param("rt_kein_angebot_rep_max", 999.0)
+	if not offered and below and p.age >= int(param("rt_kein_angebot_ab_alter", 20)):
 		result["kein_angebot"] = param("rt_kein_angebot", 0.20)
 	if offered and not starter_offer and (former_starter or p.reputation >= int(param("rt_nur_bank_rep", 60))):
 		result["nur_bank"] = param("rt_nur_bank", 0.15)

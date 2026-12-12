@@ -195,6 +195,13 @@ var window_stats: Dictionary = {}
 ## Hauptfenster ergeht (Kandidat, Angebote, Gründe ohne Angebot, Entscheidung). Leer =
 ## aus. Ändert nichts an der Simulation, wird nicht gespeichert.
 var watch: Dictionary = {}
+## Nur Messung (Debug, V8d): Diagnose für Stars (OVR ab diag_ovr). An = Einträge in
+## diag_log: Gründe, warum ein Star in Woche 1 nicht verlängert wird ("art" =
+## "verlaengerung") und warum jedes Team ihm im Hauptfenster kein Angebot macht ("art" =
+## "angebot", je Runde). Ändert nichts an der Simulation, wird nicht gespeichert.
+static var diag_on: bool = false
+static var diag_ovr: float = 80.0
+static var diag_log: Array[Dictionary] = []
 ## Kürzel von „dein Team“ (Oberfläche, ab UI1). Nur der Blickwinkel der Oberfläche:
 ## Die Simulation liest es nicht, Entscheidungen trifft weiter die KI. Leer = kein Team.
 var user_team: String = ""
@@ -1348,6 +1355,9 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 				if wanted:
 					rival = _better_free_agent(team, region, p, perf, salary, room, performance, price_scale)
 				if rival != null:
+					if diag_on and p.overall() >= diag_ovr:
+						_diag_extension(team, p, starter, "Team holt besseren/günstigeren Vereinslosen", salary, room, perf,
+								games, threshold, wl)
 					stats["ersetzt"] = int(stats["ersetzt"]) + 1
 					if starter:
 						stats["starter_ersetzt"] = int(stats["starter_ersetzt"]) + 1
@@ -1365,6 +1375,9 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 				if wanted and starter and not poked and not planned.is_empty():
 					var target: Player = _poker_target(team, wl, p, room, performance, planned)
 					if target != null:
+						if diag_on and p.overall() >= diag_ovr:
+							_diag_extension(team, p, starter, "Team pokert um einen Star", salary, room, perf, games,
+									threshold, wl)
 						poked = true
 						stats["pokern"] = int(stats.get("pokern", 0)) + 1
 						poker.append("%s|%s|%s" % [team.short, target.display_name(), p.display_name()])
@@ -1375,6 +1388,9 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 						continue
 				var ambition: float = _ambition_factor(team, wl, p)
 				if not wanted or (room >= 0 and salary > room):
+					if diag_on and p.overall() >= diag_ovr:
+						_diag_extension(team, p, starter, "Team will ihn nicht (Ersatz, Alter, Kader)" if not wanted
+								else "Gehaltsrahmen zu klein", salary, room, perf, games, threshold, wl)
 					stats["kein_angebot"] = int(stats["kein_angebot"]) + 1
 				elif MarketRules.offer_utility(p, team, region, salary, starter, true, perf, ambition) \
 						- _discontent(p, team, games, perf, false) >= threshold:
@@ -1385,6 +1401,11 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 					stats["verlaengert"] = int(stats["verlaengert"]) + 1
 					stays = true
 				else:
+					if diag_on and p.overall() >= diag_ovr:
+						var u_plain: float = MarketRules.offer_utility(p, team, region, salary, starter, true, perf, ambition)
+						_diag_extension(team, p, starter, "Spieler will weg (unzufrieden)" if u_plain >= threshold
+								else "Angebot zu niedrig für ihn (Spieler fordert mehr)", salary, room, perf, games,
+								threshold, wl)
 					stats["abgelehnt"] = int(stats["abgelehnt"]) + 1
 				if stays:
 					continue
@@ -1598,6 +1619,10 @@ func _market_round(ctx: Dictionary) -> void:
 				_count(w, "kandidat|%d" % int(ctx["round"]), 1)
 				if int(ctx["round"]) == 1:
 					w["gruende"] = _diagnose_free_agent(ctx, c, offers)
+	if diag_on and (ctx["window"] as String).is_empty():
+		for c: Dictionary in candidates:
+			if c["seller"] == null and float(c["ovr"]) >= diag_ovr:
+				diag_log.append(_diag_star_offers(ctx, c, offers))
 	_decide_offers(ctx, offers)
 	if not watched.is_empty():
 		var lines: Array = (ctx["stats"] as Dictionary).get("diagnose", [])
@@ -1684,6 +1709,87 @@ func _diagnose_free_agent(ctx: Dictionary, c: Dictionary, offers: Array[Dictiona
 		int(ctx["round"]), p.display_name(), p.role, pool, ",".join(p.languages), roundi(p.english), ovr, p.age,
 		year - p.free_since, roundi(float(c["demand"]) / 1000.0), teams, ", ".join(parts), k_sum / maxi(1, teams),
 		("%.2f" % best_u) if best_u >= 0.0 else "-", threshold]
+
+
+## Diagnose V8d (nur Messung): Grund, warum ein Star in Woche 1 nicht verlängert wird.
+func _diag_extension(team: Team, p: Player, starter: bool, reason: String, salary: int, room: int, perf: float,
+		games: Dictionary, threshold: float, wl: WorldLeague) -> void:
+	diag_log.append({"art": "verlaengerung", "year": year, "name": p.display_name(), "ovr": snappedf(p.overall(), 0.1),
+		"age": p.age, "rep": p.reputation, "team": team.short, "starter": starter, "grund": reason, "gehalt": salary,
+		"rahmen": room, "forderung": roundi(MarketRules.demand_with_reputation(p, perf)),
+		"unzufrieden": snappedf(_discontent(p, team, games, perf, false), 0.001), "tier": wl.league.tier})
+
+
+## Diagnose V8d (nur Messung): Für einen vereinslosen Star in einer Runde des Hauptfensters
+## je Team der erste Grund ohne Angebot, in der Reihenfolge von _collect_offers und
+## _best_candidate. "passend" = Teams mit Bedarf (Starter schwächer bzw. Lücke), Platz,
+## Importplatz und Rahmen; für sie bleibt Bewertung, anderes Ziel oder sonstiges.
+## gruende_region: nur Teams der Region, in deren Pool der Spieler steht.
+func _diag_star_offers(ctx: Dictionary, c: Dictionary, offers: Array[Dictionary]) -> Dictionary:
+	var p: Player = c["player"]
+	var reasons: Dictionary = {"Angebot gemacht": 0, "kein Bedarf (Starter gleich gut)": 0, "Kader voll": 0,
+		"Importplatz": 0, "Gehaltsrahmen": 0, "Preis/Wert-Bewertung": 0, "anderes Ziel gewählt": 0, "sonstiges": 0}
+	var reasons_home: Dictionary = reasons.duplicate()
+	var home: String = c["from"]
+	var offered: Dictionary = {}
+	var busy: Dictionary = {}
+	for o: Dictionary in offers:
+		if o["player"] == p:
+			offered[o["team"]] = true
+		else:
+			busy[o["team"]] = true
+	var maximum: int = int(MarketRules.param("kader_max", 8))
+	var ovr: float = c["ovr"]
+	for wl: WorldLeague in leagues:
+		var region: String = wl.league.region
+		for team: Team in wl.teams:
+			if (ctx["excluded"] as Dictionary).has(team.short):
+				continue
+			var reason: String = "sonstiges"
+			var starter: Player = team.get_player(p.role)
+			var stretch: float = MarketRules.board_value(team.board, "ueber_rahmen_anteil", 0.0)
+			var star_ok: bool = stretch > 0.0 and starter != null \
+					and ovr >= starter.overall() + MarketRules.param("star_ovr_abstand", 6)
+			var slots: int = maximum - team.players.size()
+			if offered.has(team):
+				reason = "Angebot gemacht"
+			elif starter != null and ovr < starter.overall() + MarketRules.param("upgrade_ovr_min", 3):
+				reason = "kein Bedarf (Starter gleich gut)"
+			elif slots <= 0 and not star_ok:
+				reason = "Kader voll"
+			elif not MarketRules.counts_as_resident(p, region) and _lineup_imports(team, region, p.role) >= wl.league.import_max:
+				reason = "Importplatz"
+			else:
+				var room: int = _market_room(ctx, team)
+				if star_ok and room >= 0:
+					room += roundi(stretch * maxi(0, team.budget))
+					if slots <= 0 and starter.contract != null:
+						room += starter.contract.salary
+				var base: int = MarketRules.round_to(float(c["demand"]) * _ambition_factor(team, wl, p)
+						* MarketRules.board_value(team.board, "angebot_faktor", 1.0), MarketRules.param("gehalt_runden", 1000))
+				if room >= 0 and base > room:
+					reason = "Gehaltsrahmen"
+				else:
+					var low_score: bool = false
+					if starter != null:
+						var scale: float = _price_scale(team, _market_limit(ctx, team), wl)
+						var score: float = _candidate_score(c, team, base, scale, region)
+						var own_salary: float = starter.contract.salary if starter.contract != null \
+								else MarketRules.salary_demand(starter)
+						var own_score: float = MarketRules.deal_score(starter,
+								float((ctx["performance"] as Dictionary).get(starter.display_name(), 0.5)), team.board,
+								own_salary, scale, team.language, region)
+						low_score = score < own_score + MarketRules.board_value(team.board, "upgrade_schwelle", 0.1)
+					if low_score:
+						reason = "Preis/Wert-Bewertung"
+					elif busy.has(team):
+						reason = "anderes Ziel gewählt"
+			reasons[reason] = int(reasons[reason]) + 1
+			if region == home:
+				reasons_home[reason] = int(reasons_home[reason]) + 1
+	return {"art": "angebot", "year": year, "round": int(ctx["round"]), "name": p.display_name(), "ovr": snappedf(ovr, 0.1),
+		"age": p.age, "rep": p.reputation, "fresh": p.free_since == year, "gruende": reasons, "gruende_region": reasons_home,
+		"forderung": int(c["demand"])}
 
 
 ## Kandidaten einer Runde mit vorberechneten Werten. Vereinslose aller Regionen (Forderung
