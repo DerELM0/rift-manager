@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -963,7 +963,11 @@ Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt
 
 **Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26 (Offseason-Woche 1). Jede Region erzeugt pro Jahr neue 16- bis 17-jährige SoloQ-Talente (Offseason-Woche 1, nach den Rücktritten).
 
-**Rookie-Regler (Entscheidung 12.12.2026, V7c, ersetzt „Rücktritte plus 5 %“):** Rookies je Region = Rücktritte aus Kadern + round(k × (Ziel-Pool − Pool der Region)), mindestens die Rücktritte aus Kadern, höchstens das Doppelte. Ziel-Pool = `pool_ziel_je_team` × Teams der Region (Start 1,0), k = `pool_ausgleich`. Gestartet mit k = 0,5, nach dem ersten Lauf einmal auf 1,0 nachgestellt, weil der Pool zu langsam aufholte (Daten in `generator.csv`). Der Pool wird nach den Rücktritten und vor den Vertragsenden gezählt. Feinkalibrierung in V8.
+**Rookie-Regler (Entscheidung 12.12.2026, V7c, ersetzt „Rücktritte plus 5 %“):** Rookies je Region = Rücktritte aus Kadern + round(k × (Ziel-Pool − Pool der Region)), seit V8a begrenzt durch Mindest- und Höchstzahl je Region (siehe unten; vorher mindestens die Rücktritte aus Kadern, höchstens das Doppelte). Ziel-Pool = `pool_ziel_je_team` × Teams der Region (Start 1,0), k = `pool_ausgleich`. Gestartet mit k = 0,5, nach dem ersten Lauf einmal auf 1,0 nachgestellt, weil der Pool zu langsam aufholte (Daten in `generator.csv`). Der Pool wird nach den Rücktritten und vor den Vertragsenden gezählt. Feinkalibrierung in V8.
+
+**Rookie-Grenzen je Region (Entscheidung 12.12.2026, V8a):** Die Grenze „höchstens doppelt so viele Rookies wie Rücktritte aus Kadern“ bremste kleine Regionen mit wenigen Rücktritten; ihr Pool blieb bei 4–5 Spielern. Jetzt gelten je Region eine Mindest- und eine Höchstzahl Rookies pro Offseason (`rookie_min`, `rookie_max` in `regions.csv`): Korea 4–12, China 5–16, EMEA 4–12, Nordamerika, Brasilien und APAC je 3–10 (etwa ein Drittel der Teams als Minimum, gut die Teamzahl als Maximum). `pool_ziel_je_team` bleibt 1,0, `pool_ausgleich` 1,0.
+
+**Rookie-Stärke je Region (Entscheidung 12.12.2026, V8a):** Alle Regionen erzeugten gleich starke Talente (OVR um 64, Potential 74–82). In Ligen mit niedrigerem Niveau sind das überdurchschnittliche Talente, CBLOL und LCP holten deshalb über die Jahre um +2,5 bis +2,7 OVR auf. Jetzt bekommt jede Region einen Zuschlag bzw. Abschlag auf Ziel-Overall und Potential der Rookies (`rookie_ovr_delta`, `rookie_pot_delta` in `regions.csv`), gleich dem Abstand ihrer Liga zum Startniveau von LCK/LPL (rund 76,5): Korea und China 0, EMEA −1,5 (LEC rund 75), Nordamerika −3 (LCS rund 73,5), Brasilien und APAC −6 (CBLOL/LCP rund 70,7). Begründung: Das Potential bestimmt, wo ein Spieler am Ende landet; verschiebt man Potential und Startwert um den Liga-Abstand, entwickeln sich die Talente einer Region im Mittel zum Niveau ihrer Liga statt zur Weltspitze.
 
 **Nachwuchs nur für Rücktritte aus Kadern (Entscheidung 12.12.2026, V7b):** Rücktritte aus dem Pool der Vereinslosen (nach Alter in Woche 1 und alle Zuschläge in Woche 6) erzeugen keinen Nachwuchs, weil in keinem Team ein Platz frei wird. Vorher wuchs der Pool nach V7 über 10 Jahre von 44 auf 141 Spieler (100 davon unter 22). Schalter `rookie_aus_pool` in `generator.csv` (0 = nein, 1 = wie vorher).
 
@@ -977,7 +981,7 @@ Seit V7b (12.12.2026) gibt es für diese Rücktritte keinen Nachwuchs, es sind n
 
 **Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
 
-**Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen.
+**Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Titelserien (neu gefasst am 12.12.2026, vorher „kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen“; bei drei Splits pro Jahr war das zu streng): Die längste Serie je Liga liegt meist bei höchstens 4–5 Splits, und kein Team holt mehr als etwa 40 % der Titel einer Liga in 10 Jahren.
 
 ### 11.6 Historie
 
@@ -1367,7 +1371,8 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
    - Spielbonus und Training prüfen (LPL-Vorteil +12 % ist noch nicht sichtbar).
    - Echte Importregeln je Liga, Salary Cap und Mindestverträge recherchieren und als Liga-Daten eintragen.
    - Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), im Markt und im Spiel gleich; Teamsprachen außer Englisch im Spiel lernbar.
-   - Rookie-Stärke je Region als Anker für den Liga-Schnitt, falls nötig.
+   - Rookie-Stärke je Region als Anker für den Liga-Schnitt: gebaut mit V8a (12.12.2026).
+   - Dynastien eindämmen (nächster Schritt nach V8a), dann Finanzen.
    - Ablösen als eigene Zeile in der Jahresbilanz.
 5. **V9 Mitarbeitermarkt:** Coach- und Staff-Verträge, Wechsel, Rente; Assistant Coach, Analyst, Scout, Sportpsychologe.
 
@@ -1529,6 +1534,32 @@ Liga-Schnitt 2035 mit k 1,0: LCK 77,6, LPL 75,6, LEC 76,2, LCS 74,4, CBLOL 73,6,
 
 Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft die Ziele. Stand der Läufe vom 05.12.2026: größte Abweichung des Liga-Schnitts 2,6–3,6 OVR (Ziel ±2, hängt bei einem Seed stark vom Zufall ab, daher in V8 über mehrere Seeds); Rücktritte im Schnitt 3,6–3,9 % (Ziel rund 8 %, die Datenbank ist jung und die Zuschläge aus V7 fehlten). Lauf nach V7 (12.12.2026): Rücktritte 6,6 %, größte Abweichung des Liga-Schnitts 2,89 OVR. Titelserien werden noch nicht geprüft.
 
+**Mehr-Seed-Messung (V8, 12.12.2026):** Szene `scenes/screens/debug_world_seeds.tscn` (Option `seed_run` der Debug-Prüfung) spielt 10 Jahre für mehrere Welt-Seeds (`-- seeds=1,2,3`, Standard 1–5), ohne Sollwerte und ohne Speichern/Laden, etwa 45 s je Seed (parallel startbar). Neue Info-Zeilen auch in der vollen Prüfung: „Meister-Info“ (Meister je Split), „Star-Dauer-Info“ (Vereinslose ab OVR 88 und Jahre ohne Vertrag), „Dynastie-Info“ (je Split: OVR-Rang des Meisters, Vorsprung vor dem stärksten und zweitstärksten anderen Team, Chemistry gegenüber dem Liga-Schnitt, Starter aus dem Vorjahr, Gehaltssumme und Budget gegenüber dem Liga-Schnitt), „Titel-Info“ (längste Serie und Titelanteil je Liga) und das Info-Ziel Titelserien.
+
+**Erste Messung vor V8a (Seeds 1–5, Mittelwert [Spanne]):** Jahr 4–10: Liga-Schnitt gegenüber dem Start LCK +1,5, LPL +0,3, LEC +1,5, LCS +1,8, CBLOL +2,5, LCP +2,7; größte Abweichung je Seed 3,1–4,4; Rücktritte 7,4 %; Starterwechsel 1,42; Notfälle 20,9 (Spitze 25–33); Pool 44 (NA, Brasilien, APAC je 4–5); Budgets nach 10 Jahren LCK ×0,93, LPL/LEC/LCS ×0,75, CBLOL ×0,67, LCP ×0,56; Teams mit 3+ Defizit-Jahren in 4 von 5 Seeds (fast nur CBLOL, LCP, LCS); Vereinslose 88+ im Mittel 1,5, höchstens 2–3 Jahre ohne Vertrag; Entwicklung junger Starter in allen Ligen 26–30 % des Abstands (kein LPL-Vorteil). Titelserien in allen 5 Seeds über 3 Splits (längste 3–25).
+
+**V8a vorher → nachher (Seeds 1–5, Jahr 4–10, Mittelwert [Spanne]):**
+
+| Messwert | vorher | nach V8a |
+| --- | --- | --- |
+| Liga-Schnitt LCK / LPL / LEC | +1,5 / +0,3 / +1,5 | +1,2 / −0,2 / +0,8 |
+| Liga-Schnitt LCS / CBLOL / LCP | +1,8 / +2,5 / +2,7 | +1,1 / +0,8 / +2,2 |
+| größte Abweichung Jahr 1–3 | 3,5 [2,9–4,4] | 2,4 [2,0–2,8] |
+| größte Abweichung Jahr 4–10 | 3,7 [3,1–4,2] | 3,4 [2,8–4,8], je Seed eine andere Liga (LCS, LCP, LCK) |
+| Pool weltweit | 44 [41–46] | 60 [57–61] |
+| Pool Korea / China / EMEA | 10 / 13 / 7 | 11 / 15 / 10 |
+| Pool Nordamerika / Brasilien / APAC | 4 / 5 / 5 | 7 / 8 / 8 |
+| kleinster Regions-Pool am Jahresende | 1–2 | 3–5 |
+| Notfälle je Jahr (Spitze) | 20,9 (25–33) | 12,1 (15–26) |
+| Anteil Jahre ohne Team (Jahrgänge) | 10 % | 16 % |
+| Rücktrittsquote | 7,4 % | 7,5 % |
+| Starterwechsel je Team | 1,42 | 1,41 |
+| Ligen mit Serie > 5 / Titelanteil > 40 % (von 30) | 18 / 21 | 20 / 24 |
+
+**Dynastie-Messung (nach V8a, alle Ligen und Splits, Seeds 1–5):** Der Meister ist nur in der Hälfte der Splits das OVR-stärkste Team (Ø Rang 2,1), sein Vorsprung vor dem stärksten anderen Team liegt im Mittel bei −0,2 OVR (vor dem zweitstärksten +1,6). Auffällig ist die Chemistry: Meister Ø 85 gegen Liga Ø 49, in der Hälfte der Splits 95 oder mehr. Der Meister hat im Schnitt 4,1 von 5 Startern aus dem Vorjahr, eine 1,6-fache Gehaltssumme und ein 1,4-faches Budget des Liga-Schnitts. Dynastien entstehen also vor allem über stabile Kader mit voller Chemistry, nicht über OVR-Vorsprung (Chemistry 100 statt 50 hebt Teamwork im Match um rund 20 %).
+
+**Korrektur Kadergröße (12.12.2026):** Hatte ein Team 8 Spieler, aber auf einer Rolle keinen, verpflichtete die Notfallregel trotzdem (9 Spieler, gefunden in Seed 1 nach V8a). Jetzt wird zuerst der schwächste Ersatzspieler freigestellt. Ebenso gibt ein Star-Angebot bei vollem Kader den schwächsten Ersatzspieler ab, wenn der verdrängte Starter schon weg ist.
+
 ### 17.18 Oberfläche
 
 Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b, UI2c und UI3 (06.12.2026), Plan `docs/PLAN_UI.md`:
@@ -1551,7 +1582,7 @@ Vereinfachungen: Portal-Kalender, Aufstellung, Transfers, Verträge und die Vere
 
 ### 17.19 Sollwerte und Prüfung
 
-Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds. Nach der Match-Kalibrierung (fightDiv 90, 12.12.2026) sind alle ergebnisabhängigen Sollwerte neu aus dem ersten Lauf: Match C7 gegen BYN, Saisons LCK/LEC/LPL, Meister der Welt im Jahr 1 (LPL, LEC, LCS, CBLOL; LCK und LCP gleich), First Stand, MSI, Worlds, die Ein-Paar-Plausibilität und die neue Balance-Prüfung über viele Paare.
+Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds. Nach V8a (Rookie-Stärke je Region, 12.12.2026) sind die Welt-Sollwerte für Jahr 1 erneut aus dem ersten Lauf übernommen (Meister LCK, LCS, LCP, First Stand, MSI, Worlds), weil auch die Ersatzspieler beim Anlegen der Welt aus dem Rookie-Generator kommen. Nach der Match-Kalibrierung (fightDiv 90, 12.12.2026) sind alle ergebnisabhängigen Sollwerte neu aus dem ersten Lauf: Match C7 gegen BYN, Saisons LCK/LEC/LPL, Meister der Welt im Jahr 1 (LPL, LEC, LCS, CBLOL; LCK und LCP gleich), First Stand, MSI, Worlds, die Ein-Paar-Plausibilität und die neue Balance-Prüfung über viele Paare.
 
 ### 17.20 Bisheriger Weg
 
@@ -1693,13 +1724,19 @@ Plan: `docs/PLAN_UI.md`.
 #### V8 Kalibrierung der Weltentwicklung
 
 - [ ] Gehälter und Spieler-REP fielen nach V7 über 10 Jahre in allen Ligen (LCK Gehalt Ø 71 → 54 Tsd. €, Spieler-REP 63,8 → 58,5); nach V7b (58 Tsd. €, REP 66,6) neu bewerten (vorgemerkt 12.12.2026)
-- [ ] Rookie-Regler feinkalibrieren (V7c grob: `pool_ziel_je_team` 1,0, `pool_ausgleich` 1,0): Pool 26–52 statt 50–70, Notfall bis 23 statt ≤ 15, größte Abweichung Liga-Schnitt 4,13 statt ≤ 2,9. Prüfen: Obergrenze „höchstens das Doppelte“, Ziel-Pool höher, Pool erst nach dem Fenster messen
-- [ ] Liga-Schnitt über mehrere Seeds messen; die „größte Abweichung“ hängt bei einem Seed stark vom Zufall ab (nach V6e 3,58 OVR; V6b-Vergleich: LCS −4,7 gegen CBLOL −2,4)
+- [x] Rookie-Regler: Mindest- und Höchstzahl je Region statt „höchstens das Doppelte“ (V8a): Pool 60, jede Region im Mittel ≥ 7, Notfälle 12 je Jahr – 12.12.2026
+- [x] Rookie-Stärke je Region (`rookie_ovr_delta`, `rookie_pot_delta` in regions.csv, V8a): CBLOL-Drift von +2,5 auf +0,8 – 12.12.2026
+- [x] Dynastie-Messung (Info-Zeilen Dynastie, Titel, Meister) und GDD-Ziel Titelserien neu gefasst – 12.12.2026
+- [ ] Dynastien eindämmen: Meister haben Chemistry Ø 85 (Liga 49), 4,1 von 5 Startern aus dem Vorjahr; 20 von 30 Ligen mit Serie > 5, 24 mit Titelanteil > 40 %. Hebel prüfen: Chemistry-Wirkung im Match, Obergrenze bzw. Abbau langer Chemistry, Gehaltsforderungen nach Titeln
+- [ ] Restdrift Liga-Schnitt: nach V8a alle Ligen +0 bis +2 (LCP +2,2), größte Abweichung je Seed 2,8–4,8 in wechselnden Ligen; Ursache vermutlich Entwicklung der jungen Startdatenbank zum Potential
+- [ ] Anteil Jahre ohne Team stieg mit dem größeren Pool von 10 % auf 16 % beobachten
+- [ ] Spitzen bei Notfällen (bis 26 in einem Jahr) trotz Ø 12
+- [x] Liga-Schnitt über mehrere Seeds messen: Mess-Szene `debug_world_seeds.tscn`, 5 Seeds – 12.12.2026
 - [ ] Starterwechsel Ø 1,42 nach V6e (Richtwert höchstens 1,3): Schwelle „abgegeben für einen besseren Vereinslosen“ (`wechsel_schwelle`, 30–52 Starter pro Jahr im V6b-Lauf) und Pokern-Werte einstellen
 - [ ] Gehaltskurve (1,12^OVR) gegen Gehaltsrahmen abstimmen, sodass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme). Die Diagnose bestätigte das als Hauptursache für unverpflichtete Stars; Vereinslose 88+ stiegen mit stärkerer Welt auf bis zu 13 pro Jahr
 - [ ] Budgets abstimmen: Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam. Warnungen LPL ×0,49 und LCP ×0,46–0,49 (die Rücklage-Obergrenze zieht Budgets auf das 1,2- bis 2-Fache der Ausgaben; die LPL startet im Verhältnis zur Sponsor-Basis am höchsten). Defizit-Serien einzelner Teams (TQP, C7 mit Staff-Kosten 157 Tsd. €, HLB, TUK mit doppelt so viel Gehalt wie Einnahmen): Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten (Rahmen, Notfall- und Star-Regeln, Spar-Regel nach Zuschuss prüfen)
 - [ ] Spielbonus prüfen: Designziel LPL-Starter +12 % gegenüber LCS-Startern ist noch nicht sichtbar (10-Jahres-Schnitt in % des Abstands: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatz 22,4 %, Lauf 05.12.2026). Analyse: Der Spielbonus wirkt (LPL 8,2 % gegen 5,6–6,3 % in den anderen Ligen), aber das Training bringt der LPL weniger (17,2 % gegen 20–23,5 %). Die Trainingsnormierung ist richtig: Es wird je regulärer Spielwoche einmal trainiert, auch wenn eine Kalenderwoche zwei Schritte hat, und geteilt wird durch genau diese Spielwochen (LPL 3 × 8, LCK 3 × 5). Vermutete Gründe: junge LPL-Starter sind eher älter (Trainingsfaktor 1,0 statt 1,3 bis 19 Jahre), weniger Turnierwochen je LPL-Team (Ø 1,3–1,9 statt 2,0–3,1), und der Spielbonus verkleinert den Abstand schon während des Jahres, woran das Training hängt. Einzeljahre schwanken stark (LPL-Training 7,4–26,6 %). Zur Prüfung Ø Alter und Turnierwochen in die Entwicklungs-Info aufnehmen
-- [ ] Regionen-Drift weiter beobachten (Gegenmittel Sprachabzug, Heimat 0,25 und Preis-Maßstab seit 05.12.2026); Rookie-Stärke je Region als Anker, falls nötig
+- [ ] Regionen-Drift weiter beobachten (Gegenmittel Sprachabzug, Heimat 0,25 und Preis-Maßstab seit 05.12.2026; Rookie-Stärke je Region seit V8a)
 - [ ] Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), evtl. abhängig von der Muttersprache; im Spiel alle Teamsprachen lernbar wie im GDD (heute nur Englisch, andere bleiben bei K 10)
 - [ ] Recherche: Importregeln je Liga 2026 (LEC/LCS vermutlich höchstens 2 Nicht-Residenten, LPL höchstens 2 Ausländer, LCK/CBLOL/LCP unklar) und Residenzregeln je Region; danach `import_max` und Residenzjahre in leagues.csv. Dazu Salary Cap und Mindestverträge als Liga-Daten
 - [ ] Absolute Geldbeträge ggf. per Faktor hochskalieren (Topspieler in LCK/LPL real siebenstellig; die Verhältnisse passen)

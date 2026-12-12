@@ -55,6 +55,13 @@ static func has_region(region: String) -> bool:
 	return _regions.has(region)
 
 
+## Rookie-Grenzen einer Region laut regions.csv (V8a): [Mindestzahl, Höchstzahl] je
+## Offseason; −1 = keine Grenze.
+static func rookie_limits(region: String) -> Array[int]:
+	var info: Dictionary = _regions.get(region, {})
+	return [roundi(float(info.get("rookie_min", -1.0))), roundi(float(info.get("rookie_max", -1.0)))]
+
+
 ## Sprachen einer Region laut regions.csv (Muttersprachen der Region).
 static func region_languages(region: String) -> PackedStringArray:
 	var result: PackedStringArray = []
@@ -224,8 +231,12 @@ static func make_rookie(region: String, role: String, force_female: bool, allow_
 	else:
 		p.english = roundi(float(info.get("rest_min", 30)) + value_roll * (float(info.get("rest_max", 70)) - float(info.get("rest_min", 30))))
 
-	p.potential = _rookie_potential(rng)
-	var target: float = clampf(param("rookie_ovr_mittel", 64) + rng.gauss() * param("rookie_ovr_streuung", 5),
+	# Rookie-Stärke je Region (V8a, regions.csv): Zuschlag bzw. Abschlag auf Potential und
+	# Ziel-Overall, damit Talente zum Niveau ihrer Liga passen.
+	p.potential = clampi(_rookie_potential(rng) + roundi(float(info.get("rookie_pot_delta", 0.0))),
+			int(param("rookie_pot_min", 60)), int(param("rookie_pot_max", 99)))
+	var target: float = clampf(param("rookie_ovr_mittel", 64) + float(info.get("rookie_ovr_delta", 0.0))
+			+ rng.gauss() * param("rookie_ovr_streuung", 5),
 			param("rookie_ovr_min", 50), param("rookie_ovr_max", 76))
 	target = minf(target, p.potential - param("rookie_pot_abstand", 8))
 	var focus: int = int(Season.FOCUS[role])

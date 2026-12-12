@@ -2058,9 +2058,14 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 	var first: int = year + 1 if window.is_empty() else year
 	p.contract = Contract.make(team.short, salary, first, first + years - 1, MarketRules.buyout_for(p, years))
 	var released: Variant = o.get("release")
-	if released != null and team.players.size() >= int(MarketRules.param("kader_max", 8)) \
-			and team.players.has(released):
-		_sell_displaced(ctx, team, wl, released)
+	if team.players.size() >= int(MarketRules.param("kader_max", 8)):
+		# Kader voll: der verdrängte Starter des Star-Angebots geht; ist er schon weg (z. B. in
+		# derselben Runde verkauft), geht der schwächste Ersatzspieler (Korrektur 12.12.2026,
+		# vorher konnte der Kader so auf 9 Spieler wachsen).
+		if released == null or not team.players.has(released):
+			released = _weakest_bench(team)
+		if released != null:
+			_sell_displaced(ctx, team, wl, released)
 	team.players.append(p)
 	var current: Player = team.get_player(p.role)
 	if current == p or current == null or p.overall() > current.overall():
@@ -2089,6 +2094,15 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 	if rec != null:
 		rec.promoted.append({"name": p.display_name(), "team": team.short, "role": p.role, "for": "",
 			"aus": "Runde %d" % int(ctx["round"])})
+
+
+## Schwächster Spieler ohne Stammplatz (für einen vollen Kader), oder null.
+static func _weakest_bench(team: Team) -> Player:
+	var weakest: Player = null
+	for q: Player in team.players:
+		if not team.is_starter(q) and (weakest == null or q.overall() < weakest.overall()):
+			weakest = q
+	return weakest
 
 
 ## Verdrängter Starter bei einem Star-Angebot mit vollem Kader: Verkauf an das Team, bei
@@ -2242,6 +2256,12 @@ func _close_window() -> void:
 			var before: int = team.players.size()
 			for role: String in RiftSim.ROLES:
 				if team.get_player(role) == null:
+					# Kader voll, aber Rolle leer: zuerst den schwächsten Ersatzspieler freistellen
+					# (Korrektur 12.12.2026, vorher wuchs der Kader so auf 9 Spieler).
+					if team.players.size() >= int(MarketRules.param("kader_max", 8)):
+						var spare: Player = _weakest_bench(team)
+						if spare != null:
+							_release(team, spare, wl.league.region)
 					var signed: Player = _sign_free_agent(team, wl, role, rec, rng, name_rng, market_rng, used,
 							allow_female, year + 1, _payroll_room(team, limits))
 					team.lineup[role] = signed
@@ -2507,10 +2527,12 @@ static func _remove_from_team(team: Team, p: Player) -> void:
 
 
 ## Rookies einer Region (Offseason-Woche 1, V7c, 12.12.2026): Regler statt fester Prozente.
-## Rücktritte aus Kadern + round(pool_ausgleich × (Ziel-Pool − Pool der Region jetzt)),
-## mindestens die Rücktritte, höchstens das Doppelte. Ziel-Pool = pool_ziel_je_team ×
-## Teams der Region. Der Pool wird nach den Rücktritten gezählt, vor den Vertragsenden.
-## Ohne pool_ziel_je_team (alte Daten) gilt wie vorher Rücktritte plus rookie_extra.
+## Rücktritte aus Kadern + round(pool_ausgleich × (Ziel-Pool − Pool der Region jetzt)).
+## Ziel-Pool = pool_ziel_je_team × Teams der Region. Der Pool wird nach den Rücktritten
+## gezählt, vor den Vertragsenden. Grenzen seit V8a je Region aus regions.csv
+## (rookie_min, rookie_max); fehlen sie, gilt wie in V7c mindestens die Rücktritte,
+## höchstens das Doppelte. Ohne pool_ziel_je_team (alte Daten) gilt wie vorher
+## Rücktritte plus rookie_extra.
 func _rookie_count(region: String, retired: int) -> int:
 	var per_team: float = PlayerGenerator.param("pool_ziel_je_team", -1.0)
 	if per_team < 0.0:
@@ -2522,7 +2544,10 @@ func _rookie_count(region: String, retired: int) -> int:
 	var target: float = per_team * teams
 	var gap: float = target - free_agents_in(region).size()
 	var count: int = retired + roundi(PlayerGenerator.param("pool_ausgleich", 0.5) * gap)
-	return clampi(count, retired, 2 * retired)
+	var limits: Array[int] = PlayerGenerator.rookie_limits(region)
+	var low: int = limits[0] if limits[0] >= 0 else retired
+	var high: int = limits[1] if limits[1] >= 0 else 2 * retired
+	return clampi(count, low, maxi(low, high))
 
 
 ## Erzeugen Rücktritte aus dem Pool der Vereinslosen Nachwuchs? Seit V7b nicht mehr

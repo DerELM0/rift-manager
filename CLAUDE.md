@@ -100,6 +100,7 @@ godot --path rift-manager --headless --script res://<pfad>.gd   # einzelnes Skri
 
 - Schnelle Prüfung (Standard): Szene `scenes/screens/debug_database.tscn` starten (im Editor F6). Alle Sollwerte, ein Welt-Jahr, Speichern/Laden an mehreren Stellen des Jahres (im Speicher) und nach dem Jahreswechsel (über eine Datei), Fehlerfälle der Spielstände.
 - Volle Prüfung: Szene `scenes/screens/debug_database_full.tscn` starten oder in `debug_database.tscn` im Inspector `Full Check` anhaken. Dazu: Plausibilität (2000 Spiele), wochenweise = am Stück, weitere Datei-Spielstände, Spielstandgröße, 10 Jahre Weltentwicklung mit den GDD-Zielen und Speichern/Laden über zwei Jahre. Dauert deutlich länger.
+- Mehr-Seed-Messung (nur Info, V8): Szene `scenes/screens/debug_world_seeds.tscn`, 10 Jahre je Welt-Seed (`-- seeds=1,2,3`, Standard 1–5), etwa 45 s je Seed; mehrere Godot-Prozesse mit je einem Seed können parallel laufen.
 
 ## Konventionen
 

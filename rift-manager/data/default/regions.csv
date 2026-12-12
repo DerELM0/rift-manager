@@ -1,7 +1,7 @@
-region,sprachen,englisch_min,englisch_max,englisch_anteil,englisch_rest_min,englisch_rest_max
-Korea,ko:1,10,50,1,10,50
-China,zh:1,10,50,1,10,50
-EMEA,da:9;de:5;el:3;en:2;es:9;fr:5;it:5;pl:4;tr:6,70,100,0.95,30,69
-Nordamerika,en:1,100,100,1,100,100
-Brasilien und Lateinamerika,pt:25;es:9,30,80,1,30,80
-APAC,ja:13;vi:9;zh:9;th:3;tl:1,15,60,1,15,60
+region,sprachen,englisch_min,englisch_max,englisch_anteil,englisch_rest_min,englisch_rest_max,rookie_ovr_delta,rookie_pot_delta,rookie_min,rookie_max
+Korea,ko:1,10,50,1,10,50,0,0,4,12
+China,zh:1,10,50,1,10,50,0,0,5,16
+EMEA,da:9;de:5;el:3;en:2;es:9;fr:5;it:5;pl:4;tr:6,70,100,0.95,30,69,-1.5,-1.5,4,12
+Nordamerika,en:1,100,100,1,100,100,-3,-3,3,10
+Brasilien und Lateinamerika,pt:25;es:9,30,80,1,30,80,-6,-6,3,10
+APAC,ja:13;vi:9;zh:9;th:3;tl:1,15,60,1,15,60,-6,-6,3,10

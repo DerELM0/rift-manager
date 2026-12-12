@@ -279,7 +279,11 @@ func load_generator() -> void:
 		regions[region] = {"sprachen": languages,
 			"en_min": _to_float(row, "englisch_min", region), "en_max": _to_float(row, "englisch_max", region),
 			"en_anteil": _to_float(row, "englisch_anteil", region),
-			"rest_min": _to_float(row, "englisch_rest_min", region), "rest_max": _to_float(row, "englisch_rest_max", region)}
+			"rest_min": _to_float(row, "englisch_rest_min", region), "rest_max": _to_float(row, "englisch_rest_max", region),
+			# Rookie-Stärke und Rookie-Grenzen je Region (V8a, 12.12.2026); fehlen die Spalten: 0 bzw. keine Grenze
+			"rookie_ovr_delta": _optional_float(row, "rookie_ovr_delta", 0.0),
+			"rookie_pot_delta": _optional_float(row, "rookie_pot_delta", 0.0),
+			"rookie_min": _optional_float(row, "rookie_min", -1.0), "rookie_max": _optional_float(row, "rookie_max", -1.0)}
 
 	var names: Dictionary = {}
 	for row: Dictionary in _read_csv(NAMES_PATH, ["sprache", "art", "geschlecht", "wert"]):
@@ -523,6 +527,12 @@ func _optional_number(row: Dictionary, key: String, context: String) -> int:
 	if str(row.get(key, "")).is_empty():
 		return -1
 	return _to_int(row, key, context, -1)
+
+
+## Kommazahl aus einer optionalen Spalte: leer oder fehlend ergibt fallback.
+func _optional_float(row: Dictionary, key: String, fallback: float) -> float:
+	var raw: String = str(row.get(key, ""))
+	return raw.to_float() if raw.is_valid_float() else fallback
 
 
 ## Wie _to_int, aber eine leere Zelle ist erlaubt und ergibt 0.

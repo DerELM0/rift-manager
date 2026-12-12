@@ -13,6 +13,10 @@ extends Control
 
 ## Volle Prüfung mit allen langen Läufen (siehe oben). Standard: aus.
 @export var full_check: bool = false
+## Nur Messung (V8, 12.12.2026): 10 Jahre Weltentwicklung für mehrere Welt-Seeds, ohne
+## Sollwerte und ohne Speichern/Laden (Szene debug_world_seeds.tscn). Seeds über die
+## Kommandozeile: -- seeds=1,2,3 (Standard 1,2,3,4,5). Auswertung über die Info-Zeilen.
+@export var seed_run: bool = false
 
 @onready var _summary_label: Label = %SummaryLabel
 @onready var _league_tree: Tree = %LeagueTree
@@ -20,6 +24,11 @@ extends Control
 
 func _ready() -> void:
 	var start_ms: int = Time.get_ticks_msec()
+	if seed_run:
+		_world_seeds_run()
+		print("=== Mehr-Seed-Messung fertig in %.1f s ===" % ((Time.get_ticks_msec() - start_ms) / 1000.0))
+		get_tree().quit()
+		return
 	print("=== Prüfung: %s ===" % ("voll" if full_check else "schnell (volle Prüfung: full_check im Inspector)"))
 	_print_rng_check()
 	_print_match_check()
@@ -278,7 +287,8 @@ func _print_balance_pairs(tier1: Array[Team]) -> void:
 
 ## Weltkalender (Teil 2): Welt Seed 1, ein ganzes Jahr mit allen Tier-1-Ligen.
 ## Sollwerte = Meister jeder Liga in Split 1, 2 und 3 (Godot-Stand seit 27.11.2026,
-## aus dem Python-Spiegel berechnet; neu aus dem ersten Lauf nach fightDiv 90, 12.12.2026). Dazu drei Prüfungen:
+## aus dem Python-Spiegel berechnet; neu aus dem ersten Lauf nach fightDiv 90 und nach V8a
+## Rookie-Stärke je Region, beide 12.12.2026). Dazu drei Prüfungen:
 ## wochenweise gespielt = "bis Jahresende" am Stück, Database danach unverändert,
 ## und die Laufzeit eines Jahres.
 ## Festgehaltene Spielstände aus dem Referenz-Jahr: Bezeichnung -> {"json", "state", "where"}.
@@ -290,12 +300,12 @@ func _print_world_check() -> World:
 		# Seit Schritt V3 (Kader 6–8): Jedes Team hat einen Ersatzspieler, der mittrainiert.
 		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
-		"LCK": "S1 DTS, S2 BYN, S3 DTS",
+		"LCK": "S1 DTS, S2 GSS, S3 DTS",
 		"LPL": "S1 TQP, S2 HPT, S3 TQP",
 		"LEC": "S1 BPS, S2 BPS, S3 FJH",
-		"LCS": "S1 C7, S2 COLA, S3 GGG",
+		"LCS": "S1 COLA, S2 COLA, S3 COLA",
 		"CBLOL": "S1 TAI, S2 ONC, S3 TAI",
-		"LCP": "S1 TUK, S2 PSS, S3 PSS",
+		"LCP": "S1 PHO, S2 PSS, S3 PSS",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -342,17 +352,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer DTS (LCK 1), TQP (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), TUK (LCP 1), HSH (LCK 2), MHG (LPL 2) | Gruppe A TQP, C7, TAI, HSH -> TQP, C7 | Gruppe B DTS, BPS, TUK, MHG -> BPS, DTS | K.-o. TQP 1:3 DTS, BPS 3:0 C7, DTS 3:2 BPS | Sieger DTS (Korea)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), TQP (LPL 1), BPS (LEC 1), COLA (LCS 1), TAI (CBLOL 1), PHO (LCP 1), HSH (LCK 2), MHG (LPL 2) | Gruppe A TQP, COLA, TAI, HSH -> TQP, HSH | Gruppe B DTS, BPS, PHO, MHG -> BPS, DTS | K.-o. TQP 1:3 DTS, BPS 2:3 HSH, DTS 2:3 HSH | Sieger HSH (Korea)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt BYN, HPT, BPS, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, BOS, C7, NMK -> BOS | Sieger BYN (Korea), Finalist HPT (China)"
+	var msi_want: String = "Direkt GSS, HPT, BPS, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, BOS, GGG, NMK -> LTD | Sieger DTS (Korea), Finalist HPT (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger BYN | Play-In CPV, ALB, COLA, HLB -> ALB | Zusatzplatz PTE (China) | Swiss weiter BYN, LTD, DTS, FJH, GGG, TQP, C7, ALB | Viertelfinale BYN-TQP, FJH-GGG, LTD-ALB, DTS-C7 | Sieger BYN (Korea), Finalist ALB (EMEA), Halbfinalisten FJH, C7"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In CPV, ALB, BAB, ONI -> ALB | Zusatzplatz LTD (China) | Swiss weiter PTE, LTD, DTS, TQP, GSS, COLA, BPS, HPT | Viertelfinale PTE-COLA, TQP-GSS, LTD-BPS, DTS-HPT | Sieger DTS (Korea), Finalist TQP (China), Halbfinalisten PTE, BPS"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -899,9 +909,22 @@ func _retirement_info(world: World, rec: World.YearRecord) -> String:
 ## bleibt innerhalb von ±2 OVR, rund 8 % Rücktritte pro Jahr (geprüft: Schnitt 6–10 %).
 ## Dazu: keine doppelten Gamertags, Spielerinnen je Rolle und Region (Info), Speichern/Laden
 ## über den Jahreswechsel, Laufzeit und Spielstandgröße nach 10 Jahren.
-func _print_offseason_check() -> void:
+## Mehr-Seed-Messung (siehe seed_run).
+func _world_seeds_run() -> void:
+	var seeds: Array[int] = [1, 2, 3, 4, 5]
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("seeds="):
+			seeds.clear()
+			for part: String in arg.substr(6).split(","):
+				seeds.append(int(part))
+	for seed_value: int in seeds:
+		print("=== Welt-Seed %d ===" % seed_value)
+		_print_offseason_check(seed_value, true)
+
+
+func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> void:
 	_youth_years.clear()
-	var world: World = _new_world(1)
+	var world: World = _new_world(seed_value)
 	var base: Dictionary = {}
 	for wl: World.WorldLeague in world.leagues:
 		base[wl.id()] = _league_average(wl)
@@ -921,10 +944,12 @@ func _print_offseason_check() -> void:
 	var rates: Array[float] = []
 	var after_two_years: String = ""
 	var after_two_years_state: String = ""
+	var split_seen: Dictionary = {}  # Liga -> Anzahl Split-Ergebnisse (Dynastie-Info)
 	for i: int in 10:
 		var year: int = world.year
 		while world.year == year and not _stop_before_offseason(world):
 			world.advance_week()
+			_print_split_ends(world, split_seen)
 		print("Kader-Info %d: %s" % [year, _bench_usage(world)])
 		print("Trainings-Info %d: %s" % [year, _training_info(world)])
 		print("Entwicklungs-Info %d: %s" % [year, _development_info(world)])
@@ -977,6 +1002,8 @@ func _print_offseason_check() -> void:
 				print("Diagnose %d: %s" % [year, line])
 		print("Wechsel-Info %d: %s" % [year, _move_matrix(world, year)])
 		print("Talent-Info %d: %s" % [year, _talent_info(world, year)])
+		print("Meister-Info %d: %s" % [year, _champions_info(world, year)])
+		print("Star-Dauer-Info %d: %s" % [year, _free_star_info(world)])
 		if rec != null and rec.transfers.has("starterwechsel"):
 			starter_changes += int(rec.transfers["starterwechsel"])
 			for wl: World.WorldLeague in world.leagues:
@@ -1060,6 +1087,8 @@ func _print_offseason_check() -> void:
 	# Importanteil je Liga nach 10 Jahren (Analyse Regionen-Drift)
 	print("Weltentwicklung Info: %s" % _import_share(world))
 
+	_print_title_runs(world)
+
 	var per_team: float = float(starter_changes) / maxi(1, team_years)
 	print("Weltentwicklung Ziel 1–2 Starterwechsel je Team und Jahr: Schnitt %.2f  [Info: %s]" % [per_team,
 		"im Ziel" if per_team >= 1.0 and per_team <= 2.0 else ("darunter" if per_team < 1.0 else "darüber")])
@@ -1072,9 +1101,139 @@ func _print_offseason_check() -> void:
 	print("Weltentwicklung: Spielstand nach 10 Jahren %.1f KB (JSON %.1f KB)  [%s]" % [
 		saved.file_bytes / 1024.0, saved.json_bytes / 1024.0, "OK" if saved.ok() else saved.error])
 
+	if measure_only:
+		return
 	_save_load_two_years("vor der Offseason", after_two_years, after_two_years_state, _stop_before_offseason)
 	_save_load_two_years("mitten im Transferfenster", after_two_years, after_two_years_state, _stop_in_transfer_window)
 	_save_load_two_years("nach dem Jahreswechsel", after_two_years, after_two_years_state, _stop_after_new_year)
+
+
+## Dynastie-Info (V8a, nur Info): für jeden gerade beendeten Split einer Liga der Meister
+## mit Team-OVR-Vorsprung vor dem stärksten und zweitstärksten anderen Team (negativ =
+## schwächer), OVR-Rang, Chemistry gegenüber dem Liga-Schnitt, Starter, die schon vor der
+## letzten Offseason Starter dieses Teams waren, Gehaltssumme und Budget gegenüber dem
+## Liga-Schnitt. Stand: Teams am Ende des Splits (inkl. Playoffs).
+func _print_split_ends(world: World, seen: Dictionary) -> void:
+	for wl: World.WorldLeague in world.leagues:
+		var n: int = wl.records.size()
+		if n == int(seen.get(wl.id(), 0)):
+			continue
+		seen[wl.id()] = n
+		var r: World.SplitRecord = wl.records[n - 1]
+		var champ: Team = null
+		var others: Array[float] = []
+		var chem_sum: float = 0.0
+		var pay_sum: float = 0.0
+		var budget_sum: float = 0.0
+		var pays: Dictionary = {}
+		for team: Team in wl.teams:
+			var pay: float = 0.0
+			for p: Player in team.players:
+				if p.contract != null:
+					pay += p.contract.salary
+			pays[team.short] = pay
+			pay_sum += pay
+			budget_sum += maxi(0, team.budget)
+			chem_sum += team.chemistry
+			if team.short == r.champion:
+				champ = team
+			else:
+				others.append(team.overall())
+		if champ == null:
+			continue
+		others.sort()
+		others.reverse()
+		var count: int = wl.teams.size()
+		var rank: int = 1
+		for o: float in others:
+			if o > champ.overall():
+				rank += 1
+		var kept: String = "-"
+		var prev: World.YearRecord = world.get_year_record(r.year - 1)
+		if prev != null:
+			var before: Dictionary = {}
+			for e: Variant in prev.transfers.get("starter_vorher", []):
+				var parts: PackedStringArray = str(e).split("|")
+				if parts.size() == 3 and parts[0] == champ.short:
+					before[parts[2]] = true
+			var k: int = 0
+			for role: String in RiftSim.ROLES:
+				var p: Player = champ.get_player(role)
+				if p != null and before.has(p.display_name()):
+					k += 1
+			kept = "%d/5" % k
+		print("Dynastie-Info %d S%d %s: Meister %s, OVR-Rang %d, Vorsprung %+.1f / %+.1f, Chemistry %.0f (Liga Ø %.0f), Starter aus dem Vorjahr %s, Gehaltssumme ×%.2f, Budget ×%.2f" % [
+			r.year, r.split, wl.id(), champ.short, rank, champ.overall() - others[0], champ.overall() - others[1],
+			champ.chemistry, chem_sum / count, kept, float(pays[champ.short]) / maxf(1.0, pay_sum / count),
+			float(maxi(0, champ.budget)) / maxf(1.0, budget_sum / count)])
+
+
+## Titelserien je Liga über alle gespielten Splits (V8a): längste Serie und Titelanteil
+## des erfolgreichsten Teams. GDD-Ziel (12.12.2026): längste Serie meist höchstens 4–5
+## Splits, kein Team mehr als etwa 40 % der Titel einer Liga in 10 Jahren. Nur Info.
+func _print_title_runs(world: World) -> void:
+	var parts: PackedStringArray = []
+	var over_streak: int = 0
+	var over_share: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		var counts: Dictionary = {}
+		var best_run: int = 0
+		var best_team: String = ""
+		var run: int = 0
+		var last: String = ""
+		for r: World.SplitRecord in wl.records:
+			counts[r.champion] = int(counts.get(r.champion, 0)) + 1
+			run = run + 1 if r.champion == last else 1
+			last = r.champion
+			if run > best_run:
+				best_run = run
+				best_team = r.champion
+		var top: String = ""
+		for short: Variant in counts:
+			if top.is_empty() or int(counts[short]) > int(counts[top]):
+				top = str(short)
+		var share: float = float(counts.get(top, 0)) / maxi(1, wl.records.size())
+		if best_run > 5:
+			over_streak += 1
+		if share > 0.4:
+			over_share += 1
+		parts.append("%s längste Serie %d (%s), Titelanteil %s %.0f %%" % [wl.id(), best_run, best_team, top, share * 100.0])
+	print("Titel-Info: %s" % " | ".join(parts))
+	print("Weltentwicklung Ziel Titelserien (Serie ≤ 5, Titelanteil ≤ 40 %%): Ligen mit längerer Serie %d, mit höherem Anteil %d  [Info]" % [
+		over_streak, over_share])
+
+
+## Meister je Liga und Split eines Jahres (Info, für Titelserien): "LCK BYN/DTS/BYN | …".
+func _champions_info(world: World, for_year: int) -> String:
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		var champs: PackedStringArray = []
+		for r: World.SplitRecord in wl.records:
+			if r.year == for_year:
+				champs.append(r.champion)
+		parts.append("%s %s" % [wl.id(), "/".join(champs)])
+	return " | ".join(parts)
+
+
+## Vereinslose ab OVR 88 nach der Offseason (Info): Anzahl 88+ und 90+, je Spieler
+## OVR und Jahre ohne Vertrag; längste Dauer.
+func _free_star_info(world: World) -> String:
+	var stars: PackedStringArray = []
+	var n88: int = 0
+	var n90: int = 0
+	var longest: int = 0
+	for region: String in world.regions():
+		for p: Player in world.free_agents_in(region):
+			if p.overall() < 88.0:
+				continue
+			n88 += 1
+			if p.overall() >= 90.0:
+				n90 += 1
+			var years: int = world.year - p.free_since if p.free_since > 0 else 0
+			longest = maxi(longest, years)
+			stars.append("%s %.1f %dJ" % [p.display_name(), p.overall(), years])
+	return "88+: %d, 90+: %d, längste Dauer ohne Vertrag %d Jahre; %s" % [n88, n90, longest,
+		", ".join(stars) if not stars.is_empty() else "-"]
 
 
 func _league_average(wl: World.WorldLeague) -> float:
