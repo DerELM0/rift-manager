@@ -195,7 +195,37 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 - Titel: Akte und Chronik zählen den ganzen Kader zum Zeitpunkt des Titels, Spieler ohne Einsatz mit „(ohne Einsatz)“; Reputations-Bonus (Titel, Finale, Turnierplatzierungen) nur mit Einsatz.
 - `Tooltips` ist kein Autoload (in CLAUDE.md festgehalten).
 
-**Reihenfolge danach:** V7 (Rücktritte und Professionalität).
+**Stand UI4 Teil A (12.12.2026, Seiten für den GM-Modus; nur Anzeige, Prüfung mit Theme, Bildschirmfotos, Debug-Prüfung headless):**
+
+- Verein › Finanzen (`scenes/pages/club_pages.gd`): Budget, Gehaltssumme, Gehaltsrahmen mit belegt/frei und Balken; Bilanz des letzten gebuchten Jahres (vorher, Sponsoren, Preisgeld, Gehälter, Staff, Zuschuss, Entnahme, nachher, Ablösen ein/aus) mit Tooltips; Verlauf über die Jahre als Liniendiagramm (`scenes/components/line_chart.gd`: Budget, Einnahmen, Ausgaben); Gehaltsliste des Kaders mit Anteil und Buyout.
+- Verein › Vorstand: Profil mit Sätzen in Worten aus `boards.csv` (Wertung, Preisgewicht, Spielraum über dem Rahmen, Verkauf unter Buyout, Rücklage, Gebot); Platzhalter „Ziele und Zufriedenheit“ (GM-Modus).
+- Verein › Coach: fünf Werte als Balken mit Liga-Schnitt und Tooltip in Worten, Kosten pro Jahr; Platzhalter „Vertrag“ (Mitarbeitermarkt V9).
+- Markt › Verträge (`scenes/pages/market_pages.gd`): Verträge des eigenen Teams nach Ende sortiert, Gehalt, aktuelle Forderung, Verhältnis Gehalt/Forderung, Buyout; auslaufende gelb, wechselwillige rot mit Grund im Tooltip (dieselbe Unzufriedenheit wie in der Simulation).
+- Markt › Transfers: alle Wechsel je Transferjahr (kleine Fenster First Stand und MSI, Hauptfenster, Notfall-Verpflichtungen) mit Spieler, OVR beim Wechsel, von, nach, Liga, Ablöse, Gehalt, Fenster; Filter Jahr, Liga, „nur mein Team“; Vorauswahl ist das neueste Jahr mit Wechseln.
+  - Dafür neu: Wechselliste in der Chronik (`World._log_transfer`, Schlüssel `wechsel_liste` in `YearRecord.transfers` bzw. `window_stats`; Lesen über `scripts/util/transfer_log.gd`). Nur Aufzeichnung, keine Wirkung auf die Simulation; kein neues Speicherformat (Textlisten werden schon gespeichert). Ältere Spielstände haben keine Liste.
+- Kader › Aufstellung (`scenes/pages/squad_pages.gd`): Starter je Rolle mit Ersatz, OVR, Form, Import-Kennzeichen; Team-OVR, Chemistry (mit Wirkung im Match), Importplätze belegt/erlaubt. Aufstellen selbst kommt mit dem GM-Modus.
+- Portal › Kalender: Jahresleiste mit Phasen nach Wochen (aktuelle Phase umrandet), Wochenkästchen mit nächster Woche, gespielten Wochen und Transferfenstern (First Stand, letzte MSI-Woche, Offseason-Wochen 2–5); kommende Liga-Spiele des eigenen Teams mit Tabellenplatz des Gegners. Playoff- und Turniergegner stehen erst nach Spieltag bzw. Auslosung fest.
+- Teamlogos: `TeamCrest` zeigt `res://assets/logos/<KÜRZEL>.png`, sonst die Initialen; das Bild bekommt Mipmaps und den Filter „Linear mit Mipmaps“, damit es klein scharf bleibt (Anleitung `assets/logos/LIESMICH.txt`). Teamfarbe DTS `#1E6FFF` in teams.csv.
+- Chemistry-Tooltip der Teamseite rechnet jetzt mit dem Knie aus V8b (`TipText.chemistry_factor`).
+- Hilfen in `SortTable`: Zellen `_team_<key>` (eigenes Team je Spalte, z. B. von/nach), `_color_<key>` und `_tip_<key>`.
+
+**Nachbesserungen Teil A (12.12.2026, nach Durchsicht):**
+
+- Finanzen: „davon belegt“ heißt jetzt „für nächste Saison gebunden“ (Tooltip in Worten). Der Verlauf erscheint erst ab zwei Bilanzen als Diagramm, vorher als drei Balken mit Hinweis.
+- Transfers: Vorauswahl ist das letzte Fenster mit Wechseln (Jahr und Fenster); neuer Filter Fenster (First Stand, MSI, Hauptfenster inkl. Notfall). Standardsortierung chronologisch, neueste oben; neue Spalten Woche und Alter (beim Wechsel). Die Wechselliste speichert dafür zusätzlich Woche und Alter (ältere Einträge zeigen „–“).
+- Kalender: restlicher Spielplan des Splits und alle Ergebnisse des Jahres je Wettbewerb mit Bilanz, Score aus Sicht des Teams und Match-Link.
+
+**Stand UI4 Teil B (12.12.2026; Prüfung mit Theme, Bildschirmfotos nach drei Jahren, Debug-Prüfung headless):**
+
+- Welt › Historie (`scenes/pages/world_pages.gd`): Jahr wählbar; Sieger von First Stand, MSI, Worlds; Meister aller Ligen je Split; Auszeichnungen je Liga und Split (MVP, Rookie, All-Pro); Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) mit Erfolgen und Grund; die zehn größten Transfers.
+- Welt › Statistiken: ewige Bestenlisten Meiste Titel (Spieler), Meiste MVPs, Meiste Ligaspiele (Maps), Meiste Titel (Teams, Liga und international).
+- Welt › Hall of Fame (jetzt eigener Reiter): Kriterien-Entwurf aus dem Legendenstatus und Kandidaten (aktiv und zurückgetreten); offene Fragen für die Entscheidung.
+- Portal › Übersicht: Kachel „Neuigkeiten der Woche“ mit Ergebnissen der letzten Serie(n) und Match-Link, Tabellenplatz, nächsten Gegnern und wichtigen Wechseln (eigenes Team und die größten der Woche).
+- Dafür neu in der Chronik (nur Aufzeichnung, ohne Wirkung auf die Simulation, Speicherformat bleibt 17, alte Spielstände laden weiter): Schnappschuss-Spalte 12 = Ligaspiele (Maps) des Jahres; Rücktritte mit `titel` (Erfolge) und `rep`.
+
+- Feinschliff (12.12.2026): Kalender kürzt lange Stufen- und Phasennamen mit „…“ und zeigt sie im Tooltip; Statistiken „vereinslos“ statt leerer Team-Spalte; Hall of Fame mit allen Erfolgen (auch ohne Einsatz) im Tooltip; Test-Logo DTS entfernt (nur `assets/logos/LIESMICH.txt` bleibt).
+
+**Reihenfolge danach:** V9 (Mitarbeitermarkt) bzw. GM-Modus nach Absprache.
 
 ---
 

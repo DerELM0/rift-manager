@@ -32,8 +32,9 @@ const AREAS: Array[Dictionary] = [
 		"pages": [["finanzen", "Finanzen"], ["vorstand", "Vorstand"], ["coach", "Coach"]],
 		"later": [["staff", "Staff"], ["ziele", "Ziele"]]},
 	{"id": "welt", "title": "Welt",
-		"pages": [["ligen", "Ligen"], ["statistiken", "Statistiken"], ["historie", "Historie"], ["lexikon", "Lexikon"]],
-		"later": [["hall_of_fame", "Hall of Fame"]]},
+		"pages": [["ligen", "Ligen"], ["statistiken", "Statistiken"], ["historie", "Historie"],
+			["hall_of_fame", "Hall of Fame"], ["lexikon", "Lexikon"]],
+		"later": []},
 ]
 
 ## Was auf den Platzhalter-Seiten später stehen wird (aus PLAN_UI, Abschnitt 3.2).
@@ -364,8 +365,20 @@ func _build_page(route: String) -> Control:
 	if route == "wettbewerbe/international" or route.begins_with("wettbewerbe/international/"):
 		CompetitionPages.tournament(page, world, route.get_slice("/", 2) if route.count("/") >= 2 else "")
 		return page
+	var simple: Dictionary = {
+		"kader/aufstellung": SquadPages.lineup, "portal/kalender": SquadPages.calendar,
+		"markt/vertraege": MarketPages.contracts, "markt/transfers": MarketPages.transfers,
+		"verein/finanzen": ClubPages.finances, "verein/vorstand": ClubPages.board, "verein/coach": ClubPages.coach,
+		"welt/historie": WorldPages.history, "welt/statistiken": WorldPages.all_time,
+		"welt/hall_of_fame": WorldPages.hall_of_fame,
+	}
+	if simple.has(route):
+		(simple[route] as Callable).call(page, world)
+		return page
 	if route == "portal/uebersicht":
 		page.add_child(_overview_tiles())
+		page.add_child(WorldPages.news_tile(world, world.user_team))
+		return page
 	var note: String = PAGE_NOTES.get(route, "")
 	var placeholder := UiBuild.vbox(6)
 	placeholder.add_child(UiBuild.label("Platzhalter", &"SectionLabel"))

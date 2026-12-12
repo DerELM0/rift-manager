@@ -575,8 +575,10 @@ static func _enc_year(r: World.YearRecord) -> Dictionary:
 	var snapshot: Array = []
 	for row: Array in r.snapshot:
 		var out: Array = row.slice(0, 5)
-		for i: int in range(5, row.size()):
+		for i: int in range(5, mini(11, row.size())):
 			out.append(_f(float(row[i])))
+		if row.size() > 11:
+			out.append(int(row[11]))
 		snapshot.append(out)
 	return {"year": r.year, "players_before": r.players_before, "retired": retired, "rookies": r.rookies,
 		"promoted": r.promoted, "champions": r.champions, "tournament_winners": r.tournament_winners,
@@ -884,7 +886,8 @@ static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 		r.retired.append({"name": str(e.get("name", "")), "team": str(e.get("team", "")),
 			"region": str(e.get("region", "")), "role": str(e.get("role", "")),
 			"age": _as_int(e.get("age", 0)), "ovr": WorldSave._to_float(e.get("ovr", 0.0)),
-			"grund": str(e.get("grund", "alter")), "pro": _as_int(e.get("pro", -1))})
+			"grund": str(e.get("grund", "alter")), "pro": _as_int(e.get("pro", -1)),
+			"titel": str(e.get("titel", "")), "rep": _as_int(e.get("rep", -1))})
 	r.rookies = rd.strings(d, "rookies", where)
 	for v: Variant in rd.arr(d, "promoted", where):
 		var e: Dictionary = rd.item(v, where)
@@ -912,10 +915,13 @@ static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 				entry[str(key)] = _as_int(row[key])
 			r.finances[str(short)] = entry
 	for row: Variant in rd.arr(d, "snapshot", where):
-		if row is Array and row.size() == 11:
-			r.snapshot.append([str(row[0]), str(row[1]), str(row[2]), str(row[3]), _as_int(row[4]),
+		if row is Array and (row.size() == 11 or row.size() == 12):
+			var snap: Array = [str(row[0]), str(row[1]), str(row[2]), str(row[3]), _as_int(row[4]),
 				_to_float(row[5]), _to_float(row[6]), _to_float(row[7]), _to_float(row[8]),
-				_to_float(row[9]), _to_float(row[10])])
+				_to_float(row[9]), _to_float(row[10])]
+			if row.size() == 12:
+				snap.append(_as_int(row[11]))
+			r.snapshot.append(snap)
 		else:
 			rd.fail("%s: Zeile im Spieler-Schnappschuss ist ungültig." % where)
 	return r

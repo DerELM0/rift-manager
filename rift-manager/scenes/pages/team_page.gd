@@ -57,13 +57,12 @@ func _add_header(world: World, team: Team, wl: World.WorldLeague) -> void:
 			"Der Ruf von %s: %s. Er wächst mit guten Platzierungen und Titeln und lockt Sponsoren." % [
 			team.short, TipText.reputation(team.reputation)],
 			"Team-Reputation: nähert sich jedes Jahr um 30 % der Leistung an (Split-Platzierungen, Titel).")
-	var tea_factor: float = 0.80 + 0.40 * team.chemistry / 100.0
+	var tea_factor: float = TipText.chemistry_factor(team.chemistry)
 	var tea_word: String = "verstärkt" if tea_factor > 1.02 else ("geschwächt" if tea_factor < 0.98 else "voll")
 	PlayerPage.kv_tip(grid, "Chemistry", "%.0f" % team.chemistry, "chemistry",
 			"%s ist %s: [[wert:TEA|Teamwork]] kommt im Fight %s an." % [team.short, TipText.chemistry(team.chemistry),
 			tea_word] + " Ein neues Line-up braucht lange, um zusammenzuwachsen.",
-			"Im Match: Teamwork × (0,80 + 0,40 × %s / 100) = × %s" % [UiFormat.decimal(team.chemistry, 0),
-			UiFormat.decimal(tea_factor, 2)])
+			TipText.chemistry_calc(team.chemistry))
 	PlayerPage.kv_tip(grid, "Team-Moral", "%+.2f" % team.morale, "team_moral", PlayerPage.morale_words(team),
 			"Moral %+.2f zählt mit 0,5 in den [[zuschlag|Saisonform-Zuschlag]] jedes Spielers." % team.morale)
 	var place: int = WorldQuery.table_place(world, team.short)

@@ -96,6 +96,28 @@ static func morale(value: float) -> String:
 	return "am Boden"
 
 
+## Teamwork-Faktor der Chemistry im Match (V8b: über chem_knie wirkt jeder Punkt nur
+## × chem_oben_faktor), wie in MatchSim._prep_team.
+static func chemistry_factor(value: float) -> float:
+	var knee: float = PlayerGenerator.param("chem_knie", 100.0)
+	var eff: float = value
+	if eff > knee:
+		eff = knee + (eff - knee) * PlayerGenerator.param("chem_oben_faktor", 1.0)
+	return 0.80 + 0.40 * eff / 100.0
+
+
+## Rechenweg zum Chemistry-Faktor (für „So wird gerechnet“).
+static func chemistry_calc(value: float) -> String:
+	var knee: float = PlayerGenerator.param("chem_knie", 100.0)
+	var factor: float = chemistry_factor(value)
+	if value > knee:
+		return "Über %s zählt jeder Punkt nur × %s: wirksam %s. Im Match: Teamwork × (0,80 + 0,40 × %s / 100) = × %s" % [
+				UiFormat.decimal(knee, 0), UiFormat.decimal(PlayerGenerator.param("chem_oben_faktor", 1.0), 2),
+				UiFormat.decimal((factor - 0.80) / 0.40 * 100.0, 1), UiFormat.decimal((factor - 0.80) / 0.40 * 100.0, 1),
+				UiFormat.decimal(factor, 2)]
+	return "Im Match: Teamwork × (0,80 + 0,40 × %s / 100) = × %s" % [UiFormat.decimal(value, 0), UiFormat.decimal(factor, 2)]
+
+
 ## Chemistry in Worten.
 static func chemistry(value: float) -> String:
 	if value >= 75.0:

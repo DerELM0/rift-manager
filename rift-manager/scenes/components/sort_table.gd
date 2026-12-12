@@ -25,6 +25,8 @@ extends VBoxContainer
 ##          "player" die Einträge "_player" (Player) und "_team" (Team oder null), für
 ##          "team" den Eintrag "_team" (Team); "_highlight" = true hebt die Zeile hervor.
 ##          "_sort_<key>" ersetzt den Wert beim Sortieren (z. B. Form "–" -> -1).
+##          "_team_<key>" (Team) gibt einer "team_badge"-Spalte ein eigenes Team (z. B. von/nach),
+##          "_color_<key>" (Color) färbt eine Text-Zelle, "_tip_<key>" hängt einen Tooltip an.
 ##
 ##   table.setup(columns, rows, "ovr", false)   # nach OVR absteigend
 
@@ -194,8 +196,10 @@ func _cell(row: Dictionary, col: Dictionary) -> Control:
 			if row.get("_team") is Team:
 				return _clip(GameLink.team_with_crest(row["_team"], 20))
 		"team_badge":
-			if row.get("_team") is Team:
-				return _clip(GameLink.team_badge(row["_team"]))
+			var badge_key: String = "_team_" + str(col["key"])
+			var badge_team: Variant = row.get(badge_key) if row.has(badge_key) else row.get("_team")
+			if badge_team is Team:
+				return _clip(GameLink.team_badge(badge_team))
 		"role":
 			var badge := RoleBadge.new()
 			badge.setup(str(value))
@@ -213,7 +217,13 @@ func _cell(row: Dictionary, col: Dictionary) -> Control:
 			if row.get("_player") is Player:
 				return _box(_languages(row["_player"], str(row.get("_region", ""))), align)
 	var fmt: String = col.get("format", "")
-	return _label((fmt % value) if not fmt.is_empty() and _is_number(value) else str(value), align)
+	var text_label: Label = _label((fmt % value) if not fmt.is_empty() and _is_number(value) else str(value), align)
+	if row.get("_color_" + str(col["key"])) is Color:
+		text_label.add_theme_color_override("font_color", row["_color_" + str(col["key"])])
+	if row.has("_tip_" + str(col["key"])):
+		text_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		Tooltips.attach(text_label, row["_tip_" + str(col["key"])])
+	return text_label
 
 
 static func _label(text: String, align: String) -> Label:

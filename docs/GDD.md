@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -75,6 +75,7 @@ Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs n
   - [15.3 Spielerakte und Teamseite](#153-spielerakte-und-teamseite)
   - [15.4 Bedienung](#154-bedienung)
   - [15.5 Tooltips und Lexikon](#155-tooltips-und-lexikon)
+  - [15.6 Seiten für den GM-Modus (UI4)](#156-seiten-für-den-gm-modus-ui4)
 - [16. Ausblick: Was noch kommt](#16-ausblick-was-noch-kommt)
   - [16.1 Nächste Schritte](#161-nächste-schritte)
   - [16.2 Weltbau](#162-weltbau)
@@ -983,6 +984,8 @@ Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt
 
 Seit V7b (12.12.2026) gibt es für diese Rücktritte keinen Nachwuchs, es sind nur Vereinslose. Die Chronik vermerkt den Grund (Alter, kein Angebot, nur Bankangebote, lange vereinslos; bei mehreren Zuschlägen der größte). Alle Werte als Daten in `generator.csv` (`rt_*`).
 
+**Messung Rücktritte von Stars (12.12.2026, 5 Welt-Seeds × 10 Jahre, nur Info, nichts geändert):** 1403 Rücktritte. Grund „kein Angebot“: 468 unter OVR 80, 72 mit OVR 80–85, 55 ab OVR 85, also rund 2,5 Spieler ab OVR 80 pro Welt-Jahr. Diese Stars sind fast alle jung (20–22 Jahre: 39, 23–26: 78, 27–29: 9, 30+: 1), 48 von 127 haben große Titel, 101 wurden in Woche 1 frei (Vertrag nicht verlängert). Bei 106 von 127 gab es in der Region ein Tier-1-Team, dessen Starter mindestens 2 OVR schwächer war und dessen Gehaltsrahmen die Forderung gedeckt hätte; der Gehaltsrahmen ist also meist nicht der Grund, eher die Auswahl der Teams (ein Angebot je Team und Runde, Preis gegen Spielerwert). Rücktritte aus Altersgründen ab OVR 80: 320, davon 127 mit 27–29 Jahren (4 % je Jahr ab 27, wie entschieden). Vorschlag offen, siehe Backlog V7.
+
 **Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
 
 **Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Titelserien (neu gefasst am 12.12.2026, vorher „kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen“; bei drei Splits pro Jahr war das zu streng): Die längste Serie je Liga liegt meist bei höchstens 4–5 Splits, und kein Team holt mehr als etwa 40 % der Titel einer Liga in 10 Jahren.
@@ -1359,13 +1362,29 @@ Die Texte sind Daten (`data/default/lexikon.csv` mit id, kategorie, titel, kurz,
 - Die Lexikon-Seite liegt unter Welt › Lexikon (Adresse `welt/lexikon/<id>`) mit Suche, Kategorien, Liste und „Verweise hierher“; Zurück/Vor über den Spielrahmen.
 - Teamnamen im Turnierbaum sind Links auf die Teamseite; Klick auf das Kästchen öffnet weiter das Match. Bei neu gesetzten Liga-Playoffs (Viertelfinale noch offen) steht an den offenen Linien ein Hinweis „?“, der den Setzplatz erklärt.
 
+### 15.6 Seiten für den GM-Modus (UI4)
+
+Die Seiten zeigen vorerst nur an; Aktionen (Angebote, Verlängern, Aufstellen, Ziele) kommen mit dem GM-Modus.
+
+**Festlegungen beim Bau (Entscheidung 12.12.2026):**
+
+- Verein › Finanzen zeigt die Bilanz des letzten gebuchten Jahres (Offseason-Woche 1) und den Verlauf aller Jahre als Liniendiagramm (Budget nach der Bilanz, Einnahmen, Ausgaben). Der Gehaltsrahmen ist derselbe, mit dem die KI auf dem Markt rechnet; „belegt“ sind die Verträge, die über die laufende Saison hinaus gelten.
+- Verein › Vorstand beschreibt das Profil in Sätzen, die aus `boards.csv` entstehen (keine Zahlen außer Prozent und Faktor der Rücklage). Ziele und Zufriedenheit sind Platzhalter bis zum GM-Modus; der Coach-Vertrag bis zum Mitarbeitermarkt (V9).
+- Markt › Verträge: „wechselwillig“ ist dieselbe Unzufriedenheit, mit der die Simulation entscheidet, ob ein Spieler auf den Markt kommt (Schwelle `wechselwillig_ab`); die Forderung ist die aktuelle mit Reputation und Saisonleistung.
+- Markt › Transfers liest eine Wechselliste aus der Chronik: Jeder Wechsel (Fenster First Stand, MSI, Hauptfenster, Notfall in Offseason-Woche 6) wird mit Spieler, Rolle, von, nach, Ablöse, Gehalt, Fenster und OVR beim Wechsel aufgezeichnet. Ein Transferjahr umfasst die kleinen Fenster der Saison und das Hauptfenster danach. Nur Aufzeichnung, die Simulation ändert sich nicht.
+- Portal › Kalender zeigt das Jahr nach Phasen und Wochen mit den Transferfenstern; kommende Spiele nur aus dem Liga-Spielplan, weil Playoff- und Turniergegner erst nach dem letzten Spieltag bzw. der Auslosung feststehen.
+- Teamlogos sind optional: `assets/logos/<Kürzel>.png` (quadratisch, ab 256 px, transparent); ohne Datei zeigt das Wappen die Initialen auf der Teamfarbe.
+- Nachbesserung (12.12.2026): Finanzen sagen „für nächste Saison gebunden“ statt „belegt“; der Verlauf ist erst ab zwei Bilanzen ein Diagramm. Transfers starten im letzten Fenster mit Wechseln, chronologisch (neueste oben), mit Woche und Alter beim Wechsel. Der Kalender zeigt den restlichen Spielplan und alle Ergebnisse des Jahres mit Match-Link.
+- Teil B (12.12.2026): Welt › Historie zeigt je Jahr Turniersieger, Meister aller Ligen, Auszeichnungen, Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) und die größten Transfers. Welt › Statistiken zeigt ewige Bestenlisten (Titel von Spielern und Teams, MVPs, Ligaspiele als Maps). Portal › Übersicht hat „Neuigkeiten der Woche“ als Vorstufe zum Postfach. Dafür behält die Chronik die Erfolge und die Reputation zurückgetretener Spieler und die Ligaspiele je Spieler und Jahr.
+- Hall of Fame: noch nicht entschieden. Die Seite zeigt als Entwurf die Kandidaten nach Legendenstatus (mindestens 3 große Titel mit Einsatz, Worlds doppelt), aktive und zurückgetretene. Offen: Aufnahme erst nach dem Rücktritt, weitere Kriterien (MVPs, All-Pro, Spiele, Reputation), eigene Hall of Fame je Region.
+
 ## 16. Ausblick: Was noch kommt
 
 Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme aus diesem Dokument noch fehlen. Die Einzelpunkte stehen als Checkliste im Kapitel Backlog.
 
 ### 16.1 Nächste Schritte
 
-1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon (UI3) sind gebaut; als Nächstes Seiten befüllen (UI4).
+1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon (UI3) und das Befüllen der Seiten (UI4 Teil A und B, 12.12.2026) sind gebaut; offen sind Welt › Ligen und die Entscheidung zur Hall of Fame.
 2. **V7 Rücktritte und Professionalität:** gebaut am 12.12.2026 (siehe Prototyp-Stand). Offen bleibt der Burnout-Teil der Professionalität (mit Burnout).
 3. **Match-Kalibrierung:** gebaut am 12.12.2026 (fightDiv 90, Prüfung über viele Paare, neue Sollwerte; siehe Prototyp-Stand).
 4. **V8 Kalibrierung der Weltentwicklung** über mehrere Seeds (Ziele siehe Weltentwicklung):
@@ -1589,7 +1608,7 @@ Längste Serie je Liga mit a+b (Seeds 1–5): LCK 4/3/6/7/5, LPL 11/6/4/2/4, LEC
 
 ### 17.18 Oberfläche
 
-Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b, UI2c und UI3 (06.12.2026), Plan `docs/PLAN_UI.md`:
+Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b, UI2c und UI3 (06.12.2026) sowie UI4 Teil A und B (12.12.2026), Plan `docs/PLAN_UI.md`:
 
 - **Hauptszene** `scenes/main.tscn`: Hauptmenü (`scenes/menu/main_menu.gd`), Spielrahmen (`scenes/game/game_frame.gd`) und die bisherigen Bildschirme unter „Entwicklung“ (`scenes/dev/dev_screens.tscn`).
 - **GameState** (`autoload/game_state.gd`): Welt, „dein Team“, Name des Spielstands; Neues Spiel, Weiter, Laden und Speichern im Hintergrund-Thread mit Overlay. Weiterspielen und Autosave laufen wie im Welt-Bildschirm, die Ergebnisse sind dieselben. Die Oberfläche greift über `App.state()` zu, damit das Spiel auch startet, solange der Autoload noch nicht im Editor eingetragen ist.
@@ -1605,7 +1624,10 @@ Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b, UI2c und UI3 (06.12.2026),
 
 - **UI3:** eigener Tooltip-Dienst `scripts/ui/tooltips.gd` (kein Autoload; hängt sich an die Wurzel, GameState legt ihn beim Start an; übernimmt vorhandene `tooltip_text`), Lexikon `scripts/ui/lexikon.gd` mit `data/default/lexikon.csv` und automatischen Einträgen, Seite `scenes/pages/lexikon_page.gd`. Tooltips an Werten, OVR, Traits, Saisonform, Potential, Vertrag, Rollen-Badges, Tabellenköpfen, Teamseite (Vorstand, Budget, Chemistry, Moral, Coach) und Turnierstufen. Erfolge des laufenden Jahres über `WorldQuery.current_achievements`. Richtungsentscheidung (06.12.2026): Tooltip-Inhalt als Dictionary (Titel, Text in Worten, Details, Lexikon-Eintrag), Formulierungen in `scripts/ui/tip_text.gd`, „So wird gerechnet“ aufklappbar im fixierten Tooltip und auf der Lexikon-Seite; `lexikon.csv` mit Spalten `kurz` und `details`. Titel: `World._update_reputation` bucht Titel je Spieler des Kaders zum Zeitpunkt des Titels (`_add_roster_bonus`), Spieler ohne Einsatz mit Schlüssel `<titel>_ohne_einsatz` in `honors` und ohne REP-Bonus.
 
-Vereinfachungen: Portal-Kalender, Aufstellung, Transfers, Verträge und die Verein-Seiten sind noch Platzhalter (UI4). Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
+- **UI4 Teil A** (12.12.2026, nur Anzeige): Verein › Finanzen, Vorstand, Coach (`scenes/pages/club_pages.gd`, Liniendiagramm `scenes/components/line_chart.gd`), Markt › Verträge und Transfers (`market_pages.gd`), Kader › Aufstellung und Portal › Kalender (`squad_pages.gd`). Wechselliste in der Chronik (`World._log_transfer`, Schlüssel `wechsel_liste`, Lesen über `scripts/util/transfer_log.gd`; ohne Wirkung auf die Simulation, ohne neues Speicherformat). Teamlogos aus `assets/logos/<Kürzel>.png` mit Mipmaps, sonst Initialen. Chemistry-Tooltip der Teamseite mit dem Knie aus V8b. Nachbesserung: Wechselliste mit Woche und Alter, Transfers mit Fenster-Filter, Kalender mit Ergebnissen.
+- **UI4 Teil B** (12.12.2026): Welt › Historie, Statistiken (ewige Bestenlisten) und Hall of Fame (Entwurf) in `scenes/pages/world_pages.gd`, Neuigkeiten der Woche im Portal. Chronik: Schnappschuss mit Ligaspielen (Maps) als 12. Spalte, Rücktritte mit `titel` und `rep` (Speicherformat unverändert 17, alte Stände laden).
+
+Vereinfachungen: Die ewigen Bestenlisten beginnen für Ligaspiele und Titel zurückgetretener Spieler erst mit Spielständen ab UI4; Turnierspiele zählen nicht als Spiele, Turniere haben keinen MVP. Die Hall of Fame ist ein Entwurf ohne Entscheidung. Vorstandsziele und Coach-Vertrag sind Platzhalter (GM-Modus, V9). Der Kalender kennt nur Liga-Spiele, keine Playoff- und Turniergegner im Voraus. Spielstände von vor UI4 haben keine Wechselliste. Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
 
 ### 17.19 Sollwerte und Prüfung
 
@@ -1720,7 +1742,16 @@ Plan: `docs/PLAN_UI.md`.
   - [ ] Weitere Rechenwege unter „So wird gerechnet“: Marktwert und Forderung mit den echten Faktoren, Saisonleistung, Gehaltsrahmen auf der Teamseite (sobald dort gezeigt)
   - Prüfung nach der Titel-Regel (06.12.2026): schnelle Prüfung 46 OK, volle Prüfung 60 OK; die zwei bekannten Abweichungen verschieben sich leicht (Liga-Schnitt 3,58 → 4,06, Rücktritte 3,9 → 4,1 %), weil Ersatzspieler keinen Titel-REP mehr bekommen und sich dadurch der Markt ändert. Keine Sollwerte betroffen.
   - [x] Wertebalken: Schlüsselwerte der Rolle fett mit Punkt statt Gewichte „×0,25“; Gewichte nur unter „So wird gerechnet“ – 12.12.2026
-- [ ] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt
+- [x] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt – 12.12.2026 (offen: Welt › Ligen als Karten)
+  - [x] Teil A: Verein › Finanzen (Bilanz, Verlauf, Gehaltsliste), Vorstand (Profil in Worten), Coach (Werte mit Tooltips); Markt › Verträge und Transfers (Wechselliste in der Chronik, Filter); Kader › Aufstellung (Importplätze, Chemistry); Portal › Kalender; Teamlogos aus `assets/logos/` – 12.12.2026
+  - [x] Nachbesserung Teil A: „für nächste Saison gebunden“, Verlauf ab 2 Jahren, Transfers mit Fenster-Filter, Woche, Alter und chronologischer Sortierung, Kalender mit Spielplan und Ergebnissen – 12.12.2026
+  - [x] Teil B: Welt › Historie, Welt › Statistiken (ewige Bestenlisten), Portal › Übersicht mit Neuigkeiten der Woche, Hall of Fame (Entwurf mit Kriterien) – 12.12.2026
+  - [ ] Hall of Fame entscheiden (Designer): Aufnahme nach Rücktritt?, Kriterien, je Region?
+  - [ ] Turnierspiele in den Spielzahlen und ein Turnier-MVP (für Bestenlisten)
+  - [ ] Vorstand: Ziele und Zufriedenheit (mit dem GM-Modus)
+  - [ ] Coach: Vertrag (mit dem Mitarbeitermarkt, V9)
+  - [ ] Teamlogos zeichnen bzw. eintragen (`assets/logos/<Kürzel>.png`; ohne Datei Initialen; im Repo liegt nur die Anleitung `LIESMICH.txt`)
+  - [x] Feinschliff: Kalender kürzt lange Namen mit „…“ und zeigt sie im Tooltip, Statistiken „vereinslos“ statt leer, Hall of Fame mit allen Erfolgen im Tooltip; Test-Logo DTS entfernt – 12.12.2026
 
 ### 18.3 Verträge und Weltentwicklung
 
@@ -1736,6 +1767,11 @@ Plan: `docs/PLAN_UI.md`.
 - [x] Professionalität wirkt: Alterungsverluste × (1,25 − 0,5 × PRO/100), Rücktrittschance × (1,3 − 0,6 × PRO/100), Sprachenlernen schneller bei hoher PRO (Markt und Spiel) – 12.12.2026
 - [x] Startwert Professionalität N(50; 15) statt N(60; 15): `pro_mittel` in generator.csv von 60 auf 50 – 12.12.2026
 - [ ] Burnout-Teil vormerken: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt
+- [ ] Vorschlag (Messung 12.12.2026, noch nicht entschieden): Junge Stars treten wegen „kein Angebot“ zurück (rund 2,5 ab OVR 80 pro Welt-Jahr, meist 20–26 Jahre, oft mit Titeln), obwohl meist ein Team mit Bedarf und Rahmen da war.
+  - (a) Schnelle Lösung als Daten: Zuschlag „kein Angebot“ nur unter einer Grenze, z. B. OVR unter 78 oder REP unter 70 (`rt_kein_angebot_ovr_max`, `rt_kein_angebot_rep_max`). Stars bleiben vereinslos, ihre Forderung sinkt mit den Jahren ohne Vertrag, die kleinen Fenster und das nächste Jahr geben neue Chancen; „lange vereinslos“ greift weiter ab 2 Jahren.
+  - (b) Alternativ abhängig von der Forderungssenkung: Zuschlag erst, wenn die Forderung schon um mindestens x % gesunken ist (also frühestens im zweiten Jahr ohne Vertrag).
+  - (c) Ursache im Markt: Warum bietet kein Team mit Bedarf und Rahmen? Die vorhandene Diagnose (`_diagnose_free_agent`, bisher nur ab einem Jahr ohne Vertrag) auch für frisch frei gewordene Stars messen, dann über Auswahl der Teams (ein Angebot je Runde, Preisgewicht) entscheiden.
+  - Empfehlung: (c) zuerst messen, (a) als Absicherung. Prüfen in der Mehr-Seed-Messung.
 - [x] Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter) – 12.12.2026
 - [x] Info-Ausgaben: Rücktritte nach Grund, Quote, Ø Alter der Starter, Ø PRO, ältester Spieler, Starter ab 30; Rücktritte im Schnitt 6,6 % (Ziel rund 8 %, Prüfung 6–10 % OK) – 12.12.2026
 - [x] V7b: Nachwuchs nur für Rücktritte aus Kadern (`rookie_aus_pool` 0); Rücktritte-Info mit „mit Team / aus dem Pool“ – 12.12.2026

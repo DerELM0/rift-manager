@@ -1,0 +1,10 @@
+Teamlogos (UI4, 12.12.2026)
+
+Hier liegen optionale Teamlogos als PNG, Dateiname = Teamkürzel aus teams.csv,
+z. B. DTS.png. Fehlt ein Logo, zeigt das Wappen die Initialen auf der Teamfarbe.
+
+- Quadratisch, mindestens 256 x 256 Pixel, transparenter Hintergrund.
+- Klein bleibt das Logo scharf, weil das Wappen Mipmaps erzeugt (Filter
+  "Linear mit Mipmaps"). Im Import-Dock kann man zusätzlich
+  "Mipmaps > Generate" anhaken; nötig ist es nicht.
+- Nur eigene oder frei verwendbare Grafiken (Fanprojekt, nicht kommerziell).

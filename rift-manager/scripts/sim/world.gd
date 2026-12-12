@@ -1267,6 +1267,8 @@ func _sign_free_agent(team: Team, wl: WorldLeague, role: String, rec: YearRecord
 		_fill_player_market(best, wl.league.tier, region, PlayerGenerator.region_languages(region), market_rng)
 		best.contract = MarketRules.contract_at_demand(best, team.short, first_year, int(MarketRules.param("rookie_vertrag", 2)))
 	team.players.append(best)
+	if rec != null:
+		_log_transfer(rec.transfers, best, "", team.short, 0, best.contract.salary if best.contract != null else 0, "notfall")
 	return best
 
 
@@ -2101,6 +2103,7 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 		if released != null:
 			_sell_displaced(ctx, team, wl, released)
 	team.players.append(p)
+	_log_transfer(stats, p, seller.short if seller != null else "", team.short, fee, salary, window)
 	var current: Player = team.get_player(p.role)
 	if current == p or current == null or p.overall() > current.overall():
 		team.lineup[p.role] = p
@@ -2128,6 +2131,19 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 	if rec != null:
 		rec.promoted.append({"name": p.display_name(), "team": team.short, "role": p.role, "for": "",
 			"aus": "Runde %d" % int(ctx["round"])})
+
+
+## Wechselliste für die Oberfläche (UI4, 12.12.2026; nur Chronik, ändert nichts an der
+## Simulation): je Wechsel ein Eintrag "Gamertag|Rolle|von|nach|Ablöse|Gehalt|Fenster|OVR|
+## Woche|Alter" in stats["wechsel_liste"]. von "" = vereinslos; Fenster "" = Hauptfenster,
+## "fs"/"msi" = kleine Fenster, "notfall" = Notfallregel bzw. Kader auffüllen; Woche = Woche
+## des Jahres (1-basiert).
+func _log_transfer(stats: Dictionary, p: Player, from_short: String, to_short: String, fee: int, salary: int,
+		window: String) -> void:
+	var list: Array = stats.get("wechsel_liste", [])
+	list.append("%s|%s|%s|%s|%d|%d|%s|%.1f|%d|%d" % [p.display_name(), p.role, from_short, to_short, fee, salary, window,
+			p.overall(), week + 1, p.age])
+	stats["wechsel_liste"] = list
 
 
 ## Schwächster Spieler ohne Stammplatz (für einen vollen Kader), oder null.
@@ -2187,6 +2203,7 @@ func _sell_displaced(ctx: Dictionary, team: Team, wl: WorldLeague, p: Player) ->
 	p.contract.team = best.short
 	best.players.append(p)
 	best.lineup[p.role] = p
+	_log_transfer(stats, p, team.short, best.short, fee, p.contract.salary, str(ctx["window"]))
 	var neu: Array = stats.get("neu", [])
 	neu.append(p.display_name())
 	stats["neu"] = neu
@@ -2600,9 +2617,17 @@ func _retires(p: Player, rng: RiftSim.Rng) -> bool:
 
 
 ## Eintrag der Chronik. reason: "alter", "kein_angebot", "nur_bank", "lange_vereinslos" (V7).
+## "titel" und "rep" (UI4, 12.12.2026, nur Chronik): Erfolge als "schlüssel=anzahl;…" (wie
+## Player.honors) und Reputation beim Rücktritt, damit Historie und Bestenlisten sie behalten.
 func _retired_entry(p: Player, team_short: String, region: String, reason: String = "alter") -> Dictionary:
+	var keys: Array = p.honors.keys()
+	keys.sort()
+	var titles: PackedStringArray = []
+	for key: Variant in keys:
+		titles.append("%s=%d" % [key, int(p.honors[key])])
 	return {"name": p.display_name(), "team": team_short, "region": region, "role": p.role, "age": p.age,
-		"ovr": snappedf(p.overall(), 0.1), "grund": reason, "pro": p.professionalism}
+		"ovr": snappedf(p.overall(), 0.1), "grund": reason, "pro": p.professionalism, "titel": ";".join(titles),
+		"rep": p.reputation}
 
 
 ## Rücktritte aus Zuschlägen (V7), wenn das Fenster schließt (Offseason-Woche 6, vor der
@@ -2724,22 +2749,24 @@ func _used_names() -> Dictionary:
 
 
 ## Schnappschuss aller aktiven Spieler (siehe YearRecord.snapshot).
+## Spalte 12 (UI4, 12.12.2026): Ligaspiele des Jahres (für ewige Bestenlisten; nur Chronik).
 func _snapshot() -> Array:
+	var games: Dictionary = _season_games()
 	var rows: Array = []
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
 			for p: Player in team.players:
-				rows.append(_snapshot_row(p, team.short, wl.league.region))
+				rows.append(_snapshot_row(p, team.short, wl.league.region, int(games.get(p.display_name(), 0))))
 	for region: String in regions():
 		for p: Player in free_agents_in(region):
-			rows.append(_snapshot_row(p, "", region))
+			rows.append(_snapshot_row(p, "", region, int(games.get(p.display_name(), 0))))
 	return rows
 
 
-static func _snapshot_row(p: Player, team_short: String, region: String) -> Array:
+static func _snapshot_row(p: Player, team_short: String, region: String, games: int) -> Array:
 	return [p.display_name(), team_short, region, p.role, p.age, snappedf(p.overall(), 0.1),
 		snappedf(p.mechanics, 0.1), snappedf(p.laning, 0.1), snappedf(p.macro, 0.1),
-		snappedf(p.teamwork, 0.1), snappedf(p.mental, 0.1)]
+		snappedf(p.teamwork, 0.1), snappedf(p.mental, 0.1), games]
 
 
 ## Welcher Split für ein Turnier qualifiziert.
