@@ -191,6 +191,10 @@ var year_records: Array[YearRecord] = []
 ## Zahlen der kleinen Transferfenster des laufenden Jahres (Schritt V6); gehen mit der
 ## Offseason in die Chronik (YearRecord.transfers) und werden dann geleert.
 var window_stats: Dictionary = {}
+## Nur Messung (Debug, V8c): Gamertag -> Zähler, wie es beobachteten Spielern im
+## Hauptfenster ergeht (Kandidat, Angebote, Gründe ohne Angebot, Entscheidung). Leer =
+## aus. Ändert nichts an der Simulation, wird nicht gespeichert.
+var watch: Dictionary = {}
 ## Kürzel von „dein Team“ (Oberfläche, ab UI1). Nur der Blickwinkel der Oberfläche:
 ## Die Simulation liest es nicht, Entscheidungen trifft weiter die KI. Leer = kein Team.
 var user_team: String = ""
@@ -1584,6 +1588,14 @@ func _market_round(ctx: Dictionary) -> void:
 	var notes: Array[String] = []
 	for c: Dictionary in watched:
 		notes.append(_diagnose_free_agent(ctx, c, offers))
+	if not watch.is_empty() and (ctx["window"] as String).is_empty():
+		for c: Dictionary in candidates:
+			var wp: Player = c["player"]
+			if c["seller"] != null and watch.has(wp.display_name()):
+				var w: Dictionary = watch[wp.display_name()]
+				_count(w, "kandidat|%d" % int(ctx["round"]), 1)
+				if int(ctx["round"]) == 1:
+					w["gruende"] = _diagnose_free_agent(ctx, c, offers)
 	_decide_offers(ctx, offers)
 	if not watched.is_empty():
 		var lines: Array = (ctx["stats"] as Dictionary).get("diagnose", [])
@@ -1696,6 +1708,10 @@ func _market_candidates(ctx: Dictionary, performance: Dictionary, games: Diction
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
 			if team.players.size() <= minimum or (ctx["excluded"] as Dictionary).has(team.short):
+				if not watch.is_empty() and window.is_empty():
+					for q: Player in team.players:
+						if watch.has(q.display_name()):
+							_count(watch[q.display_name()], "kein_kandidat_kader|%d" % round_no, 1)
 				continue
 			for p: Player in team.players:
 				if p.contract == null or moved_set.has(p.display_name()):
@@ -1942,6 +1958,9 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 		_count(stats, "angebote", list.size())
 		if seller == null and (ctx["window"] as String).is_empty():
 			_note_free_agent_offers(stats, p, list)
+		var w: Dictionary = watch.get(p.display_name(), {}) if seller != null and (ctx["window"] as String).is_empty() else {}
+		if not w.is_empty():
+			_count(w, "angebote", list.size())
 		if seller != null:
 			var kept: Array = []
 			for o: Dictionary in list:
@@ -1949,6 +1968,8 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 					kept.append(o)
 				else:
 					_count(stats, "verkauf_abgelehnt", 1)
+			if not w.is_empty():
+				_count(w, "verkauf_abgelehnt", list.size() - kept.size())
 			list = kept
 			if list.is_empty():
 				continue
@@ -1981,6 +2002,12 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 			var swl: WorldLeague = c["seller_league"]
 			bar = MarketRules.offer_utility(p, seller, swl.league.region, p.contract.salary, seller.is_starter(p), true,
 					perf) - float(c["discontent"]) + MarketRules.param("wechsel_huerde", 0.03)
+		if not w.is_empty():
+			# Messung: Wäre er ohne Treue-Bonus und Wechselhürde gegangen? Rahmen: bestes Gehalt / Forderung
+			var tie: float = MarketRules.param("u_treue", 0.05) + MarketRules.param("wechsel_huerde", 0.03)
+			_count(w, "entscheidung|" + ("gewechselt" if best_u >= bar else ("geblieben_treue" if best_u >= bar - tie else "geblieben")), 1)
+			_count(w, "gehalt_angebot", best_salary)
+			_count(w, "gehalt_alt", p.contract.salary)
 		if best_u < bar:
 			_count(stats, "gewartet" if seller == null else "geblieben", 1)
 			continue

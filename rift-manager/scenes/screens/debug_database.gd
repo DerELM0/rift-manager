@@ -342,6 +342,175 @@ func _chem_rate(pairs: Array, chem: float, bonus: float) -> float:
 	return 100.0 * wins / maxi(1, games)
 
 
+## Gegendruck nach Titeln (V8c, nur Info): Vor der Offseason alle Tier-1-Starter merken
+## (Meister = mindestens ein Ligatitel im Jahr) und in World.watch beobachten lassen.
+func _title_watch_start(world: World, year: int) -> Dictionary:
+	var perf: Dictionary = world._season_performance()
+	var champs: Dictionary = {}
+	for wl: World.WorldLeague in world.leagues:
+		for split: int in range(1, 4):
+			var r: World.SplitRecord = wl.record_for(year, split)
+			if r != null and not r.champion.is_empty():
+				champs[r.champion] = true
+	var snap: Dictionary = {}
+	world.watch = {}
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			for role: String in RiftSim.ROLES:
+				var q: Player = team.get_player(role)
+				if q == null or q.contract == null:
+					continue
+				var pf: float = float(perf.get(q.display_name(), 0.5))
+				snap[q.display_name()] = {"p": q, "team": team.short, "meister": champs.has(team.short), "perf": pf,
+					"rep": q.reputation, "forderung": MarketRules.demand_with_reputation(q, pf),
+					"gehalt": q.contract.salary, "ende": q.contract.end_year, "kader": team.players.size()}
+				world.watch[q.display_name()] = {}
+	return snap
+
+
+func _title_watch_end(world: World, rec: World.YearRecord, snap: Dictionary) -> String:
+	var retired: Dictionary = {}
+	if rec != null:
+		for e: Dictionary in rec.retired:
+			retired[str(e["name"])] = true
+	var reason_re := RegEx.create_from_string("(Starter stark genug|Kader voll|Importplatz|Gehaltsrahmen|Bewertung|anderer Bedarf|Angebot) (\\d+)")
+	var parts: PackedStringArray = []
+	for group: bool in [true, false]:
+		var n: int = 0
+		var a: Dictionary = {}
+		var reasons: Dictionary = {}
+		for tag: Variant in snap:
+			var e: Dictionary = snap[tag]
+			if bool(e["meister"]) != group:
+				continue
+			var q: Player = e["p"]
+			var w: Dictionary = world.watch.get(tag, {})
+			n += 1
+			_count_to(a, "rep_vor", float(e["rep"]))
+			_count_to(a, "rep_nach", float(q.reputation))
+			_count_to(a, "ford_vor", float(e["forderung"]))
+			_count_to(a, "ford_nach", MarketRules.demand_with_reputation(q, float(e["perf"])))
+			var expiring: bool = int(e["ende"]) <= rec.year if rec != null else false
+			var outcome: String
+			if retired.has(tag):
+				outcome = "rücktritt"
+			elif q.team_short.is_empty():
+				outcome = "vereinslos"
+			elif q.team_short != str(e["team"]):
+				outcome = "gewechselt"
+			else:
+				outcome = "verlängert" if expiring else "geblieben"
+			_count_to(a, ("aus|" if expiring else "lauf|") + outcome, 1.0)
+			if expiring:
+				_count_to(a, "aus", 1.0)
+				if outcome == "verlängert" and q.contract != null:
+					_count_to(a, "verl_n", 1.0)
+					_count_to(a, "verl_alt", float(e["gehalt"]))
+					_count_to(a, "verl_neu", float(q.contract.salary))
+					_count_to(a, "verl_ford", float(e["forderung"]))
+				continue
+			_count_to(a, "lauf", 1.0)
+			if int(e["kader"]) <= int(MarketRules.param("kader_min", 6)) or int(w.get("kein_kandidat_kader|1", 0)) > 0:
+				_count_to(a, "kein_kandidat", 1.0)
+			if int(w.get("kandidat|1", 0)) > 0 or int(w.get("kandidat|2", 0)) > 0:
+				_count_to(a, "kandidat", 1.0)
+			if int(w.get("angebote", 0)) > 0:
+				_count_to(a, "mit_angebot", 1.0)
+				_count_to(a, "angebote", float(w["angebote"]))
+			_count_to(a, "verkauf_abgelehnt", float(w.get("verkauf_abgelehnt", 0)))
+			for key: String in ["gewechselt", "geblieben_treue", "geblieben"]:
+				_count_to(a, "ent|" + key, float(w.get("entscheidung|" + key, 0)))
+			if int(w.get("entscheidung|gewechselt", 0)) + int(w.get("entscheidung|geblieben_treue", 0)) + int(w.get("entscheidung|geblieben", 0)) > 0:
+				_count_to(a, "ang_gehalt", float(w.get("gehalt_angebot", 0)))
+				_count_to(a, "ang_alt", float(w.get("gehalt_alt", 0)))
+			if w.has("gruende") and int(w.get("angebote", 0)) == 0:
+				for m: RegExMatch in reason_re.search_all(str(w["gruende"])):
+					reasons[m.get_string(1)] = int(reasons.get(m.get_string(1), 0)) + int(m.get_string(2))
+		var reason_parts: PackedStringArray = []
+		for key: Variant in reasons:
+			if str(key) != "Angebot":
+				reason_parts.append("%s %d" % [key, reasons[key]])
+		var aus: float = maxf(1.0, float(a.get("aus", 0.0)))
+		var lauf: float = maxf(1.0, float(a.get("lauf", 0.0)))
+		parts.append("%s %d: REP Ø %.1f -> %.1f, Forderung Ø %d -> %d Tsd. € | Vertrag läuft aus %d: verlängert %d (Gehalt Ø %d -> %d, Forderung vorher Ø %d), gewechselt %d, vereinslos %d, Rücktritt %d | unter Vertrag %d: kein Kandidat (Kader ≤ kader_min) %d, Kandidat %d, mit Angebot %d (Angebote %d, Verkauf abgelehnt %d), gewechselt %d, geblieben wegen Treue/Hürde %d, geblieben sonst %d, bestes Angebot/Gehalt alt %s; Gründe ohne Angebot (Teams, Runde 1): %s" % [
+			"Meister-Starter" if group else "andere Starter", n,
+			float(a.get("rep_vor", 0.0)) / maxi(1, n), float(a.get("rep_nach", 0.0)) / maxi(1, n),
+			roundi(float(a.get("ford_vor", 0.0)) / maxi(1, n) / 1000.0), roundi(float(a.get("ford_nach", 0.0)) / maxi(1, n) / 1000.0),
+			int(a.get("aus", 0.0)), int(a.get("aus|verlängert", 0.0)),
+			roundi(float(a.get("verl_alt", 0.0)) / maxf(1.0, float(a.get("verl_n", 0.0))) / 1000.0),
+			roundi(float(a.get("verl_neu", 0.0)) / maxf(1.0, float(a.get("verl_n", 0.0))) / 1000.0),
+			roundi(float(a.get("verl_ford", 0.0)) / maxf(1.0, float(a.get("verl_n", 0.0))) / 1000.0),
+			int(a.get("aus|gewechselt", 0.0)), int(a.get("aus|vereinslos", 0.0)), int(a.get("aus|rücktritt", 0.0)),
+			int(a.get("lauf", 0.0)), int(a.get("kein_kandidat", 0.0)), int(a.get("kandidat", 0.0)), int(a.get("mit_angebot", 0.0)),
+			int(a.get("angebote", 0.0)), int(a.get("verkauf_abgelehnt", 0.0)), int(a.get("ent|gewechselt", 0.0)),
+			int(a.get("ent|geblieben_treue", 0.0)), int(a.get("ent|geblieben", 0.0)),
+			("%.2f" % (float(a["ang_gehalt"]) / maxf(1.0, float(a["ang_alt"])))) if a.has("ang_gehalt") else "-",
+			", ".join(reason_parts) if not reason_parts.is_empty() else "-"])
+	world.watch = {}
+	return " || ".join(parts)
+
+
+static func _count_to(d: Dictionary, key: String, v: float) -> void:
+	d[key] = float(d.get(key, 0.0)) + v
+
+
+## Geldflüsse je Liga (V8c, nur Info), Mittel je Team in Tsd. €: Buchung des Jahres
+## (Sponsoren, Preisgeld, Gehälter, Staff, Zuschuss, Entnahme), Ablöse-Saldo seit der
+## letzten Buchung (Budgetänderung zwischen zwei Buchungen), Gehaltsrahmen fürs nächste
+## Jahr (Formel wie _payroll_limit mit dem Budget nach der Buchung) gegen die Gehaltssumme
+## am Jahresende, Gehalt/Forderung aller Spieler unter Vertrag, bester Spieler der Liga:
+## Forderung im Verhältnis zur höchsten Gehaltssumme der Liga.
+func _money_flow_info(world: World, rec: World.YearRecord, last_budget: Dictionary) -> String:
+	if rec == null or rec.finances.is_empty():
+		return "-"
+	var parts: PackedStringArray = []
+	for wl: World.WorldLeague in world.leagues:
+		var a: Dictionary = {}
+		var n: int = 0
+		var over: int = 0
+		var top_payroll: float = 0.0
+		var best: Player = null
+		for team: Team in wl.teams:
+			var f: Dictionary = rec.finances.get(team.short, {})
+			if f.is_empty():
+				continue
+			n += 1
+			for key: String in ["sponsoren", "preisgeld", "gehaelter", "staff", "zuschuss", "entnahme", "vorher", "nachher"]:
+				_count_to(a, key, float(f[key]))
+			_count_to(a, "abloese", float(int(f["vorher"]) - int(last_budget.get(team.short, int(f["vorher"])))))
+			last_budget[team.short] = int(f["nachher"])
+			var limit: float = (int(f["sponsoren"]) + int(f["preisgeld"]) - int(f["staff"])) * MarketRules.param("gehalt_budget_anteil", 0.8) \
+					+ maxi(0, int(f["nachher"])) * MarketRules.param("gehalt_ruecklage_anteil", 0.15)
+			if int(f["zuschuss"]) > 0:
+				limit *= MarketRules.param("spar_faktor_zuschuss", 0.85)
+			var payroll: float = 0.0
+			for q: Player in team.players:
+				if q.contract != null:
+					payroll += q.contract.salary
+					_count_to(a, "lohn", float(q.contract.salary))
+					_count_to(a, "ford", MarketRules.salary_demand(q))
+				if best == null or q.overall() > best.overall():
+					best = q
+			_count_to(a, "rahmen", limit)
+			_count_to(a, "lohnsumme", payroll)
+			_count_to(a, "kassenmax", MarketRules.reserve_factor(team.board) * (int(f["gehaelter"]) + int(f["staff"])))
+			if payroll > limit:
+				over += 1
+			top_payroll = maxf(top_payroll, payroll)
+		var k: float = 1000.0 * maxi(1, n)
+		var op: float = (a["sponsoren"] + a["preisgeld"] - a["gehaelter"] - a["staff"]) / k
+		parts.append("%s Sponsoren %d, Preisgeld %d, Gehälter %d, Staff %d, Ergebnis %+d, Zuschuss %d, Entnahme %d, Ablöse-Saldo %+d, Budget %d -> %d (Rücklage-Obergrenze %d); Rahmen %d, Gehaltssumme Jahresende %d (über Rahmen %d/%d); Gehalt/Forderung %.2f; Bester %s %.1f Forderung %d = %d %% der höchsten Gehaltssumme %d" % [
+			wl.id(), roundi(a["sponsoren"] / k), roundi(a["preisgeld"] / k), roundi(a["gehaelter"] / k), roundi(a["staff"] / k),
+			roundi(op), roundi(a["zuschuss"] / k), roundi(a["entnahme"] / k), roundi(a["abloese"] / k),
+			roundi(a["vorher"] / k), roundi(a["nachher"] / k), roundi(a["kassenmax"] / k), roundi(a["rahmen"] / k),
+			roundi(a["lohnsumme"] / k), over, n, float(a.get("lohn", 0.0)) / maxf(1.0, float(a.get("ford", 1.0))),
+			best.display_name() if best != null else "-", best.overall() if best != null else 0.0,
+			roundi(MarketRules.demand_with_reputation(best) / 1000.0) if best != null else 0,
+			roundi(100.0 * MarketRules.demand_with_reputation(best) / maxf(1.0, top_payroll)) if best != null else 0,
+			roundi(top_payroll / 1000.0)])
+	return " | ".join(parts)
+
+
 ## Weltkalender (Teil 2): Welt Seed 1, ein ganzes Jahr mit allen Tier-1-Ligen.
 ## Sollwerte = Meister jeder Liga in Split 1, 2 und 3 (Godot-Stand seit 27.11.2026,
 ## aus dem Python-Spiegel berechnet; neu aus dem ersten Lauf nach fightDiv 90 und nach V8a
@@ -1014,6 +1183,10 @@ func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> 
 	var after_two_years: String = ""
 	var after_two_years_state: String = ""
 	var split_seen: Dictionary = {}  # Liga -> Anzahl Split-Ergebnisse (Dynastie-Info)
+	var last_budget: Dictionary = {}  # Kürzel -> Budget nach der letzten Buchung (Geldfluss-Info)
+	for wl: World.WorldLeague in world.leagues:
+		for team: Team in wl.teams:
+			last_budget[team.short] = team.budget
 	for i: int in 10:
 		var year: int = world.year
 		while world.year == year and not _stop_before_offseason(world):
@@ -1023,8 +1196,11 @@ func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> 
 		print("Trainings-Info %d: %s" % [year, _training_info(world)])
 		print("Entwicklungs-Info %d: %s" % [year, _development_info(world)])
 		print("Saisonform-Info %d: %s" % [year, _season_form_info(world)])
+		var title_watch: Dictionary = _title_watch_start(world, year)
 		world.advance_to_year_end()
 		var rec: World.YearRecord = world.get_year_record(year)
+		print("Titel-Gegendruck-Info %d: %s" % [year, _title_watch_end(world, rec, title_watch)])
+		print("Geldfluss-Info %d: %s" % [year, _money_flow_info(world, rec, last_budget)])
 		var averages: PackedStringArray = []
 		for wl: World.WorldLeague in world.leagues:
 			var avg: float = _league_average(wl)
