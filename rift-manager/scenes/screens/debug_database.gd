@@ -804,7 +804,10 @@ func _retirement_info(world: World, rec: World.YearRecord) -> String:
 	var reasons: Dictionary = {"alter": 0, "kein_angebot": 0, "nur_bank": 0, "lange_vereinslos": 0}
 	var pro_sum: float = 0.0
 	var pro_n: int = 0
+	var with_team: int = 0
 	for e: Dictionary in rec.retired:
+		if not str(e.get("team", "")).is_empty():
+			with_team += 1
 		var reason: String = str(e.get("grund", "alter"))
 		reasons[reason] = int(reasons.get(reason, 0)) + 1
 		if int(e.get("pro", -1)) >= 0:
@@ -839,7 +842,8 @@ func _retirement_info(world: World, rec: World.YearRecord) -> String:
 			if oldest == null or p.age > oldest.age:
 				oldest = p
 				oldest_where = "vereinslos " + region
-	return "nach Grund Alter %d, kein Angebot %d, nur Bankangebote %d, lange vereinslos %d; Quote %.1f %%; Ø Alter Starter %.1f; Ø PRO alle %.1f, Zurückgetretene %.1f; ältester aktiver Spieler %s (%s, %d); Starter ab 30: %d; Chemistry-Abzug neue Starter gesamt %.0f" % [
+	return "mit Team %d, aus dem Pool %d, Rookies %d; nach Grund Alter %d, kein Angebot %d, nur Bankangebote %d, lange vereinslos %d; Quote %.1f %%; Ø Alter Starter %.1f; Ø PRO alle %.1f, Zurückgetretene %.1f; ältester aktiver Spieler %s (%s, %d); Starter ab 30: %d; Chemistry-Abzug neue Starter gesamt %.0f" % [
+		with_team, rec.retired.size() - with_team, rec.rookies.size(),
 		int(reasons["alter"]), int(reasons["kein_angebot"]), int(reasons["nur_bank"]), int(reasons["lange_vereinslos"]),
 		100.0 * rec.retired.size() / maxi(1, rec.players_before), starter_age / maxi(1, starter_n),
 		all_pro / maxi(1, all_n), pro_sum / maxi(1, pro_n), oldest.display_name() if oldest != null else "-",

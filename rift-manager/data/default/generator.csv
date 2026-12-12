@@ -20,7 +20,7 @@ rookie_cha_mittel,55,Charisma im Mittel
 rookie_cha_streuung,15,Streuung Charisma
 rookie_cha_min,15,Untergrenze Charisma
 rookie_cha_max,95,Obergrenze Charisma
-rookie_extra,0.05,Je Region so viele Rookies wie Rücktritte plus dieser Anteil (aufgerundet)
+rookie_extra,0.05,"Nur ohne pool_ziel_je_team: je Region so viele Rookies wie Rücktritte plus dieser Anteil (aufgerundet); seit V7c Regler"
 traits_zwei_chance,0.4,Chance auf 2 statt 1 Start-Trait
 spielerinnen_anteil,0.08,Anteil Spielerinnen unter neuen Spielern (Einstellung Spielerinnen)
 spielerinnen_min_je_rolle,3,"Sanfte Regel, keine Quote: beim Anlegen der Welt und bei den Rookies eines Jahres werden neue Talente zu Spielerinnen, solange eine Rolle in einer Region weniger hat; kein Nachfüllen nach Transfers"
@@ -89,3 +89,6 @@ rt_nur_bank,0.15,"Rücktritts-Zuschlag Woche 6: früherer Tier-1-Stammspieler od
 rt_nur_bank_rep,60,Reputation ab der der Zuschlag nur Bankangebote gilt
 rt_lange_frei_ab_jahren,2,Vereinslose ab so vielen Jahren ohne Vertrag treten häufiger zurück (V7)
 rt_lange_frei_je_jahr,0.10,"Zuschlag je Jahr ohne Vertrag ab rt_lange_frei_ab_jahren: 2 Jahre +10 %, 3 Jahre +20 % …"
+rookie_aus_pool,0,"Erzeugen Rücktritte Vereinsloser Nachwuchs? 0 = nein, nur Rücktritte aus Kadern zählen (V7b, 12.12.2026); 1 = ja (vorher)"
+pool_ziel_je_team,1.0,"Rookie-Regler (V7c): Ziel-Pool der Vereinslosen je Region = dieser Wert × Teams der Region (gezählt in Offseason-Woche 1 nach den Rücktritten)"
+pool_ausgleich,1.0,"Rookie-Regler (V7c): Rookies = Rücktritte aus Kadern + round(Wert × (Ziel-Pool − Pool)), mindestens die Rücktritte, höchstens das Doppelte"

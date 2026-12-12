@@ -721,7 +721,8 @@ func _team_in_league(league_id: String, short: String) -> Team:
 ## 1. Chronik und Schnappschuss aller Spieler (vor der Alterung).
 ## 2. Alterung aller Spieler (Teams, dann Vereinslose), Alter + 1.
 ## 3. Rücktritte (Chance nach Alter, siehe PlayerGenerator.retire_chance).
-## 4. Rookies je Region: so viele wie Rücktritte plus rookie_extra (aufgerundet); die
+## 4. Rookies je Region: so viele wie Rücktritte aus Kadern plus rookie_extra
+##    (aufgerundet; Rücktritte Vereinsloser zählen seit V7b nicht, _rookies_for_pool); die
 ##    ersten auf den Rollen der Zurückgetretenen, der Rest auf zufälligen Rollen.
 ##    Alle kommen in den Pool der Vereinslosen.
 ## 5. Behelf bis zu Transfers und KI-Managern: Für jeden zurückgetretenen
@@ -849,7 +850,8 @@ func _run_offseason() -> void:
 			rec.players_before += 1
 			if _retires(p, retire_rng):
 				rec.retired.append(_retired_entry(p, "", region))
-				_add_role(retired_roles, region, p.role)
+				if _rookies_for_pool():
+					_add_role(retired_roles, region, p.role)
 			else:
 				stay.append(p)
 		free_agents[region] = stay
@@ -864,7 +866,7 @@ func _run_offseason() -> void:
 	var allow_female: bool = settings == null or settings.spielerinnen
 	for region: String in regions():
 		var roles: Array = retired_roles.get(region, [])
-		var count: int = ceili(roles.size() * (1.0 + PlayerGenerator.param("rookie_extra", 0.05)) - 1e-9)
+		var count: int = _rookie_count(region, roles.size())
 		var women_min: int = int(PlayerGenerator.param("spielerinnen_min_je_rolle", 3))
 		for i: int in count:
 			var role: String = roles[i] if i < roles.size() else RiftSim.ROLES[rookie_rng.int_range(0, 4)]
@@ -2504,6 +2506,32 @@ static func _remove_from_team(team: Team, p: Player) -> void:
 			team.lineup.erase(role)
 
 
+## Rookies einer Region (Offseason-Woche 1, V7c, 12.12.2026): Regler statt fester Prozente.
+## Rücktritte aus Kadern + round(pool_ausgleich × (Ziel-Pool − Pool der Region jetzt)),
+## mindestens die Rücktritte, höchstens das Doppelte. Ziel-Pool = pool_ziel_je_team ×
+## Teams der Region. Der Pool wird nach den Rücktritten gezählt, vor den Vertragsenden.
+## Ohne pool_ziel_je_team (alte Daten) gilt wie vorher Rücktritte plus rookie_extra.
+func _rookie_count(region: String, retired: int) -> int:
+	var per_team: float = PlayerGenerator.param("pool_ziel_je_team", -1.0)
+	if per_team < 0.0:
+		return ceili(retired * (1.0 + PlayerGenerator.param("rookie_extra", 0.05)) - 1e-9)
+	var teams: int = 0
+	for wl: WorldLeague in leagues:
+		if wl.league.region == region:
+			teams += wl.teams.size()
+	var target: float = per_team * teams
+	var gap: float = target - free_agents_in(region).size()
+	var count: int = retired + roundi(PlayerGenerator.param("pool_ausgleich", 0.5) * gap)
+	return clampi(count, retired, 2 * retired)
+
+
+## Erzeugen Rücktritte aus dem Pool der Vereinslosen Nachwuchs? Seit V7b nicht mehr
+## (rookie_aus_pool 0 in generator.csv): Nur wer aus einem Kader zurücktritt, macht einen
+## Platz frei; sonst wächst der Pool Jahr für Jahr.
+static func _rookies_for_pool() -> bool:
+	return PlayerGenerator.param("rookie_aus_pool", 0) > 0.0
+
+
 ## Rücktritt nach Alter (Offseason-Woche 1), mit Professionalität (V7).
 func _retires(p: Player, rng: RiftSim.Rng) -> bool:
 	var chance: float = PlayerGenerator.retire_chance(p.age)
@@ -2521,8 +2549,8 @@ func _retired_entry(p: Player, team_short: String, region: String, reason: Strin
 ## Rücktritte aus Zuschlägen (V7), wenn das Fenster schließt (Offseason-Woche 6, vor der
 ## Notfallregel): Jeder Vereinslose würfelt einmal mit der Summe seiner Zuschläge
 ## (PlayerGenerator.retire_surcharges) × Professionalitäts-Faktor. Grund in der Chronik
-## ist der größte Zuschlag. Für die Zurückgetretenen kommen wie in Woche 1 neue Talente
-## in den Pool (so viele plus rookie_extra, aufgerundet, auf ihren Rollen).
+## ist der größte Zuschlag. Nachwuchs gibt es dafür seit V7b nicht (es sind nur
+## Vereinslose, siehe _rookies_for_pool); mit rookie_aus_pool 1 wie in Woche 1.
 func _late_retirements(rec: YearRecord) -> void:
 	if rec == null or int(rec.transfers.get("ruecktritt_w6", 0)) == 1:
 		return
@@ -2562,7 +2590,8 @@ func _late_retirements(rec: YearRecord) -> void:
 					reason = key
 			if total > 0.0 and rng.next_float() < clampf(total * PlayerGenerator.pro_retire_factor(p), 0.0, 1.0):
 				rec.retired.append(_retired_entry(p, "", region, reason))
-				_add_role(retired_roles, region, p.role)
+				if _rookies_for_pool():
+					_add_role(retired_roles, region, p.role)
 			else:
 				stay.append(p)
 		free_agents[region] = stay

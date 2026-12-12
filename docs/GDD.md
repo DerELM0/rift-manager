@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
+Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Wertebalken der Akte mit Schlüsselwerten statt Gewichten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -774,7 +774,7 @@ Ligen mit mehr Spielen, Stammspieler und Top-Teams (Playoffs, Turniere) haben so
 
 ### 9.4 Nachwuchs und Potential
 
-**Rookies:** Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige Talente, wie Spieler zurückgetreten sind, plus 5 %. Sie starten vereinslos in der SoloQ und bekommen ganz normal Angebote; Talentschmieden bevorzugen sie (siehe Transferfenster). Ohne Tier 2/3 wechseln sie auf Bankplätze von Tier-1-Teams, mit Tier 2/3 zuerst dorthin. Startwerte (Annahmen, Daten in generator.csv):
+**Rookies:** Jede Region erzeugt pro Jahr neue 16- bis 17-jährige Talente: so viele, wie Spieler aus Kadern zurückgetreten sind, plus einen Ausgleich zum Ziel-Pool der Vereinslosen (Rookie-Regler seit V7c, 12.12.2026, siehe Rücktritte und Rookies; Rücktritte Vereinsloser machen keinen Platz frei und erzeugen seit V7b keinen Nachwuchs). Sie starten vereinslos in der SoloQ und bekommen ganz normal Angebote; Talentschmieden bevorzugen sie (siehe Transferfenster). Ohne Tier 2/3 wechseln sie auf Bankplätze von Tier-1-Teams, mit Tier 2/3 zuerst dorthin. Startwerte (Annahmen, Daten in generator.csv):
 
 - Ziel-OVR 64 ± 5, mindestens 8 unter dem Potential; Charisma 55 ± 15; 1–2 Start-Traits passend zu den Werten (z. B. Shotcaller nur bei MAC ≥ 70 und CHA ≥ 60, Langlebig mit 5 % eigener Chance).
 - **Potential:** Grundwert gleichverteilt 74–82 plus gleichverteilt ± 6 (realistisch 68–88, im Schnitt 78; Entscheidung 05.12.2026, vorher 72–80). Mit 1,5 % Chance ein Generationstalent mit Potential 88–99.
@@ -870,7 +870,7 @@ Die Offseason dauert 6 Wochen:
 | --- | --- |
 | 1 | Chronik des Jahres; Finanzen verbuchen und Reputation fortschreiben; Alterung (mit Reife-Schub, SoloQ-Wachstum und Wertverlust der Vereinslosen); Rücktritte; Rookies in den Pool; Verträge laufen aus, Teams entscheiden über Verlängerungen (mit Pokern); Form und Moral zurück auf die Mitte |
 | 2–5 | Hauptfenster für Transfers, eine Runde pro Woche (siehe Markt, Verträge und Transfers) |
-| 6 | Fenster schließt: Notfallregel (jede Rolle besetzt, Kader 6–8), Aufstellungen setzen. Rücktritte aus Zuschlägen (kein Angebot, nur Bankangebote, lange vereinslos; V7) mit neuen Talenten, Chemistry-Abzug je neuem Starter |
+| 6 | Fenster schließt: Notfallregel (jede Rolle besetzt, Kader 6–8), Aufstellungen setzen. Rücktritte aus Zuschlägen (kein Angebot, nur Bankangebote, lange vereinslos; V7, ohne Nachwuchs seit V7b), Chemistry-Abzug je neuem Starter |
 
 Dazu kommen später die Promotion- und Relegationsturniere (siehe oben). Kleinere Transferfenster liegen vor Split 2 und vor Split 3.
 
@@ -954,7 +954,11 @@ Die Welt verändert sich für alle Teams nach denselben Regeln wie für dein eig
 
 Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt, Verträge und Transfers.
 
-**Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26 (Offseason-Woche 1). Jede Region erzeugt pro Jahr so viele neue 16- bis 17-jährige SoloQ-Talente, wie Spieler zurückgetreten sind, plus 5 %.
+**Rücktritte und Rookies:** Ab 27 Jahren hat jeder Spieler pro Offseason eine Rücktrittschance von 4 % pro Jahr über 26 (Offseason-Woche 1). Jede Region erzeugt pro Jahr neue 16- bis 17-jährige SoloQ-Talente (Offseason-Woche 1, nach den Rücktritten).
+
+**Rookie-Regler (Entscheidung 12.12.2026, V7c, ersetzt „Rücktritte plus 5 %“):** Rookies je Region = Rücktritte aus Kadern + round(k × (Ziel-Pool − Pool der Region)), mindestens die Rücktritte aus Kadern, höchstens das Doppelte. Ziel-Pool = `pool_ziel_je_team` × Teams der Region (Start 1,0), k = `pool_ausgleich`. Gestartet mit k = 0,5, nach dem ersten Lauf einmal auf 1,0 nachgestellt, weil der Pool zu langsam aufholte (Daten in `generator.csv`). Der Pool wird nach den Rücktritten und vor den Vertragsenden gezählt. Feinkalibrierung in V8.
+
+**Nachwuchs nur für Rücktritte aus Kadern (Entscheidung 12.12.2026, V7b):** Rücktritte aus dem Pool der Vereinslosen (nach Alter in Woche 1 und alle Zuschläge in Woche 6) erzeugen keinen Nachwuchs, weil in keinem Team ein Platz frei wird. Vorher wuchs der Pool nach V7 über 10 Jahre von 44 auf 141 Spieler (100 davon unter 22). Schalter `rookie_aus_pool` in `generator.csv` (0 = nein, 1 = wie vorher).
 
 **Rücktritts-Zuschläge (Schritt V7, Entscheidung 12.12.2026):** Rücktritte aus Zuschlägen gibt es erst, wenn das Fenster schließt (Offseason-Woche 6, vor der Notfallregel), nicht mitten im Fenster. Jeder Vereinslose würfelt dann einmal mit der Summe seiner Zuschläge × Professionalitäts-Faktor:
 
@@ -962,7 +966,7 @@ Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt
 - +15 % für frühere Tier-1-Stammspieler (Starter vor der Offseason) oder Spieler ab REP 60, die nur Ersatz- bzw. Bankangebote bekommen haben. Voll wirksam erst mit Tier 2/3; in der reinen Tier-1-Welt fast ohne Fälle.
 - Vereinslose ab 2 Jahren ohne Vertrag: +10 % je Jahr ab dem zweiten (2 Jahre +10 %, 3 Jahre +20 % …).
 
-Für diese Rücktritte kommen wie in Woche 1 neue Talente in den Pool (Anzahl plus 5 %). Die Chronik vermerkt den Grund (Alter, kein Angebot, nur Bankangebote, lange vereinslos; bei mehreren Zuschlägen der größte). Alle Werte als Daten in `generator.csv` (`rt_*`).
+Seit V7b (12.12.2026) gibt es für diese Rücktritte keinen Nachwuchs, es sind nur Vereinslose. Die Chronik vermerkt den Grund (Alter, kein Angebot, nur Bankangebote, lange vereinslos; bei mehreren Zuschlägen der größte). Alle Werte als Daten in `generator.csv` (`rt_*`).
 
 **Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
 
@@ -1480,6 +1484,39 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 - **V7 Rücktritte und Professionalität (12.12.2026):** PRO wirkt in `PlayerGenerator` (`pro_aging_factor`, `pro_retire_factor`, `pro_language_factor`; Sprachabzug in `MarketRules.language_penalty`, Englisch in `Season`). Das Hauptfenster merkt sich die Vereinslosen mit Angebot (`fa_angebot`, `fa_angebot_start` in den Transfer-Zahlen der Chronik); `World._late_retirements` würfelt in Woche 6 die Zuschläge (`PlayerGenerator.retire_surcharges`) und erzeugt Talente dafür; der Chemistry-Abzug steht in `_close_window`. Rücktritte der Chronik haben `grund` und `pro`; Speicherformat 17. Info-Zeile „Rücktritte-Info“ in der vollen Prüfung.
 - **Schätzung vor dem Bau (12.12.2026, Welt Seed 1, 10 Jahre, Basis 4,1 %):** kein Angebot +3,9 Punkte ohne Altersgrenze, +3,1 ab 20 Jahren, +2,3 ab 22; nur Bankangebote ≈ 0 (in Tier 1 fast keine Fälle); lange vereinslos +0,3 (steigend auf etwa +0,6 im 10. Jahr); PRO im Mittel neutral. Erwartet etwa 7,5 %.
 - **Welt nach V7 (12.12.2026):** Rücktritte im Schnitt 6,6 % (Jahr 1–3 1,7–4,9 %, weil die Datenbank jung ist; ab Jahr 4 6,3–9,2 %), größte Abweichung des Liga-Schnitts 2,89 OVR (vorher 4,06), Starterwechsel Ø 1,36, Chemistry-Abzug rund 500–730 Punkte je Jahr über alle Teams. Gründe je Jahr etwa: Alter 7–24, kein Angebot 4–26, nur Bankangebote 0, lange vereinslos 0–3. Ø PRO aller Spieler 50, der Zurückgetretenen 46–53. Der Pool der Vereinslosen wächst über 10 Jahre von 44 auf 141 (wuchs schon vorher, Prüfung in V8).
+- **V7b Nachwuchs nur aus Kadern (12.12.2026):** Die Rücktritte-Info zeigt Rücktritte mit Team und aus dem Pool. Vorher (Lauf nach V7) kam ab Jahr 3 die Hälfte oder mehr aus dem Pool (z. B. 2033: 18 mit Team, 27 aus dem Pool, 57 Rookies); das war die Ursache des wachsenden Pools. Vergleich vorher → nachher (Welt Seed 1, 10 Jahre):
+
+| Messwert | nach V7 | nach V7b |
+|---|---|---|
+| Pool am Ende (2035) | 141 | 34 (Tiefstand 19 in 2030–31) |
+| Vereinslose unter 22 (2035) | 100 | 18 |
+| Anteil Jahre ohne Team je Jahrgang | 18–39 % | 0–16 % |
+| Ø OVR Starter unter 30 (2035) | 75,3 | 76,2 |
+| Ø OVR Starter ab 30 (2035) | 81,4 (43 Starter) | 79,6 (53 Starter) |
+| Rookies je Jahr | 16–57 | 9–36 |
+| Rücktrittsquote im Schnitt | 6,6 % | 6,3 % |
+| größte Abweichung Liga-Schnitt | 2,89 | 4,18 |
+| Notfall-Verpflichtungen je Jahr | 6–18 | 6–31 |
+| LCK Gehalt Ø / Spieler-REP Ø (2035, Start 71 Tsd. € / 63,8) | 54 Tsd. € / 58,5 | 58 Tsd. € / 66,6 |
+
+Der Pool ist jetzt klein, die Liga-Schnitte steigen dafür (CBLOL 70,7 → bis 74,9, LCS 73,4 → bis 77,2): weniger schwache Talente, mehr Notfall-Verpflichtungen, Starter werden älter (Ø 24,4). Die Jahr-1-Sollwerte bleiben unverändert (schnelle Prüfung 46 OK).
+- **V7c Rookie-Regler (12.12.2026):** `World._rookie_count`. Vergleich (Welt Seed 1, 10 Jahre; Pool = Vereinslose am Jahresende):
+
+| Messwert | V7 | V7b | V7c k 0,5 | V7c k 1,0 (gilt) |
+|---|---|---|---|---|
+| Pool weltweit je Jahr | 44 → 141 | 37 → 34 (Tief 19) | 30–45 | 26–52 (ab 2032: 45–52) |
+| Pool je Region (Spanne) | – | – | 1–14 | 1–16 (Nordamerika oft 1–4) |
+| Vereinslose unter 22 (2035) | 100 | 18 | 19 | 31 |
+| Anteil Jahre ohne Team je Jahrgang | 18–39 % | 0–16 % | 2–12 % | 0–18 % |
+| Notfall-Verpflichtungen je Jahr | 6–18 | 6–31 | 6–30 | 6–23 |
+| Ø OVR Starter unter / ab 30 (2035) | 75,3 / 81,4 | 76,2 / 79,6 | 75,8 / 80,6 | 75,9 / 80,9 |
+| Rookies je Jahr | 16–57 | 9–36 | 6–36 | 6–44 |
+| Rücktrittsquote | 6,6 % | 6,3 % | 6,3 % | 6,2 % |
+| größte Abweichung Liga-Schnitt | 2,89 | 4,18 | 3,85 | 4,13 (LCK bis 80,6) |
+| Gehalt Ø LCK / LCS (2035) | 54 / – | 58 / 48 Tsd. € | 56 / 53 Tsd. € | 59 / 40 Tsd. € |
+| Spieler-REP Ø LCK / LCP (2035) | 58,5 / – | 66,6 / 53,6 | 66,7 / 55,5 | 65,3 / 50,2 |
+
+Liga-Schnitt 2035 mit k 1,0: LCK 77,6, LPL 75,6, LEC 76,2, LCS 74,4, CBLOL 73,6, LCP 72,8 (Start 76,4 / 76,6 / 75,3 / 73,4 / 70,7 / 70,7). Die groben Ziele (Pool 50–70 stabil, Notfall ≤ 15, Abweichung ≤ 2,9) sind noch nicht erreicht: In den ersten Jahren bremst die Obergrenze „höchstens das Doppelte“ (wenige Rücktritte aus Kadern), und der Markt holt jedes Jahr viele aus dem Pool. Jahr-1-Sollwerte unverändert (schnelle Prüfung 46 OK).
 
 ### 17.17 Welt: Weltentwicklung
 
@@ -1584,6 +1621,8 @@ Plan: `docs/PLAN_UI.md`.
 - [ ] Burnout-Teil vormerken: PRO senkt den Burnout-Zuwachs, sobald es Burnout gibt
 - [x] Chemistry-Abzug bei Wechseln (−8 Team-Chemistry je neuem Starter) – 12.12.2026
 - [x] Info-Ausgaben: Rücktritte nach Grund, Quote, Ø Alter der Starter, Ø PRO, ältester Spieler, Starter ab 30; Rücktritte im Schnitt 6,6 % (Ziel rund 8 %, Prüfung 6–10 % OK) – 12.12.2026
+- [x] V7b: Nachwuchs nur für Rücktritte aus Kadern (`rookie_aus_pool` 0); Rücktritte-Info mit „mit Team / aus dem Pool“ – 12.12.2026
+- [x] V7c: Rookie-Regler statt fester Prozente (`pool_ziel_je_team`, `pool_ausgleich`), grob eingestellt – 12.12.2026
 
 #### Match-Kalibrierung
 
@@ -1591,6 +1630,8 @@ Plan: `docs/PLAN_UI.md`.
 
 #### V8 Kalibrierung der Weltentwicklung
 
+- [ ] Gehälter und Spieler-REP fielen nach V7 über 10 Jahre in allen Ligen (LCK Gehalt Ø 71 → 54 Tsd. €, Spieler-REP 63,8 → 58,5); nach V7b (58 Tsd. €, REP 66,6) neu bewerten (vorgemerkt 12.12.2026)
+- [ ] Rookie-Regler feinkalibrieren (V7c grob: `pool_ziel_je_team` 1,0, `pool_ausgleich` 1,0): Pool 26–52 statt 50–70, Notfall bis 23 statt ≤ 15, größte Abweichung Liga-Schnitt 4,13 statt ≤ 2,9. Prüfen: Obergrenze „höchstens das Doppelte“, Ziel-Pool höher, Pool erst nach dem Fenster messen
 - [ ] Liga-Schnitt über mehrere Seeds messen; die „größte Abweichung“ hängt bei einem Seed stark vom Zufall ab (nach V6e 3,58 OVR; V6b-Vergleich: LCS −4,7 gegen CBLOL −2,4)
 - [ ] Starterwechsel Ø 1,42 nach V6e (Richtwert höchstens 1,3): Schwelle „abgegeben für einen besseren Vereinslosen“ (`wechsel_schwelle`, 30–52 Starter pro Jahr im V6b-Lauf) und Pokern-Werte einstellen
 - [ ] Gehaltskurve (1,12^OVR) gegen Gehaltsrahmen abstimmen, sodass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme). Die Diagnose bestätigte das als Hauptursache für unverpflichtete Stars; Vereinslose 88+ stiegen mit stärkerer Welt auf bis zu 13 pro Jahr
