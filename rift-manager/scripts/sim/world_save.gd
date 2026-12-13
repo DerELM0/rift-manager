@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 19
+const VERSION: int = 20
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -306,6 +306,11 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 19 -> 20 (Moral v1 und Ablösen, Schritt V9d, 13.12.2026): keine Umbauten. Spieler
+## haben "satisfaction" (Zufriedenheit, −1 = ohne Wert), "satisfaction_low" und
+## "transfer_wish" (Wechselwunsch mit Grund); fehlen sie, −1, 0 und "" (der Wert entsteht beim
+## nächsten Update). Die Transfer-Zahlen der Chronik können "abloese_kauf|…" und
+## "wunsch_neu|…" enthalten.
 ## Version 18 -> 19 (Gehaltsregeln, Schritt V9, 13.12.2026): keine Umbauten. Spieler haben
 ## "season_honors" (Erfolge der letzten Saison), "rep_change" und "title_points" (Jahr ->
 ## Titelpunkte); fehlen sie, leer bzw. 0 (kein Erfolgsaufschlag, kein Star-Rabatt bis zur
@@ -574,6 +579,9 @@ static func _enc_player(p: Player) -> Dictionary:
 		"season_honors": p.season_honors,
 		"rep_change": p.rep_change,
 		"title_points": p.title_points,
+		"satisfaction": _f(p.satisfaction),
+		"satisfaction_low": p.satisfaction_low,
+		"transfer_wish": p.transfer_wish,
 	}
 
 
@@ -1252,6 +1260,10 @@ static func _dec_player(rd: Reader, pd: Dictionary, where: String) -> Player:
 	if points is Dictionary:
 		for key: Variant in points:
 			p.title_points[str(key)] = _as_int(points[key])
+	# ab Version 20 (Moral v1, V9d); fehlen sie, entsteht der Wert beim nächsten Update
+	p.satisfaction = _to_float(pd.get("satisfaction", -1.0))
+	p.satisfaction_low = _as_int(pd.get("satisfaction_low", 0))
+	p.transfer_wish = str(pd.get("transfer_wish", ""))
 	return p
 
 

@@ -34,11 +34,11 @@ static func contracts(parent: Control, world: World) -> void:
 		if p.contract == null:
 			continue
 		var pf: float = float(perf.get(p.display_name(), 0.5))
-		var demand: int = roundi(MarketRules.demand_with_reputation(p, pf))
+		var demand: int = roundi(MarketRules.demand_with_reputation(p, pf, 1.0, region))
 		var salary: int = p.contract.salary
 		var ends: bool = p.contract.end_year <= world.year
 		var discontent: float = world._discontent(p, team, games, pf)
-		var is_willing: bool = discontent >= willing_from
+		var is_willing: bool = discontent >= willing_from or not p.transfer_wish.is_empty()
 		expiring += 1 if ends else 0
 		willing += 1 if is_willing else 0
 		var notes: PackedStringArray = []
@@ -54,6 +54,8 @@ static func contracts(parent: Control, world: World) -> void:
 				why.append("fühlt sich unterbezahlt")
 			if world._discontent(p, team, games, pf, false) > 0.0:
 				why.append("spielt zu selten")
+			if not p.transfer_wish.is_empty():
+				why.append("Wechselwunsch: " + str(MoraleText.GRUENDE.get(p.transfer_wish, p.transfer_wish)))
 			note_tip.append("Unzufrieden (%s): Er hört sich Angebote anderer Teams eher an." % (" und ".join(why)
 					if not why.is_empty() else "mehrere Gründe"))
 		var ratio: float = float(salary) / maxf(1.0, demand)

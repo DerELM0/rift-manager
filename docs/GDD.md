@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 13.12.2026 (V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
+Stand: 13.12.2026 (V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -20,6 +20,7 @@ Stand: 13.12.2026 (V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umvertei
 - [6. Teamwerte](#6-teamwerte)
   - [6.1 Form und Saisonform](#61-form-und-saisonform)
   - [6.2 Chemistry](#62-chemistry)
+  - [6.3 Zufriedenheit und Stimmung (Moral v1)](#63-zufriedenheit-und-stimmung-moral-v1)
 - [7. Konflikte](#7-konflikte)
   - [7.1 Typen](#71-typen)
   - [7.2 Entstehung](#72-entstehung)
@@ -339,6 +340,8 @@ stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor=0.5|kontext=druck
 | alterung | jahre, verlust | Offseason: Alterung setzt jahre später ein, Verluste bei MEC und LAN × verlust (Langlebig) |
 | sponsor | faktor | Offseason: Sponsoreinnahmen des Teams × faktor je Spieler mit dem Trait (Fan Favorite) |
 | reputation | faktor | Offseason: Wachstum der Reputation × faktor (Fan Favorite) |
+| zufriedenheit | teil, faktor | Moral v1: Beitrag eines Zufriedenheits-Teils × faktor; teil: rolle, gehalt, erfolg, chemie oder heimat (siehe 6.3) |
+| zufriedenheit\_traegheit | faktor | Moral v1: Zufriedenheit folgt ihrem Zielwert × faktor so schnell (unter 1 träger, über 1 sprunghafter) |
 
 Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie), `kontext=playoffs` (nur Playoffs), `kontext=international` (internationales Turnier) oder `kontext=gold_vorne` (eigenes Team liegt in Gold vorn); mehrere Kontexte mit `/`, dann reicht einer. `rolle=MID/SUP` (mehrere Rollen mit `/`), `ab_minute=30`. Zahlen mit Punkt als Dezimaltrenner.
 
@@ -489,6 +492,46 @@ Bei Chemistry 0 kommen also nur 80 % des Teamworks an, bei 50 sind es 100 %. Ein
 **Abnehmender Nutzen (Entscheidung 12.12.2026, V8b):** Oberhalb von Chemistry 70 wirkt jeder weitere Punkt nur noch halb so stark (`chem_knie` 70 und `chem_oben_faktor` 0,5 in generator.csv). Chem_Team in der Formel ist also bis 70 die echte Chemistry, darüber 70 + 0,5 × (Chemistry − 70). Bei 100 kommen damit 114 % statt 120 % des Teamworks an. Gemessen (40 gleich starke Paare, Bo1): Chemistry 100 gegen 50 war vorher etwa 3,7 OVR wert, jetzt etwa 2,7 OVR (70 gegen 50 unverändert etwa 1,5, 85 gegen 50 etwa 2,2). Grund: Meister hatten im Schnitt Chemistry 85 gegen 49 im Liga-Schnitt, und eingespielte Teams sollen im Vorteil sein, ohne dass volle Chemistry Titelserien trägt.
 
 **Offseason-Abbau (Entscheidung 12.12.2026, V8b):** In Offseason-Woche 1 geht jede Team-Chemistry um 25 % des Abstands Richtung 50 zurück (`chem_offseason_abbau` 0,25 in market.csv; aus 100 wird 87,5, aus 30 wird 35), zusätzlich zum Abzug für neue Starter in Woche 6. So muss auch ein unveränderter Kader seine Chemistry in jeder Saison wieder ein Stück aufbauen.
+
+### 6.3 Zufriedenheit und Stimmung (Moral v1)
+
+**Entscheidung 13.12.2026 (V9d):** Statt einer festen Regel „Meister geben Spieler ab“ bekommt jeder Spieler eine Moral in zwei Ebenen. Alle Gewichte, Schwellen und Zeiten stehen in `data/default/morale.csv`, die Rechnung in `scripts/sim/morale_rules.gd`.
+
+**Stimmung (kurzfristig):** Sie ergibt sich aus der Team-Moral (Siege und Niederlagen, klingt nach einigen Wochen von selbst ab), der eigenen Form und dem Bankplatz. Sie wird in der Akte als kleines Symbol gezeigt (▲ gut gelaunt, ● ausgeglichen, ▼ schlecht gelaunt). In v1 ist sie nur Anzeige: Sie verändert weder die Form noch die Zufriedenheit und löst nie einen Wechselwunsch aus. Ihre Wirkung auf das Spiel läuft weiter über die Saisonform (6.1).
+
+**Zufriedenheit 0–100 (langfristig):** Alle 4 Wochen (`update_wochen`) bewegt sie sich um 35 % des Abstands auf einen Zielwert zu (`anpassung`, Trägheit). Neue Spieler und Spieler nach einem Wechsel starten bei 65. Der Zielwert ist 60 (`basis`) plus die Summe von fünf benannten Teilen:
+
+| Teil | Spanne | Rechnung (Werte aus morale.csv) |
+| --- | --- | --- |
+| Rolle und Spielzeit (stärkster Teil) | −40 bis +8 | Anteil der Spiele des Teams, die der Spieler bestritten hat. Ab 80 % +8, darunter linear bis zum Abzug bei 0 %. Der Abzug hängt am Anspruch: −16 für einen Spieler ohne Anspruch, −40 bei vollem Anspruch. Vor 6 Spielen zählt der Status (Starter voll, Ersatz 25 %) |
+| Gehalt | −20 bis +5 | Gehalt gegen die aktuelle Forderung in der Region des Teams. Unter 85 % je Prozentpunkt −0,6; über 100 % je Prozentpunkt +0,3 |
+| Erfolg gegen Anspruch | −20 bis +10 | Platz in den letzten 3 Splits der Liga (1. Platz = 1, letzter = 0) minus Anspruch, × 25 |
+| Team-Chemistry | −8 bis +8 | (Chemistry − 50) / 50 × 8 |
+| Heimat und Sprache | bis −14 | Import: −8, in 3 Jahren in der Region abgebaut. Spricht er die Teamsprache nicht: bis −6, weniger mit gutem Englisch |
+
+Der **Anspruch** (0–1) kommt zu 60 % aus dem OVR (65 → 0, 90 → 1) und zu 40 % aus der Reputation; Spieler bis 19 Jahre haben den halben Anspruch. Ein Star will also spielen und gewinnen, ein Rookie ist mit wenig zufrieden.
+
+**Wechselwunsch:** Liegt die Zufriedenheit 2 Updates in Folge unter 35, will der Spieler weg. Der Grund ist der Teil mit dem größten Abzug. Der Wunsch endet ab 45 oder mit dem Wechsel. Wirkung: Bei der Verlängerung zählt sein Nutzen U für das eigene Team 0,15 weniger, und bei Angeboten anderer Teams sinkt seine Wechselhürde um 0,1. Außerdem gilt er für Ablöse-Angebote als wechselwillig (12.10).
+
+**Schutzregeln:** Wirkung nur in eine Richtung, Chemistry → Zufriedenheit; die Zufriedenheit wirkt nicht auf die Chemistry zurück. Der Erfolgsteil bleibt auch mit Traits zwischen −20 und +10. Eine Niederlagenserie allein kann den Zielwert also nicht unter 40 drücken und keinen Wechselwunsch auslösen; die Debug-Prüfung prüft das für jeden Trait.
+
+**Traits (Bausteine `zufriedenheit` und `zufriedenheit_traegheit`, 4.1):**
+
+| Trait | Wirkung |
+| --- | --- |
+| Arrogant | Rolle × 1,5, Gehalt × 1,3: verträgt Bank und schlechtes Gehalt am wenigsten |
+| Egoist | Rolle × 1,3, Chemistry × 0,5 |
+| Teamplayer | Chemistry × 1,5, Trägheit × 0,7 (bleibt länger zufrieden) |
+| Lone Wolf | Chemistry × 0 |
+| Hot-Headed | Trägheit × 1,5 (schwankt schneller) |
+| Tilt-Proof | Erfolg × 0,7 |
+| Perfektionist | Erfolg × 1,3 |
+| Mentor | Rolle × 0,7, Trägheit × 0,7 |
+| Sprachtalent | Heimat und Sprache × 0,5 |
+
+**Anzeige:** Die Akte zeigt die Zufriedenheit mit einem Tooltip, der jeden Teil in Worten und als Zahl aufschlüsselt (z. B. „[−18] Rolle und Spielzeit: spielt 12 % der Spiele“), dazu die Stimmung und den Wechselwunsch mit Hauptgrund. Die Kaderliste hat die Spalte Zufriedenheit. Lexikon: „Zufriedenheit“, „Stimmung“, „Wechselwunsch“.
+
+**Später:** MVP-Auszeichnungen in der Stimmung, eine leichte Wirkung der Stimmung auf die Form, ein Trait „Loyal“ (Wechselwunsch erst später), und die bisherige Unzufriedenheit im Markt (Bank und Gehalt, 12.9) in die Zufriedenheit überführen.
 
 ## 7. Konflikte
 
@@ -1001,7 +1044,7 @@ Seit V7b (12.12.2026) gibt es für diese Rücktritte keinen Nachwuchs, es sind n
 
 **Rücktritt nach Abstieg (Entscheidung vom 27.11.2026):** Ein Spieler, der Tier-1-Stammspieler war oder hohe Reputation hat und nur Angebote aus Tier 2 oder 3 bekommt, hat eine erhöhte Rücktrittschance. Kommt mit den Verträgen; die Höhe wird dann festgelegt.
 
-**Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Titelserien (neu gefasst am 12.12.2026, vorher „kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen“; bei drei Splits pro Jahr war das zu streng): Die längste Serie je Liga liegt meist bei höchstens 4–5 Splits, und kein Team holt mehr als etwa 40 % der Titel einer Liga in 10 Jahren.
+**Prüfung im Prototyp:** Zehn Saisons laufen ohne menschlichen Spieler durch. Ziele sind: Der Liga-Schnitt bleibt innerhalb von ±2 OVR stabil. Jedes Team wechselt pro Jahr 1–2 Starter. Rund 8 % der Spieler treten pro Jahr zurück. Titelserien (neu gefasst am 12.12.2026, vorher „kein Team gewinnt mehr als 3 Titel in Folge häufiger als in 1 von 10 Durchläufen“; bei drei Splits pro Jahr war das zu streng): Die längste Serie je Liga liegt meist bei höchstens 4–5 Splits, und kein Team holt mehr als etwa 40 % der Titel einer Liga in 10 Jahren. **Neu eingeordnet am 13.12.2026 (V9d):** Ein Ø höchster Titelanteil je Liga von 31–43 % (Mittel über 20 Seeds) ist im Ziel (etwa 40 %). Dynastien sind erlaubt; Ziel ist, extreme Serien über 8 Splits seltener zu machen, nicht jede Dynastie zu verhindern.
 
 ### 11.6 Historie
 
@@ -1032,6 +1075,10 @@ Gehalt_{Forderung} = 0{,}25 \cdot Wert \ \text{pro Jahr}
 Ein Spieler mit OVR 80 liegt damit bei rund 300.000 €, mit OVR 90 bei rund 930.000 € (vor Alters- und Reputationsfaktor). Der AltersMult ist 1,3 bis 21 Jahre, 1,0 bis 25, danach −0,1 pro Jahr (mindestens 0,3).
 
 **Forderung im Markt:** Spieler mit Reputation über 60 fordern mehr (linear bis +25 % bei REP 100). Die Saisonleistung verschiebt die Forderung um bis zu ±15 % (starke Saison mehr, schwache weniger). Vereinslose senken ihre Forderung je Transferrunde ohne Vertrag um 8 % und je Jahr ohne Vertrag um 20 %, nicht unter 40 %. Stars ab OVR 85 mit Reputation ab 50 fordern bei Spitzenteams 15 % weniger (**Ambitions-Rabatt**; Spitzenteam = Vorstand Titeljagd oder Platz 1–2 im letzten Split der Liga). Seit V9 (13.12.2026) steigt die Forderung nach Erfolgen der letzten Saison (Gehaltsanstieg) und liegt nie unter dem Mindestgehalt der Region, siehe Gehaltsregeln.
+
+**Marktfaktor je Region (Entscheidung 13.12.2026, V9d, Vorschlag V9c-2):** Forderung und Buyout werden mit dem Marktfaktor der Region multipliziert (Spalte `marktfaktor` in `regions.csv`): Korea, China und EMEA 1,0, Nordamerika 0,9, Brasilien und Lateinamerika sowie APAC 0,85. Maßgeblich ist die Region des Teams, für das der Spieler spielt oder zu dem er wechseln würde; wechselt er die Region, gilt der Faktor der neuen. Die Akte zeigt die Forderung im Markt des eigenen Teams und nennt den Faktor.
+
+Begründung: In Regionen ohne Cap lagen die Star-Forderungen nahe am oder über dem Gehaltsrahmen der reichsten Teams (Median Forderung / Rahmen Top-3: Korea 26 %, EMEA 38 %, NA 57 %, BR 70 %, APAC 91 %; 45 % der auslaufenden APAC-Stars blieben vereinslos). Vorgeschlagen waren EMEA 0,9, NA 0,75, BR und APAC 0,5 (bringt den Median auf 34–46 %). Gemessen (20 Seeds) machen diese Werte Stars in kleinen Regionen so billig, dass deren Ligen stark aufholen (größte Abweichung des Liga-Schnitts 5,9 statt 3,0 OVR) und die Serien über 8 Splits zunehmen (13 statt 8 von 120). Die milderen Werte halbieren die vereinslosen Stars in BR und APAC (20 → 10 %, 45 → 24 %) bei Abweichung 3,6 und 7 Serien über 8. Details in 17.17.
 
 ### 12.2 Reputation
 
@@ -1068,7 +1115,7 @@ Einnahmen und Ausgaben werden einmal im Jahr in der ersten Offseason-Woche verbu
 
 Verträge laufen 1–3 Jahre (Rookies 2) und enden immer in der Offseason. In der Standarddatenbank sind die Enden gestaffelt. Laufzeit bei Verlängerung und Verpflichtung nach Alter: bis 22 Jahre 3, ab 28 Jahre 1, sonst 2 Jahre.
 
-Jeder Vertrag hat einen festen **Buyout**, beim Abschluss aus Marktwert und Laufzeit berechnet (Marktwert × 1,0 / 1,5 / 2,0 bei 1 / 2 / 3 Jahren). Zahlt ein Team den Buyout, muss das abgebende Team annehmen; der Spieler wechselt, wenn er will (Nutzen U). Darunter wird verhandelt (siehe Wechsel zwischen Teams).
+Jeder Vertrag hat einen festen **Buyout**, beim Abschluss aus Marktwert und Laufzeit berechnet (Marktwert × 1,0 / 1,5 / 2,0 bei 1 / 2 / 3 Jahren). Zahlt ein Team den Buyout, muss das abgebende Team annehmen; der Spieler wechselt, wenn er will (Nutzen U). Darunter wird verhandelt (siehe Wechsel zwischen Teams). Die Ablöse fließt in die Finanzen (Zeile „Ablösen ein/aus“) und zählt in Cap-Regionen nicht zum Gehalt; das neue Gehalt zählt sofort.
 
 ### 12.6 Vorstandsprofile und Bewertung
 
@@ -1124,7 +1171,7 @@ Wer nicht verlängert wird, ist vereinslos (Pool seiner Region) und hinterlässt
 Das **Hauptfenster** liegt in den Offseason-Wochen 2–5, eine Runde pro Woche. In jeder Runde bieten alle Teams gleichzeitig:
 
 1. **Bedarf je Team** in dieser Reihenfolge: Wunsch-Spieler aus Verlängerung und Pokern, unbesetzte Rollen, Kader unter 6, Talentplatz (Talentschmiede), ein Star-Angebot, ein Upgrade. Jedes Angebot braucht einen freien Kaderplatz (höchstens 8) und Platz im Gehaltsrahmen; reserviert wird das Höchstgebot.
-2. **Kandidaten** sind alle Vereinslosen (auch Rookies) und alle Spieler anderer Teams mit Vertrag, wenn ihr Team danach noch 6 Spieler hat. Gewählt wird je Bedarf der Kandidat mit der besten Bewertung.
+2. **Kandidaten** sind alle Vereinslosen (auch Rookies) und alle Spieler anderer Teams mit Vertrag. Seit V9d (13.12.2026) auch bei Teams mit nur 6 Spielern, wenn das Team einen zweiten Spieler derselben Rolle hat oder in einer späteren Runde noch einen finden kann (in der letzten Runde nur mit Ersatz); vorher nur, wenn das Team danach noch 6 Spieler hatte. Fehlt danach ein Spieler, füllt die Notfallregel auf. Gewählt wird je Bedarf der Kandidat mit der besten Bewertung.
 3. **Gehalt:** Grundangebot = Forderung × Angebotsfaktor, Höchstgebot = Forderung × Höchstgebot-Faktor des Vorstands. Bieten mehrere Teams, erhöht jedes bis zum zweithöchsten Höchstgebot (höchstens bis zum eigenen): Gute Spieler werden teurer.
 4. **Entscheidung:** Ein Vereinsloser nimmt das Angebot mit dem besten U, wenn es die Schwelle der Runde erreicht (0,55 in Runde 1, je Runde 0,1 weniger); sonst wartet er. Ein Spieler unter Vertrag wechselt, wenn das beste U mindestens 0,03 über seinem U im aktuellen Team liegt.
 
@@ -1138,7 +1185,9 @@ Das **Hauptfenster** liegt in den Offseason-Wochen 2–5, eine Runde pro Woche. 
 
 ### 12.10 Wechsel zwischen Teams
 
-Das kaufende Team bietet Buyout × Ablöse-Gebot seines Vorstands; Ablösen einer Runde zusammen höchstens 50 % des Kontostands. Ab dem Buyout muss das abgebende Team annehmen. Darunter nimmt es mit einer Chance an: Annahme-Wert des Vorstands + 0,2, wenn es einen Ersatz derselben Rolle hat (höchstens 3 OVR schwächer), + 0,2 für einen Ersatzspieler bzw. − 0,2 für einen Starter. Der Spieler entscheidet danach per U. Ein Spieler wechselt höchstens einmal je Fenster.
+**Ablösen (Entscheidung 13.12.2026, V9d, Vorschlag V9c-3a, Grundlage für den GM-Modus):** Das kaufende Team bietet den Buyout aus dem Vertrag; Ablösen einer Runde zusammen höchstens 50 % des Kontostands. Ab dem Buyout muss das abgebende Team annehmen. Reicht das Geld nicht, bietet es Buyout × Ablöse-Gebot seines Vorstands, aber nur einem Team in **Geldnot** (Kontostand unter 100.000 € oder Zuschuss des Vorstands in der letzten Bilanz; `geldnot_kontostand` in market.csv); sonst gibt es kein Angebot. Jedes Team kauft höchstens 1 Spieler gegen Ablöse je Fenster (`abloese_kaeufe_max`), auch beim Verkauf verdrängter Starter. Der Spieler muss zustimmen (Nutzen U, 12.7: mehr Gehalt, sportlich besseres Team, passende Region und Sprache); ein Wechselwunsch (6.3) senkt seine Hürde. Chronik und Transferseite zeigen die Ablöse.
+
+Ein Team in Geldnot nimmt ein Gebot unter dem Buyout mit einer Chance an: Annahme-Wert des Vorstands + 0,2, wenn es einen Ersatz derselben Rolle hat (höchstens 3 OVR schwächer), + 0,2 für einen Ersatzspieler bzw. − 0,2 für einen Starter. Der Spieler entscheidet danach per U. Ein Spieler wechselt höchstens einmal je Fenster. (Vor V9d bot das kaufende Team immer Buyout × Ablöse-Gebot, und jedes abgebende Team nahm mit dieser Chance an.)
 
 **Chemistry bei Wechseln** (gebaut mit V7, 12.12.2026): Wenn das Fenster schließt, sinkt die Team-Chemistry um 8 je neuem Starter (Vergleich mit den Startern vor der Offseason, nicht unter 0; `chem_neuer_starter` in market.csv), bis es Chemistry pro Spielerpaar gibt.
 
@@ -1568,6 +1617,7 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 - `import_max` ist für alle Ligen 2 (Recherche offen).
 - Coaches bleiben bis zum Mitarbeitermarkt fest bei ihren Teams; Staff-Kosten nur für den Head Coach.
 - Die Saisonleistung zählt nur Ligaspiele, keine internationalen Turniere.
+- V9d (13.12.2026): Die Stimmung ist nur Anzeige und wird nicht gespeichert; sie wirkt noch nicht auf die Form. MVP-Auszeichnungen fehlen in der Stimmung. Die alte Unzufriedenheit im Markt (Bank und Gehalt) läuft neben der Zufriedenheit weiter. Spieler entscheiden über Ablöse-Wechsel mit dem bestehenden Nutzen U; es gibt keine eigene Zustimmungsregel. Den Ersatz für einen verkauften Starter sucht das Team über den normalen Bedarf „unbesetzte Rolle“ und die Notfallregel.
 - Info-Ausgaben der vollen Debug-Prüfung je Jahr: Verträge, Transfers, Ablösen, Wechsel-Matrix, Talente, Stars (Pokern, Vereinslose 88+/90+), Diagnose für starke Vereinslose (warum kein Team bietet).
 
 **Messwerte (Läufe vom 05.12.2026, Welt Seed 1, 10 Jahre):** Starterwechsel je Team und Jahr Ø 1,42 im Lauf nach V6e (Ziel 1–2, Richtwert höchstens 1,3); Pokern nach der Eingrenzung 0–3 Fälle pro Jahr; Vereinslose ab OVR 88 meist 0–4. Die Diagnose bestätigte die Gehaltskurve gegen den Gehaltsrahmen als Hauptursache für unverpflichtete Stars (30–58 von 60 Teams konnten sie nicht bezahlen); mit dem Wertverlust Vereinsloser finden Stars nach 2–3 Jahren einen Verein. Budget-Warnungen (LPL ×0,49, LCP ×0,46 bzw. ×0,49 nach V6e) und einzelne Teams mit 3 Defizit-Jahren (TQP, C7, HLB) sind für V8 vermerkt.
@@ -1763,7 +1813,80 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 - **Regionen ohne Cap:** Serien über 5 steigen von 3 auf 7. Die Kontrolle ohne REP-Schwelle zeigt dort sogar 9; die REP-Schwelle ist also nicht die Ursache. In diesen Ligen hat sich an den Regeln nichts geändert. Die Unterschiede sind Streuung: Kleine Änderungen in anderen Regionen (Importe, Weltmeister) verschieben den Verlauf, und 5 Seeds reichen für sichere Aussagen über 15 Ligen nicht.
 - **REP-Schwelle:** Spieler mit Aufschlag sinken von 316 auf 245; die mit Erfolgen bleiben (85–87). Auf Titel und Serien wirkt sie kaum.
 - **Ziele:** Vereinslose Stars 10,7 (Ziel höchstens etwa 12: erfüllt). Höchster Titelanteil insgesamt weiter 67 % (wegen LCS/LCP ohne Cap), in Cap-Ligen 53 %.
+
+**V9c Messung Star-Forderungen und Regionen (13.12.2026, nur Messung, keine Regeländerung):** Stand V9b, 20 Seeds × 10 Jahre, Mess-Szene `tools/world_seeds/v9c_probe.gd`, Auswerter `agg_v9c.py`. Anlass: Im Spiel fordert ein Star (BYN, Korea) 825 Tsd. € bei 600 Tsd. € Schwelle, die vier Stars des Teams zusammen rund 1,77 Mio. €. Gezählt werden Spieler-Jahre: Stars mit OVR ≥ 85 vor der Offseason, Forderung = Forderung mit REP und Leistung nach dem Vertragsende. Bezug in Regionen ohne Cap: Gehaltsrahmen im Schnitt der drei reichsten Teams der Liga.
+
+| Region | Forderung / Schwelle: Median, > 40 / 60 / 100 % | Forderung / Rahmen Top-3: Median, > 60 % | auslaufend: verlängert / Wechsel / vereinslos / Rücktritt | Gehalt / Forderung: Verlängerung, Wechsel |
+|---|---|---|---|---|
+| Korea | 35 %, 38 / 15 / 2 % | 26 %, 5 % | 75 / 7 / 6 / 12 % | 79 %, 100 % |
+| China | 41 %, 53 / 24 / 6 % | 29 %, 10 % | 77 / 6 / 9 / 7 % | 77 %, 86 % |
+| EMEA | 48 %, 69 / 29 / 3 % | 38 %, 14 % | 68 / 7 / 18 / 6 % | 79 %, 85 % |
+| Nordamerika | – | 57 %, 45 % | 55 / 13 / 26 / 5 % | 77 %, 85 % |
+| Brasilien und Lateinamerika | – | 70 %, 72 % | 60 / 14 / 20 / 6 % | 78 %, 89 % |
+| APAC | – | 91 %, 83 % | 38 / 11 / 45 / 6 % | 79 %, 90 % |
+
+- **Einzelforderungen:** Die meisten Star-Forderungen liegen deutlich unter der Schwelle (Median 35–48 %). Über der Schwelle liegen nur 2–6 %; der Star aus dem Screenshot gehört zu diesen Ausreißern (höchste Forderung Korea 821, China 1264 Tsd. €). Stars mit laufendem Vertrag verdienen 62–70 % ihrer heutigen Forderung.
+- **Teams mit mehreren Stars:** Die Summe der Star-Forderungen eines Teams liegt bei 19–23 % der Star-Teams über der Schwelle, bei 4–9 % über 150 %. Der Cap zwingt also vor allem Teams mit mehreren Stars zu Entscheidungen.
+- **Verlängert wird meist trotzdem:** Selbst bei Forderung über der Schwelle verlängern in Cap-Regionen 70 % (Star-Rabatt, Verlängerung über den Rahmen, das alte Gehalt fällt aus der Cap-Summe). Mit der Höhe der Forderung steigt aber der Anteil der Vereinslosen: unter 40 % der Schwelle 4 %, 40–60 % 15 %, 60–100 % 26 %, darüber 25 %.
+- **Wie weit die Forderung sinkt:** Verlängert wird zu 77–79 % der Forderung (Angebot des Vorstands), Wechsler unterschreiben zu 85–100 %. Wer vereinslos bleibt, forderte im Median 62 % des Bezugs.
+- **China (Einzel-Obergrenze):** 56 % der Stars fordern mehr als ihre Obergrenze (Median 110 %), weil der Spieler das Angebot dort an der Obergrenze misst. China hat die höchste Verlängerungsquote (77 %) und von den Cap-Regionen nach Korea die wenigsten vereinslosen Stars (9 %, EMEA 18 %).
+- **Regionen ohne Cap:** Hier liegen die Forderungen klar über dem, was die Teams zahlen können. In APAC fordert ein Star im Median 91 % des Gehaltsrahmens der reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos. Bei Forderung über dem Rahmen Top-3 bleiben 66 % vereinslos. Ursache: Die Forderung hängt nur vom Spieler ab (Marktwert), der Rahmen der Top-Teams ist in BR/APAC aber nur gut ein Drittel des koreanischen (304 / 291 gegen 814 Tsd. €).
+- **Meisterteams:** Ein Split-3-Meister verliert in der folgenden Offseason im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle (46 von 1200; LCK 7, LPL 5, LEC 7, LCS 10, CBLOL 9, LCP 8 von je 200). Stars mit laufendem Vertrag wechseln nie (0 in 200 Seed-Jahren); Abgänge gibt es nur bei Vertragsende.
+
+| 20 Seeds, je Liga | LCK | LPL | LEC | LCS | CBLOL | LCP |
+|---|---|---|---|---|---|---|
+| höchster Titelanteil: max / Ø | 73 / 42 % | 43 / 31 % | 53 / 35 % | 67 / 40 % | 70 / 43 % | 67 / 43 % |
+| Seeds mit Titelanteil über 40 % (von 20) | 11 | 3 | 4 | 6 | 11 | 10 |
+| längste Titelserie: max / Ø | 13 / 5,2 | 7 / 3,8 | 12 / 4,3 | 15 / 6,0 | 10 / 5,0 | 8 / 5,0 |
+| Seeds mit Serie > 5 (von 20) | 8 | 2 | 3 | 9 | 7 | 8 |
+| Teams mit Steuer je Jahr, Jahre ohne Steuer (von 200) | 1,05, 72 | 2,67, 9 | 1,22, 52 | – | – | – |
+| Gehaltsrahmen reichstes / Ø Top-3 (Tsd. €) | 1048 / 814 | 976 / 798 | 739 / 604 | 578 / 459 | 373 / 304 | 353 / 291 |
+
+- **Mit 20 Seeds sieht die LCK anders aus als mit 5:** Mit 5 Seeds lagen die Cap-Ligen bei höchstens 53 %. Mit 20 liegen LPL und LEC gut (43 / 53 %, wenige Serien), die LCK aber auf dem Niveau der Ligen ohne Cap (73 %, 8 von 20 Seeds mit Serie > 5). Der Cap allein bremst also nur dort, wo mehrere Teams an der Schwelle sind (LPL 2,7 Teams mit Steuer je Jahr, LCK 1,05).
+- **Regionen ohne Cap:** Die LCS hat die längsten Serien (bis 15 Splits, 9 von 20 Seeds über 5), CBLOL und LCP den höchsten Ø-Titelanteil.
+- **Stars wechseln eher in Cap-Regionen als aus ihnen heraus:** Stars ab OVR 85 von Cap- in Nicht-Cap-Regionen: 22 in 200 Seed-Jahren (0,11 je Jahr; vor allem EMEA → NA). Umgekehrt 68 (0,34 je Jahr; vor allem NA → Korea). Ab OVR 80: 83 gegen 216. Der Cap treibt also keine Stars ab, die reichen Cap-Ligen ziehen sie eher an.
+- Vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85: 10,8 / 5,1 (Ziel höchstens etwa 12: erfüllt).
 - **Prüfungen:** schnell 46 [OK], voll 63 [OK] plus die bekannte Liga-Abweichung (3,22), Rücktritte 6,0 % [OK].
+
+**V9d Marktfaktor, Ablösen und Moral v1 (13.12.2026):** Umgesetzt sind der Marktfaktor je Region (12.1), Ablösen für Spieler unter Vertrag (12.10) und Moral v1 (6.3). Speicherformat 20 (Zufriedenheit, Zähler, Wechselwunsch je Spieler). Die Messung lief mit 20 Seeds × 10 Jahren, Stand V9b gegen V9d (Mess-Szene `tools/world_seeds/v9d_probe.gd`, Auswerter `agg_v9d.py`).
+
+Zuerst wurden fünf Varianten gemessen. Die Marktfaktoren entscheiden über die Liga-Abweichung; mit dem Vorschlag aus V9c holen die kleinen Ligen zu stark auf:
+
+| 20 Seeds, alle Ligen | V9b | V9d, Faktoren 0,9 / 0,75 / 0,5 | A: Faktoren alle 1 | B: 0,95 / 0,85 / 0,7, Hürde 0,08 | **C: 1 / 0,9 / 0,85 (gewählt)** | D: Faktoren 1, Ablöse-Budget 80 % |
+|---|---|---|---|---|---|---|
+| Ø höchster Titelanteil | 39 % | 41 % | 38 % | 40 % | **39 %** | 41 % |
+| Liga-Seeds mit Serie > 5 / > 8 (von 120) | 37 / 8 | 43 / 13 | 38 / 9 | 30 / 11 | **41 / 7** | 35 / 6 |
+| Ablöse-Wechsel je Liga und Jahr | 0,94 | 2,29 | 1,83 | 1,83 | **2,02** | 1,92 |
+| davon Stars OVR ≥ 85 (in 200 Seed-Jahren) | 14 | 75 | 35 | 57 | **58** | 55 |
+| vereinslose Stars OVR ≥ 80 / ≥ 85 | 10,8 / 5,1 | 4,7 / 2,5 | 10,9 / 5,2 | 7,3 / 3,7 | **9,1 / 4,3** | 11,0 / 5,3 |
+| Liga-Schnitt größte Abweichung Ø (max) | 3,0 (3,8) | 5,9 (7,3) | 3,0 (4,4) | 4,3 (6,0) | **3,6 (4,2)** | 3,1 (3,7) |
+
+(Faktoren in der Reihenfolge EMEA / Nordamerika / Brasilien und APAC; Korea und China immer 1. Die Hürde ist `wechsel_huerde` in market.csv, das Ablöse-Budget `ablose_budget_anteil`.)
+
+Je Liga, V9b gegen V9d (Variante C):
+
+| 20 Seeds, je Liga | LCK | LPL | LEC | LCS | CBLOL | LCP |
+|---|---|---|---|---|---|---|
+| höchster Titelanteil max / Ø, V9b | 73 / 42 % | 43 / 31 % | 53 / 35 % | 67 / 40 % | 70 / 43 % | 67 / 43 % |
+| höchster Titelanteil max / Ø, V9d | 73 / 43 % | 57 / 31 % | 53 / 32 % | 67 / 44 % | 70 / 43 % | 60 / 39 % |
+| längste Serie max, V9b → V9d | 13 → 11 | 7 → 8 | 12 → 7 | 15 → 12 | 10 → 10 | 8 → 11 |
+| Seeds mit Serie > 5, V9b → V9d | 8 → 5 | 2 → 3 | 3 → 4 | 9 → 12 | 7 → 10 | 8 → 7 |
+| Seeds mit Serie > 8, V9b → V9d | 2 → 1 | 0 → 0 | 1 → 0 | 4 → 3 | 1 → 2 | 0 → 1 |
+| Ablöse-Wechsel je Jahr, V9b → V9d | 0,84 → 1,62 | 1,83 → 3,81 | 0,82 → 1,89 | 0,61 → 1,42 | 0,72 → 1,71 | 0,84 → 1,68 |
+| Ø Ablöse (Tsd. €), V9b → V9d | 107 → 127 | 101 → 117 | 81 → 97 | 80 → 101 | 55 → 65 | 64 → 84 |
+| Stars OVR ≥ 85 gegen Ablöse, V9b → V9d | 7 → 23 | 5 → 19 | 2 → 5 | 0 → 3 | 0 → 4 | 0 → 4 |
+| Verkäufe eines Split-Meisters, V9b → V9d | 19 → 55 | 31 → 86 | 13 → 55 | 16 → 59 | 20 → 71 | 35 → 85 |
+
+- **Serien:** Serien über 8 Splits sinken von 8 auf 7 (von 120 Liga-Seeds), über 5 steigen sie von 37 auf 41. Beides liegt im Rauschen; die Varianten streuen zwischen 6 und 13. Das Ziel „Serien > 8 deutlich seltener“ ist **nicht erreicht**. Der Ø höchste Titelanteil bleibt mit 39 % im Ziel.
+- **Warum Ablösen Dynastien kaum brechen:** Meister verkaufen jetzt etwa dreimal so oft (411 statt 134 Verkäufe), kaufen aber auch am meisten: Von 58 Star-Ablösen (OVR ≥ 85) gingen 39 an einen Meister, 35 kamen von einem. Der Abgang wird meist sofort mit einem Ablöse-Kauf ersetzt.
+- **Ablöse-Wechsel:** etwa 2,0 je Liga und Jahr, also am oberen Rand des Ziels (0,5–2). Die LPL liegt mit 3,8 darüber; sie hat die meisten Teams, je Team sind es nicht mehr als anderswo. 88 % laufen im Hauptfenster, Median OVR 67. Die meisten Wechsel zwischen Ligen laufen in beide Richtungen: LCP → LPL 128, LCS → LEC 119, LEC → LCS 116, LPL → LCP 60.
+- **Werden Verkäufer reich?** Nein. Kontostand 2035 im Schnitt: Netto-Verkäufer (mehr als 200 Tsd. € Ablöse-Saldo in 10 Jahren, 195 Teams) 593 Tsd. €, Netto-Käufer (189 Teams) 548, übrige 444 Tsd. €. Die Top-3-Budgets je Liga sinken über 10 Jahre leicht wie in V9b (z. B. LCK 1161 → 1086).
+- **Vereinslose Stars:** 9,1 ab OVR 80 (V9b 10,8; Ziel höchstens etwa 12). Auslaufende Stars ab 85, die vereinslos bleiben: Korea 6 %, China 9 %, EMEA 14 %, NA 23 %, BR 10 % (V9b 20 %), APAC 24 % (V9b 45 %).
+- **Liga-Schnitt:** Die größte Abweichung steigt von 3,0 auf 3,6 OVR (Ziel ±2 war schon in V9b verfehlt). Die kleineren Ligen werden durch billigere Stars etwas stärker.
+- **Moral:** Die Zufriedenheit vor der Offseason liegt im Schnitt bei 55,7: unter 20 bei 2 %, 20–35 bei 6 %, 35–50 bei 22 %, 50–65 bei 44 %, 65–80 bei 25 %, ab 80 bei 1 %. Einen Wechselwunsch haben vor der Offseason 7,2 % der Kaderspieler (Ø 28 von 384). Neue Wünsche je Jahr: 39. Hauptgründe: Rolle und Spielzeit 68 %, Gehalt 30 %, Erfolg 2 %, Heimat 0 %. Wünsche treffen also fast nur Bankspieler und Unterbezahlte, kaum Meister-Starter. Kontrolle (Debug-Prüfung): Eine Niederlagenserie allein löst bei keinem Trait einen Wunsch aus, und eine schlechte Stimmung ändert die Zufriedenheit nicht.
+- **Prüfungen:** schnell 49 [OK] (18,7 s), voll 66 [OK] (132 s), darunter die drei neuen Moral-Prüfungen. Dazu kommen die bekannte Liga-Abweichung (3,35 in Seed 1), die schon bekannte Warnung LPL-Budget ×0,48 (wie seit V8e) und C7 drei Jahre im Defizit. Die Sollwerte mussten nicht neu erzeugt werden. Hinweis: Die Prüf-Szenen beenden sich nach „fertig“ absichtlich nicht (die Ausgabe bleibt im Editor sichtbar); headless laufen sie deshalb weiter, bis man sie beendet.
+- **Code:** `scripts/sim/morale_rules.gd` (`MoraleRules`), Daten `morale.csv` (Laden `Database.load_morale`), Trait-Bausteine `zufriedenheit` und `zufriedenheit_traegheit` in `trait_rules.gd`, `Player.satisfaction`, `satisfaction_low`, `transfer_wish`, Welt `_update_morale` (alle 4 Wochen), `satisfaction_inputs`, `satisfaction_detail`; Marktfaktor `MarketRules.region_factor` (Spalte `marktfaktor` in regions.csv), Ablösen in `_market_candidates`, `_collect_offers`, `_best_candidate`, `_decide_offers` (`_in_money_trouble`, `_has_backup`, `_buyouts_used`; `abloese_kaeufe_max`, `geldnot_kontostand` in market.csv). Oberfläche: Akte Kachel „Zufriedenheit“ (`scripts/ui/morale_text.gd`), Kader-Spalte Zufriedenheit, Verträge mit Wechselwunsch; Lexikon „Ablöse / Buyout“, „Marktfaktor“, „Zufriedenheit“, „Stimmung“, „Wechselwunsch“.
+- **Nächste Hebel gegen lange Serien** (offen, Backlog 18.3): V9c-3b (stärkerer Gehaltsanstieg je Titel in Regionen ohne Cap), Ablöse-Käufe von Meistern begrenzen (kein Ablöse-Kauf im Fenster nach einem Titel) oder Erfolg in der Zufriedenheit für Ersatzspieler von Meistern stärker gewichten.
 
 **Korrektur Kadergröße (12.12.2026):** Hatte ein Team 8 Spieler, aber auf einer Rolle keinen, verpflichtete die Notfallregel trotzdem (9 Spieler, gefunden in Seed 1 nach V8a). Jetzt wird zuerst der schwächste Ersatzspieler freigestellt. Ebenso gibt ein Star-Angebot bei vollem Kader den schwächsten Ersatzspieler ab, wenn der verdrängte Starter schon weg ist.
 
@@ -1960,6 +2083,15 @@ Plan: `docs/PLAN_UI.md`.
 - [ ] Anforderung an Tier 2 / Academy (V8e-Messung): Ø Kaderalter steigt über 10 Jahre von 21,7 auf 24,5 (in V8d und V8e gleich), Rookies (29 je Jahr) und Pool (67) bleiben stabil. Das Nachwuchssystem soll das Kaderalter etwa stabil halten (Richtwert 22–24) und den Pool aus den unteren Ligen speisen statt aus dem Rookie-Regler.
 - [x] V9: Gehaltsregeln je Region (`salary_rules.csv`): Mindestgehalt, weicher Salary Cap mit progressiver Luxussteuer und Umverteilung (Korea, China, EMEA), Star-Rabatt (Korea), Einzel-Obergrenze (China), Grenze je Vorstand (`cap_ueberschreitung`), Gehaltsanstieg nach Erfolgen (`erfolg_*`), Speicherformat 19, Anzeige Finanzen/Verträge/Lexikon; höchster Titelanteil 80 → 67 %, Serien > 5 in 15 → 9 Ligen – 13.12.2026
 - [x] ~~Vorschlag V9b~~ umgesetzt 13.12.2026 (Schwellen × 0,24, Titeljagd 15 %, REP-Aufschlag ab +3). Ursprünglicher Text: Der Cap selbst wirkt kaum (Steuer 10–29 Tsd. € je Liga und Jahr, Serien in Cap-Regionen unverändert). Hebel: (1) Schwellen näher an die Top-5-Summe der Spitzenteams legen (z. B. LCK 600, LPL 560, LEC 480 Tsd. €, also Faktor 0,24 statt 0,3), (2) Untergrenze bleibt 50 %, (3) Titeljagd-Grenze `cap_ueberschreitung` 0,3 → 0,15. Erwartet: 2–3 Teams je Cap-Liga zahlen Steuer, Meisterkader müssen nach Erfolgen einen Starter abgeben. Ziel weiter: höchster Titelanteil Richtung 50 %.
+- [x] V9c Messung (20 Seeds): Star-Forderungen je Region, Offseason-Wege der Stars, Abgänge der Meister, Titel und Serien je Liga, Star-Wechsel zwischen Cap- und Nicht-Cap-Regionen; Ergebnisse in 17.17 – 13.12.2026
+- [ ] **Vorschlag V9c-1, Forderungen in Cap-Regionen (offen, nicht umgesetzt):** Die Einzelforderungen liegen meist klar unter der Schwelle (Median 35–48 %, über 100 % nur 2–6 %); das Problem sind Teams mit mehreren Stars. Eine Anpassung ist deshalb nicht dringend. Möglich wäre eine weiche Deckelung wie in China, nur als Erwartung und ohne harte Grenze: Der Spieler misst ein Angebot höchstens an einem Anteil der Schwelle (z. B. 45 % für Stufe S, 30 % für Stufe A, wie `_cap_demand_factor`). Erwartet: weniger vereinslose Stars in EMEA (heute 18 % der auslaufenden), aber auch mehr Verlängerungen bei Meistern, also eher mehr Serien. Nur angehen, wenn vereinslose Stars über 12 steigen oder für die Anzeige im GM-Modus (Verhandlung).
+- [x] V9d Marktfaktor je Region (V9c-2), mildere Werte als vorgeschlagen: EMEA 1,0, NA 0,9, BR und APAC 0,85 (12.1, Messung 17.17) – 13.12.2026
+- [x] V9d Ablösen für Spieler unter Vertrag (V9c-3a): Gebot = Buyout, unter Buyout nur bei Geldnot, 1 Ablöse-Kauf je Team und Fenster, auch bei 6er-Kader mit Ersatz (12.10) – 13.12.2026
+- [x] V9d Moral v1: Stimmung, Zufriedenheit mit fünf Teilen, Wechselwunsch, Traits, Anzeige in Akte und Kader, Lexikon (6.3) – 13.12.2026
+- [ ] **V9d offen, Serien über 8 Splits:** mit V9d nicht seltener (8 → 7 von 120, im Rauschen). Hebel: V9c-3b, kein Ablöse-Kauf für Meister im Fenster nach dem Titel, Erfolg für Ersatzspieler von Meistern stärker gewichten. Erst einen Hebel messen, dann entscheiden.
+- [ ] Moral v2: MVP in der Stimmung, leichte Wirkung der Stimmung auf die Form, Trait „Loyal“, Unzufriedenheit im Markt (`_discontent`) in die Zufriedenheit überführen, Konflikte (Kapitel 7) als weiterer Teil.
+- [ ] **Vorschlag V9c-2, Forderung an den regionalen Markt koppeln (umgesetzt mit V9d, siehe oben):** In Regionen ohne Cap liegen die Forderungen über dem, was die Top-Teams zahlen können (APAC: Forderung im Median 91 % des Rahmens der drei reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos). Vorschlag: Marktfaktor je Region in `salary_rules.csv` auf die Forderung (Richtwert Rahmen Top-3 der Liga gegen LCK: NA etwa 0,75, BR und APAC etwa 0,5; Cap-Regionen 1,0). Wechselt ein Spieler die Region, gilt der Faktor der Zielregion. Erwartet: weniger vereinslose Stars in NA/BR/APAC, mehr Verlängerungen. Allein umgesetzt stärkt das eher die Meister; deshalb nur zusammen mit V9c-3.
+- [ ] **Vorschlag V9c-3, Gegendruck in Regionen ohne Cap und in der LCK ((a) umgesetzt mit V9d, (b) und (c) offen):** Meister verlieren im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle, und Stars unter Vertrag wechseln nie (0 in 200 Seed-Jahren). Geld allein erzwingt in Regionen ohne Cap keine Abgänge. Hebel, nach erwarteter Wirkung: (a) Wechsel von Stars unter Vertrag gegen Ablöse (Buyout), auch wenn das abgebende Team nur 6 Spieler hat (der zurückgestellte V8c-Punkt „Marktzugang bei 6er-Kader“). Reiche Teams anderer Ligen werben dann Meister-Starter ab; wirkt in allen Ligen, auch in der LCK. (b) Stärkerer Gehaltsanstieg je Titel nur in Regionen ohne Cap (Faktor je Region auf `erfolg_*`, z. B. × 2), wirkt erst zusammen mit V9c-2, weil der Rahmen sonst nicht bindet. (c) Unterbezahlte Meister-Starter wechselwilliger (aus V8c). Empfehlung: zuerst (a) mit V9c-2 messen, (b) nur, wenn die Serien danach noch zu lang sind. Ziel: höchster Titelanteil je Liga Richtung 50 %, Seeds mit Serie > 5 unter 5 von 20.
 - [ ] Comebacks später: Chemistry je Spieler statt Team-Abzug; Comeback auch aus Tier 2/3 und als Coach (mit Mitarbeitermarkt).
 - [x] ~~Vorschlag Markt-Korrektur (V8d)~~ umgesetzt in V8e. Ursprünglicher Text: Austausch Star gegen Billigeren bremsen. In `_better_free_agent` vergleicht das Team die Bewertung seines Stars mit dessen neuer Forderung gegen einen Vereinslosen mit Abschlag; fast die Hälfte der nicht verlängerten Stars wird so ersetzt und findet danach keinen Rahmen. Vorschlag: (1) für eigene Starter ab OVR 80 mindestens upgrade_ovr_min OVR Vorsprung des Vereinslosen verlangen (nicht nur bessere Bewertung), (2) Verlängerung über den Rahmen hinaus erlauben wie beim Star-Bedarf (`ueber_rahmen_anteil` × Kontostand, gilt bisher nur für neue Stars). Erwartet: weniger vereinslose Stars, Stars bleiben bei ihren Teams (mehr Kontinuität, Titelserien prüfen).
 - [ ] **Zurückgestellt (V8c, Entscheidung 12.12.2026), Gegendruck nach Titeln** (erwartete Wirkung aus der Messung):

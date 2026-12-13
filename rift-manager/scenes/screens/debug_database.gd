@@ -1587,6 +1587,7 @@ func _print_market_check(after_year: World) -> void:
 	print("Ablöse-Info %d: %s" % [World.START_YEAR, _fee_info(after_year, World.START_YEAR)])
 	_check_import_rule("Importregel im Line-up nach dem ersten Jahr", after_year)
 	_check_unique_players("Spieler nach dem ersten Jahr", after_year)
+	_check_morale(after_year)
 
 	# Info je Liga (nicht bewertet)
 	var all_pro: Array[int] = []
@@ -1644,6 +1645,79 @@ func _check_contracts(label: String, world: World) -> void:
 					bad.append("%s (%s)" % [p.display_name(), team.short])
 	print("Markt: %s: %d Spieler mit gültigem Vertrag, REP, PRO und Residenz  [%s]" % [label, count - bad.size(),
 		"OK" if bad.is_empty() else "ABWEICHUNG: " + ", ".join(bad.slice(0, 8))])
+
+
+## Moral v1 (V9d): (1) Eine Niederlagenserie allein löst keinen Wechselwunsch aus: Nur der
+## Erfolg auf dem schlechtesten Wert (auch mit Trait-Faktor), alles andere neutral, zehn
+## Updates lang. (2) Stimmung wirkt nicht auf die Zufriedenheit: Team-Moral −1 und Form 25
+## für alle ändern nach zwei Updates nichts. (3) Nach dem ersten Jahr haben alle
+## Kaderspieler eine Zufriedenheit 0–100. Info: Ø, Anteil mit Wechselwunsch, Gründe.
+func _check_morale(after_year: World) -> void:
+	var worst: PackedStringArray = []
+	for trait_def: TraitDef in TraitRules.all_traits():
+		var p := Player.new()
+		p.role = "MID"
+		p.age = 25
+		p.reputation = 95
+		p.mechanics = 95.0
+		p.laning = 95.0
+		p.macro = 95.0
+		p.teamwork = 95.0
+		p.mental = 95.0
+		p.traits = PackedStringArray([trait_def.name])
+		p.satisfaction = MoraleRules.param("start", 65)
+		var inputs: Dictionary = {"share": 1.0, "starter": true, "pay": 0.9, "success": 0.0, "chemistry": 50.0,
+			"native": true, "years": 5, "team_language": true, "english": 100.0}
+		for i: int in 10:
+			var parts: Dictionary = MoraleRules.target_parts(p, inputs)
+			parts["rolle"] = 0.0
+			MoraleRules.step(p, parts)
+		if not p.transfer_wish.is_empty():
+			worst.append(trait_def.name)
+	print("Moral: Niederlagenserie allein (Erfolg am schlechtesten, sonst neutral, 10 Updates, jeder Trait) "
+			+ "löst keinen Wechselwunsch aus  [%s]" % ("OK" if worst.is_empty() else "ABWEICHUNG: " + ", ".join(worst)))
+	var a: World = WorldSave.from_json(WorldSave.to_json(after_year)).world
+	var b: World = WorldSave.from_json(WorldSave.to_json(after_year)).world
+	for wl: World.WorldLeague in b.leagues:
+		for team: Team in wl.teams:
+			team.morale = -1.0
+			for p: Player in team.players:
+				p.form = 25.0
+	for w: World in [a, b]:
+		w._update_morale()
+		w._update_morale()
+	var same: bool = true
+	var values: Array[float] = []
+	var wishes: int = 0
+	var reasons: Dictionary = {}
+	for i: int in a.leagues.size():
+		for j: int in a.leagues[i].teams.size():
+			var ta: Team = a.leagues[i].teams[j]
+			var tb: Team = b.leagues[i].teams[j]
+			for k: int in ta.players.size():
+				same = same and is_equal_approx(ta.players[k].satisfaction, tb.players[k].satisfaction) \
+						and ta.players[k].transfer_wish == tb.players[k].transfer_wish
+	var missing: int = 0
+	for wl: World.WorldLeague in after_year.leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				if p.satisfaction < 0.0 or p.satisfaction > 100.0:
+					missing += 1
+					continue
+				values.append(p.satisfaction)
+				if not p.transfer_wish.is_empty():
+					wishes += 1
+					reasons[p.transfer_wish] = int(reasons.get(p.transfer_wish, 0)) + 1
+	print("Moral: Stimmung (Team-Moral −1, Form 25) ändert Zufriedenheit und Wechselwunsch nicht  [%s]" % (
+			"OK" if same else "ABWEICHUNG"))
+	var mean: float = 0.0
+	for v: float in values:
+		mean += v
+	mean /= maxf(1.0, values.size())
+	print("Moral: Kaderspieler nach dem ersten Jahr mit Zufriedenheit 0–100 (%d)  [%s]" % [values.size(),
+			"OK" if missing == 0 else "ABWEICHUNG: %d ohne Wert" % missing])
+	print("Moral-Info %d: Zufriedenheit Ø %.1f, Wechselwunsch %d (%.1f %%), Gründe %s" % [World.START_YEAR, mean, wishes,
+			100.0 * wishes / maxf(1.0, values.size()), str(reasons)])
 
 
 ## Spielstand Version 4 (ohne Markt-Werte) laden: Die Werte müssen erzeugt werden.

@@ -27,6 +27,8 @@ const MARKET_PATH: String = "res://data/default/market.csv"
 const BOARDS_PATH: String = "res://data/default/boards.csv"
 const PRIZE_MONEY_PATH: String = "res://data/default/prize_money.csv"
 const SALARY_RULES_PATH: String = "res://data/default/salary_rules.csv"
+## Moral v1: Zufriedenheit, Stimmung, Wechselwunsch (siehe MoraleRules).
+const MORALE_PATH: String = "res://data/default/morale.csv"
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -60,6 +62,7 @@ func _ready() -> void:
 	load_generator()
 	load_market()
 	load_salary_rules()
+	load_morale()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
 	check_team_leagues()
@@ -267,6 +270,7 @@ func load_generator() -> void:
 			"reife_min": _to_float(row, "reife_min", context), "reife_max": _to_float(row, "reife_max", context)})
 
 	var regions: Dictionary = {}
+	var market_factors: Dictionary = {}
 	for row: Dictionary in _read_csv(REGIONS_PATH, ["region", "sprachen", "englisch_min", "englisch_max",
 			"englisch_anteil", "englisch_rest_min", "englisch_rest_max"]):
 		var region: String = row.get("region", "")
@@ -286,6 +290,8 @@ func load_generator() -> void:
 			"rookie_ovr_delta": _optional_float(row, "rookie_ovr_delta", 0.0),
 			"rookie_pot_delta": _optional_float(row, "rookie_pot_delta", 0.0),
 			"rookie_min": _optional_float(row, "rookie_min", -1.0), "rookie_max": _optional_float(row, "rookie_max", -1.0)}
+		# Marktfaktor (V9d, 13.12.2026): Forderung und Buyout × Faktor; fehlt die Spalte: 1
+		market_factors[region] = _optional_float(row, "marktfaktor", 1.0)
 
 	var names: Dictionary = {}
 	for row: Dictionary in _read_csv(NAMES_PATH, ["sprache", "art", "geschlecht", "wert"]):
@@ -318,6 +324,7 @@ func load_generator() -> void:
 			"chance": _to_float(row, "chance", trait_name), "bedingungen": conditions})
 
 	PlayerGenerator.register(params, aging, regions, names, trait_rules)
+	MarketRules.set_region_factors(market_factors)
 	print("Database: Generator geladen (%d Parameter, %d Altersstufen, %d Regionen, %d Namenslisten, %d Start-Traits)."
 			% [params.size(), aging.size(), regions.size(), names.size(), trait_rules.size()])
 
@@ -353,6 +360,17 @@ func load_salary_rules() -> void:
 			"star_punkte": star_points, "star_jahre": star_years, "einzel": shares, "quelle": row.get("quelle", "")}
 	SalaryRules.register(rules)
 	print("Database: Gehaltsregeln geladen (%d Regionen)." % rules.size())
+
+
+## Moral v1 (V9d): Schlüssel/Wert aus morale.csv.
+func load_morale() -> void:
+	var params: Dictionary = {}
+	for row: Dictionary in _read_csv(MORALE_PATH, ["schluessel", "wert"]):
+		var key: String = row.get("schluessel", "")
+		if not key.is_empty():
+			params[key] = _to_float(row, "wert", "morale.csv " + key)
+	MoraleRules.register(params)
+	print("Database: Moral geladen (%d Parameter)." % params.size())
 
 
 func load_market() -> void:

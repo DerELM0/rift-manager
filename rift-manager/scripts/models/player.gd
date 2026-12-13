@@ -66,6 +66,12 @@ var season_honors: Dictionary = {}
 var rep_change: int = 0
 ## Titelpunkte je Jahr (V9, Jahr als Text -> Punkte) für das Star-Kriterium des Caps.
 var title_points: Dictionary = {}
+## Moral v1 (V9d): Zufriedenheit 0–100 (−1 = noch kein Wert, z. B. vereinslos), Zahl der
+## Updates in Folge unter der Wunsch-Schwelle und Wechselwunsch mit Hauptgrund ("" = keiner,
+## sonst ein Faktor aus MoraleRules.TEILE).
+var satisfaction: float = -1.0
+var satisfaction_low: int = 0
+var transfer_wish: String = ""
 
 ## Zwischenspeicher für TraitRules (Baustein-Typ -> Effekte dieses Spielers). Nicht
 ## gespeichert, wird bei neuen Traits und neu geladenen Traits geleert.
@@ -138,4 +144,7 @@ func copy() -> Player:
 	c.season_honors = season_honors.duplicate()
 	c.rep_change = rep_change
 	c.title_points = title_points.duplicate()
+	c.satisfaction = satisfaction
+	c.satisfaction_low = satisfaction_low
+	c.transfer_wish = transfer_wish
 	return c

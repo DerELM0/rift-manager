@@ -115,6 +115,8 @@ fa_abschlag_jahr,0.2,Vereinslose: Forderung sinkt je Jahr ohne Vertrag um diesen
 fa_forderung_min,0.4,Vereinslose: Untergrenze dieses Faktors (Annahme)
 star_ovr_abstand,6,Star-Angebot über den Rahmen: Der Vereinslose muss den Starter seiner Rolle um mindestens so viel OVR übertreffen (Annahme)
 ablose_budget_anteil,0.5,Ablösen einer Runde zusammen höchstens dieser Anteil am Kontostand des kaufenden Teams (Annahme)
+abloese_kaeufe_max,1,Ablösen (V9d): höchstens so viele Käufe von Spielern unter Vertrag je Team und Transferfenster (auch verdrängte Starter)
+geldnot_kontostand,100000,Ablösen (V9d): Geldnot unter diesem Kontostand in € (oder Zuschuss in der letzten Bilanz); nur dann verkauft ein Team unter dem Buyout
 wechsel_huerde,0.03,"Spieler unter Vertrag wechselt, wenn das beste U um so viel über seinem U im aktuellen Team liegt (Annahme)"
 u_bank_unzufrieden,0.15,Unzufriedenheit Bank: höchstens so viel weniger U im aktuellen Team (bei 0 Spielen)
 bank_grenze,0.5,Unzufriedenheit Bank: ab so wenig Spielanteil im Jahr (Spiele / Spiele des meisteingesetzten Mitspielers) linear bis 0 Spiele

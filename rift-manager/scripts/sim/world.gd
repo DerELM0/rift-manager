@@ -417,6 +417,9 @@ func advance_week() -> void:
 			_transfer_round(w)
 		elif w == rounds + 1:
 			_close_window()
+	# Moral v1 (V9d): Zufriedenheit etwa monatlich (alle update_wochen Wochen)
+	if MoraleRules.is_ready() and (week + 1) % maxi(1, int(MoraleRules.param("update_wochen", 4))) == 0:
+		_update_morale()
 	week += 1
 	if week >= weeks_per_year():
 		_start_new_year()
@@ -973,10 +976,10 @@ func init_market_data() -> void:
 			for i: int in team.players.size():
 				var p: Player = team.players[i]
 				if p.contract == null:
-					p.contract = MarketRules.initial_contract(p, team.short, year, int(lengths[i]), rng)
+					p.contract = MarketRules.initial_contract(p, team.short, year, int(lengths[i]), rng, region)
 					p.contract.salary = SalaryRules.clamp_salary(p, region, p.contract.salary)
 				else:
-					_complete_contract(p, team.short)
+					_complete_contract(p, team.short, region)
 		var budget_avg: float = 0.0
 		for team: Team in wl.teams:
 			budget_avg += team.budget
@@ -1006,7 +1009,7 @@ func _fill_player_market(p: Player, tier: int, region: String, natives: PackedSt
 
 
 ## Vertrag aus der CSV ergänzen (Startjahr, Gehalt, Buyout, wenn sie fehlen).
-func _complete_contract(p: Player, team_short: String) -> void:
+func _complete_contract(p: Player, team_short: String, region: String = "") -> void:
 	var c: Contract = p.contract
 	c.team = team_short
 	if c.start_year <= 0:
@@ -1014,9 +1017,9 @@ func _complete_contract(p: Player, team_short: String) -> void:
 	if c.end_year < c.start_year:
 		c.end_year = c.start_year
 	if c.salary < 0:
-		c.salary = MarketRules.round_to(MarketRules.salary_demand(p), MarketRules.param("gehalt_runden", 1000))
+		c.salary = MarketRules.round_to(MarketRules.salary_demand(p, region), MarketRules.param("gehalt_runden", 1000))
 	if c.buyout < 0:
-		c.buyout = MarketRules.buyout_for(p, c.years())
+		c.buyout = MarketRules.buyout_for(p, c.years(), region)
 
 
 # --- Finanzen und Reputation (Schritt V2) -------------------------------------
@@ -1242,7 +1245,7 @@ func _offseason_market() -> void:
 				# Sicherheitsnetz: Wer im Kader ohne gültigen Vertrag steht (sollte seit V4
 				# nicht vorkommen), bekommt einen Rookie-Vertrag zur Forderung.
 				if p.contract == null or p.contract.end_year <= year:
-					p.contract = MarketRules.contract_at_demand(p, team.short, year + 1, rookie_years)
+					p.contract = MarketRules.contract_at_demand(p, team.short, year + 1, rookie_years, region)
 					p.contract.salary = SalaryRules.clamp_salary(p, region, p.contract.salary)
 				p.region_years[region] = int(p.region_years.get(region, 0)) + 1
 	for region: String in regions():
@@ -1322,11 +1325,11 @@ func _sign_free_agent(team: Team, wl: WorldLeague, role: String, rec: YearRecord
 	for p: Player in free_agents_in(region):
 		if p.role != role:
 			continue
-		var demand: float = MarketRules.salary_demand(p)
+		var demand: float = MarketRules.salary_demand(p, region)
 		if room < 0 or demand <= room:
 			if best == null or p.overall() > best.overall():
 				best = p
-		if cheapest == null or demand < MarketRules.salary_demand(cheapest):
+		if cheapest == null or demand < MarketRules.salary_demand(cheapest, region):
 			cheapest = p
 	if best == null:
 		best = cheapest
@@ -1335,9 +1338,11 @@ func _sign_free_agent(team: Team, wl: WorldLeague, role: String, rec: YearRecord
 	(free_agents[region] as Array).erase(best)
 	best.team_short = team.short
 	best.free_since = 0
+	MoraleRules.reset_for_new_team(best)
 	if market_rng != null and MarketRules.is_ready():
 		_fill_player_market(best, wl.league.tier, region, PlayerGenerator.region_languages(region), market_rng)
-		best.contract = MarketRules.contract_at_demand(best, team.short, first_year, int(MarketRules.param("rookie_vertrag", 2)))
+		best.contract = MarketRules.contract_at_demand(best, team.short, first_year, int(MarketRules.param("rookie_vertrag", 2)),
+				region)
 		best.contract.salary = SalaryRules.clamp_salary(best, region, best.contract.salary)
 	team.players.append(best)
 	if rec != null:
@@ -1489,7 +1494,7 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 				stats["auslaufend"] = int(stats["auslaufend"]) + 1
 				var starter: bool = team.is_starter(p)
 				var perf: float = float(performance.get(p.display_name(), 0.5))
-				var salary: int = SalaryRules.clamp_salary(p, region, MarketRules.offer_salary(p, team.board))
+				var salary: int = SalaryRules.clamp_salary(p, region, MarketRules.offer_salary(p, team.board, region))
 				var room: int = _payroll_room(team, limits)
 				var stays: bool = false
 				var wanted: bool = _team_wants(team, p, starter)
@@ -1535,7 +1540,7 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 						released.append(p.display_name())
 						continue
 				var ambition: float = _ambition_factor(team, wl, p) \
-						* _cap_demand_factor(p, region, MarketRules.demand_with_reputation(p, perf))
+						* _cap_demand_factor(p, region, MarketRules.demand_with_reputation(p, perf, 1.0, region))
 				# Salary Cap (V9): Das Gehalt muss in die erlaubte Cap-Summe passen; die Luxussteuer
 				# zählt zu den Kosten (auch bei der Verlängerung über den Rahmen).
 				var cap_entries: Array = _cap_entries(team, true, p)
@@ -1549,11 +1554,11 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 								else "Gehaltsrahmen zu klein", salary, room, perf, games, threshold, wl)
 					stats["kein_angebot"] = int(stats["kein_angebot"]) + 1
 				elif MarketRules.offer_utility(p, team, region, salary, starter, true, perf, ambition) \
-						- _discontent(p, team, games, perf, false) >= threshold:
+						- _discontent(p, team, games, perf, false) - MoraleRules.extension_malus(p) >= threshold:
 					if ambition < 1.0:
 						_count(rec.transfers, "ambitions_rabatt_verlaengert", 1)
 					var years: int = MarketRules.extension_years(p)
-					p.contract = Contract.make(team.short, salary, year + 1, year + years, MarketRules.buyout_for(p, years))
+					p.contract = Contract.make(team.short, salary, year + 1, year + years, MarketRules.buyout_for(p, years, region))
 					stats["verlaengert"] = int(stats["verlaengert"]) + 1
 					stays = true
 				else:
@@ -1607,7 +1612,7 @@ func _plan_poker(limits: Dictionary, performance: Dictionary) -> Dictionary:
 				continue
 			var perf: float = float(performance.get(best_target.display_name(), 0.5))
 			var factor: float = _fa_factor(best_target, 1) * _ambition_factor(team, wl, best_target)
-			var base: int = MarketRules.round_to(MarketRules.demand_with_reputation(best_target, perf, factor)
+			var base: int = MarketRules.round_to(MarketRules.demand_with_reputation(best_target, perf, factor, region)
 					* MarketRules.board_value(team.board, "angebot_faktor", 1.0), MarketRules.param("gehalt_runden", 1000))
 			var u: float = MarketRules.offer_utility(best_target, team, region, base, true, false, perf, factor)
 			var key: String = best_target.display_name()
@@ -1651,7 +1656,7 @@ func _poker_target(team: Team, wl: WorldLeague, own: Player, room: int, performa
 			if not MarketRules.counts_as_resident(fa, region) and _lineup_imports(team, region, own.role) >= wl.league.import_max:
 				continue
 			var demand: float = MarketRules.demand_with_reputation(fa, float(performance.get(fa.display_name(), 0.5)),
-					_fa_factor(fa, 1) * _ambition_factor(team, wl, fa))
+					_fa_factor(fa, 1) * _ambition_factor(team, wl, fa), region)
 			var base: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "angebot_faktor", 1.0),
 					MarketRules.param("gehalt_runden", 1000))
 			if room >= 0 and base > room:
@@ -1676,9 +1681,90 @@ func _ambition_factor(team: Team, wl: WorldLeague, p: Player) -> float:
 	return 1.0 - MarketRules.param("star_rabatt", 0.15) if top else 1.0
 
 
+# --- Moral v1 (Schritt V9d) --------------------------------------------------------
+
+## Ein Update der Zufriedenheit aller Spieler in Kadern (MoraleRules.step). Neue
+## Wechselwünsche zählen in window_stats ("wunsch_neu|Grund"), mit der Offseason in der Chronik.
+func _update_morale() -> void:
+	var games: Dictionary = _season_games()
+	var performance: Dictionary = _season_performance()
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			for p: Player in team.players:
+				var parts: Dictionary = MoraleRules.target_parts(p, satisfaction_inputs(p, team, wl, games, performance))
+				var reason: String = MoraleRules.step(p, parts)
+				if not reason.is_empty():
+					_count(window_stats, "wunsch_neu|" + reason, 1)
+
+
+## Eingaben für die Zufriedenheit eines Spielers (siehe MoraleRules.target_parts).
+func satisfaction_inputs(p: Player, team: Team, wl: WorldLeague, games: Dictionary, performance: Dictionary) -> Dictionary:
+	var region: String = wl.league.region
+	var most: int = 0
+	for q: Player in team.players:
+		most = maxi(most, int(games.get(q.display_name(), 0)))
+	var share: float = -1.0
+	if most >= int(MoraleRules.param("rolle_min_spiele", 6)):
+		share = float(games.get(p.display_name(), 0)) / most
+	var pay: float = -1.0
+	if p.contract != null:
+		var demand: float = MarketRules.demand_with_reputation(p, float(performance.get(p.display_name(), 0.5)), 1.0, region)
+		pay = p.contract.salary / maxf(1.0, demand)
+	var success: float = -1.0
+	var sum: float = 0.0
+	var n: int = 0
+	var splits: int = int(MoraleRules.param("erfolg_splits", 3))
+	for i: int in range(wl.records.size() - 1, -1, -1):
+		if n >= splits:
+			break
+		var ranking: Array[String] = wl.records[i].final_ranking
+		var place: int = ranking.find(team.short)
+		if place < 0 or ranking.size() < 2:
+			continue
+		sum += 1.0 - float(place) / (ranking.size() - 1)
+		n += 1
+	if n > 0:
+		success = sum / n
+	return {"share": share, "starter": team.is_starter(p), "pay": pay, "success": success,
+		"chemistry": team.chemistry, "native": MarketRules.is_native(p, region),
+		"years": int(p.region_years.get(region, 0)), "team_language": p.languages.has(team.language),
+		"english": p.english}
+
+
+## Zufriedenheit für die Anzeige (liest nur): {"parts" (Beiträge zum Zielwert), "inputs"
+## (siehe satisfaction_inputs), "target"}. Leer, wenn der Spieler in keinem Kader ist.
+func satisfaction_detail(p: Player, games: Dictionary = {}, performance: Dictionary = {}) -> Dictionary:
+	if not MoraleRules.is_ready():
+		return {}
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			if team.players.has(p):
+				if games.is_empty():
+					games = _season_games()
+				if performance.is_empty():
+					performance = _season_performance()
+				var inputs: Dictionary = satisfaction_inputs(p, team, wl, games, performance)
+				var parts: Dictionary = MoraleRules.target_parts(p, inputs)
+				return {"parts": parts, "inputs": inputs, "target": MoraleRules.target_of(parts)}
+	return {}
+
+
+## Region der Liga eines Teams ("" = Team nicht in der Welt).
+func region_of_team(team: Team) -> String:
+	if team == null:
+		return ""
+	for wl: WorldLeague in leagues:
+		if wl.teams.has(team):
+			return wl.league.region
+	return ""
+
+
 ## Spieler aus dem Team nehmen und vereinslos machen (Pool seiner Region).
 func _release(team: Team, p: Player, region: String) -> void:
 	_remove_from_team(team, p)
+	p.satisfaction = -1.0
+	p.satisfaction_low = 0
+	p.transfer_wish = ""
 	p.contract = null
 	p.team_short = ""
 	p.free_since = year
@@ -1703,7 +1789,7 @@ func _better_free_agent(team: Team, region: String, own: Player, own_perf: float
 		if fa.role != own.role or fa.overall() < min_ovr:
 			continue
 		var perf: float = float(performance.get(fa.display_name(), 0.5))
-		var demand: float = MarketRules.demand_with_reputation(fa, perf, _fa_factor(fa, 1))
+		var demand: float = MarketRules.demand_with_reputation(fa, perf, _fa_factor(fa, 1), region)
 		if room >= 0 and demand > room:
 			continue
 		var score: float = MarketRules.deal_score(fa, perf, team.board, demand, price_scale, team.language, region)
@@ -1840,7 +1926,7 @@ func _diagnose_free_agent(ctx: Dictionary, c: Dictionary, offers: Array[Dictiona
 				room += roundi(stretch * maxi(0, team.budget))
 				if slots <= 0 and starter.contract != null:
 					room += starter.contract.salary
-			var base: int = MarketRules.round_to(float(c["demand"]) * _ambition_factor(team, wl, p)
+			var base: int = MarketRules.round_to(float(c["demand"]) * _ambition_factor(team, wl, p) * MarketRules.region_factor(region)
 					* MarketRules.board_value(team.board, "angebot_faktor", 1.0), MarketRules.param("gehalt_runden", 1000))
 			if room >= 0 and base > room:
 				reasons["Gehaltsrahmen"] += 1
@@ -1848,7 +1934,8 @@ func _diagnose_free_agent(ctx: Dictionary, c: Dictionary, offers: Array[Dictiona
 			if starter != null:
 				var scale: float = _price_scale(team, _market_limit(ctx, team), wl)
 				var score: float = _candidate_score(c, team, base, scale, region)
-				var own_salary: float = starter.contract.salary if starter.contract != null else MarketRules.salary_demand(starter)
+				var own_salary: float = starter.contract.salary if starter.contract != null \
+						else MarketRules.salary_demand(starter, region)
 				var own_score: float = MarketRules.deal_score(starter,
 						float((ctx["performance"] as Dictionary).get(starter.display_name(), 0.5)), team.board, own_salary,
 						scale, team.language, region)
@@ -1873,7 +1960,7 @@ func _diag_extension(team: Team, p: Player, starter: bool, reason: String, salar
 		games: Dictionary, threshold: float, wl: WorldLeague) -> void:
 	diag_log.append({"art": "verlaengerung", "year": year, "name": p.display_name(), "ovr": snappedf(p.overall(), 0.1),
 		"age": p.age, "rep": p.reputation, "team": team.short, "starter": starter, "grund": reason, "gehalt": salary,
-		"rahmen": room, "forderung": roundi(MarketRules.demand_with_reputation(p, perf)),
+		"rahmen": room, "forderung": roundi(MarketRules.demand_with_reputation(p, perf, 1.0, wl.league.region)),
 		"unzufrieden": snappedf(_discontent(p, team, games, perf, false), 0.001), "tier": wl.league.tier})
 
 
@@ -1922,7 +2009,7 @@ func _diag_star_offers(ctx: Dictionary, c: Dictionary, offers: Array[Dictionary]
 					room += roundi(stretch * maxi(0, team.budget))
 					if slots <= 0 and starter.contract != null:
 						room += starter.contract.salary
-				var base: int = MarketRules.round_to(float(c["demand"]) * _ambition_factor(team, wl, p)
+				var base: int = MarketRules.round_to(float(c["demand"]) * _ambition_factor(team, wl, p) * MarketRules.region_factor(region)
 						* MarketRules.board_value(team.board, "angebot_faktor", 1.0), MarketRules.param("gehalt_runden", 1000))
 				if room >= 0 and base > room:
 					reason = "Gehaltsrahmen"
@@ -1932,7 +2019,7 @@ func _diag_star_offers(ctx: Dictionary, c: Dictionary, offers: Array[Dictionary]
 						var scale: float = _price_scale(team, _market_limit(ctx, team), wl)
 						var score: float = _candidate_score(c, team, base, scale, region)
 						var own_salary: float = starter.contract.salary if starter.contract != null \
-								else MarketRules.salary_demand(starter)
+								else MarketRules.salary_demand(starter, region)
 						var own_score: float = MarketRules.deal_score(starter,
 								float((ctx["performance"] as Dictionary).get(starter.display_name(), 0.5)), team.board,
 								own_salary, scale, team.language, region)
@@ -1970,9 +2057,14 @@ func _market_candidates(ctx: Dictionary, performance: Dictionary, games: Diction
 			result.append(_candidate(p, perf, MarketRules.demand_with_reputation(p, perf, factor), factor,
 					null, null, region, 0.0))
 	var willing: int = 0
+	var last_round: bool = round_no >= int(MarketRules.param("transfer_runden", 4))
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
-			if team.players.size() <= minimum or (ctx["excluded"] as Dictionary).has(team.short):
+			# Ablösen (V9d): Im Hauptfenster sind Spieler unter Vertrag auch bei Teams mit kader_min
+			# Spielern zu haben; das Team muss danach einen Ersatz der Rolle haben oder ihn in den
+			# folgenden Runden finden (in der letzten Runde nur mit Ersatz). Kleine Fenster wie bisher.
+			var thin: bool = team.players.size() <= minimum
+			if (thin and not window.is_empty()) or (ctx["excluded"] as Dictionary).has(team.short):
 				if not watch.is_empty() and window.is_empty():
 					for q: Player in team.players:
 						if watch.has(q.display_name()):
@@ -1983,15 +2075,42 @@ func _market_candidates(ctx: Dictionary, performance: Dictionary, games: Diction
 					continue
 				if not window.is_empty() and team.is_starter(p):
 					continue
+				if (thin or last_round) and not _has_backup(team, p):
+					continue
 				var perf: float = float(performance.get(p.display_name(), 0.5))
 				var discontent: float = _discontent(p, team, games, perf)
-				if discontent >= MarketRules.param("wechselwillig_ab", 0.05):
+				if discontent >= MarketRules.param("wechselwillig_ab", 0.05) or not p.transfer_wish.is_empty():
 					willing += 1
 				result.append(_candidate(p, perf, MarketRules.demand_with_reputation(p, perf), 1.0, team, wl,
 						wl.league.region, discontent))
 	if round_no == 1:
 		_count(ctx["stats"], "wechselwillig" + ("" if window.is_empty() else "|" + window), willing)
 	return result
+
+
+## Hat das Team außer p noch einen Spieler derselben Rolle (Ersatz nach einem Verkauf)?
+static func _has_backup(team: Team, p: Player) -> bool:
+	for q: Player in team.players:
+		if q != p and q.role == p.role:
+			return true
+	return false
+
+
+## Ablöse-Käufe eines Teams im laufenden Fenster (V9d: höchstens abloese_kaeufe_max).
+static func _buyouts_used(ctx: Dictionary, team: Team) -> int:
+	return int((ctx["stats"] as Dictionary).get("abloese_kauf|%s|%s" % [str(ctx["window"]), team.short], 0))
+
+
+## Geldnot (V9d): Kontostand unter geldnot_kontostand oder Zuschuss des Vorstands in der
+## letzten Bilanz. Nur dann verkauft ein Team unter dem Buyout.
+func _in_money_trouble(team: Team) -> bool:
+	if team.budget < int(MarketRules.param("geldnot_kontostand", 100000)):
+		return true
+	for i: int in range(year_records.size() - 1, -1, -1):
+		var f: Dictionary = year_records[i].finances.get(team.short, {})
+		if not f.is_empty():
+			return int(f.get("zuschuss", 0)) > 0
+	return false
 
 
 static func _candidate(p: Player, perf: float, demand: float, factor: float, seller: Team, seller_wl: WorldLeague,
@@ -2035,7 +2154,8 @@ func _collect_offers(ctx: Dictionary, candidates: Array[Dictionary]) -> Array[Di
 			var money: Dictionary = {"room": _market_room(ctx, team),
 				"fees": roundi(MarketRules.param("ablose_budget_anteil", 0.5) * maxi(0, team.budget)),
 				"scale": _price_scale(team, _market_limit(ctx, team), wl),
-				"cap_entries": _cap_entries(team, window.is_empty()) if SalaryRules.has_cap(region) else []}
+				"cap_entries": _cap_entries(team, window.is_empty()) if SalaryRules.has_cap(region) else [],
+				"buyouts": maxi(0, mini(1, int(MarketRules.param("abloese_kaeufe_max", 1)) - _buyouts_used(ctx, team)))}
 			var needs: Array[Dictionary] = []
 			for w: Variant in wishes:
 				var parts: PackedStringArray = str(w).split("|")
@@ -2094,6 +2214,8 @@ func _collect_offers(ctx: Dictionary, candidates: Array[Dictionary]) -> Array[Di
 				if SalaryRules.has_cap(region):
 					(money["cap_entries"] as Array).append([offer["player"], int(offer["max"])])
 				money["fees"] = maxi(0, int(money["fees"]) - int(offer["fee"]))
+				if (offer["cand"] as Dictionary)["seller"] != null:
+					money["buyouts"] = int(money["buyouts"]) - 1
 	return offers
 
 
@@ -2150,16 +2272,23 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 			if full and starter.contract != null:
 				budget_room += starter.contract.salary
 		var ambition: float = _ambition_factor(team, wl, p) if c["seller"] == null else 1.0
-		var demand: float = float(c["demand"]) * ambition
+		# Kandidaten-Forderung ist ohne Marktfaktor; es gilt der Faktor der Region des Teams (V9d)
+		var demand: float = float(c["demand"]) * ambition * MarketRules.region_factor(region)
 		var base: int = SalaryRules.clamp_salary(p, region, MarketRules.round_to(demand * offer_factor, step))
 		if budget_room >= 0 and base > budget_room:
 			continue
 		var fee: int = 0
 		var years: int = MarketRules.extension_years(p)
 		if c["seller"] != null:
-			fee = MarketRules.round_to(float(c["buyout"]) * fee_factor, step)
-			if fee > int(money["fees"]):
+			# Ablöse (V9d): Gebot = Buyout. Reicht das Ablöse-Budget nicht, bietet das Team
+			# Buyout × ablose_gebot, aber nur einem Verkäufer in Geldnot (sonst lehnt er ab).
+			if int(money.get("buyouts", 1)) <= 0:
 				continue
+			fee = int(c["buyout"])
+			if fee > int(money["fees"]):
+				fee = MarketRules.round_to(float(c["buyout"]) * fee_factor, step)
+				if fee > int(money["fees"]) or not _in_money_trouble(c["seller"]):
+					continue
 		# Salary Cap (V9): Cap-Summe im erlaubten Bereich, Luxussteuer zählt zu den Kosten.
 		var cap_max: int = -1
 		var tax_inc: int = 0
@@ -2178,7 +2307,8 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 		if _is_talent(p):
 			score += MarketRules.board_value(team.board, "talent_bonus", 0.0)
 		if kind == "upgrade" or kind == "star":
-			var own_salary: float = starter.contract.salary if starter.contract != null else MarketRules.salary_demand(starter)
+			var own_salary: float = starter.contract.salary if starter.contract != null \
+					else MarketRules.salary_demand(starter, region)
 			var own_score: float = MarketRules.deal_score(starter,
 					float((ctx["performance"] as Dictionary).get(starter.display_name(), 0.5)), team.board, own_salary,
 					scale, team.language, region)
@@ -2251,7 +2381,8 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 		if seller != null:
 			var kept: Array = []
 			for o: Dictionary in list:
-				if int(o["fee"]) >= int(c["buyout"]) or _seller_accepts(seller, p, rng):
+				# V9d: ab dem Buyout muss er annehmen, darunter nur in Geldnot (mit Chance)
+				if int(o["fee"]) >= int(c["buyout"]) or (_in_money_trouble(seller) and _seller_accepts(seller, p, rng)):
 					kept.append(o)
 				else:
 					_count(stats, "verkauf_abgelehnt", 1)
@@ -2288,7 +2419,8 @@ func _decide_offers(ctx: Dictionary, offers: Array[Dictionary]) -> void:
 		if seller != null:
 			var swl: WorldLeague = c["seller_league"]
 			bar = MarketRules.offer_utility(p, seller, swl.league.region, p.contract.salary, seller.is_starter(p), true,
-					perf) - float(c["discontent"]) + MarketRules.param("wechsel_huerde", 0.03)
+					perf) - float(c["discontent"]) + MarketRules.param("wechsel_huerde", 0.03) \
+					- MoraleRules.transfer_bonus(p)
 		if not w.is_empty():
 			# Messung: Wäre er ohne Treue-Bonus und Wechselhürde gegangen? Rahmen: bestes Gehalt / Forderung
 			var tie: float = MarketRules.param("u_treue", 0.05) + MarketRules.param("wechsel_huerde", 0.03)
@@ -2366,6 +2498,7 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 		if fee >= int(c["buyout"]):
 			_count(stats, "buyout_zahlungen", 1)
 		_count(stats, "verkauf_ein|" + (c["seller_league"] as WorldLeague).id(), fee)
+		_count(stats, "abloese_kauf|%s|%s" % [window, team.short], 1)
 	else:
 		for r: Variant in free_agents:
 			(free_agents[r] as Array).erase(p)
@@ -2375,10 +2508,11 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 		p.region_years[region] = int(MarketRules.param("residenz_jahre", 4)) if MarketRules.is_native(p, region) else 0
 	p.team_short = team.short
 	p.free_since = 0
+	MoraleRules.reset_for_new_team(p)
 	var years: int = MarketRules.extension_years(p)
 	var first: int = year + 1 if window.is_empty() else year
 	salary = SalaryRules.clamp_salary(p, region, salary)
-	p.contract = Contract.make(team.short, salary, first, first + years - 1, MarketRules.buyout_for(p, years))
+	p.contract = Contract.make(team.short, salary, first, first + years - 1, MarketRules.buyout_for(p, years, region))
 	var released: Variant = o.get("release")
 	if team.players.size() >= int(MarketRules.param("kader_max", 8)):
 		# Kader voll: der verdrängte Starter des Star-Angebots geht; ist er schon weg (z. B. in
@@ -2459,6 +2593,8 @@ func _sell_displaced(ctx: Dictionary, team: Team, wl: WorldLeague, p: Player) ->
 		for buyer: Team in owl.teams:
 			if buyer == team or buyer.players.size() >= maximum or (ctx["excluded"] as Dictionary).has(buyer.short):
 				continue
+			if _buyouts_used(ctx, buyer) >= int(MarketRules.param("abloese_kaeufe_max", 1)):
+				continue
 			var room: int = _market_room(ctx, buyer)
 			if room >= 0 and p.contract.salary > room:
 				continue
@@ -2487,6 +2623,7 @@ func _sell_displaced(ctx: Dictionary, team: Team, wl: WorldLeague, p: Player) ->
 		p.region_years[region] = int(MarketRules.param("residenz_jahre", 4)) if MarketRules.is_native(p, region) else 0
 	p.team_short = best.short
 	p.contract.team = best.short
+	MoraleRules.reset_for_new_team(p)
 	best.players.append(p)
 	best.lineup[p.role] = p
 	_log_transfer(stats, p, team.short, best.short, fee, p.contract.salary, str(ctx["window"]))
@@ -2494,6 +2631,7 @@ func _sell_displaced(ctx: Dictionary, team: Team, wl: WorldLeague, p: Player) ->
 	neu.append(p.display_name())
 	stats["neu"] = neu
 	_count(stats, "verkauft", 1)
+	_count(stats, "abloese_kauf|%s|%s" % [str(ctx["window"]), best.short], 1)
 	_count(stats, "ablose_n", 1)
 	_count(stats, "ablose_summe", fee)
 	_count(stats, "ablose_buyout", p.contract.buyout)
@@ -2549,7 +2687,7 @@ func _discontent(p: Player, team: Team, games: Dictionary, perf: float, with_pay
 		return bench
 	var salary: float = maxf(1.0, p.contract.salary if p.contract != null else 1.0)
 	var pay: float = MarketRules.param("u_lohn_unzufrieden", 0.2) \
-			* clampf(MarketRules.demand_with_reputation(p, perf) / salary - 1.0, 0.0, 1.0)
+			* clampf(MarketRules.demand_with_reputation(p, perf, 1.0, region_of_team(team)) / salary - 1.0, 0.0, 1.0)
 	return bench + pay
 
 

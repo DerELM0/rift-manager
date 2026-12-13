@@ -170,8 +170,11 @@ static func squad_table(world: World, team: Team) -> SortTable:
 	var wl: World.WorldLeague = WorldQuery.league_of(world, team.short)
 	var region: String = wl.league.region if wl != null else ""
 	var rows: Array[Dictionary] = []
+	var games: Dictionary = world._season_games()
+	var performance: Dictionary = world._season_performance()
 	for p: Player in team.players:
 		var starter: bool = team.is_starter(p)
+		var detail: Dictionary = world.satisfaction_detail(p, games, performance)
 		rows.append({
 			"_player": p, "_team": team, "_region": region,
 			"name": p.display_name(),
@@ -188,6 +191,8 @@ static func squad_table(world: World, team: Team) -> SortTable:
 			"_sort_lang": p.english,
 			"salary": p.contract.salary if p.contract != null else 0,
 			"end": p.contract.end_year if p.contract != null else 0,
+			"sat": MoraleText.value_text(p), "_sort_sat": p.satisfaction,
+			"_color_sat": MoraleText.color(p), "_tip_sat": MoraleText.tip(p, detail),
 		})
 	var table := SortTable.new()
 	table.setup(SortTable.cols([
@@ -202,5 +207,6 @@ static func squad_table(world: World, team: Team) -> SortTable:
 		["lang", "Sprachen", 120, "center", "", "lang"],
 		["salary", "Gehalt", 100, "right", "", "money"],
 		["end", "Vertrag bis", 90, "right", ""],
+		["sat", "Zufriedenheit", 116, "right", ""],
 	]), rows, "role", true)
 	return table

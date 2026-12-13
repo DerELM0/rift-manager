@@ -47,6 +47,10 @@ extends RefCounted
 ##                                      wirkt auf den eigenen Anteil negativer Team-Moral
 ##   moral_team       (faktor)          Moral-Verluste des Teams nach Niederlagen × faktor
 ##                                      (je Starter mit dem Trait)
+##   zufriedenheit    (teil, faktor)    Moral v1: Beitrag des Faktors teil (rolle, gehalt,
+##                                      erfolg, chemie, heimat) zur Zufriedenheit × faktor
+##   zufriedenheit_traegheit (faktor)   Moral v1: Anpassung der Zufriedenheit je Update ×
+##                                      faktor (unter 1 = träger, über 1 = schneller)
 ##   chemie_woche     (wert, [form_unter], [ab_anzahl])  Team-Chemistry + wert pro Woche.
 ##                                      Mit form_unter: je Spieler, dessen Form darunter
 ##                                      liegt. Mit ab_anzahl: einmal, wenn so viele
@@ -83,6 +87,8 @@ const BLOCKS: Dictionary = {
 	"alterung": {"pflicht": ["jahre", "verlust"], "optional": []},
 	"sponsor": {"pflicht": ["faktor"], "optional": []},
 	"reputation": {"pflicht": ["faktor"], "optional": []},
+	"zufriedenheit": {"pflicht": ["teil", "faktor"], "optional": []},
+	"zufriedenheit_traegheit": {"pflicht": ["faktor"], "optional": []},
 }
 
 ## Parameter, die Zahlen sind. Alle anderen sind Text.
@@ -94,6 +100,7 @@ const TEXT_VALUES: Dictionary = {
 	"phase": ["spiel", "laning", "midgame", "teamfight"],
 	"kontext": ["druck", "playoffs", "international", "gold_vorne"],
 	"wer": ["jungler", "killer"],
+	"teil": ["rolle", "gehalt", "erfolg", "chemie", "heimat"],
 }
 const ARTS: Array[String] = ["positiv", "gemischt", "negativ"]
 ## Index des Spielwerts in Player.stats().
@@ -401,6 +408,23 @@ static func aging_loss_factor(p: Player) -> float:
 ## chemie: Faktor auf das Chemistry-Wachstum eines Paares (für einen Spieler).
 static func chemistry_factor(p: Player, factor: float) -> float:
 	for e: TraitEffect in _effects(p, "chemie"):
+		factor *= e.num("faktor")
+	return factor
+
+
+## zufriedenheit: Faktor auf den Beitrag eines Zufriedenheits-Faktors (Produkt, ohne Trait 1).
+static func satisfaction_factor(p: Player, part: String) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "zufriedenheit"):
+		if e.text("teil") == part:
+			factor *= e.num("faktor")
+	return factor
+
+
+## zufriedenheit_traegheit: Faktor auf die Anpassung der Zufriedenheit je Update.
+static func satisfaction_inertia(p: Player) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "zufriedenheit_traegheit"):
 		factor *= e.num("faktor")
 	return factor
 

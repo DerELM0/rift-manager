@@ -20,12 +20,25 @@ static var _params: Dictionary = {}
 static var _boards: Array[Dictionary] = []
 ## Je Zeile: {"wettbewerb", "von", "bis", "betrag"}.
 static var _prizes: Array[Dictionary] = []
+## Marktfaktor je Region (V9d, regions.csv Spalte marktfaktor): Forderung und Buyout × Faktor.
+static var _region_factors: Dictionary = {}
 
 
 static func register(params: Dictionary, boards: Array[Dictionary], prizes: Array[Dictionary]) -> void:
 	_params = params
 	_boards = boards
 	_prizes = prizes
+
+
+## Marktfaktoren je Region setzen (lädt die Database mit regions.csv).
+static func set_region_factors(factors: Dictionary) -> void:
+	_region_factors = factors
+
+
+## Marktfaktor einer Region (V9d, 13.12.2026): Forderungen und Buyouts richten sich nach dem
+## Geld der Region. "" oder unbekannte Region = 1.
+static func region_factor(region: String) -> float:
+	return float(_region_factors.get(region, 1.0))
 
 
 static func is_ready() -> bool:
@@ -78,9 +91,10 @@ static func market_value(p: Player) -> float:
 			* age_mult(p.age) * (0.8 + 0.4 * rep / 100.0)
 
 
-## Gehaltsforderung pro Jahr in € (GDD): 0,25 · Marktwert, seit V9 × Erfolgsfaktor.
-static func salary_demand(p: Player) -> float:
-	return param("gehalt_anteil", 0.25) * market_value(p) * success_factor(p)
+## Gehaltsforderung pro Jahr in € (GDD): 0,25 · Marktwert, seit V9 × Erfolgsfaktor, seit V9d ×
+## Marktfaktor der Region, in der der Spieler spielt bzw. spielen würde ("" = ohne Faktor).
+static func salary_demand(p: Player, region: String = "") -> float:
+	return param("gehalt_anteil", 0.25) * market_value(p) * success_factor(p) * region_factor(region)
 
 
 ## Gehaltsanstieg nach Erfolgen (V9, 13.12.2026): 1 + Aufschläge für die Erfolge der letzten
@@ -98,18 +112,20 @@ static func success_factor(p: Player) -> float:
 	return 1.0 + clampf(extra, 0.0, param("erfolg_max", 0.0))
 
 
-## Fester Buyout für einen neuen Vertrag: Marktwert × Faktor je Laufzeit.
-static func buyout_for(p: Player, years: int) -> int:
+## Fester Buyout für einen neuen Vertrag: Marktwert × Faktor je Laufzeit (seit V9d × Marktfaktor
+## der Region des Teams).
+static func buyout_for(p: Player, years: int, region: String = "") -> int:
 	var key: String = "buyout_faktor_%d" % clampi(years, 1, 3)
-	return round_to(market_value(p) * param(key, 1.0), param("gehalt_runden", 1000))
+	return round_to(market_value(p) * param(key, 1.0) * region_factor(region), param("gehalt_runden", 1000))
 
 
 ## Neuer Vertrag zum geforderten Gehalt (ohne Zufall), z. B. für Nachrücker und den
 ## Behelf „Verlängerung“ bis Schritt V4.
-static func contract_at_demand(p: Player, team_short: String, first_year: int, years: int) -> Contract:
+static func contract_at_demand(p: Player, team_short: String, first_year: int, years: int,
+		region: String = "") -> Contract:
 	var step: float = param("gehalt_runden", 1000)
-	return Contract.make(team_short, round_to(salary_demand(p), step), first_year, first_year + years - 1,
-			buyout_for(p, years))
+	return Contract.make(team_short, round_to(salary_demand(p, region), step), first_year, first_year + years - 1,
+			buyout_for(p, years, region))
 
 
 static func round_to(value: float, step: float) -> int:
@@ -203,13 +219,14 @@ static func board_value(board_id: String, column: String, fallback: float) -> fl
 ## Reputation fordern mehr (linear ab rep_forderung_ab bis rep_forderung_aufschlag bei
 ## REP 100); eine starke Saison (Leistung über 0,5) hebt die Forderung, eine schwache
 ## senkt sie (bis ± leistung_forderung).
-static func demand_with_reputation(p: Player, performance: float = 0.5, factor: float = 1.0) -> float:
+static func demand_with_reputation(p: Player, performance: float = 0.5, factor: float = 1.0,
+		region: String = "") -> float:
 	var start: float = param("rep_forderung_ab", 60)
 	var extra: float = 0.0
 	if p.reputation > start:
 		extra = param("rep_forderung_aufschlag", 0.25) * (p.reputation - start) / maxf(1.0, 100.0 - start)
 	extra += param("leistung_forderung", 0.15) * 2.0 * (clampf(performance, 0.0, 1.0) - 0.5)
-	return salary_demand(p) * maxf(0.1, 1.0 + extra) * factor
+	return salary_demand(p, region) * maxf(0.1, 1.0 + extra) * factor
 
 
 ## Faktor auf die Forderung eines Vereinslosen: je Jahr ohne Vertrag × (1 −
@@ -308,8 +325,8 @@ static func extension_years(p: Player) -> int:
 
 
 ## Gehaltsangebot eines Teams: Grundforderung × Angebotsfaktor des Vorstands.
-static func offer_salary(p: Player, board_id: String) -> int:
-	return round_to(salary_demand(p) * board_value(board_id, "angebot_faktor", 1.0), param("gehalt_runden", 1000))
+static func offer_salary(p: Player, board_id: String, region: String = "") -> int:
+	return round_to(salary_demand(p, region) * board_value(board_id, "angebot_faktor", 1.0), param("gehalt_runden", 1000))
 
 
 ## Nutzen U eines Angebots (GDD, Normierung Entscheidung 8), 0 bis etwa 1:
@@ -331,7 +348,8 @@ static func offer_utility(p: Player, team: Team, region: String, salary: int, st
 		w_h *= param("u_alt_faktor", 1.5)
 		w_g *= param("u_alt_faktor", 1.5)
 	var total: float = w_g + w_t + w_s + w_h
-	var demand: float = maxf(1.0, demand_with_reputation(p, performance, demand_factor))
+	# Forderung im Markt der Region des Angebots (V9d: Marktfaktor der neuen Region)
+	var demand: float = maxf(1.0, demand_with_reputation(p, performance, demand_factor, region))
 	var pay: float = minf(param("u_gehalt_max", 1.3), salary / demand)
 	var strength: float = clampf((team.overall() - param("u_team_null", 60)) / maxf(1.0, param("u_team_spanne", 30)), 0.0, 1.0)
 	var playtime: float = 1.0 if starter else param("u_bank_spielzeit", 0.3)
@@ -473,9 +491,10 @@ static func pick_board(team: Team, league_avg_budget: float, rng: RiftSim.Rng) -
 
 
 ## Startvertrag: Laufzeit years, Gehalt = Forderung × (1 ± gehalt_streuung), Buyout.
-static func initial_contract(p: Player, team_short: String, first_year: int, years: int, rng: RiftSim.Rng) -> Contract:
+static func initial_contract(p: Player, team_short: String, first_year: int, years: int, rng: RiftSim.Rng,
+		region: String = "") -> Contract:
 	var spread: float = param("gehalt_streuung", 0.1)
 	var factor: float = 1.0 - spread + rng.next_float() * 2.0 * spread
 	var step: float = param("gehalt_runden", 1000)
-	return Contract.make(team_short, round_to(salary_demand(p) * factor, step), first_year,
-			first_year + years - 1, buyout_for(p, years))
+	return Contract.make(team_short, round_to(salary_demand(p, region) * factor, step), first_year,
+			first_year + years - 1, buyout_for(p, years, region))

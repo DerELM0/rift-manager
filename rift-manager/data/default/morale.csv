@@ -1,0 +1,37 @@
+schluessel,wert,beschreibung
+update_wochen,4,Zufriedenheit: Update alle so viele Wochen (etwa monatlich; 43 Wochen je Jahr)
+start,65,Zufriedenheit beim Wechsel in ein neues Team und für Spieler ohne Wert
+basis,60,Grundwert der Zielzufriedenheit; die Faktoren werden dazugezählt (Ergebnis 0–100)
+anpassung,0.35,Trägheit: Anteil des Abstands zum Zielwert je Update (kleiner = träger)
+rolle_min_spiele,6,Rolle: Unter so vielen Spielen des Teams im Jahr zählt der Platz in der Aufstellung statt der Spielzeit
+rolle_bank_annahme,0.25,Rolle: angenommene Spielzeit eines Ersatzspielers ohne genug Spiele
+rolle_voll,0.8,"Rolle: ab diesem Spielanteil (seine Spiele / Spiele des meisteingesetzten Mitspielers) volle Spielzeit"
+rolle_plus,8,Rolle: Beitrag bei voller Spielzeit
+rolle_min,-40,"Rolle: Beitrag ohne Spielzeit (dazwischen linear), für Spieler mit hohem Anspruch"
+rolle_anspruch_min,0.4,"Rolle: Spieler ohne Anspruch spüren den Bankplatz nur zu diesem Anteil (Rookies), mit vollem Anspruch ganz"
+gehalt_ok,0.85,Gehalt: ab diesem Verhältnis Gehalt / Forderung kein Abzug
+gehalt_gewicht,60,Gehalt: Abzug je Punkt unter gehalt_ok (Verhältnis 0.65 = −12)
+gehalt_min,-20,Gehalt: größter Abzug
+gehalt_plus_gewicht,30,Gehalt: Zuschlag je Punkt über Forderung (Verhältnis 1.1 = +3)
+gehalt_plus,5,Gehalt: größter Zuschlag
+erfolg_gewicht,25,"Erfolg: Beitrag = Gewicht × (Platz-Wert − Anspruch); Platz-Wert 1 = Erster, 0 = Letzter (Ø der letzten Splits)"
+erfolg_splits,3,Erfolg: so viele letzte Splits der Liga zählen (Ø)
+erfolg_min,-20,Erfolg: größter Abzug
+erfolg_plus,10,Erfolg: größter Zuschlag
+anspruch_ovr_von,65,Anspruch: ab diesem OVR steigt der Anspruch …
+anspruch_ovr_bis,90,… bis zu diesem OVR (dann voller OVR-Anteil)
+anspruch_ovr_anteil,0.6,Anspruch: Anteil aus dem OVR
+anspruch_rep_anteil,0.4,Anspruch: Anteil aus der Reputation (REP / 100)
+anspruch_rookie_alter,19,Anspruch: bis zu diesem Alter halber Anspruch (Rookies)
+chemie_gewicht,8,Chemistry: Beitrag = Gewicht × (Chemistry − 50) / 50
+heimat_import,8,Heimat: Abzug für Spieler aus einer anderen Region im ersten Jahr …
+heimat_jahre,3,… nimmt mit den Jahren in der Region ab und ist nach so vielen Jahren weg
+sprache,6,Sprache: Abzug × (1 − Englisch / 100) für Spieler ohne die Teamsprache
+wunsch_schwelle,35,Wechselwunsch: Zufriedenheit unter diesem Wert …
+wunsch_updates,2,… so viele Updates in Folge
+wunsch_ende,45,Wechselwunsch endet ab dieser Zufriedenheit (oder mit dem Wechsel)
+wunsch_verlaengerung,0.15,Wirkung: Wechselwunsch senkt das U der Verlängerung im eigenen Team um diesen Wert
+wunsch_wechsel,0.10,Wirkung: Wechselwunsch senkt die Hürde für Angebote anderer Teams (Ablöse) um diesen Wert
+stimmung_team,1.0,Stimmung (nur Anzeige): Gewicht der Team-Moral (−1 bis 1)
+stimmung_form,0.5,Stimmung: Gewicht der eigenen Form (je 15 Punkte über/unter der Mitte = 1)
+stimmung_bank,0.3,Stimmung: Abzug für Ersatzspieler

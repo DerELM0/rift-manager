@@ -56,7 +56,7 @@ static func free_agents(parent: Control, world: World, region: String) -> void:
 			"lang": p.languages[0] if not p.languages.is_empty() else "",
 			"_sort_lang": p.english,
 			"since": p.free_since,
-			"demand": int(MarketRules.salary_demand(p)),
+			"demand": int(MarketRules.salary_demand(p, region)),
 		})
 	var table := SortTable.new()
 	table.setup(SortTable.cols([

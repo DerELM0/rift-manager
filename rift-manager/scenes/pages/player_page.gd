@@ -31,8 +31,9 @@ func open(world: World, tag: String) -> String:
 	row.add_child(right)
 	_add_stats(left, world, p, wl)
 	_add_traits(left, p)
-	_add_contract(left, world, p)
+	_add_contract(left, world, p, found["region"])
 	_add_season_form(right, world, p, team, wl)
+	_add_morale(right, world, p, team)
 	_add_recent(right, world, p, team)
 	_add_season_stats(self, world, p, team)
 	_add_career(world, tag, p, team)
@@ -228,7 +229,7 @@ func _add_traits(parent: Control, p: Player) -> void:
 	box.add_child(TraitChip.legend())
 
 
-func _add_contract(parent: Control, world: World, p: Player) -> void:
+func _add_contract(parent: Control, world: World, p: Player, region: String = "") -> void:
 	var box: VBoxContainer = UiBuild.tile_box(parent, "Vertrag")
 	var grid: GridContainer = UiBuild.kv_grid()
 	box.add_child(grid)
@@ -251,8 +252,11 @@ func _add_contract(parent: Control, world: World, p: Player) -> void:
 			"Vor allem der OVR bestimmt den Wert, dazu Alter und [[wert:REP|Reputation]]. " + age_text,
 			"Hier: OVR %s, Alter %d, REP %s." % [UiFormat.decimal(p.overall(), 1), p.age,
 			str(p.reputation) if p.reputation >= 0 else "–"])
-	kv_tip(grid, "Forderung", UiFormat.money_full(int(MarketRules.salary_demand(p))) + " / Jahr", "gehalt",
-			"So viel würde %s bei einer Verlängerung oder einem Wechsel pro Jahr verlangen." % tag)
+	var factor: float = MarketRules.region_factor(region)
+	kv_tip(grid, "Forderung", UiFormat.money_full(int(MarketRules.salary_demand(p, region))) + " / Jahr", "gehalt",
+			"So viel würde %s bei einer Verlängerung oder einem Wechsel in %s pro Jahr verlangen. " % [tag, region]
+			+ "In einer anderen Region richtet sich die Forderung nach deren [[marktfaktor|Marktfaktor]].",
+			"Marktfaktor %s: × %s." % [region, UiFormat.decimal(factor, 2)] if not region.is_empty() else "")
 	var current: Dictionary = WorldQuery.current_achievements(world, p.display_name())
 	var honors_tip: Dictionary = {"title": "Erfolge",
 			"text": "Titel mit dem Team, dazu [[mvp|MVP]] und [[all_pro|All-Pro]]. Wer zum Kader gehörte, aber kein Spiel "
@@ -309,6 +313,49 @@ func _add_season_form(parent: Control, world: World, p: Player, team: Team, wl: 
 	else:
 		kv_tip(grid, "Zuschlag", "– (gerade kein Wettbewerb)", "zuschlag",
 				"Gerade läuft für dieses Team kein Wettbewerb, deshalb gibt es keinen Zuschlag.")
+
+
+## Moral v1 (V9d): Zufriedenheit mit Aufschlüsselung, Stimmung, Wechselwunsch.
+func _add_morale(parent: Control, world: World, p: Player, team: Team) -> void:
+	var box: VBoxContainer = UiBuild.tile_box(parent, "Zufriedenheit")
+	var grid: GridContainer = UiBuild.kv_grid()
+	box.add_child(grid)
+	var tag: String = Lexikon.escape(p.display_name())
+	if team == null:
+		kv_tip(grid, "Zufriedenheit", UiFormat.NONE + " (vereinslos)", "zufriedenheit",
+				"Vereinslose haben keine Zufriedenheit; sie beginnt beim nächsten Team mit dem Startwert.")
+		return
+	var detail: Dictionary = world.satisfaction_detail(p)
+	var k := UiBuild.label("Zufriedenheit", &"MutedLabel")
+	var v := UiBuild.label("%s (%s)" % [MoraleText.value_text(p), MoraleText.word(p.satisfaction)])
+	v.add_theme_color_override("font_color", MoraleText.color(p))
+	grid.add_child(k)
+	grid.add_child(v)
+	var tip: Dictionary = MoraleText.tip(p, detail)
+	for c: Label in [k, v]:
+		Tooltips.attach(c, tip)
+	var m: float = MoraleRules.mood(p, team.morale, team.is_starter(p))
+	kv_tip(grid, "Stimmung", "%s %s" % [MoraleText.mood_symbol(m), MoraleText.mood_word(m)], "stimmung",
+			"Kurzfristig: %s ist gerade %s. Siege, gute Form und ein Stammplatz heben die Stimmung, sie klingt "
+			% [tag, MoraleText.mood_word(m)] + "nach ein paar Wochen ab und löst nie einen Wechselwunsch aus.",
+			"Stimmung = Team-Moral %s × %s + Formanteil × %s%s = %s (−1 bis 1)." % [_signed(team.morale),
+			UiFormat.decimal(MoraleRules.param("stimmung_team", 1.0), 1), UiFormat.decimal(MoraleRules.param("stimmung_form", 0.5), 1),
+			" − Bank %s" % UiFormat.decimal(MoraleRules.param("stimmung_bank", 0.3), 1) if not team.is_starter(p) else "",
+			_signed(m)])
+	if p.transfer_wish.is_empty():
+		kv_tip(grid, "Wechselwunsch", "nein", "wechselwunsch",
+				"%s will bleiben. Ein Wechselwunsch entsteht erst, wenn die Zufriedenheit länger unter %d bleibt." % [tag,
+				roundi(MoraleRules.param("wunsch_schwelle", 35))])
+	else:
+		var w := UiBuild.label("ja: " + str(MoraleText.GRUENDE.get(p.transfer_wish, p.transfer_wish)))
+		w.add_theme_color_override("font_color", UiPalette.BAD)
+		var wk := UiBuild.label("Wechselwunsch", &"MutedLabel")
+		grid.add_child(wk)
+		grid.add_child(w)
+		for c: Label in [wk, w]:
+			Tooltips.attach_entry(c, "wechselwunsch", "%s will wechseln (Hauptgrund: %s). Angebote anderer Teams mit "
+					% [tag, MoraleText.GRUENDE.get(p.transfer_wish, p.transfer_wish)]
+					+ "[[buyout|Ablöse]] nimmt er eher an, und eine Verlängerung lehnt er eher ab.")
 
 
 ## Team-Moral in Worten (auch für die Teamseite).
