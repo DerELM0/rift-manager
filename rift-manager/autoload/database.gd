@@ -26,6 +26,7 @@ const ROOKIE_TRAITS_PATH: String = "res://data/default/rookie_traits.csv"
 const MARKET_PATH: String = "res://data/default/market.csv"
 const BOARDS_PATH: String = "res://data/default/boards.csv"
 const PRIZE_MONEY_PATH: String = "res://data/default/prize_money.csv"
+const SALARY_RULES_PATH: String = "res://data/default/salary_rules.csv"
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -58,6 +59,7 @@ func _ready() -> void:
 	load_traits(TRAITS_PATH)
 	load_generator()
 	load_market()
+	load_salary_rules()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
 	check_team_leagues()
@@ -321,6 +323,38 @@ func load_generator() -> void:
 
 
 ## Lädt market.csv, boards.csv und prize_money.csv und gibt sie an MarketRules.
+## Gehaltsregeln je Region (Schritt V9): Mindestgehalt, Cap, Luxussteuer, Star-Rabatt,
+## Einzel-Obergrenze. Fehlt die Datei, gibt es keine Regeln (wie vor V9).
+func load_salary_rules() -> void:
+	var rules: Dictionary = {}
+	for row: Dictionary in _read_csv(SALARY_RULES_PATH, ["region", "cap_typ", "schwelle", "untergrenze", "top_n",
+			"steuer_stufen", "toleranz", "mindestgehalt", "star_rabatt", "star_rabatt_max", "star_kriterium",
+			"einzel_obergrenze_je_stufe"]):
+		var region: String = row.get("region", "")
+		if region.is_empty():
+			continue
+		var context: String = "salary_rules.csv " + region
+		var star_points: int = 0
+		var star_years: int = 3
+		var crit: PackedStringArray = str(row.get("star_kriterium", "")).split(":")
+		if crit.size() == 3 and crit[0] == "titelpunkte":
+			star_points = crit[1].to_int()
+			star_years = crit[2].to_int()
+		var shares: Dictionary = {}
+		for part: String in str(row.get("einzel_obergrenze_je_stufe", "")).split(";", false):
+			var bits: PackedStringArray = part.split(":")
+			if bits.size() == 2:
+				shares[bits[0].strip_edges()] = bits[1].to_float()
+		rules[region] = {"cap_typ": row.get("cap_typ", "keiner"), "schwelle": _to_int(row, "schwelle", context),
+			"untergrenze": _to_int(row, "untergrenze", context), "top_n": _to_int(row, "top_n", context, 5),
+			"stufen": SalaryRules.parse_stages(str(row.get("steuer_stufen", ""))),
+			"toleranz": _to_float(row, "toleranz", context), "mindestgehalt": _to_int(row, "mindestgehalt", context),
+			"star_rabatt": _to_float(row, "star_rabatt", context), "star_rabatt_max": _to_int(row, "star_rabatt_max", context),
+			"star_punkte": star_points, "star_jahre": star_years, "einzel": shares, "quelle": row.get("quelle", "")}
+	SalaryRules.register(rules)
+	print("Database: Gehaltsregeln geladen (%d Regionen)." % rules.size())
+
+
 func load_market() -> void:
 	var params: Dictionary = {}
 	for row: Dictionary in _read_csv(MARKET_PATH, ["schluessel", "wert"]):
@@ -331,7 +365,7 @@ func load_market() -> void:
 	var board_columns: Array[String] = ["id", "name", "gewicht", "bonus_hohe_rep", "bonus_kleines_budget",
 		"bonus_einheitliche_sprache", "ovr_ziel_zuschlag", "unter_buyout_annahme", "ruecklage_faktor", "angebot_faktor",
 		"wert_ovr", "wert_leistung", "wert_rep", "wert_zukunft", "preis_gewicht",
-		"bieter_max", "upgrade_schwelle", "talent_bonus", "talent_platz", "ueber_rahmen_anteil", "ablose_gebot", "ambition"]
+		"bieter_max", "upgrade_schwelle", "talent_bonus", "talent_platz", "ueber_rahmen_anteil", "ablose_gebot", "ambition", "cap_ueberschreitung"]
 	for row: Dictionary in _read_csv(BOARDS_PATH, board_columns):
 		var id: String = row.get("id", "")
 		if id.is_empty():

@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 18
+const VERSION: int = 19
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -306,6 +306,11 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 18 -> 19 (Gehaltsregeln, Schritt V9, 13.12.2026): keine Umbauten. Spieler haben
+## "season_honors" (Erfolge der letzten Saison), "rep_change" und "title_points" (Jahr ->
+## Titelpunkte); fehlen sie, leer bzw. 0 (kein Erfolgsaufschlag, kein Star-Rabatt bis zur
+## nächsten Offseason). Die Bilanz der Chronik kann "steuer", "umverteilung" und
+## "cap_summe" enthalten.
 ## Version 17 -> 18 (Comebacks, Schritt V8e, 12.12.2026): keine Umbauten. Die Welt hat
 ## "retired_pool" (zurückgetretene Spieler, die noch zurückkommen können, mit Rücktrittsjahr,
 ## OVR beim Rücktritt, Region und letztem Team; fehlt er, leer: Spieler, die vor dem Laden
@@ -566,6 +571,9 @@ static func _enc_player(p: Player) -> Dictionary:
 		"comeback_year": p.comeback_year,
 		"comeback_rest": _f(p.comeback_rest),
 		"comeback_step": _f(p.comeback_step),
+		"season_honors": p.season_honors,
+		"rep_change": p.rep_change,
+		"title_points": p.title_points,
 	}
 
 
@@ -1234,6 +1242,16 @@ static func _dec_player(rd: Reader, pd: Dictionary, where: String) -> Player:
 	p.comeback_year = _as_int(pd.get("comeback_year", 0))
 	p.comeback_rest = _to_float(pd.get("comeback_rest", 0.0))
 	p.comeback_step = _to_float(pd.get("comeback_step", 0.0))
+	# ab Version 19 (Gehaltsregeln, V9); fehlen sie, gibt es keinen Erfolgsaufschlag
+	var season: Variant = pd.get("season_honors", {})
+	if season is Dictionary:
+		for key: Variant in season:
+			p.season_honors[str(key)] = _as_int(season[key])
+	p.rep_change = _as_int(pd.get("rep_change", 0))
+	var points: Variant = pd.get("title_points", {})
+	if points is Dictionary:
+		for key: Variant in points:
+			p.title_points[str(key)] = _as_int(points[key])
 	return p
 
 

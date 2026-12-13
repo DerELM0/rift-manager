@@ -1,0 +1,7 @@
+region,cap_typ,schwelle,untergrenze,top_n,steuer_stufen,toleranz,mindestgehalt,star_rabatt,star_rabatt_max,star_kriterium,einzel_obergrenze_je_stufe,quelle
+Korea,soft,600000,300000,5,100-150:25;150-200:35;200-250:50;250+:60,0,11000,0.5,2,titelpunkte:6:3,,"Real LCK 2026: 4 Mrd. KRW (ca. 2,5 Mio. €) für die Top 5, Mindestgehalt 60 Mio. KRW (ca. 38 Tsd. €); Schwelle × 0,24 (V9b), Mindestgehalt × 0,3; Stufen und Untergrenze wie vorgegeben, Star-Rabatt geschätzt"
+EMEA,soft,480000,240000,5,100-150:25;150-200:35;200-250:50;250+:60,0.05,18000,0,0,,,"Real LEC 2026: 2,0 Mio. €, Toleranz 5 %, Mindestgehalt 60 Tsd. €; Schwelle × 0,24 (V9b), Mindestgehalt × 0,3; Stufen wie Korea (geschätzt)"
+China,soft,560000,280000,5,100-150:25;150-200:35;200-250:50;250+:60,0,12000,0,0,,S:0.4375;A:0.275;B:0.15,"Real LPL 2026: ca. 7 Mio. RMB (ca. 0,9 Mio. €), × 0,3 wären 270 Tsd. € und lägen unter der Top-5-Summe fast aller LPL-Teams; Spielwert 560 Tsd. € (V9b, wie Korea relativ zur Liga), Einzel-Obergrenze (absolut wie V9: 245/154/84 Tsd. €) und Mindestgehalt geschätzt"
+Nordamerika,keiner,0,0,5,,0,20000,0,0,,,"Real LCS 2026: kein Cap, Mindestgehalt 75 Tsd. $ (ca. 65 Tsd. €); × Spielfaktor 0,3"
+Brasilien und Lateinamerika,keiner,0,0,5,,0,6000,0,0,,,"Keine öffentlichen Regeln; Mindestgehalt Spielwert passend zur Gehaltsskala (geschätzt)"
+APAC,keiner,0,0,5,,0,6000,0,0,,,"Keine öffentlichen Regeln; Mindestgehalt Spielwert passend zur Gehaltsskala (geschätzt)"

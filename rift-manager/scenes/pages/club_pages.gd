@@ -65,6 +65,9 @@ static func finances(parent: Control, world: World) -> void:
 	else:
 		_balance_sheet(sheet, world, team, last)
 
+	# Salary Cap (V9)
+	_cap_tile(parent, world, team, last)
+
 	# Verlauf
 	var chart_box: VBoxContainer = UiBuild.tile_box(parent, "Verlauf")
 	var years: Array = []
@@ -188,6 +191,85 @@ static func _balance_sheet(sheet: VBoxContainer, world: World, team: Team, rec: 
 		Tooltips.attach_entry(c, "buyout", "Ablösen buchen sofort beim Wechsel aufs Konto, nicht in der Bilanz. "
 				+ "Gezählt sind die kleinen Fenster des Jahres und die Transferphase danach."
 				+ ("" if known else " Für dieses Jahr gibt es noch keine Wechselliste (älterer Spielstand)."))
+
+
+## Kachel Salary Cap (V9): Cap-Summe gegen Untergrenze, Schwelle und Steuerstufen,
+## erwartete Luxussteuer, gezahlte Steuer und erhaltene Umverteilung der letzten Bilanz.
+static func _cap_tile(parent: Control, world: World, team: Team, last: World.YearRecord) -> void:
+	var wl: World.WorldLeague = WorldQuery.league_of(world, team.short)
+	if wl == null or not SalaryRules.is_ready():
+		return
+	var region: String = wl.league.region
+	var box: VBoxContainer = UiBuild.tile_box(parent, "Salary Cap (%s)" % wl.league.name)
+	var grid: GridContainer = UiBuild.kv_grid()
+	box.add_child(grid)
+	PlayerPage.kv_tip(grid, "Mindestgehalt", UiFormat.money_full(SalaryRules.min_salary(region)) + " pro Jahr",
+			"mindestgehalt", "Kein Vertrag in dieser Region darf darunter liegen.")
+	if not SalaryRules.has_cap(region):
+		box.add_child(UiBuild.label("In dieser Region gibt es keinen Salary Cap und keine Luxussteuer.",
+				&"SmallMutedLabel", true))
+		return
+	var entries: Array = world._cap_entries(team, false)
+	var total: int = SalaryRules.cap_sum(entries, region, world.year)
+	var threshold: int = SalaryRules.threshold(region)
+	var floor_value: int = SalaryRules.floor_value(region)
+	var tax: int = SalaryRules.tax_for(region, total)
+	var r: Dictionary = SalaryRules.rule(region)
+	PlayerPage.kv_tip(grid, "Cap-Summe", UiFormat.money_full(total), "salary_cap",
+			"Die %d höchsten Gehälter des Kaders zusammen%s. Sie wird mit der Schwelle verglichen." % [int(r.get("top_n", 5)),
+			", Stars mit [[star_rabatt|Star-Rabatt]] zählen weniger" if float(r.get("star_rabatt", 0.0)) > 0.0 else ""])
+	PlayerPage.kv_tip(grid, "Schwelle / Untergrenze", "%s / %s" % [UiFormat.money_full(threshold),
+			UiFormat.money_full(floor_value)], "salary_cap",
+			"Über der Schwelle%s zahlt das Team [[luxussteuer|Luxussteuer]]. Teams zwischen Untergrenze und Schwelle bekommen "
+			% (" (mit %d %% Toleranz)" % roundi(100.0 * float(r.get("toleranz", 0.0))) if float(r.get("toleranz", 0.0)) > 0.0 else "")
+			+ "die Steuer der Liga zu gleichen Teilen; wer unter der Untergrenze liegt, bekommt nichts.")
+	var tax_label := UiBuild.label(UiFormat.money_full(tax))
+	tax_label.add_theme_color_override("font_color", UiPalette.BAD if tax > 0 else UiPalette.GOOD)
+	UiBuild.kv(grid, "Erwartete Steuer", tax_label)
+	Tooltips.attach_entry(tax_label, "luxussteuer", "So viel Luxussteuer ginge am Saisonende ab, wenn die Verträge so "
+			+ "bleiben. Gebucht wird sie in der Bilanz (Offseason-Woche 1) mit den Verträgen der gespielten Saison.")
+	if last != null:
+		var f: Dictionary = last.finances.get(team.short, {})
+		PlayerPage.kv_tip(grid, "Bilanz %d: Steuer / Umverteilung" % last.year, "−%s / +%s" % [
+				UiFormat.money_full(int(f.get("steuer", 0))), UiFormat.money_full(int(f.get("umverteilung", 0)))],
+				"luxussteuer", "Was das Team in der letzten Bilanz an Luxussteuer gezahlt und aus der Umverteilung bekommen hat.")
+	box.add_child(_cap_bar(total, floor_value, threshold, SalaryRules.tax_start(region), r.get("stufen", [])))
+
+
+## Balken der Cap-Summe mit Marken für Untergrenze, Schwelle und Steuerstufen.
+static func _cap_bar(total: int, floor_value: int, threshold: int, tax_start: int, stages: Array) -> Control:
+	var top: float = threshold * 2.6
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(560, 30)
+	var first_rate: String = " (ab hier %d %% Steuer)" % roundi(float(stages[0][2])) if not stages.is_empty() else ""
+	var marks: Array = [[floor_value, "Untergrenze"], [threshold, "Schwelle" + first_rate]]
+	for s: Array in stages:
+		if float(s[0]) > 100.0:
+			marks.append([roundi(threshold * float(s[0]) / 100.0), "%d %%: %d %% Steuer" % [roundi(float(s[0])),
+					roundi(float(s[2]))]])
+	bar.draw.connect(func() -> void:
+		var w: float = bar.size.x
+		var h: float = 12.0
+		bar.draw_rect(Rect2(0, 0, w, h), UiPalette.BG_HOVER)
+		var fill_color: Color = UiPalette.BAD if total > tax_start else (UiPalette.GOOD if total >= floor_value
+				else UiPalette.WARN)
+		bar.draw_rect(Rect2(0, 0, w * minf(1.0, total / top), h), fill_color)
+		var font: Font = bar.get_theme_default_font()
+		for m: Array in marks:
+			var x: float = w * minf(1.0, float(m[0]) / top)
+			bar.draw_line(Vector2(x, -2), Vector2(x, h + 2), UiPalette.TEXT, 1.0)
+			# Beschriftung rechts der Marke, am rechten Rand links davon (nicht abschneiden)
+			var text_w: float = font.get_string_size(str(m[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var tx: float = x + 2.0 if x + 2.0 + text_w <= w else x - 2.0 - text_w
+			bar.draw_string(font, Vector2(tx, h + 14), str(m[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiPalette.TEXT_MUTED)
+	)
+	var lines: PackedStringArray = ["Cap-Summe %s" % UiFormat.money_full(total),
+			"Untergrenze %s, Schwelle %s" % [UiFormat.money_full(floor_value), UiFormat.money_full(threshold)]]
+	for s: Array in stages:
+		lines.append("%s–%s der Schwelle: %d %% Steuer" % ["%d %%" % roundi(float(s[0])),
+				"%d %%" % roundi(float(s[1])) if float(s[1]) > 0.0 else "", roundi(float(s[2]))])
+	Tooltips.attach(bar, {"title": "Cap-Auslastung", "text": "\n".join(lines), "entry": "salary_cap"})
+	return bar
 
 
 ## Balken: belegt gegen Rahmen.

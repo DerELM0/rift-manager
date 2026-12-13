@@ -78,9 +78,24 @@ static func market_value(p: Player) -> float:
 			* age_mult(p.age) * (0.8 + 0.4 * rep / 100.0)
 
 
-## Gehaltsforderung pro Jahr in € (GDD): 0,25 · Marktwert.
+## Gehaltsforderung pro Jahr in € (GDD): 0,25 · Marktwert, seit V9 × Erfolgsfaktor.
 static func salary_demand(p: Player) -> float:
-	return param("gehalt_anteil", 0.25) * market_value(p)
+	return param("gehalt_anteil", 0.25) * market_value(p) * success_factor(p)
+
+
+## Gehaltsanstieg nach Erfolgen (V9, 13.12.2026): 1 + Aufschläge für die Erfolge der letzten
+## Saison (Liga-Titel, First Stand, MSI, Worlds, MVP, All-Pro, je Stück) + REP-Zuwachs je
+## Punkt (ab erfolg_rep_ab Punkten), höchstens 1 + erfolg_max. Ohne Werte in market.csv 1 (wie vor V9).
+static func success_factor(p: Player) -> float:
+	if p.season_honors.is_empty() and p.rep_change <= 0:
+		return 1.0
+	var extra: float = 0.0
+	for key: String in ["liga_titel", "first_stand", "msi", "worlds", "mvp", "all_pro"]:
+		extra += int(p.season_honors.get(key, 0)) * param("erfolg_" + key, 0.0)
+	# REP-Zuwachs zählt erst ab erfolg_rep_ab Punkten, dann voll (V9b, 13.12.2026)
+	if p.rep_change >= int(param("erfolg_rep_ab", 0)):
+		extra += maxi(0, p.rep_change) * param("erfolg_rep_je_punkt", 0.0)
+	return 1.0 + clampf(extra, 0.0, param("erfolg_max", 0.0))
 
 
 ## Fester Buyout für einen neuen Vertrag: Marktwert × Faktor je Laufzeit.

@@ -974,6 +974,7 @@ func init_market_data() -> void:
 				var p: Player = team.players[i]
 				if p.contract == null:
 					p.contract = MarketRules.initial_contract(p, team.short, year, int(lengths[i]), rng)
+					p.contract.salary = SalaryRules.clamp_salary(p, region, p.contract.salary)
 				else:
 					_complete_contract(p, team.short)
 		var budget_avg: float = 0.0
@@ -1043,6 +1044,26 @@ func _book_finances(rec: YearRecord) -> void:
 			for i: int in r.final_ranking.size():
 				league_prize[r.final_ranking[i]] = int(league_prize.get(r.final_ranking[i], 0)) \
 						+ MarketRules.league_prize(wl.league, i + 1)
+		# Salary Cap (V9): Cap-Summe und Luxussteuer je Team, Umverteilung an die Teams
+		# zwischen Untergrenze und Schwelle (zu gleichen Teilen).
+		var region: String = wl.league.region
+		var cap_of: Dictionary = {}
+		var tax_of: Dictionary = {}
+		var tax_total: int = 0
+		var receivers: Array[String] = []
+		if SalaryRules.has_cap(region):
+			for team: Team in wl.teams:
+				var entries: Array = []
+				for p: Player in team.players:
+					if p.contract != null:
+						entries.append([p, p.contract.salary])
+				var total: int = SalaryRules.cap_sum(entries, region, year)
+				cap_of[team.short] = total
+				tax_of[team.short] = SalaryRules.tax_for(region, total)
+				tax_total += int(tax_of[team.short])
+				if total >= SalaryRules.floor_value(region) and total <= SalaryRules.threshold(region):
+					receivers.append(team.short)
+		var share: int = tax_total / receivers.size() if not receivers.is_empty() else 0
 		for team: Team in wl.teams:
 			var before: int = team.budget
 			var sponsors: int = MarketRules.sponsor_income(team, wl.league)
@@ -1052,7 +1073,9 @@ func _book_finances(rec: YearRecord) -> void:
 				if p.contract != null:
 					salaries += p.contract.salary
 			var staff: int = MarketRules.coach_cost(team.coach)
-			var after: int = before + sponsors + prize_money - salaries - staff
+			var tax: int = int(tax_of.get(team.short, 0))
+			var received: int = share if receivers.has(team.short) else 0
+			var after: int = before + sponsors + prize_money - salaries - staff - tax + received
 			var subsidy: int = 0
 			if after < 0:
 				subsidy = -after
@@ -1065,6 +1088,10 @@ func _book_finances(rec: YearRecord) -> void:
 			team.budget = after
 			rec.finances[team.short] = {"vorher": before, "sponsoren": sponsors, "preisgeld": prize_money,
 				"gehaelter": salaries, "staff": staff, "zuschuss": subsidy, "entnahme": withdrawal, "nachher": after}
+			if SalaryRules.has_cap(region):
+				rec.finances[team.short]["steuer"] = tax
+				rec.finances[team.short]["umverteilung"] = received
+				rec.finances[team.short]["cap_summe"] = int(cap_of.get(team.short, 0))
 
 
 ## Reputation des Jahres (Entscheidung 6). Spieler: Leistungs-REP = Grundwert aus OVR,
@@ -1120,25 +1147,49 @@ func _update_reputation() -> void:
 				var own: String = team.short + "|" + p.display_name()
 				var all: String = team.short + "|*"
 				var tag: String = "@" + p.display_name()
+				var season: Dictionary = {}
 				for key: String in [all, own, tag]:
 					for honor: Variant in honors.get(key, []):
 						p.honors[honor] = int(p.honors.get(honor, 0)) + 1
+						if not str(honor).ends_with("_ohne_einsatz"):
+							season[str(honor)] = int(season.get(str(honor), 0)) + 1
 				var bonus: float = minf(cap, float(player_bonus.get(all, 0.0)) + float(player_bonus.get(own, 0.0))
 						+ float(player_bonus.get(tag, 0.0)))
 				var target: float = MarketRules.base_reputation(p, wl.league.tier) + bonus
+				var rep_before: int = maxi(0, p.reputation)
 				p.reputation = MarketRules.next_reputation(maxi(0, p.reputation), clampf(target, 1.0, 99.0),
 						TraitRules.reputation_growth_factor(p), MarketRules.is_legend(p))
+				_note_season(p, season, p.reputation - rep_before)
 			var team_target: float = MarketRules.param("team_rep_basis", 50) + (MarketRules.param("team_rep_tier1", 10)
 					if wl.league.tier == 1 else 0.0) + float(team_bonus.get(team.short, 0.0))
 			team.reputation = MarketRules.next_reputation(maxi(0, team.reputation), clampf(team_target, 1.0, 99.0), 1.0, false)
 	for region: String in regions():
 		for p: Player in free_agents_in(region):
 			# Titel des Jahres, auch wenn der Spieler inzwischen vereinslos ist (REP ohne Bonus wie bisher)
+			var season: Dictionary = {}
 			for honor: Variant in honors.get("@" + p.display_name(), []):
 				p.honors[honor] = int(p.honors.get(honor, 0)) + 1
+				if not str(honor).ends_with("_ohne_einsatz"):
+					season[str(honor)] = int(season.get(str(honor), 0)) + 1
+			var rep_before: int = maxi(0, p.reputation)
 			p.reputation = MarketRules.next_reputation(maxi(0, p.reputation),
 					clampf(MarketRules.base_reputation(p, 0), 1.0, 99.0), TraitRules.reputation_growth_factor(p),
 					MarketRules.is_legend(p))
+			_note_season(p, season, p.reputation - rep_before)
+
+
+## Erfolge der gebuchten Saison am Spieler (V9): season_honors, rep_change und
+## Titelpunkte des Jahres (für Gehaltsanstieg und Star-Rabatt); alte Titelpunkte (älter
+## als 5 Jahre) fallen weg.
+func _note_season(p: Player, season: Dictionary, rep_delta: int) -> void:
+	p.season_honors = season
+	p.rep_change = rep_delta
+	var points: int = SalaryRules.points_for(season)
+	if points > 0:
+		p.title_points[str(year)] = points
+	for key: Variant in p.title_points.keys():
+		if int(key) <= year - 5:
+			p.title_points.erase(key)
 
 
 static func _add_bonus(bonus: Dictionary, honors: Dictionary, key: String, value: float, honor: String) -> void:
@@ -1192,6 +1243,7 @@ func _offseason_market() -> void:
 				# nicht vorkommen), bekommt einen Rookie-Vertrag zur Forderung.
 				if p.contract == null or p.contract.end_year <= year:
 					p.contract = MarketRules.contract_at_demand(p, team.short, year + 1, rookie_years)
+					p.contract.salary = SalaryRules.clamp_salary(p, region, p.contract.salary)
 				p.region_years[region] = int(p.region_years.get(region, 0)) + 1
 	for region: String in regions():
 		var natives: PackedStringArray = PlayerGenerator.region_languages(region)
@@ -1286,6 +1338,7 @@ func _sign_free_agent(team: Team, wl: WorldLeague, role: String, rec: YearRecord
 	if market_rng != null and MarketRules.is_ready():
 		_fill_player_market(best, wl.league.tier, region, PlayerGenerator.region_languages(region), market_rng)
 		best.contract = MarketRules.contract_at_demand(best, team.short, first_year, int(MarketRules.param("rookie_vertrag", 2)))
+		best.contract.salary = SalaryRules.clamp_salary(best, region, best.contract.salary)
 	team.players.append(best)
 	if rec != null:
 		_log_transfer(rec.transfers, best, "", team.short, 0, best.contract.salary if best.contract != null else 0, "notfall")
@@ -1301,7 +1354,7 @@ func _payroll_limit(team: Team, rec: YearRecord) -> int:
 	var f: Dictionary = rec.finances.get(team.short, {}) if rec != null else {}
 	if f.is_empty():
 		return -1
-	var income: float = int(f["sponsoren"]) + int(f["preisgeld"])
+	var income: float = int(f["sponsoren"]) + int(f["preisgeld"]) + int(f.get("umverteilung", 0)) - int(f.get("steuer", 0))
 	var limit: float = (income - int(f["staff"])) * MarketRules.param("gehalt_budget_anteil", 0.8) \
 			+ maxi(0, team.budget) * MarketRules.param("gehalt_ruecklage_anteil", 0.15)
 	if int(f["zuschuss"]) > 0:
@@ -1316,6 +1369,70 @@ func _committed_payroll(team: Team) -> int:
 		if p.contract != null and p.contract.end_year > year:
 			total += p.contract.salary
 	return total
+
+
+# --- Gehaltsregeln (Schritt V9) ------------------------------------------------------
+
+## Gehälter eines Teams für die Cap-Summe: [[Player, Gehalt], …]. next_season: nur Verträge,
+## die über dieses Jahr hinaus laufen (Offseason, Hauptfenster); sonst die laufenden.
+func _cap_entries(team: Team, next_season: bool, exclude: Player = null) -> Array:
+	var entries: Array = []
+	for p: Player in team.players:
+		if p == exclude or p.contract == null:
+			continue
+		if next_season and p.contract.end_year <= year:
+			continue
+		entries.append([p, p.contract.salary])
+	return entries
+
+
+## Höchste Cap-Summe, die der Vorstand zulässt (−1 = Region ohne Cap): Schwelle ×
+## (1 + cap_ueberschreitung des Vorstands), mindestens bis zum Beginn der Steuer.
+func _cap_allowance(team: Team, region: String) -> int:
+	if not SalaryRules.has_cap(region):
+		return -1
+	var over: float = MarketRules.board_value(team.board, "cap_ueberschreitung", 0.0)
+	return maxi(SalaryRules.tax_start(region), roundi(SalaryRules.threshold(region) * (1.0 + over)))
+
+
+## Höchstes Gehalt für p, bei dem die Cap-Summe im erlaubten Bereich bleibt (−1 = ohne
+## Cap). Liegt das Team schon darüber, darf die Cap-Summe nicht weiter steigen.
+func _cap_max_salary(team: Team, region: String, p: Player, entries: Array) -> int:
+	var allow: int = _cap_allowance(team, region)
+	if allow < 0:
+		return -1
+	var limit: int = maxi(allow, SalaryRules.cap_sum(entries, region, year))
+	var with_new: Array = entries.duplicate()
+	with_new.append([p, 0])
+	var lo: int = 0
+	var hi: int = 4000000
+	while hi - lo > 1000:
+		var mid: int = (lo + hi) / 2
+		with_new[with_new.size() - 1] = [p, mid]
+		if SalaryRules.cap_sum(with_new, region, year) <= limit:
+			lo = mid
+		else:
+			hi = mid
+	return lo
+
+
+## Mehr Luxussteuer durch das Gehalt salary für p (0 ohne Cap).
+func _cap_tax_increase(region: String, p: Player, salary: int, entries: Array) -> int:
+	if not SalaryRules.has_cap(region):
+		return 0
+	var with_new: Array = entries.duplicate()
+	with_new.append([p, salary])
+	return maxi(0, SalaryRules.tax_for(region, SalaryRules.cap_sum(with_new, region, year))
+			- SalaryRules.tax_for(region, SalaryRules.cap_sum(entries, region, year)))
+
+
+## Faktor auf die Forderung, wenn die Einzel-Obergrenze das Gehalt begrenzt (V9): Der
+## Spieler kennt die Regel und misst das Angebot an der Obergrenze, nicht an seiner Forderung.
+static func _cap_demand_factor(p: Player, region: String, demand: float) -> float:
+	var top: int = SalaryRules.individual_cap(p, region)
+	if top < 0 or demand <= top:
+		return 1.0
+	return maxf(0.01, top / maxf(1.0, demand))
 
 
 ## Freier Rahmen für die Verlängerung eines eigenen Stars (V8e, 12.12.2026): Rahmen plus
@@ -1372,7 +1489,7 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 				stats["auslaufend"] = int(stats["auslaufend"]) + 1
 				var starter: bool = team.is_starter(p)
 				var perf: float = float(performance.get(p.display_name(), 0.5))
-				var salary: int = MarketRules.offer_salary(p, team.board)
+				var salary: int = SalaryRules.clamp_salary(p, region, MarketRules.offer_salary(p, team.board))
 				var room: int = _payroll_room(team, limits)
 				var stays: bool = false
 				var wanted: bool = _team_wants(team, p, starter)
@@ -1417,8 +1534,16 @@ func _expire_contracts(rec: YearRecord, vacancies: Array[Dictionary], limits: Di
 						_release(team, p, region)
 						released.append(p.display_name())
 						continue
-				var ambition: float = _ambition_factor(team, wl, p)
-				if not wanted or (room >= 0 and salary > room):
+				var ambition: float = _ambition_factor(team, wl, p) \
+						* _cap_demand_factor(p, region, MarketRules.demand_with_reputation(p, perf))
+				# Salary Cap (V9): Das Gehalt muss in die erlaubte Cap-Summe passen; die Luxussteuer
+				# zählt zu den Kosten (auch bei der Verlängerung über den Rahmen).
+				var cap_entries: Array = _cap_entries(team, true, p)
+				var cap_max: int = _cap_max_salary(team, region, p, cap_entries)
+				var cost: int = salary + _cap_tax_increase(region, p, salary, cap_entries)
+				if wanted and cap_max >= 0 and salary > cap_max:
+					_count(rec.transfers, "cap_keine_verlaengerung", 1)
+				if not wanted or (room >= 0 and cost > room) or (cap_max >= 0 and salary > cap_max):
 					if diag_on and p.overall() >= diag_ovr:
 						_diag_extension(team, p, starter, "Team will ihn nicht (Ersatz, Alter, Kader)" if not wanted
 								else "Gehaltsrahmen zu klein", salary, room, perf, games, threshold, wl)
@@ -1909,7 +2034,8 @@ func _collect_offers(ctx: Dictionary, candidates: Array[Dictionary]) -> Array[Di
 				continue
 			var money: Dictionary = {"room": _market_room(ctx, team),
 				"fees": roundi(MarketRules.param("ablose_budget_anteil", 0.5) * maxi(0, team.budget)),
-				"scale": _price_scale(team, _market_limit(ctx, team), wl)}
+				"scale": _price_scale(team, _market_limit(ctx, team), wl),
+				"cap_entries": _cap_entries(team, window.is_empty()) if SalaryRules.has_cap(region) else []}
 			var needs: Array[Dictionary] = []
 			for w: Variant in wishes:
 				var parts: PackedStringArray = str(w).split("|")
@@ -1965,6 +2091,8 @@ func _collect_offers(ctx: Dictionary, candidates: Array[Dictionary]) -> Array[Di
 					slots -= 1
 				if int(money["room"]) >= 0:
 					money["room"] = maxi(0, int(money["room"]) - int(offer["max"]))
+				if SalaryRules.has_cap(region):
+					(money["cap_entries"] as Array).append([offer["player"], int(offer["max"])])
 				money["fees"] = maxi(0, int(money["fees"]) - int(offer["fee"]))
 	return offers
 
@@ -2023,7 +2151,7 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 				budget_room += starter.contract.salary
 		var ambition: float = _ambition_factor(team, wl, p) if c["seller"] == null else 1.0
 		var demand: float = float(c["demand"]) * ambition
-		var base: int = MarketRules.round_to(demand * offer_factor, step)
+		var base: int = SalaryRules.clamp_salary(p, region, MarketRules.round_to(demand * offer_factor, step))
 		if budget_room >= 0 and base > budget_room:
 			continue
 		var fee: int = 0
@@ -2032,7 +2160,20 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 			fee = MarketRules.round_to(float(c["buyout"]) * fee_factor, step)
 			if fee > int(money["fees"]):
 				continue
-		var cost: float = base + float(fee) / maxi(1, years)
+		# Salary Cap (V9): Cap-Summe im erlaubten Bereich, Luxussteuer zählt zu den Kosten.
+		var cap_max: int = -1
+		var tax_inc: int = 0
+		if SalaryRules.has_cap(region):
+			var cap_entries: Array = money.get("cap_entries", [])
+			if kind == "star" and full and starter != null:
+				cap_entries = cap_entries.filter(func(e: Array) -> bool: return e[0] != starter)
+			cap_max = _cap_max_salary(team, region, p, cap_entries)
+			if base > cap_max:
+				continue
+			tax_inc = _cap_tax_increase(region, p, base, cap_entries)
+			if budget_room >= 0 and base + tax_inc > budget_room:
+				continue
+		var cost: float = base + tax_inc + float(fee) / maxi(1, years)
 		var score: float = _candidate_score(c, team, cost, scale, region)
 		if _is_talent(p):
 			score += MarketRules.board_value(team.board, "talent_bonus", 0.0)
@@ -2046,10 +2187,16 @@ func _best_candidate(ctx: Dictionary, team: Team, wl: WorldLeague, need: Diction
 		if score > best_score:
 			var top: int = MarketRules.round_to(demand * MarketRules.board_value(team.board, "bieter_max", 1.2), step)
 			if budget_room >= 0:
-				top = mini(top, budget_room)
+				top = mini(top, budget_room - tax_inc)
+			if cap_max >= 0:
+				top = mini(top, cap_max)
+			var single: int = SalaryRules.individual_cap(p, region)
+			if single >= 0:
+				top = mini(top, single)
 			best_score = score
 			best = {"team": team, "league": wl, "player": p, "kind": kind, "demand": demand, "base": base,
-				"max": maxi(base, top), "resident": resident, "fee": fee, "cand": c, "ambition": ambition,
+				"max": maxi(base, top), "resident": resident, "fee": fee, "cand": c,
+				"ambition": ambition * _cap_demand_factor(p, region, demand),
 				"treue": bool(need.get("treue", false)),
 				"starter": starter == null or ovr > starter.overall(),
 				"release": starter if kind == "star" and full else null}
@@ -2230,6 +2377,7 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 	p.free_since = 0
 	var years: int = MarketRules.extension_years(p)
 	var first: int = year + 1 if window.is_empty() else year
+	salary = SalaryRules.clamp_salary(p, region, salary)
 	p.contract = Contract.make(team.short, salary, first, first + years - 1, MarketRules.buyout_for(p, years))
 	var released: Variant = o.get("release")
 	if team.players.size() >= int(MarketRules.param("kader_max", 8)):

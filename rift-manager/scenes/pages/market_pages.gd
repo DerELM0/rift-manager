@@ -14,6 +14,19 @@ static func contracts(parent: Control, world: World) -> void:
 	var perf: Dictionary = world._season_performance()
 	var games: Dictionary = world._season_games()
 	var willing_from: float = MarketRules.param("wechselwillig_ab", 0.05)
+	var wl: World.WorldLeague = WorldQuery.league_of(world, team.short)
+	var region: String = wl.league.region if wl != null else ""
+	var rule: Dictionary = SalaryRules.rule(region)
+	var star_rule: bool = float(rule.get("star_rabatt", 0.0)) > 0.0 and int(rule.get("star_punkte", 0)) > 0
+	# Star-Rabatt gilt für die bestbezahlten Stars, höchstens star_rabatt_max (wie SalaryRules.cap_sum)
+	var discounted: Array[Player] = []
+	if star_rule:
+		var stars: Array[Player] = []
+		for p: Player in team.players:
+			if p.contract != null and SalaryRules.is_cap_star(p, region, world.year):
+				stars.append(p)
+		stars.sort_custom(func(a: Player, b: Player) -> bool: return a.contract.salary > b.contract.salary)
+		discounted = stars.slice(0, int(rule.get("star_rabatt_max", 0)))
 	var rows: Array[Dictionary] = []
 	var expiring: int = 0
 	var willing: int = 0
@@ -57,8 +70,26 @@ static func contracts(parent: Control, world: World) -> void:
 			"end": p.contract.end_year,
 			"buyout": p.contract.buyout,
 			"note": ", ".join(notes) if not notes.is_empty() else "–",
+			"star": "–", "_sort_star": 0,
 			"_sort_note": (2 if ends else 0) + (1 if is_willing else 0),
 		}
+		if star_rule:
+			var points: int = SalaryRules.title_points(p, world.year, int(rule.get("star_jahre", 3)))
+			var is_star: bool = points >= int(rule.get("star_punkte", 0))
+			if discounted.has(p):
+				row["star"] = "ja (%d P.)" % points
+				row["_color_star"] = UiPalette.GOOD
+			elif is_star:
+				row["star"] = "Star, kein Platz"
+				row["_color_star"] = UiPalette.WARN
+			else:
+				row["star"] = "%d / %d P." % [points, int(rule.get("star_punkte", 0))]
+			row["_sort_star"] = points
+			row["_tip_star"] = {"text": "Titelpunkte der letzten %d Jahre. Ab %d Punkten zählt sein Gehalt für den " % [
+					int(rule.get("star_jahre", 3)), int(rule.get("star_punkte", 0))]
+					+ "Salary Cap nur zur Hälfte, höchstens bei %d Spielern je Team (den bestbezahlten Stars); " % int(rule.get("star_rabatt_max", 0))
+					+ "„Star, kein Platz“: erfüllt das Kriterium, aber die Plätze sind schon vergeben.",
+					"entry": "star_rabatt"}
 		if ends:
 			row["_color_end"] = UiPalette.WARN
 		if not notes.is_empty():
@@ -69,6 +100,9 @@ static func contracts(parent: Control, world: World) -> void:
 	head.add_child(GameLink.team_with_crest(team, 28))
 	head.add_child(UiBuild.label("· %d Verträge · %d laufen mit dieser Saison aus · %d wechselwillig" % [rows.size(),
 			expiring, willing], &"MutedLabel"))
+	var min_label := UiBuild.label("· Mindestgehalt %s" % UiFormat.money_full(SalaryRules.min_salary(region)), &"MutedLabel")
+	head.add_child(min_label)
+	Tooltips.attach_entry(min_label, "mindestgehalt", "Kein Vertrag in der Region %s darf darunter liegen." % region)
 	parent.add_child(head)
 	var table := SortTable.new()
 	var columns: Array[Dictionary] = SortTable.cols([
@@ -86,6 +120,10 @@ static func contracts(parent: Control, world: World) -> void:
 	])
 	columns[8]["tip_id"] = "vertrag"
 	columns[9]["tip_id"] = "buyout"
+	if star_rule:
+		var star_col: Array[Dictionary] = SortTable.cols([["star", "Star-Rabatt", 130, "right", ""]])
+		star_col[0]["tip_id"] = "star_rabatt"
+		columns.insert(10, star_col[0])
 	table.setup(columns, rows, "end", true)
 	parent.add_child(table)
 	parent.add_child(UiBuild.label("Sortiert nach Vertragsende. Forderung = was der Spieler heute verlangen würde "

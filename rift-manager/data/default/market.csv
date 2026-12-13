@@ -145,3 +145,20 @@ chem_neuer_starter,8,"Team-Chemistry sinkt in Offseason-Woche 6 um diesen Wert j
 star_halten_ovr,80,"Eigene Starter ab diesem OVR gelten beim Verlängern als Star (V8e): Ersatz durch einen Vereinslosen nur mit star_halten_abstand OVR Vorsprung, Verlängerung auch über den Rahmen"
 star_halten_abstand,3,"Ein Vereinsloser ersetzt einen auslaufenden eigenen Star nur, wenn er mindestens so viel OVR besser ist (zusätzlich zur besseren Bewertung, V8e)"
 verl_ueber_rahmen_max,0.25,"Verlängerung eigener Stars über den Rahmen (V8e): Spielraum = ueber_rahmen_anteil des Vorstands × Kontostand, höchstens dieser Anteil des eigenen Gehaltsrahmens"
+erfolg_liga_titel,0.08,"Gehaltsanstieg nach Erfolgen (V9): Forderung +8 % je Split-Titel der letzten Saison (mit Einsatz)"
+erfolg_first_stand,0.06,Gehaltsanstieg: +6 % für den First-Stand-Sieg der letzten Saison
+erfolg_msi,0.10,Gehaltsanstieg: +10 % für den MSI-Sieg der letzten Saison
+erfolg_worlds,0.15,Gehaltsanstieg: +15 % für den Worlds-Sieg der letzten Saison
+erfolg_mvp,0.06,Gehaltsanstieg: +6 % je Split-MVP der letzten Saison
+erfolg_all_pro,0.02,Gehaltsanstieg: +2 % je All-Pro-Auswahl der letzten Saison
+erfolg_rep_je_punkt,0.01,Gehaltsanstieg: +1 % je Punkt Reputationszuwachs in der letzten Saison (erst ab erfolg_rep_ab)
+erfolg_rep_ab,3,"Gehaltsanstieg (V9b): Reputationszuwachs zählt erst ab +3 REP in der Saison (dann voll)"
+erfolg_max,0.5,Gehaltsanstieg: höchstens +50 % zusammen
+titelpunkte_liga,2,"Titelpunkte für das Star-Kriterium des Caps (V9): je Split-Titel"
+titelpunkte_first_stand,3,Titelpunkte: First-Stand-Sieg
+titelpunkte_msi,4,Titelpunkte: MSI-Sieg
+titelpunkte_worlds,6,Titelpunkte: Worlds-Sieg
+stufe_s_rep,85,"Spieler-Stufe S für die Einzel-Obergrenze (V9, China): ab dieser Reputation oder ab stufe_s_ovr"
+stufe_s_ovr,88,Spieler-Stufe S: ab diesem OVR
+stufe_a_rep,70,Spieler-Stufe A: ab dieser Reputation oder ab stufe_a_ovr (sonst Stufe B)
+stufe_a_ovr,82,Spieler-Stufe A: ab diesem OVR

@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
+Stand: 13.12.2026 (V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -64,6 +64,7 @@ Stand: 12.12.2026 (Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs n
   - [12.9 Transferfenster](#129-transferfenster)
   - [12.10 Wechsel zwischen Teams](#1210-wechsel-zwischen-teams)
   - [12.11 KI-Bedarf langfristig](#1211-ki-bedarf-langfristig)
+  - [12.12 Gehaltsregeln: Mindestgehalt, Salary Cap, Gehaltsanstieg](#1212-gehaltsregeln-mindestgehalt-salary-cap-gehaltsanstieg)
 - [13. Standarddatenbank](#13-standarddatenbank)
   - [13.1 Coaches und Staff](#131-coaches-und-staff)
   - [13.2 Namenspool](#132-namenspool)
@@ -1030,7 +1031,7 @@ Gehalt_{Forderung} = 0{,}25 \cdot Wert \ \text{pro Jahr}
 
 Ein Spieler mit OVR 80 liegt damit bei rund 300.000 €, mit OVR 90 bei rund 930.000 € (vor Alters- und Reputationsfaktor). Der AltersMult ist 1,3 bis 21 Jahre, 1,0 bis 25, danach −0,1 pro Jahr (mindestens 0,3).
 
-**Forderung im Markt:** Spieler mit Reputation über 60 fordern mehr (linear bis +25 % bei REP 100). Die Saisonleistung verschiebt die Forderung um bis zu ±15 % (starke Saison mehr, schwache weniger). Vereinslose senken ihre Forderung je Transferrunde ohne Vertrag um 8 % und je Jahr ohne Vertrag um 20 %, nicht unter 40 %. Stars ab OVR 85 mit Reputation ab 50 fordern bei Spitzenteams 15 % weniger (**Ambitions-Rabatt**; Spitzenteam = Vorstand Titeljagd oder Platz 1–2 im letzten Split der Liga).
+**Forderung im Markt:** Spieler mit Reputation über 60 fordern mehr (linear bis +25 % bei REP 100). Die Saisonleistung verschiebt die Forderung um bis zu ±15 % (starke Saison mehr, schwache weniger). Vereinslose senken ihre Forderung je Transferrunde ohne Vertrag um 8 % und je Jahr ohne Vertrag um 20 %, nicht unter 40 %. Stars ab OVR 85 mit Reputation ab 50 fordern bei Spitzenteams 15 % weniger (**Ambitions-Rabatt**; Spitzenteam = Vorstand Titeljagd oder Platz 1–2 im letzten Split der Liga). Seit V9 (13.12.2026) steigt die Forderung nach Erfolgen der letzten Saison (Gehaltsanstieg) und liegt nie unter dem Mindestgehalt der Region, siehe Gehaltsregeln.
 
 ### 12.2 Reputation
 
@@ -1050,9 +1051,10 @@ Einnahmen und Ausgaben werden einmal im Jahr in der ersten Offseason-Woche verbu
 - **Defizit:** Fällt das Budget unter 0, gleicht der Vorstand bis 0 aus (Zuschuss, in der Bilanz vermerkt). Ein Team mit Zuschuss muss im nächsten Jahr sparen (Gehaltsrahmen × 0,85).
 - **Rücklage-Obergrenze:** Nach der Buchung darf das Budget höchstens Rücklage-Faktor × Jahresausgaben betragen (Talentschmiede 2,0, Titeljagd und Heimatverein 1,5, Sparkurs 1,2); den Rest entnimmt der Vorstand als Gewinn.
 - **Ablösen** gehen sofort vom Kontostand des Käufers auf den des Verkäufers.
-- **Bilanz** je Team und Jahr in der Chronik: Budget vorher, Sponsoren, Preisgeld, Gehälter, Staff, Zuschuss, Entnahme, Budget nachher.
+- **Luxussteuer und Umverteilung** (seit V9, 13.12.2026): In Regionen mit Salary Cap geht die Steuer ab und die Umverteilung kommt dazu, siehe Gehaltsregeln.
+- **Bilanz** je Team und Jahr in der Chronik: Budget vorher, Sponsoren, Preisgeld, Gehälter, Staff, Zuschuss, Entnahme, Budget nachher; in Cap-Regionen zusätzlich Steuer, Umverteilung und Cap-Summe.
 
-**Gehaltsrahmen fürs nächste Jahr** = (Einnahmen des Jahres − Staff-Kosten) × 0,8 + Budget × 0,15, nach einem Zuschuss × 0,85. Verlängerungen und Verpflichtungen sind nur im freien Rahmen möglich (Rahmen minus Gehälter aus Verträgen, die übers Jahr hinaus laufen). Ausnahme sind Star-Angebote (siehe Transferfenster).
+**Gehaltsrahmen fürs nächste Jahr** = (Einnahmen des Jahres − Staff-Kosten) × 0,8 (Einnahmen seit V9: Sponsoren + Preisgeld + Umverteilung − Luxussteuer) + Budget × 0,15, nach einem Zuschuss × 0,85. Verlängerungen und Verpflichtungen sind nur im freien Rahmen möglich (Rahmen minus Gehälter aus Verträgen, die übers Jahr hinaus laufen). Ausnahme sind Star-Angebote (siehe Transferfenster).
 
 ### 12.4 Kader, Aufstellung und Importe
 
@@ -1149,6 +1151,49 @@ Bedarf_r = \max(0,\ OVR_{Ziel} - OVR_{eff,r}) + 5 \cdot [Alter \geq 28] + 5 \cdo
 ```
 
 OVR\_Ziel hängt an Liga und Vorstandsprofil. Die Rolle mit dem höchsten Bedarf wird zuerst bearbeitet.
+
+### 12.12 Gehaltsregeln: Mindestgehalt, Salary Cap, Gehaltsanstieg
+
+**Entscheidung 13.12.2026 (Schritt V9):** Jede Region hat Gehaltsregeln, angelehnt an die echten Regeln 2026. Ziel: Dauersieger brechen (höchster Titelanteil eines Teams in einer Liga lag bei rund 80 %). Die Werte stehen in `data/default/salary_rules.csv` (eine Zeile je Region), die Erfolgs- und Stufenwerte in `market.csv`, die Grenze je Vorstand in `boards.csv` (`cap_ueberschreitung`).
+
+**Gehaltsskala und Faktor 0,3:** Unsere Gehälter liegen bei etwa 30 % der echten (V8e, Seed 1, 2026: LEC Ø 65 Tsd. € gegen real rund 240 Tsd. €, Median 59 Tsd. € gegen real rund 165 Tsd. €). Damit Caps im Spiel dieselbe Wirkung haben wie in echt, waren alle Geldwerte der echten Regeln mit **0,3** skaliert. Ausnahme China (siehe unten). Ob die Wirtschaft später auf echte Werte hochskaliert wird, ist offen (Backlog, GM-Modus).
+
+**Entscheidung 13.12.2026 (Schritt V9b):** Die Cap-Schwellen werden mit **0,24** statt 0,3 skaliert (Mindestgehälter bleiben bei 0,3), weil der Cap mit 0,3 kaum griff (0,4–1,3 Teams mit Steuer je Liga und Jahr). Die Untergrenze bleibt 50 % der Schwelle. Die Grenze für Titeljagd sinkt von 30 % auf **15 %** über der Schwelle. Die Einzel-Obergrenzen in China bleiben in Euro gleich (245 / 154 / 84 Tsd. €; als Anteil der neuen Schwelle 43,75 / 27,5 / 15 %). Der REP-Zuwachs zählt für den Gehaltsanstieg erst ab **+3 REP** in der Saison (`erfolg_rep_ab`), damit nicht fast jeder junge Spieler einen Aufschlag bekommt. Die Tabelle zeigt die Werte seit V9b.
+
+| Region (Liga) | Cap | Schwelle | Untergrenze | Toleranz | Mindestgehalt | Besonderheit | Quelle real 2026 / Hinweis |
+|---|---|---|---|---|---|---|---|
+| Korea (LCK) | weich | 600 000 € | 300 000 € | 0 | 11 000 € | Star-Rabatt 50 % für bis zu 2 Spieler | 4 Mrd. KRW (ca. 2,5 Mio. €) Top 5, Mindestgehalt 60 Mio. KRW (ca. 38 Tsd. €); Star-Rabatt-Kriterium geschätzt |
+| EMEA (LEC) | weich | 480 000 € | 240 000 € | 5 % | 18 000 € | – | 2,0 Mio. €, Toleranz 5 %, Mindestgehalt 60 Tsd. €; Stufen wie Korea geschätzt |
+| China (LPL) | weich | 560 000 € | 280 000 € | 0 | 12 000 € | Einzel-Obergrenze nach Stufe | ca. 7 Mio. RMB (ca. 0,9 Mio. €); Schwelle **Spielwert**, Mindestgehalt und Stufen geschätzt |
+| Nordamerika (LCS) | keiner | – | – | – | 20 000 € | – | Mindestgehalt 75 Tsd. $ (ca. 65 Tsd. €) |
+| Brasilien und Lateinamerika (CBLOL) | keiner | – | – | – | 6 000 € | – | keine öffentlichen Regeln; Mindestgehalt geschätzt |
+| APAC (LCP) | keiner | – | – | – | 6 000 € | – | keine öffentlichen Regeln; Mindestgehalt geschätzt |
+
+Die echten Werte sind öffentlich berichtete Zahlen der Ligen für 2026 (Pressemeldungen und Berichte zu den Regelwerken), umgerechnet mit gerundeten Kursen; sie sind Richtwerte, keine geprüften Regeltexte. **China:** 7 Mio. RMB × 0,3 wären 270 Tsd. € und lägen unter der Top-5-Summe fast aller LPL-Teams (Ø 489 Tsd. €), fast jedes Team zahlte Steuer. Der Spielwert (V9 700 Tsd. €, seit V9b 560 Tsd. €) setzt die Schwelle relativ zur Liga ähnlich wie in Korea.
+
+**Regeln:**
+- **Mindestgehalt:** Kein Vertrag unter dem Mindestgehalt der Region (Anfangsverträge, Verlängerungen, Wechsel, Notfall-Verpflichtungen); jeder Vertrag läuft mindestens eine Saison.
+- **Cap-Summe** = Summe der 5 höchsten Gehälter des Kaders (`top_n`). Star-Rabatt: Bis zu `star_rabatt_max` Spieler, die das Star-Kriterium erfüllen, zählen mit (1 − `star_rabatt`); es gilt für die bestbezahlten Stars.
+- **Luxussteuer** am Saisonende (Bilanz in Offseason-Woche 1, mit den Verträgen der gespielten Saison), progressiv auf den Teil der Cap-Summe in jeder Stufe, Stufen in Prozent der Schwelle: 100–150 % 25 %, 150–200 % 35 %, 200–250 % 50 %, darüber 60 %. Mit Toleranz beginnt die erste Stufe erst bei Schwelle × (1 + Toleranz).
+- **Umverteilung:** Die Steuer einer Liga geht zu gleichen Teilen an die Teams, deren Cap-Summe zwischen Untergrenze und Schwelle liegt. Teams unter der Untergrenze bekommen nichts.
+- **China, Einzel-Obergrenze:** Gehalt höchstens S 245, A 154, B 84 Tsd. € (Anteil der Schwelle in `salary_rules.csv`). Stufe S ab REP 85 oder OVR 88, A ab REP 70 oder OVR 82, sonst B (Vorschlag, `stufe_*` in market.csv). Der Spieler misst ein Angebot dann an der Obergrenze, nicht an seiner höheren Forderung.
+- **Star-Kriterium (Korea):** mindestens 6 Titelpunkte in den letzten 3 Jahren, nur Titel mit Einsatz. Punkte: Split-Titel 2, First Stand 3, MSI 4, Worlds 6 (`titelpunkte_*`). Begründung: Ein Spieler braucht drei Split-Titel oder Titel plus internationalen Erfolg, ein Worlds-Sieg allein reicht.
+- **KI je Vorstand:** Ein Team darf mit einem neuen Vertrag oder einer Verlängerung die Cap-Summe höchstens bis Schwelle × (1 + `cap_ueberschreitung`) treiben: Titeljagd 15 % (V9: 30 %), Heimatverein 5 %, Talentschmiede und Sparkurs 0 (mindestens bis zum Beginn der Steuer, also in EMEA bis zur Toleranz). Liegt es schon darüber, darf die Cap-Summe nicht weiter steigen. Die zusätzliche Steuer zählt zu den Kosten des Angebots (Bewertung und freier Rahmen), auch bei der Verlängerung eigener Stars über den Rahmen (V8e).
+- **Gehaltsrahmen:** Steuer zählt als Ausgabe, Umverteilung als Einnahme.
+
+**Gehaltsanstieg nach Erfolgen (wichtigster Hebel):** Die Forderung (und damit jede Verlängerung und jedes Angebot) wird mit einem Erfolgsfaktor multipliziert: 1 + Aufschläge für die letzte gebuchte Saison, nur mit Einsatz, höchstens +50 % (`erfolg_*` in market.csv).
+
+| Erfolg der letzten Saison | Aufschlag |
+|---|---|
+| Split-Titel (je Stück) | +8 % |
+| First-Stand-Sieg | +6 % |
+| MSI-Sieg | +10 % |
+| Worlds-Sieg | +15 % |
+| Split-MVP (je Stück) | +6 % |
+| All-Pro (je Stück) | +2 % |
+| Reputationszuwachs | +1 % je Punkt, erst ab +3 REP in der Saison (seit V9b) |
+
+Begründung: Titel und MVP sind die Erfolge, für die echte Teams nachzahlen müssen; die Reputation fängt Leistung ab, die keinen Titel bringt. Ein Meister mit drei Split-Titeln und MSI-Sieg kommt auf etwa +34 % plus REP-Zuwachs (meist +5 bis +10), also nahe an der Obergrenze. Das macht einen kompletten Meisterkader rund 40 % teurer und bringt ihn in Cap-Regionen über die Schwelle, in Regionen ohne Cap an den Gehaltsrahmen. Die Obergrenze verhindert, dass einzelne Stars unbezahlbar werden. Dass auch ein großer REP-Zuwachs ohne Titel die Forderung hebt (junge Aufsteiger), ist gewollt; kleine Zuwächse unter +3 zählen seit V9b nicht (vorher hatten rund 70 % aller Spieler einen Aufschlag, danach rund 55 %).
 
 ## 13. Standarddatenbank
 
@@ -1670,6 +1715,56 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 - **Kaderalter** steigt in beiden Ständen über 10 Jahre um knapp 3 Jahre (die Datenbank startet jung); das kommt nicht von V8e und ist als Anforderung für Tier 2 vermerkt (Backlog).
 - **Prüfungen:** schnell 46 [OK] (Sollwerte unverändert, Comebacks gibt es erst ab Jahr 2), voll 63 [OK] plus die bekannte Liga-Abweichung (3,08), Rücktritte 5,8 % [OK]. Speichern/Laden mit Ruhestand und Comeback-Spielern gleich (auch 30 Wochen weiter), Stand im Format 17 lädt mit leerem Ruhestand.
 
+**V9 Gehaltsregeln (13.12.2026):** `scripts/sim/salary_rules.gd` (`SalaryRules`: Mindestgehalt, Cap-Summe mit Star-Rabatt, Steuer in Stufen, Einzel-Obergrenze, Titelpunkte), Daten `salary_rules.csv` (Laden `Database.load_salary_rules`), `boards.csv` Spalte `cap_ueberschreitung`, `market.csv` `erfolg_*`, `titelpunkte_*`, `stufe_*`. Welt: Steuer und Umverteilung in `_book_finances` (Bilanz-Schlüssel `steuer`, `umverteilung`, `cap_summe`), Erfolge je Spieler in `_update_reputation` (`Player.season_honors`, `rep_change`, `title_points`), Cap-Grenze und Steuerkosten in `_best_candidate`, `_collect_offers` und `_expire_contracts` (`_cap_entries`, `_cap_allowance`, `_cap_max_salary`, `_cap_tax_increase`), Gehaltsanstieg in `MarketRules.success_factor` (wirkt über `salary_demand`). Speicherformat 19 (alte Stände laden mit leeren Erfolgsfeldern: kein Aufschlag und kein Star-Rabatt bis zur nächsten Offseason). Oberfläche: Finanzen mit Kachel „Salary Cap“ (Balken mit Untergrenze, Schwelle und Stufen, erwartete Steuer, Steuer und Umverteilung der letzten Bilanz), Verträge mit Mindestgehalt und Spalte Star-Rabatt (nur Korea), Lexikon „Salary Cap“, „Luxussteuer“, „Mindestgehalt“, „Star-Rabatt“. Mess-Szene `tools/world_seeds/v9_probe.gd`, Auswerter `tools/world_seeds/agg_v9.py`.
+
+| 5 Seeds × 10 Jahre | V8e | V9 |
+|---|---|---|
+| höchster Titelanteil eines Teams in einer Liga (alle / Cap-Regionen / ohne Cap) | 80 / 80 / 70 % | 67 / 63 / 67 % |
+| Ø höchster Titelanteil je Liga (alle / Cap / ohne) | 50 / 50 / 50 % | 39 / 39 / 40 % |
+| längste Titelserie Ø (alle / Cap / ohne) | 6,0 / 5,8 / 6,2 | 4,6 / 4,7 / 4,5 |
+| Ligen mit Serie > 5 (alle von 30 / Cap von 15 / ohne von 15) | 15 / 6 / 9 | 9 / 6 / 3 |
+| Ligen mit Titelanteil über 40 % (von 30) | 21 | 11 |
+| Teams mit Steuer je Jahr (LCK / LPL / LEC) | – | 0,4 / 1,3 / 0,6 |
+| Steuer = Umverteilung je Liga und Jahr Ø (LCK / LPL / LEC) | – | 10 / 29 / 17 Tsd. € |
+| Gehalt Ø 2026 / 2030 / 2035 (Tsd. €), LCK | 73 / 75 / 63 | 76 / 78 / 68 |
+| LEC: Ø / Median 2026 (Tsd. €; real ×0,3 ≈ 72 / 50) | 64 / 61 | 67 / 59 |
+| Top-5-Summe Ø 2030 (LCK / LPL / LEC, Tsd. €) | 453 / 487 / 440 | 467 / 472 / 418 |
+| niedrigstes gezahltes Gehalt 2030 (LCK / LEC / LCS / CBLOL) | 5 / 5 / 3 / 3 | 11 / 17 / 20 / 6 |
+| reichstes Team 2026 → 2035 (LCK / LPL, Tsd. €) | 1379 → 1206 / 1209 → 1084 | 1371 → 1150 / 1240 → 1150 |
+| vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85 (Ø) | 7,5 / 3,3 | 10,0 / 4,2 |
+| größte Abweichung Liga-Schnitt (Ø), Rücktrittsquote | 3,29, 6,0 % | 3,41, 6,2 % |
+
+- **Wirkung:** Der höchste Titelanteil sinkt von 80 auf 67 %, der Schnitt von 50 auf 39 %, Serien über 5 Splits von 15 auf 9 Ligen. Das Ziel „deutlich unter 80 %“ ist erreicht, „Richtung 50 %“ für den Höchstwert noch nicht.
+- **Woher:** Fast die ganze Wirkung kommt vom Gehaltsanstieg, nicht vom Cap. In den Regionen ohne Cap sinken Serien über 5 von 9 auf 3, in den Cap-Regionen bleiben es 6. Der Cap greift selten: 0,4–1,3 Teams je Liga und Jahr zahlen Steuer, im Schnitt 10–29 Tsd. € (2–4 % eines Top-Budgets). Die Top-5-Summen liegen meist unter der Schwelle (LCK Ø 467 Tsd. € gegen 750 Tsd. €), nur der Meister kommt in die Nähe.
+- **Gehälter:** Die Skala bleibt (Ø +3–5 %); Mindestgehälter heben nur die unterste Schicht. LEC × 1/0,3 ≈ Ø 223 Tsd. € und Median 197 Tsd. €, nahe an den echten 240 / 165 Tsd. €.
+- **Vereinslose Stars** steigen von 7,5 auf 10,0: Erfolgreiche Stars sind teurer und passen öfter nicht mehr in Rahmen und Cap. Das ist die gewollte Gegenseite (Meister verlieren Spieler); beobachten.
+- **Prüfungen:** schnell 46 [OK] (Sollwerte unverändert: Gehälter wirken erst ab der ersten Offseason auf die Ergebnisse), voll 63 [OK] plus die bekannte Liga-Abweichung (3,38), Rücktritte 6,2 % [OK]. Speichern/Laden im Format 19 mit Steuer, Umverteilung und Titelpunkten gleich (auch bis Jahresende weiter); ein Stand im Format 18 lädt mit leeren Erfolgsfeldern und läuft weiter. Keine Verträge unter dem Mindestgehalt.
+
+**V9b niedrigere Cap-Schwellen (13.12.2026):** Schwellen × 0,24 (LCK 600, LPL 560, LEC 480 Tsd. €), Titeljagd `cap_ueberschreitung` 0,15, `erfolg_rep_ab` 3 in market.csv (`MarketRules.success_factor`). Oberfläche: Star-Rabatt-Spalte unterscheidet „ja“ (angerechnet) und „Star, kein Platz“; Cap-Balken mit Steuersatz je Stufe. Gemessen mit derselben Mess-Szene; der V9-Stand lief zum Vergleich in einer Kopie des Projekts erneut (Ergebnisse gleich wie im ersten V9-Lauf, die Simulation ist bei gleichem Seed reproduzierbar). Zusätzlich ein Kontrolllauf V9b ohne REP-Schwelle (`erfolg_rep_ab` 0).
+
+| 5 Seeds × 10 Jahre | V9 | V9b | Kontrolle: V9b ohne REP-Schwelle |
+|---|---|---|---|
+| höchster Titelanteil (alle / Cap-Regionen / ohne Cap) | 67 / 63 / 67 % | 67 / 53 / 67 % | 67 / 50 / 67 % |
+| Ø höchster Titelanteil je Liga (alle / Cap / ohne) | 39 / 39 / 40 % | 38 / 36 / 40 % | 38 / 36 / 40 % |
+| längste Titelserie Ø (alle / Cap / ohne) | 4,6 / 4,7 / 4,5 | 5,1 / 4,5 / 5,6 | 5,7 / 4,3 / 7,0 |
+| Ligen mit Serie > 5 (alle von 30 / Cap von 15 / ohne von 15) | 9 / 6 / 3 | 12 / 5 / 7 | 12 / 3 / 9 |
+| Ligen mit Titelanteil über 40 % (von 30) | 11 | 11 | 11 |
+| Teams mit Steuer je Jahr (LCK / LPL / LEC) | 0,4 / 1,3 / 0,6 | 1,2 / 2,8 / 1,3 | 1,3 / 2,8 / 1,4 |
+| Liga-Jahre der Cap-Ligen mit 0 / 1 / 2 / 3+ Teams mit Steuer (von 150) | 70 / 51 / 25 / 4 | 30 / 44 / 40 / 36 | 22 / 41 / 51 / 36 |
+| Steuer = Umverteilung je Liga und Jahr Ø (LCK / LPL / LEC, Tsd. €) | 10 / 29 / 17 | 24 / 38 / 16 | 28 / 43 / 21 |
+| Spieler mit Gehaltsaufschlag nach der Offseason (von 449), davon mit Erfolg | 316, 85 | 245, 87 | 316, 86 |
+| Gehalt Ø 2026 / 2030 / 2035, LCK (Tsd. €) | 76 / 78 / 68 | 75 / 75 / 70 | 75 / 79 / 66 |
+| Top-5-Summe Ø 2030 (LCK / LPL / LEC, Tsd. €) | 467 / 472 / 418 | 462 / 463 / 420 | 474 / 483 / 424 |
+| reichstes Team 2026 → 2035 (LCK / LPL, Tsd. €) | 1371 → 1150 / 1240 → 1150 | 1348 → 1478 / 1179 → 1063 | – |
+| vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85 (Ø) | 10,0 / 4,2 | 10,7 / 5,3 | 10,7 / 5,3 |
+| größte Abweichung Liga-Schnitt (Ø), Rücktrittsquote | 3,41, 6,2 % | 3,26, 6,1 % | 3,31, 6,1 % |
+
+- **Cap-Regionen:** Der Cap greift jetzt. Der höchste Titelanteil sinkt von 63 auf 53 %, Serien über 5 von 6 auf 5 (Kontrolle 3). Die LPL liegt mit 2,8 Teams mit Steuer im Ziel 2–3, LCK und LEC mit 1,2–1,3 darunter.
+- **Regionen ohne Cap:** Serien über 5 steigen von 3 auf 7. Die Kontrolle ohne REP-Schwelle zeigt dort sogar 9; die REP-Schwelle ist also nicht die Ursache. In diesen Ligen hat sich an den Regeln nichts geändert. Die Unterschiede sind Streuung: Kleine Änderungen in anderen Regionen (Importe, Weltmeister) verschieben den Verlauf, und 5 Seeds reichen für sichere Aussagen über 15 Ligen nicht.
+- **REP-Schwelle:** Spieler mit Aufschlag sinken von 316 auf 245; die mit Erfolgen bleiben (85–87). Auf Titel und Serien wirkt sie kaum.
+- **Ziele:** Vereinslose Stars 10,7 (Ziel höchstens etwa 12: erfüllt). Höchster Titelanteil insgesamt weiter 67 % (wegen LCS/LCP ohne Cap), in Cap-Ligen 53 %.
+- **Prüfungen:** schnell 46 [OK], voll 63 [OK] plus die bekannte Liga-Abweichung (3,22), Rücktritte 6,0 % [OK].
+
 **Korrektur Kadergröße (12.12.2026):** Hatte ein Team 8 Spieler, aber auf einer Rolle keinen, verpflichtete die Notfallregel trotzdem (9 Spieler, gefunden in Seed 1 nach V8a). Jetzt wird zuerst der schwächste Ersatzspieler freigestellt. Ebenso gibt ein Star-Angebot bei vollem Kader den schwächsten Ersatzspieler ab, wenn der verdrängte Starter schon weg ist.
 
 ### 17.18 Oberfläche
@@ -1863,6 +1958,8 @@ Plan: `docs/PLAN_UI.md`.
 - [x] V8e: Markt-Korrektur für eigene Stars (Ersatz nur mit 3 OVR Vorsprung, Verlängerung über den Rahmen bis 25 % des Rahmens): vereinslose Stars ab OVR 80 von 13,6 auf 7,5 – 12.12.2026
 - [x] V8e: Comebacks zurückgetretener Spieler (1–2 Jahre, bis 29, OVR ab 75, Grundchance 20 %, Aufholen über drei Splits), Speicherformat 18 – 12.12.2026
 - [ ] Anforderung an Tier 2 / Academy (V8e-Messung): Ø Kaderalter steigt über 10 Jahre von 21,7 auf 24,5 (in V8d und V8e gleich), Rookies (29 je Jahr) und Pool (67) bleiben stabil. Das Nachwuchssystem soll das Kaderalter etwa stabil halten (Richtwert 22–24) und den Pool aus den unteren Ligen speisen statt aus dem Rookie-Regler.
+- [x] V9: Gehaltsregeln je Region (`salary_rules.csv`): Mindestgehalt, weicher Salary Cap mit progressiver Luxussteuer und Umverteilung (Korea, China, EMEA), Star-Rabatt (Korea), Einzel-Obergrenze (China), Grenze je Vorstand (`cap_ueberschreitung`), Gehaltsanstieg nach Erfolgen (`erfolg_*`), Speicherformat 19, Anzeige Finanzen/Verträge/Lexikon; höchster Titelanteil 80 → 67 %, Serien > 5 in 15 → 9 Ligen – 13.12.2026
+- [x] ~~Vorschlag V9b~~ umgesetzt 13.12.2026 (Schwellen × 0,24, Titeljagd 15 %, REP-Aufschlag ab +3). Ursprünglicher Text: Der Cap selbst wirkt kaum (Steuer 10–29 Tsd. € je Liga und Jahr, Serien in Cap-Regionen unverändert). Hebel: (1) Schwellen näher an die Top-5-Summe der Spitzenteams legen (z. B. LCK 600, LPL 560, LEC 480 Tsd. €, also Faktor 0,24 statt 0,3), (2) Untergrenze bleibt 50 %, (3) Titeljagd-Grenze `cap_ueberschreitung` 0,3 → 0,15. Erwartet: 2–3 Teams je Cap-Liga zahlen Steuer, Meisterkader müssen nach Erfolgen einen Starter abgeben. Ziel weiter: höchster Titelanteil Richtung 50 %.
 - [ ] Comebacks später: Chemistry je Spieler statt Team-Abzug; Comeback auch aus Tier 2/3 und als Coach (mit Mitarbeitermarkt).
 - [x] ~~Vorschlag Markt-Korrektur (V8d)~~ umgesetzt in V8e. Ursprünglicher Text: Austausch Star gegen Billigeren bremsen. In `_better_free_agent` vergleicht das Team die Bewertung seines Stars mit dessen neuer Forderung gegen einen Vereinslosen mit Abschlag; fast die Hälfte der nicht verlängerten Stars wird so ersetzt und findet danach keinen Rahmen. Vorschlag: (1) für eigene Starter ab OVR 80 mindestens upgrade_ovr_min OVR Vorsprung des Vereinslosen verlangen (nicht nur bessere Bewertung), (2) Verlängerung über den Rahmen hinaus erlauben wie beim Star-Bedarf (`ueber_rahmen_anteil` × Kontostand, gilt bisher nur für neue Stars). Erwartet: weniger vereinslose Stars, Stars bleiben bei ihren Teams (mehr Kontinuität, Titelserien prüfen).
 - [ ] **Zurückgestellt (V8c, Entscheidung 12.12.2026), Gegendruck nach Titeln** (erwartete Wirkung aus der Messung):
@@ -1995,6 +2092,7 @@ Plan: `docs/PLAN_UI.md`.
 
 - [ ] Wochenloop mit Ereignissen (Mails, Angebote, Konflikte, Medien)
 - [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung
+- [ ] Entscheidung für den GM-Plan: Gehaltsskala. Die Wirtschaft (Gehälter, Budgets, Sponsoren, Preisgeld) liegt bei etwa 30 % der echten Werte; Gehaltsregeln sind darauf skaliert (Mindestgehalt × 0,3, Cap-Schwellen × 0,24). Entweder alles auf echte Werte hochskalieren (Faktor etwa 3,3: Marktwert-Formel, Budgets, Sponsor-Basis, Preisgeld, Staff, salary_rules.csv) oder Spielwerte behalten und im Spiel als solche kennzeichnen. Betrifft Anzeige, Lexikon und Vergleichbarkeit mit echten Zahlen, nicht das Verhalten (vorgemerkt 13.12.2026)
 - [ ] Career-Modus: eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche
 
 ### 18.13 Daten und Import

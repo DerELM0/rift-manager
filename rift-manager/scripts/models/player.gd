@@ -60,6 +60,12 @@ var comeback_year: int = 0
 ## die Menge, die zu Beginn jedes Splits zurückkommt. 0 = nichts mehr offen.
 var comeback_rest: float = 0.0
 var comeback_step: float = 0.0
+## Erfolge der letzten gebuchten Saison (V9, nur mit Einsatz, Schlüssel wie honors) und
+## die Reputationsänderung dabei: Grundlage für den Gehaltsanstieg nach Erfolgen.
+var season_honors: Dictionary = {}
+var rep_change: int = 0
+## Titelpunkte je Jahr (V9, Jahr als Text -> Punkte) für das Star-Kriterium des Caps.
+var title_points: Dictionary = {}
 
 ## Zwischenspeicher für TraitRules (Baustein-Typ -> Effekte dieses Spielers). Nicht
 ## gespeichert, wird bei neuen Traits und neu geladenen Traits geleert.
@@ -129,4 +135,7 @@ func copy() -> Player:
 	c.comeback_year = comeback_year
 	c.comeback_rest = comeback_rest
 	c.comeback_step = comeback_step
+	c.season_honors = season_honors.duplicate()
+	c.rep_change = rep_change
+	c.title_points = title_points.duplicate()
 	return c
