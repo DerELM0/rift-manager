@@ -1,2 +1,5 @@
 # Referenzbilder für die Oberfläche (nur lokal, nicht im Repo)
 /docs/referenz UI/
+
+# Logs der Prüf- und Mess-Läufe (tools/checks/run_godot.py)
+/tools/checks/logs/

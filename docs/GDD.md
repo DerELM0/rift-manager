@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 13.12.2026 (V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
+Stand: 13.12.2026 (Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -149,6 +149,8 @@ Rift Manager ist ein LoL-Esport-Managementspiel mit zwei Modi: General Manager u
 ## 2. Spielmodi
 
 Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Wochentakt. Sie unterscheiden sich nur darin, was der Spieler steuert.
+
+**Bauplan GM-Modus:** `docs/PLAN_GM.md` (Entwurf vom 13.12.2026, Phasen GM0–GM7 mit offenen Fragen). Erster spielbarer Stand sind GM0–GM5: Entscheidungen als Aufträge an die Welt, Spielstart, Wochenablauf, Verträge und Spielergespräche, Transfers, Vorstand.
 
 |  | GM-Modus | Career-Modus |
 | --- | --- | --- |
@@ -1528,7 +1530,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 
 ### 16.4 Spielmodi und Darstellung
 
-- **GM-Modus:** eigenes Team, Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung.
+- **GM-Modus:** eigenes Team, Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung. Plan: `docs/PLAN_GM.md` (Entwurf 13.12.2026).
 - **Career-Modus:** eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche.
 - **Wochenloop** mit Ereignissen (Mails, Angebote, Konflikte, Medien).
 - **Darstellung:** Gold-Graph pro Spiel, Formeln über Tooltips, Form und Chemistry je Saisonspiel, später eine einfache 2D-Minimap.
@@ -1917,6 +1919,17 @@ Vereinfachungen: Die ewigen Bestenlisten beginnen für Ligaspiele und Titel zur�
 
 Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds. Nach V8a (Rookie-Stärke je Region, 12.12.2026) sind die Welt-Sollwerte für Jahr 1 erneut aus dem ersten Lauf übernommen (Meister LCK, LCS, LCP, First Stand, MSI, Worlds), weil auch die Ersatzspieler beim Anlegen der Welt aus dem Rookie-Generator kommen. Nach der Match-Kalibrierung (fightDiv 90, 12.12.2026) sind alle ergebnisabhängigen Sollwerte neu aus dem ersten Lauf: Match C7 gegen BYN, Saisons LCK/LEC/LPL, Meister der Welt im Jahr 1 (LPL, LEC, LCS, CBLOL; LCK und LCP gleich), First Stand, MSI, Worlds, die Ein-Paar-Plausibilität und die neue Balance-Prüfung über viele Paare.
 
+**Laufzeit der Prüfungen (13.12.2026):** Die Prüf-Szenen beenden sich headless selbst (Exit-Code 0 = OK, 1 = Abweichung oder Skriptfehler); im Editor bleiben sie offen. Verfehlte GDD-Ziele (Liga-Schnitt, Rücktrittsquote) stehen als `[ZIEL VERFEHLT]` und zählen nicht als Abweichung. Je Abschnitt wird die Laufzeit ausgegeben. Die volle Prüfung legt die Spielstände für „Speichern/Laden über zwei Jahre“ und „Spielstand Jahresende“ jetzt in den ohnehin laufenden Welten an, statt dafür eigene Welten bis zu diesen Stellen zu rechnen; die Ausgabe ist bis auf die Zeiten gleich. Gestartet wird über `tools/checks/run_godot.py` (Timeout, alte Prozesse beenden, begrenzte Parallelität, Zeitprotokoll).
+
+| Schritt | vorher | nachher |
+|---|---|---|
+| schnelle Prüfung bis „fertig“ / bis Prozessende | 18,6 s / nie (lief bis zum Abbruch) | 19,4 s / 20,6 s |
+| volle Prüfung bis „fertig“ / bis Prozessende | 125 s / nie | 103 s / 103 s |
+| davon 10 Jahre Weltentwicklung / Speichern und Laden | 73 / 22 s | 60 / 18 s |
+| Ausgabe der vollen Prüfung (Moral-Prüfung mit 350 Warnungen) | 4038 Zeilen | 539 Zeilen |
+| schnelle Prüfung neben 20–40 laufenden Seed-Prozessen | 70 s | nicht mehr gleichzeitig (Sperrdatei) |
+| ein Seed der Mehr-Seed-Messung: allein / 10 / 20 parallel | 60 / 68 / 115 s | Standard höchstens CPU-Kerne minus 2 parallel |
+
 ### 17.20 Bisheriger Weg
 
 1. **Sim-Kern im Web** (15.11.2026): HTML-Seite mit JavaScript, lädt CSV, simuliert ein Match mit Gold-Graph, Event-Log und Bewertungen, Batch für die Kalibrierung.
@@ -2089,6 +2102,9 @@ Plan: `docs/PLAN_UI.md`.
 - [x] V9d Ablösen für Spieler unter Vertrag (V9c-3a): Gebot = Buyout, unter Buyout nur bei Geldnot, 1 Ablöse-Kauf je Team und Fenster, auch bei 6er-Kader mit Ersatz (12.10) – 13.12.2026
 - [x] V9d Moral v1: Stimmung, Zufriedenheit mit fünf Teilen, Wechselwunsch, Traits, Anzeige in Akte und Kader, Lexikon (6.3) – 13.12.2026
 - [ ] **V9d offen, Serien über 8 Splits:** mit V9d nicht seltener (8 → 7 von 120, im Rauschen). Hebel: V9c-3b, kein Ablöse-Kauf für Meister im Fenster nach dem Titel, Erfolg für Ersatzspieler von Meistern stärker gewichten. Erst einen Hebel messen, dann entscheiden.
+- [x] Entscheidung 13.12.2026 nach V9d: Simulationsphase vorerst abgeschlossen. Restliche Dynastie-Serien (über 8 Splits in etwa 6 % der Liga-Läufe) werden akzeptiert; nachjustiert wird erst nach Spieltests im GM-Modus (Plan `docs/PLAN_GM.md`).
+- [ ] Meister kaufen nach einem Verkauf Stars zurück: Von 58 Star-Ablösen (OVR ≥ 85, 20 Seeds) gingen 39 an einen Split-Meister, 35 kamen von einem. Ein Abgang wird meist sofort durch einen Ablöse-Kauf ersetzt. Möglicher Hebel: kein Ablöse-Kauf eines Meisters im Fenster nach dem Titel, oder Ablöse-Budget des Meisters kleiner. Erst nach Spieltests.
+- [ ] Moral: Teil „Erfolg gegen Anspruch“ ggf. stärker gewichten. Er ist nur bei 2 % der Wechselwünsche der Hauptgrund (Rolle 68 %, Gehalt 30 %), weil er auf −20 begrenzt ist (Schutzregel: eine Niederlagenserie allein löst keinen Wunsch aus). Erst nach Spieltests.
 - [ ] Moral v2: MVP in der Stimmung, leichte Wirkung der Stimmung auf die Form, Trait „Loyal“, Unzufriedenheit im Markt (`_discontent`) in die Zufriedenheit überführen, Konflikte (Kapitel 7) als weiterer Teil.
 - [ ] **Vorschlag V9c-2, Forderung an den regionalen Markt koppeln (umgesetzt mit V9d, siehe oben):** In Regionen ohne Cap liegen die Forderungen über dem, was die Top-Teams zahlen können (APAC: Forderung im Median 91 % des Rahmens der drei reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos). Vorschlag: Marktfaktor je Region in `salary_rules.csv` auf die Forderung (Richtwert Rahmen Top-3 der Liga gegen LCK: NA etwa 0,75, BR und APAC etwa 0,5; Cap-Regionen 1,0). Wechselt ein Spieler die Region, gilt der Faktor der Zielregion. Erwartet: weniger vereinslose Stars in NA/BR/APAC, mehr Verlängerungen. Allein umgesetzt stärkt das eher die Meister; deshalb nur zusammen mit V9c-3.
 - [ ] **Vorschlag V9c-3, Gegendruck in Regionen ohne Cap und in der LCK ((a) umgesetzt mit V9d, (b) und (c) offen):** Meister verlieren im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle, und Stars unter Vertrag wechseln nie (0 in 200 Seed-Jahren). Geld allein erzwingt in Regionen ohne Cap keine Abgänge. Hebel, nach erwarteter Wirkung: (a) Wechsel von Stars unter Vertrag gegen Ablöse (Buyout), auch wenn das abgebende Team nur 6 Spieler hat (der zurückgestellte V8c-Punkt „Marktzugang bei 6er-Kader“). Reiche Teams anderer Ligen werben dann Meister-Starter ab; wirkt in allen Ligen, auch in der LCK. (b) Stärkerer Gehaltsanstieg je Titel nur in Regionen ohne Cap (Faktor je Region auf `erfolg_*`, z. B. × 2), wirkt erst zusammen mit V9c-2, weil der Rahmen sonst nicht bindet. (c) Unterbezahlte Meister-Starter wechselwilliger (aus V8c). Empfehlung: zuerst (a) mit V9c-2 messen, (b) nur, wenn die Serien danach noch zu lang sind. Ziel: höchster Titelanteil je Liga Richtung 50 %, Seeds mit Serie > 5 unter 5 von 20.
@@ -2223,8 +2239,8 @@ Plan: `docs/PLAN_UI.md`.
 ### 18.12 Spielmodi
 
 - [ ] Wochenloop mit Ereignissen (Mails, Angebote, Konflikte, Medien)
-- [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung
-- [ ] Entscheidung für den GM-Plan: Gehaltsskala. Die Wirtschaft (Gehälter, Budgets, Sponsoren, Preisgeld) liegt bei etwa 30 % der echten Werte; Gehaltsregeln sind darauf skaliert (Mindestgehalt × 0,3, Cap-Schwellen × 0,24). Entweder alles auf echte Werte hochskalieren (Faktor etwa 3,3: Marktwert-Formel, Budgets, Sponsor-Basis, Preisgeld, Staff, salary_rules.csv) oder Spielwerte behalten und im Spiel als solche kennzeichnen. Betrifft Anzeige, Lexikon und Vergleichbarkeit mit echten Zahlen, nicht das Verhalten (vorgemerkt 13.12.2026)
+- [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung (Plan `docs/PLAN_GM.md`, Phasen GM0–GM7, Fragen F1–F13 offen)
+- [ ] Entscheidung für den GM-Plan: Gehaltsskala. Die Wirtschaft (Gehälter, Budgets, Sponsoren, Preisgeld) liegt bei etwa 30 % der echten Werte; Gehaltsregeln sind darauf skaliert (Mindestgehalt × 0,3, Cap-Schwellen × 0,24). Entweder alles auf echte Werte hochskalieren (Faktor etwa 3,3: Marktwert-Formel, Budgets, Sponsor-Basis, Preisgeld, Staff, salary_rules.csv) oder Spielwerte behalten und im Spiel als solche kennzeichnen. Betrifft Anzeige, Lexikon und Vergleichbarkeit mit echten Zahlen, nicht das Verhalten (vorgemerkt 13.12.2026; offene Frage F1 in `docs/PLAN_GM.md`)
 - [ ] Career-Modus: eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche
 
 ### 18.13 Daten und Import

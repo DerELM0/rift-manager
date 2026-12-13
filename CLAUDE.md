@@ -96,11 +96,27 @@ godot --path rift-manager --headless --import            # Projekt importieren /
 godot --path rift-manager --headless --script res://<pfad>.gd   # einzelnes Skript ausführen (Skript muss SceneTree/MainLoop erweitern)
 ```
 
-**Prüfungen (Debug-Szene):** Die Sollwerte stehen in `scenes/screens/debug_database.gd` und erscheinen in der Ausgabe als `[OK]` oder `[ABWEICHUNG]`, am Ende mit der Gesamtlaufzeit.
+**Prüfungen (Debug-Szene):** Die Sollwerte stehen in `scenes/screens/debug_database.gd` und erscheinen in der Ausgabe als `[OK]` oder `[ABWEICHUNG]`, verfehlte GDD-Ziele als `[ZIEL VERFEHLT]` (kein Fehler), am Ende Laufzeit je Abschnitt und Gesamtlaufzeit. Headless beenden sich die Szenen nach „fertig“ selbst (Exit-Code 0 = alles OK, 1 = Abweichung oder Skriptfehler); im Editor (F6) bleiben sie offen.
 
-- Schnelle Prüfung (Standard): Szene `scenes/screens/debug_database.tscn` starten (im Editor F6). Alle Sollwerte, ein Welt-Jahr, Speichern/Laden an mehreren Stellen des Jahres (im Speicher) und nach dem Jahreswechsel (über eine Datei), Fehlerfälle der Spielstände.
-- Volle Prüfung: Szene `scenes/screens/debug_database_full.tscn` starten oder in `debug_database.tscn` im Inspector `Full Check` anhaken. Dazu: Plausibilität (2000 Spiele), wochenweise = am Stück, weitere Datei-Spielstände, Spielstandgröße, 10 Jahre Weltentwicklung mit den GDD-Zielen und Speichern/Laden über zwei Jahre. Dauert deutlich länger.
-- Mehr-Seed-Messung (nur Info, V8): Szene `scenes/screens/debug_world_seeds.tscn`, 10 Jahre je Welt-Seed (`-- seeds=1,2,3`, Standard 1–5), etwa 45 s je Seed; mehrere Godot-Prozesse mit je einem Seed können parallel laufen.
+- Schnelle Prüfung (Standard, ca. 20 s): Szene `scenes/screens/debug_database.tscn` starten (im Editor F6). Alle Sollwerte, ein Welt-Jahr, Speichern/Laden an mehreren Stellen des Jahres (im Speicher) und nach dem Jahreswechsel (über eine Datei), Fehlerfälle der Spielstände, Moral.
+- Volle Prüfung (ca. 105 s): Szene `scenes/screens/debug_database_full.tscn` starten oder in `debug_database.tscn` im Inspector `Full Check` anhaken. Dazu: Plausibilität (2000 Spiele), wochenweise = am Stück, weitere Datei-Spielstände, Spielstandgröße, 10 Jahre Weltentwicklung mit den GDD-Zielen und Speichern/Laden über zwei Jahre.
+- Mehr-Seed-Messung (nur Info, V8): Szene `scenes/screens/debug_world_seeds.tscn`, 10 Jahre je Welt-Seed (`-- seeds=1,2,3`, Standard 1–5), etwa 60 s je Seed allein.
+
+**Ausführen aus Claude Code (verbindlich):** Godot-Prüfungen und Mess-Läufe nur über `tools/checks/run_godot.py` starten, nie direkt und nie ohne Timeout:
+
+```bash
+python tools/checks/run_godot.py import          # nach neuen/geänderten Ressourcen, Timeout 5 min
+python tools/checks/run_godot.py quick           # schnelle Prüfung, Timeout 5 min
+python tools/checks/run_godot.py full            # volle Prüfung, Timeout 10 min
+python tools/checks/run_godot.py seeds 1-20      # Mehr-Seed-Messung, je Seed ein Prozess
+python tools/checks/run_godot.py probe rift-manager/_tmp/<probe>.gd 1-20   # Mess-Skript je Seed (PSEED)
+```
+
+- Das Skript protokolliert Start, erste Godot-Ausgabe, „fertig“ und Prozessende mit Zeit, fasst `[OK]`/Abweichungen/Skriptfehler zusammen und liefert den Exit-Code (0 OK, 1 Abweichung/Fehler, 2 Timeout). Logs in `tools/checks/logs/` (nicht eingecheckt) oder `--out <ordner>`.
+- Vor jedem Start beendet es alte headless-Godot-Prozesse (der Editor bleibt unberührt). Eine Sperrdatei verhindert, dass zwei Aufrufe gleichzeitig laufen: Prüfungen nie parallel zu Mess-Läufen (20 parallele Seeds verlangsamen eine Prüfung von 20 auf 70 s).
+- Mess-Läufe mit vielen Seeds laufen begrenzt parallel (Standard: CPU-Kerne minus 2, `--jobs N`), Timeout je Seed 15 min.
+- Lange Läufe (`full`, `seeds`, `probe`) im Hintergrund starten und auf die Meldung warten; nicht zusätzlich in einer Schleife warten. Sim-Dateien und `debug_database.gd` nicht ändern, solange ein Mess-Lauf mit diesem Projekt läuft (Mess-Läufe in einer Projektkopie sind davon frei).
+- Neue Prüf- oder Mess-Szenen beenden sich headless selbst (`DisplayServer.get_name() == "headless"` → `get_tree().quit(exit_code)`), Mess-Skripte (`extends SceneTree`) rufen am Ende `quit()`. Prüfungen keine Warnungen mit Backtrace in Schleifen erzeugen lassen.
 
 ## Konventionen
 
