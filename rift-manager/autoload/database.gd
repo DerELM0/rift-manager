@@ -31,6 +31,10 @@ const SALARY_RULES_PATH: String = "res://data/default/salary_rules.csv"
 const MORALE_PATH: String = "res://data/default/morale.csv"
 ## GM-Modus (GM0): Spiel-Einstellungen mit Standard und Tooltip (siehe GmRules).
 const GM_SETTINGS_PATH: String = "res://data/default/gm_settings.csv"
+## GM-Modus (GM1): Saisonziele des Vorstands (siehe GmRules.season_goals).
+const BOARD_GOALS_PATH: String = "res://data/default/board_goals.csv"
+## Welt-Einstellungen für die Einstellungs-Seite (GM1): Werte stehen in GameSettings.
+const WORLD_SETTINGS_PATH: String = "res://data/default/world_settings.csv"
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -79,6 +83,8 @@ func _ready() -> void:
 	load_salary_rules()
 	load_morale()
 	load_gm_settings()
+	load_board_goals()
+	load_world_settings()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
 	check_team_leagues()
@@ -415,7 +421,9 @@ func load_gm_settings() -> void:
 		var art: String = row.get("art", "")
 		var werte: PackedStringArray = str(row.get("werte", "")).split(";", false)
 		var standard: Variant = str(row.get("standard", ""))
-		if art == "schalter":
+		if art == "info":
+			standard = ""
+		elif art == "schalter":
 			standard = standard == "1"
 		elif art == "auswahl":
 			var numeric: bool = not werte.is_empty()
@@ -426,15 +434,54 @@ func load_gm_settings() -> void:
 			if not werte.has(str(row.get("standard", ""))):
 				push_warning("Database: gm_settings.csv %s: Standard '%s' ist keiner der Werte %s." % [key, row.get("standard", ""), ", ".join(werte)])
 		else:
-			push_warning("Database: gm_settings.csv %s: unbekannte Art '%s' (erlaubt: schalter, auswahl)." % [key, art])
+			push_warning("Database: gm_settings.csv %s: unbekannte Art '%s' (erlaubt: schalter, auswahl, info)." % [key, art])
 			continue
 		var aenderbar: String = row.get("aenderbar", "")
 		if aenderbar != "start" and aenderbar != "laufend":
 			push_warning("Database: gm_settings.csv %s: aenderbar '%s' (erlaubt: start, laufend)." % [key, aenderbar])
+		var gruppe: String = row.get("gruppe", "")
+		if not GmRules.GRUPPEN.has(gruppe):
+			push_warning("Database: gm_settings.csv %s: unbekannte Gruppe '%s'." % [key, gruppe])
 		defs.append({"schluessel": key, "art": art, "standard": standard, "werte": werte, "aenderbar": aenderbar,
-			"name": row.get("name", key), "tooltip": row.get("tooltip", "")})
+			"name": row.get("name", key), "tooltip": row.get("tooltip", ""), "gruppe": gruppe,
+			"werte_namen": str(row.get("werte_namen", "")).split(";", false),
+			"kommt_spaeter": row.get("kommt_spaeter", ""), "ort": "gm"})
 	GmRules.register(defs)
 	print("Database: GM-Einstellungen geladen (%d)." % defs.size())
+
+
+## Welt-Einstellungen (GameSettings) mit Gruppe, Tooltip und „kommt später“ für die
+## Einstellungs-Seite. Der Standard steht in GameSettings (game_settings.tres).
+func load_world_settings() -> void:
+	var defs: Array[Dictionary] = []
+	var defaults: GameSettings = GameSettings.defaults()
+	for row: Dictionary in _read_csv(WORLD_SETTINGS_PATH, ["schluessel", "art", "werte", "werte_namen", "aenderbar",
+			"gruppe", "kommt_spaeter", "name", "tooltip"]):
+		var key: String = row.get("schluessel", "")
+		if key != "seed" and not key in defaults:
+			push_warning("Database: world_settings.csv: '%s' gibt es in GameSettings nicht." % key)
+			continue
+		defs.append({"schluessel": key, "art": row.get("art", ""), "werte": str(row.get("werte", "")).split(";", false),
+			"werte_namen": str(row.get("werte_namen", "")).split(";", false), "aenderbar": row.get("aenderbar", ""),
+			"gruppe": row.get("gruppe", ""), "kommt_spaeter": row.get("kommt_spaeter", ""), "name": row.get("name", key),
+			"tooltip": row.get("tooltip", ""), "ort": "welt",
+			"standard": defaults.get(key) if key != "seed" else ""})
+	GmRules.register_world(defs)
+
+
+func load_board_goals() -> void:
+	var defs: Array[Dictionary] = []
+	for row: Dictionary in _read_csv(BOARD_GOALS_PATH, ["id", "art", "rang_bis", "profil", "erwartung", "titel", "text"]):
+		var art: String = row.get("art", "")
+		if not ["liga", "immer", "profil"].has(art):
+			push_warning("Database: board_goals.csv %s: unbekannte Art '%s' (erlaubt: liga, immer, profil)." % [row.get("id", ""), art])
+			continue
+		if art == "profil" and not MarketRules.board_ids().has(str(row.get("profil", ""))):
+			push_warning("Database: board_goals.csv %s: unbekanntes Vorstandsprofil '%s'." % [row.get("id", ""), row.get("profil", "")])
+		defs.append({"id": row.get("id", ""), "art": art, "rang_bis": int(str(row.get("rang_bis", "0"))),
+			"profil": row.get("profil", ""), "erwartung": row.get("erwartung", ""), "titel": row.get("titel", ""),
+			"text": row.get("text", "")})
+	GmRules.register_goals(defs)
 
 
 func load_market() -> void:

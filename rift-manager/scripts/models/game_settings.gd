@@ -53,6 +53,8 @@ enum Draft {
 @export var draft: Draft = Draft.COACH
 ## Spielerinnen und Trainerinnen im Generator. Standard: an.
 @export var spielerinnen: bool = true
+## Verletzungen mit Gesundheitswert (Backlog, noch ohne Wirkung). Standard: aus.
+@export var verletzungen: bool = false
 ## Automatisch speichern am Ende jeder Phase (Spielstand „Autosave“). Standard: an.
 @export var autosave: bool = true
 
@@ -71,6 +73,14 @@ static func current() -> GameSettings:
 	return _current
 
 
+## Die Standardwerte (aus DEFAULT_PATH, sonst aus diesem Skript), unabhängig von current().
+static func defaults() -> GameSettings:
+	var d: GameSettings = null
+	if ResourceLoader.exists(DEFAULT_PATH):
+		d = (load(DEFAULT_PATH) as GameSettings)
+	return d.duplicate() if d != null else GameSettings.new()
+
+
 ## Andere Einstellungen setzen (z. B. aus einem Spielstand).
 static func set_current(settings: GameSettings) -> void:
 	_current = settings
@@ -78,9 +88,9 @@ static func set_current(settings: GameSettings) -> void:
 
 ## Kurze Beschreibung aller Einstellungen, z. B. für die Debug-Ausgabe.
 func describe() -> String:
-	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Burnout %s, Draft %s, Spielerinnen %s, Autosave %s" % [
+	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Burnout %s, Draft %s, Spielerinnen %s, Verletzungen %s, Autosave %s" % [
 		Tier1Modell.keys()[tier1_modell], Formate.keys()[formate], _on_off(lpl_16_teams),
-		_on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen), _on_off(autosave)]
+		_on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen), _on_off(verletzungen), _on_off(autosave)]
 
 
 static func _on_off(value: bool) -> String:

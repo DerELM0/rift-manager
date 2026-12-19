@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 19.12.2026 (SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
+Stand: 19.12.2026 (GM1 fertig: Einstellungs-Seite mit allen Einstellungen einzeln, auch im laufenden Spiel, Verletzungen als Einstellung, dunkler Hintergrund hinter Dialogen; Teamwahl mit Liga-Reitern und Team-Karten, Saisonziele des Vorstands, Posteingang-Seite, Weiter hält bei Pflicht-Entscheidungen, Speicher-Abfrage, GM-Name, Speicherformat 22; Trait Loyal und Trait-Wirkung bei gebrochenen Versprechen, Sollwerte neu; vollständige Einstellungsliste zur Prüfung in PLAN_GM 7.2; SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -107,6 +107,7 @@ Stand: 19.12.2026 (SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen;
   - [17.20 Bisheriger Weg](#1720-bisheriger-weg)
   - [17.21 Match-Simulation: Kalibrierung](#1721-match-simulation-kalibrierung)
   - [17.22 GM-Modus: Grundlagen (GM0)](#1722-gm-modus-grundlagen-gm0)
+  - [17.23 GM-Modus: Spielstart und Rahmen (GM1)](#1723-gm-modus-spielstart-und-rahmen-gm1)
 - [18. Backlog](#18-backlog)
   - [18.1 Roadmap Weltbau](#181-roadmap-weltbau)
   - [18.2 Oberfläche (UI1–UI4, vor V7)](#182-oberfläche-ui1ui4-vor-v7)
@@ -158,9 +159,11 @@ Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Woch
 - Spieler und KI entscheiden mit denselben Regeln und Grenzen (auch 1 Ablöse-Kauf je Fenster); Lockerung höchstens über eine Budget-Anfrage beim Vorstand.
 - Jeder Bereich (Aufstellung, Verlängerungen, Transfers, Spielergespräche, Training) kann an den Autopilot (KI) abgegeben werden. **Rückfallregel:** Wird ein selbst gesteuerter Bereich ungültig (z. B. keine gültige Aufstellung), entscheidet die KI für diesen Fall, mit Nachricht im Posteingang.
 - **Spiel-Einstellungen beim Start:** Nach der Teamwahl kommt bei jedem neuen GM-Spiel eine Seite mit allen schaltbaren Einstellungen, jede einzeln mit Tooltip und Standard (keine Sammel-Stufe). Sie stehen im Spielstand; manche sind später änderbar, manche nur beim Start (Liste: `data/default/gm_settings.csv`, PLAN_GM 7.2).
+  - Ergänzt 19.12.2026: Auch die Welt-Einstellungen (Tier-1-Modell, Turnierformate, LPL 14/16, Spielerinnen, Burnout, Draft, Seed) stehen einzeln auf dieser Seite, nicht als Sammelpunkt. Gruppen: Welt, Vorstand und Entlassung, Autopiloten, Ablauf (Weiter, Fristen, Anhalten), Anzeige. Was es nur im GDD gibt, erscheint ausgegraut „kommt später“ mit Tooltip. Die Frist für Pflicht-Entscheidungen ist auch laufend änderbar. Neu: **Vor eigenen Spielen anhalten** (an/aus, Standard an, laufend): Weiter hält vor jeder Serie des eigenen Teams (wirkt ab GM2). Spiele mit „Verdeckte Werte genau anzeigen“ sind in der Liste der Spielstände markiert. Salary Caps als Einstellung: vorerst nicht (Backlog, nach Spieltests).
+  - Liste geprüft und übernommen 19.12.2026 (PLAN_GM 7.2), dazu **Verletzungen** (Welt, an/aus, Standard aus, nur Start, kommt später). Spielerinnen „aus“ wirkt nur im Generator; Spielerinnen der Standarddaten bleiben. Die Werte stehen in `data/default/world_settings.csv` (Welt, Werte in GameSettings) und `gm_settings.csv` (GM), jede Zeile mit Gruppe, Tooltip und „kommt später“. Laufende Einstellungen im Spiel unter Menü › Einstellungen.
 - **Entlassung des GM** ist eine Einstellung (an/aus). Wenn an, ist die Entlassung im ersten Stand das Spielende mit Rückblick. Eine GM-Karriere mit Teamwechsel, GM-Reputation und Jobangeboten kommt später.
 - **Vorstandsziele** aus dem Kader-Rang in der Liga, Probezeit eine Saison, Entlassung nach drei Monaten in Folge mit Vorstandszufriedenheit unter 25; die Geduld hängt am Vorstandsprofil (Titeljagd ungeduldig, Talentschmiede geduldig; Werte in boards.csv).
-- **Versprechen** (Spielzeit, Gehaltserhöhung, Wechsel erlauben): Bruch kostet 25 Zufriedenheit, löst sofort einen Wechselwunsch aus und sperrt neue Versprechen bei diesem Spieler für ein Jahr. Traits verändern das (Vorschlag in PLAN_GM 7.1). Anpassung nach Spieltests.
+- **Versprechen** (Spielzeit, Gehaltserhöhung, Wechsel erlauben): Bruch kostet 25 Zufriedenheit, löst sofort einen Wechselwunsch aus und sperrt neue Versprechen bei diesem Spieler für ein Jahr. Traits verändern das (entschieden 19.12.2026, mit neuem Trait Loyal, siehe 6.3). Anpassung nach Spieltests.
 - Weiter bis Phasenende hält bei Pflicht-Entscheidungen an; Buyout zunächst fest; Training als Teamfokus ohne Burnout; verdeckte Werte nur als Schätzung; eine Schwierigkeitsstufe.
 
 |  | GM-Modus | Career-Modus |
@@ -273,6 +276,7 @@ Jeder Spieler hat 1 bis 5 Traits. Rookies starten mit 1–2, ein etablierter Pro
 | Shotcaller | positiv | Team-Macro + 4 × CHA/100 | Nur der beste Shotcaller im Team zählt. Zwei Shotcaller: Chemistry −1 pro Woche |
 | Clutch Player | positiv | +5 MEC, Mental-Schwankung halbiert | Playoffs, Finals, entscheidendes Spiel einer Serie |
 | Mentor | positiv | Spieler ≤ 21 im Team trainieren 15 % schneller | Alter ≥ 24 |
+| Loyal | positiv | Wechselwunsch erst nach 3 statt 2 Updates unter der Schwelle; verzeiht gebrochene Versprechen eher (6.3) | Immer, selten (Entscheidung 19.12.2026) |
 | Lane Bully | positiv | +5 LAN in der Laning-Phase | Immer |
 | Weak-Side-Spezialist | positiv | Keine Laning-Strafe, wenn der eigene Jungler eine andere Lane fokussiert | Top oder ADC |
 | Roamer | positiv | +3 L in einer Nachbarlane, −2 L in der eigenen | Mid oder Support |
@@ -355,6 +359,9 @@ stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor=0.5|kontext=druck
 | reputation | faktor | Offseason: Wachstum der Reputation × faktor (Fan Favorite) |
 | zufriedenheit | teil, faktor | Moral v1: Beitrag eines Zufriedenheits-Teils × faktor; teil: rolle, gehalt, erfolg, chemie oder heimat (siehe 6.3) |
 | zufriedenheit\_traegheit | faktor | Moral v1: Zufriedenheit folgt ihrem Zielwert × faktor so schnell (unter 1 träger, über 1 sprunghafter) |
+| versprechen\_bruch | faktor, [sofort\_wunsch] | GM-Modus: Zufriedenheits-Abzug bei einem gebrochenen Versprechen × faktor; sofort\_wunsch=0: kein sofortiger Wechselwunsch (6.3, 19.12.2026) |
+| versprechen\_sperre | jahre | Nach einem Bruch so viele Jahre keine neuen Versprechen (statt 1 Jahr) |
+| wechselwunsch\_updates | wert | Wechselwunsch erst nach wert Updates in Folge unter der Schwelle (statt 2) |
 
 Bedingungen: `kontext=druck` (Playoffs und Entscheidungsspiel einer Serie), `kontext=playoffs` (nur Playoffs), `kontext=international` (internationales Turnier) oder `kontext=gold_vorne` (eigenes Team liegt in Gold vorn); mehrere Kontexte mit `/`, dann reicht einer. `rolle=MID/SUP` (mehrere Rollen mit `/`), `ab_minute=30`. Zahlen mit Punkt als Dezimaltrenner.
 
@@ -544,7 +551,21 @@ Der **Anspruch** (0–1) kommt zu 60 % aus dem OVR (65 → 0, 90 → 1) und zu 4
 
 **Anzeige:** Die Akte zeigt die Zufriedenheit mit einem Tooltip, der jeden Teil in Worten und als Zahl aufschlüsselt (z. B. „[−18] Rolle und Spielzeit: spielt 12 % der Spiele“), dazu die Stimmung und den Wechselwunsch mit Hauptgrund. Die Kaderliste hat die Spalte Zufriedenheit. Lexikon: „Zufriedenheit“, „Stimmung“, „Wechselwunsch“.
 
-**Später:** MVP-Auszeichnungen in der Stimmung, eine leichte Wirkung der Stimmung auf die Form, ein Trait „Loyal“ (Wechselwunsch erst später), und die bisherige Unzufriedenheit im Markt (Bank und Gehalt, 12.9) in die Zufriedenheit überführen.
+**Versprechen (Entscheidung 19.12.2026, GM-Plan F5; gebaut als Regel, angewendet ab GM3):** Im GM-Modus gibt es Versprechen für Spielzeit, eine Gehaltserhöhung bei der Verlängerung und einen Wechsel im nächsten Fenster. Ein Bruch kostet 25 Zufriedenheit, löst sofort einen Wechselwunsch aus, und der Spieler nimmt ein Jahr lang keine neuen Versprechen an (morale.csv). Traits verändern das:
+
+| Trait | Bei einem gebrochenen Versprechen |
+| --- | --- |
+| Loyal | Abzug × 0,5, kein sofortiger Wechselwunsch, Sperre ½ Jahr; außerdem Wechselwunsch erst nach 3 statt 2 Updates unter der Schwelle |
+| Teamplayer | Abzug × 0,6, kein sofortiger Wechselwunsch |
+| Mentor | Abzug × 0,7 |
+| Tilt-Proof | Abzug × 0,8 |
+| Hot-Headed | Abzug × 1,2 |
+| Egoist | Abzug × 1,3 |
+| Arrogant | Abzug × 1,5, Sperre 2 Jahre |
+
+Loyal ist ein neuer, seltener Trait (Gewicht 2 im Rookie-Generator, etwa jeder 20. Rookie). Weil der Abzug den Wert sofort senkt, gilt der Vorschlag „Hot-Headed fällt sofort statt über die Trägheit“ für alle; Hot-Headed hat nur den höheren Abzug.
+
+**Später:** MVP-Auszeichnungen in der Stimmung, eine leichte Wirkung der Stimmung auf die Form, und die bisherige Unzufriedenheit im Markt (Bank und Gehalt, 12.9) in die Zufriedenheit überführen.
 
 ## 7. Konflikte
 
@@ -1401,7 +1422,10 @@ Die Oberfläche zeigt die Welt, verändert aber nichts an der Simulation. Sie li
 
 ### 15.1 Hauptmenü
 
-- **Neues Spiel:** Modus wählen (GM; Career ausgegraut „kommt später“), dann Team wählen (Tier-1-Teams nach Liga), Seed optional (vorbelegt mit einem Zufallswert).
+- **Neues Spiel:** Modus wählen (GM; Career ausgegraut „kommt später“), dann Liga wählen (Reiter je Tier-1-Liga mit Region) und Team wählen. Die Team-Karten zeigen Wappen, Kader-OVR mit Rang in der Liga, Vorstandsprofil, Budget, Teamsprache und die Erwartung des Vorstands (Titelkandidat, Playoffs, Mittelfeld); der Tooltip nennt die Saisonziele. Seed optional (vorbelegt mit einem Zufallswert), GM-Name optional. Ab GM1 (19.12.2026) wird die Welt zum Seed schon beim Öffnen angelegt, damit Vorstand und Budget auf den Karten genau die des Spiels sind. Danach die Seite **Spiel-Einstellungen**: je Gruppe (Welt, Vorstand und Entlassung, Autopiloten, Ablauf, Anzeige) jede Einstellung als Zeile mit Feld, Standard und Kennzeichnung „nur beim Start“ bzw. „auch später änderbar“; was noch nicht wirkt, ist ausgegraut mit „kommt später“ und Tooltip. Der Seed steht dort nur zur Ansicht (er wird auf der Teamwahl gesetzt, weil die Karten davon abhängen). „Standard wiederherstellen“, „Zurück zur Teamwahl“, „Spiel starten“.
+- **Spiel-Einstellungen im laufenden Spiel** (Menü › Einstellungen): dieselbe Liste; „laufend“ änderbar und sofort wirksam, „nur Start“ zur Ansicht. Das Hauptmenü › Einstellungen enthält nur noch die Oberfläche (Skalierung, Tooltip-Zeiten).
+- **Modale Dialoge** (Speicher-Abfrage, Rückfragen, Speichern) haben einen dunklen, halbtransparenten Hintergrund (`UiPalette.MODAL_SHADE`, 19.12.2026).
+- **Speicher-Abfrage** (GM1): Beim Beenden, Schließen des Fensters, Laden oder neuen Spiel fragt das Spiel „Speichern / Nicht speichern / Abbrechen“, wenn sich seit dem letzten Speichern, Laden oder Autosave etwas geändert hat. Die Liste der Spielstände zeigt den GM-Namen und markiert Spiele mit sichtbaren verdeckten Werten (◉).
 - **Laden** (Liste der Spielstände; ältere Spielstände ohne „dein Team“ fragen nach dem Team), **Einstellungen** (Spieleinstellungen wie Tier-1-Modell, Formate, Burnout, Spielerinnen, Autosave; noch wirkungslose ausgegraut; dazu UI-Skalierung, später Tooltip-Zeiten), **Beenden**.
 - **Weiterspielen** erscheint, sobald ein Spiel geladen ist (zurück aus dem Spielrahmen).
 - **Entwicklung** (nur im Debug-Build): die bisherigen Bildschirme Match, Saison und Welt. Die Debug-Szenen bleiben unverändert erreichbar (F6).
@@ -2018,6 +2042,25 @@ Alle Stellschrauben verschieben die ganze Kurve: Was 3 und 5 OVR genau trifft, l
 - **Posteingang:** Nachrichten mit Typ, Jahr, Woche, Titel, Text, Links, Pflicht, Frist, Antworten und gelesen (`GmRules.message`). In GM0 erzeugt nur die Rückfallregel Nachrichten.
 - **Prüfungen:** Die Referenzwelt der Prüfung hat jetzt „dein Team“ (DTS) mit Autopilot überall, und alle Sollwerte sind unverändert. Ein Aufstellungs-Auftrag (Ersatzspieler als Starter) gilt in der Serie: Die eigene Liga verläuft anders, die anderen Ligen gleich. Ein ungültiger Auftrag löst genau eine Rückfall-Nachricht aus. Einstellungen, Aufträge und Posteingang überstehen Speichern/Laden und spielen gleich weiter. Ergebnis: schnelle Prüfung 54 [OK] (24,6 s), volle Prüfung 72 [OK] (116 s; neu Geldfaktor 4,5 s, GM-Grundlagen 0,9 s), wie bisher nur das verfehlte Ziel Liga-Schnitt (3,35). Die Welt mit Faktor 3,3 entwickelt sich über 10 Jahre genau wie vorher, bis auf die Beträge.
 
+### 17.23 GM-Modus: Spielstart und Rahmen (GM1)
+
+**GM1 (19.12.2026)**, Plan `docs/PLAN_GM.md`. Vollständig gebaut, mit Einstellungs-Seite nach der Prüfung der Liste (PLAN_GM 7.2).
+
+- **Einstellungs-Seite** (`scenes/components/settings_form.gd`): liest `GmRules.page_definitions()` (world_settings.csv + gm_settings.csv mit Spalten `gruppe`, `werte_namen`, `kommt_spaeter`; Art `info` für „Nachrichten je Typ“ ohne Wert). Im Hauptmenü nach der Teamwahl (Modus „start“) und im Spiel unter Menü › Einstellungen (Modus „laufend“, Änderung über `GameState.set_game_setting`, Umwandlung `GmRules.convert_page_value`). Ändert man Welt-Einstellungen, entsteht die Vorschau-Welt beim Start mit demselben Seed neu. Wirksam sind heute: Spielerinnen, Seed, Autosave, Weiter hält bei Pflicht-Entscheidungen, Frist, Vor eigenen Spielen anhalten (wirkt ab GM2); ausgegraut 15 Einstellungen. Noch nicht bedienbare Autopiloten zeigen ihren Standard (aus), im Spiel entscheidet dort bis zur jeweiligen Phase die KI.
+- **GameSettings** hat neu `verletzungen` (Standard aus, ohne Wirkung; im Spielstand unter den Einstellungen, fehlt es, aus) und `GameSettings.defaults()`.
+- **Dialoge:** `UiBuild.shade_modal(dialog)` legt hinter Speicher-Abfrage, Rückfragen und Speichern-Dialog einen dunklen Hintergrund.
+
+- **Teamwahl** (`scenes/components/team_picker.gd`, Hauptmenü › Neues Spiel): `GameState.prepare_new_world(seed)` legt die Welt im Hintergrund an (bei gleichem Seed und gleichen Einstellungen nur einmal), die Karten lesen Vorstand und Budget daraus; `start_prepared_game(team, gm_name)` macht sie zum Spiel. Bis die Bereiche bedienbar sind, startet ein neues Spiel mit allen Autopiloten an (Aufstellung GM2, Verträge und Gespräche GM3, Transfers GM4, Training später); die übrigen Einstellungen haben ihren Standard.
+- **Saisonziele des Vorstands** (`data/default/board_goals.csv`, `GmRules.season_goals`): Rang des Kaders (Team-OVR) in der Liga → Erwartung und Liga-Ziel (Rang 1–2 Titelkandidat: Liga-Finale; 3–5 Playoffs; sonst Mittelfeld: nicht unter den letzten zwei), dazu Finanzen (kein Zuschuss) und ein Ziel je Vorstandsprofil (Titeljagd international, Talentschmiede ein Starter ≤ 21, Sparkurs Gehaltsrahmen, Heimatverein drei Starter mit Teamsprache). Gesetzt beim Spielstart und zu Beginn jedes Jahres (`World.board_goals`), mit Nachricht im Posteingang. Nur Anzeige (Portal › Übersicht, Verein › Vorstand); die Bewertung kommt mit GM5. Bei Seed 1: 12 Titelkandidaten, 18 Playoff-Teams, 30 Mittelfeld unter den 60 Tier-1-Teams.
+- **Posteingang** (Portal › Nachrichten, `scenes/pages/inbox_page.gd`): offene Pflicht-Entscheidungen oben (umrandet, mit Frist), darunter die übrigen, neueste zuerst; Filter Alle, Ungelesen, Pflicht und je Typ; Klick klappt auf und markiert gelesen (`GameState.mark_read`), „Alle als gelesen“; Links auf Team, Spieler und Seiten (`seite:<Adresse>`). Ungelesene als Zahl am Unterreiter und Punkt am Reiter Portal. Neue Nachrichtentypen: `willkommen` (Spielstart), `vorstand` (Saisonziele).
+- **Weiter:** „Bis Phasenende“ hält vor der nächsten Woche an, wenn `weiter_stopp` an ist und eine Pflicht-Entscheidung offen ist (Pflicht, keine Antwort, Frist nicht abgelaufen; `World.should_stop_for_decisions`). „Eine Woche“ geht immer. Pflicht-Entscheidungen entstehen ab GM3/GM4.
+- **Speicher-Abfrage** (`scenes/components/leave_prompt.gd`, `GameState.unsaved`): beim Beenden (Menü und Fenster), Laden und neuen Spiel. Gespeichert wird unter dem Namen des Spielstands, sonst unter „GM-Name · Team · Jahr · Woche“. Gelesen/ungelesen zählt als Änderung; nach einem Autosave in der letzten gespielten Woche gilt das Spiel als gespeichert.
+- **Einstellungen:** neu `vor_spielen_anhalten` (wirkt ab GM2); `frist_wochen` laufend änderbar.
+- **Spielstand Format 22:** Die Welt speichert `gm_name` und `board_goals`, die Infodatei `gm_name` und `verdeckte_werte`. Alte Stände bekommen die Saisonziele beim Laden aus dem aktuellen Kader (ohne Nachricht).
+- **Trait Loyal und Versprechen (F5):** drei neue Bausteine (`versprechen_bruch`, `versprechen_sperre`, `wechselwunsch_updates`), Werte in traits.csv, Grundwerte in morale.csv, Regel `MoraleRules.promise_break` (angewendet ab GM3). Loyal wirkt schon jetzt im Markt (Wechselwunsch erst nach drei Updates unter der Schwelle) und steht mit Gewicht 2 im Rookie-Generator. Das verschiebt den Zufall des Generators: Sollwerte für LCK, LEC, LCS, First Stand, MSI und Worlds 2026 neu (ohne Loyal im Generator waren alle alten Sollwerte unverändert).
+- **Prüfungen GM1:** Spielstart (zwei Nachrichten, Ziele), Saisonziele aller Tier-1-Teams (Erwartung passt zum Rang, genau ein Liga-Ziel), Anhalten bei Pflicht-Entscheidung (ohne, offen, Einstellung aus, in der Frist, abgelaufen, beantwortet), GM-Name und Saisonziele im Spielstand. Prüfung der Einstellungs-Seite (Gruppen, Tooltips, Werte-Namen, Welt-Werte setzen und zurücklesen). Schnelle Prüfung 59 [OK] (25 s), volle Prüfung 77 [OK] (117 s); wie bisher nur das Ziel Liga-Schnitt verfehlt, durch den verschobenen Zufall jetzt 3,75 statt 3,35 (Schwankung von Seed zu Seed, keine Regeländerung). Screenshots in `docs/gm1/`.
+- **Kleinigkeiten:** Wappen in Tabellen und Listen 22 px (Zeilenhöhe 26 px reicht); Lexikon-Kategorie „Spieler“ für Zufriedenheit, Stimmung, Wechselwunsch und den neuen Eintrag Versprechen.
+
 ## 18. Backlog
 
 Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppiert nach System. Erledigte Punkte werden abgehakt und das Kapitel Prototyp-Stand angepasst.
@@ -2066,6 +2109,7 @@ Plan: `docs/PLAN_UI.md`.
   - Prüfung nach der Titel-Regel (06.12.2026): schnelle Prüfung 46 OK, volle Prüfung 60 OK; die zwei bekannten Abweichungen verschieben sich leicht (Liga-Schnitt 3,58 → 4,06, Rücktritte 3,9 → 4,1 %), weil Ersatzspieler keinen Titel-REP mehr bekommen und sich dadurch der Markt ändert. Keine Sollwerte betroffen.
   - [x] Wertebalken: Schlüsselwerte der Rolle fett mit Punkt statt Gewichte „×0,25“; Gewichte nur unter „So wird gerechnet“ – 12.12.2026
 - [x] UI4 Seiten befüllen: Portal, Kader, Markt, Wettbewerbe, Verein, Welt – 12.12.2026 (offen: Welt › Ligen als Karten)
+- [ ] Welt › Ligen als Karten mit Wappen (nach dem GM-Pfad; 19.12.2026)
   - [x] Teil A: Verein › Finanzen (Bilanz, Verlauf, Gehaltsliste), Vorstand (Profil in Worten), Coach (Werte mit Tooltips); Markt › Verträge und Transfers (Wechselliste in der Chronik, Filter); Kader › Aufstellung (Importplätze, Chemistry); Portal › Kalender; Teamlogos aus `assets/logos/` – 12.12.2026
   - [x] Nachbesserung Teil A: „für nächste Saison gebunden“, Verlauf ab 2 Jahren, Transfers mit Fenster-Filter, Woche, Alter und chronologischer Sortierung, Kalender mit Spielplan und Ergebnissen – 12.12.2026
   - [x] Teil B: Welt › Historie, Welt › Statistiken (ewige Bestenlisten), Portal › Übersicht mit Neuigkeiten der Woche, Hall of Fame (Entwurf mit Kriterien) – 12.12.2026
@@ -2132,7 +2176,7 @@ Plan: `docs/PLAN_UI.md`.
 - [x] Entscheidung 13.12.2026 nach V9d: Simulationsphase vorerst abgeschlossen. Restliche Dynastie-Serien (über 8 Splits in etwa 6 % der Liga-Läufe) werden akzeptiert; nachjustiert wird erst nach Spieltests im GM-Modus (Plan `docs/PLAN_GM.md`).
 - [ ] Meister kaufen nach einem Verkauf Stars zurück: Von 58 Star-Ablösen (OVR ≥ 85, 20 Seeds) gingen 39 an einen Split-Meister, 35 kamen von einem. Ein Abgang wird meist sofort durch einen Ablöse-Kauf ersetzt. Möglicher Hebel: kein Ablöse-Kauf eines Meisters im Fenster nach dem Titel, oder Ablöse-Budget des Meisters kleiner. Erst nach Spieltests.
 - [ ] Moral: Teil „Erfolg gegen Anspruch“ ggf. stärker gewichten. Er ist nur bei 2 % der Wechselwünsche der Hauptgrund (Rolle 68 %, Gehalt 30 %), weil er auf −20 begrenzt ist (Schutzregel: eine Niederlagenserie allein löst keinen Wunsch aus). Erst nach Spieltests.
-- [ ] Moral v2: MVP in der Stimmung, leichte Wirkung der Stimmung auf die Form, Trait „Loyal“, Unzufriedenheit im Markt (`_discontent`) in die Zufriedenheit überführen, Konflikte (Kapitel 7) als weiterer Teil.
+- [ ] Moral v2: MVP in der Stimmung, leichte Wirkung der Stimmung auf die Form, Unzufriedenheit im Markt (`_discontent`) in die Zufriedenheit überführen, Konflikte (Kapitel 7) als weiterer Teil.
 - [ ] **Vorschlag V9c-2, Forderung an den regionalen Markt koppeln (umgesetzt mit V9d, siehe oben):** In Regionen ohne Cap liegen die Forderungen über dem, was die Top-Teams zahlen können (APAC: Forderung im Median 91 % des Rahmens der drei reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos). Vorschlag: Marktfaktor je Region in `salary_rules.csv` auf die Forderung (Richtwert Rahmen Top-3 der Liga gegen LCK: NA etwa 0,75, BR und APAC etwa 0,5; Cap-Regionen 1,0). Wechselt ein Spieler die Region, gilt der Faktor der Zielregion. Erwartet: weniger vereinslose Stars in NA/BR/APAC, mehr Verlängerungen. Allein umgesetzt stärkt das eher die Meister; deshalb nur zusammen mit V9c-3.
 - [ ] **Vorschlag V9c-3, Gegendruck in Regionen ohne Cap und in der LCK ((a) umgesetzt mit V9d, (b) und (c) offen):** Meister verlieren im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle, und Stars unter Vertrag wechseln nie (0 in 200 Seed-Jahren). Geld allein erzwingt in Regionen ohne Cap keine Abgänge. Hebel, nach erwarteter Wirkung: (a) Wechsel von Stars unter Vertrag gegen Ablöse (Buyout), auch wenn das abgebende Team nur 6 Spieler hat (der zurückgestellte V8c-Punkt „Marktzugang bei 6er-Kader“). Reiche Teams anderer Ligen werben dann Meister-Starter ab; wirkt in allen Ligen, auch in der LCK. (b) Stärkerer Gehaltsanstieg je Titel nur in Regionen ohne Cap (Faktor je Region auf `erfolg_*`, z. B. × 2), wirkt erst zusammen mit V9c-2, weil der Rahmen sonst nicht bindet. (c) Unterbezahlte Meister-Starter wechselwilliger (aus V8c). Empfehlung: zuerst (a) mit V9c-2 messen, (b) nur, wenn die Serien danach noch zu lang sind. Ziel: höchster Titelanteil je Liga Richtung 50 %, Seeds mit Serie > 5 unter 5 von 20.
 - [ ] Comebacks später: Chemistry je Spieler statt Team-Abzug; Comeback auch aus Tier 2/3 und als Coach (mit Mitarbeitermarkt).
@@ -2243,7 +2287,8 @@ Plan: `docs/PLAN_UI.md`.
 - [ ] Turniere: Ausgeschiedene und Späteinsteiger bekommen jede Turnierwoche die Wochenentwicklung
 - [ ] Qualifikation: echte Platzierungen je Ligaformat statt „Meister, Finalist, besserer Halbfinal-Verlierer“
 - [ ] Championship Points (LPL, LCP)
-- [ ] Preset „Einheitlich“ als Einstellung (die Welt spielt heute immer „Einheitlich“)
+- [ ] Anforderung (19.12.2026, laut früherer Entscheidung): Turnierformate standardmäßig **originalgetreu**; heute spielt die Welt immer „Einheitlich“. „Einheitlich“ bleibt als Einstellung (Einstellungs-Seite, Gruppe Welt).
+- [ ] Anforderung (19.12.2026, laut früherer Entscheidung): LPL standardmäßig mit **14 Teams**; heute spielt sie immer mit 16. 16 Teams bleibt als Einstellung „LPL-Größe“.
 - [ ] Tier-1-Modell als Einstellung wirksam machen (Geschlossen, Wie 2026, Offen)
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv`
 - [ ] Offseason: Promotion- und Relegationsturniere
@@ -2252,7 +2297,7 @@ Plan: `docs/PLAN_UI.md`.
 
 - [ ] Sieben Regionen mit bis zu drei Ligastufen (rund 290 Teams, etwa 3.000 Spieler)
 - [x] Generator für neue Spieler (Namensmuster, Sprache nach Herkunft, Spielerinnen als Einstellung) – 27.11.2026
-- [ ] Einstellung Spielerinnen aus: Spielerinnen der Standarddatenbank als Spieler führen, Realnamen neu erzeugen
+- [x] Einstellung Spielerinnen aus: wirkt nur im Generator (es entstehen keine neuen Spielerinnen); Spielerinnen aus den Standarddaten bleiben. Entscheidung 19.12.2026, kein Umbau der Standarddaten.
 - [ ] Start-Traits auch durch Ereignisse und Entscheidungen
 - [ ] KI-Bedarf mit Ziel-Stärke je Rolle (OVR\_Ziel nach Liga und Vorstandsprofil)
 - [ ] Prüfung Titelserien: eigene Langzeit-Szene (10 Durchläufe × 10 Jahre)
@@ -2268,9 +2313,11 @@ Plan: `docs/PLAN_UI.md`.
 - [ ] Wochenloop mit Ereignissen (Mails, Angebote, Konflikte, Medien)
 - [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung (Plan `docs/PLAN_GM.md`, Phasen GM0–GM7, Entscheidungen F1–F13 am 19.12.2026)
   - [x] GM0 Grundlagen: Geldfaktor 3,3, Spielstand Format 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag mit Rückfallregel (19.12.2026, 17.22)
-  - [ ] GM1 Spielstart mit Einstellungs-Seite, Posteingang in der Oberfläche
+  - [x] GM1 Spielstart: Teamwahl mit Karten, Saisonziele, Posteingang-Seite, Weiter-Stopp, Speicher-Abfrage, GM-Name (19.12.2026, 17.23)
+  - [x] GM1 Einstellungs-Seite nach der Teamwahl und im Spiel (Menü › Einstellungen), dunkler Hintergrund hinter Dialogen (19.12.2026, 17.23)
 - [ ] GM-Karriere: Teamwechsel nach Entlassung, GM-Reputation, Jobangebote (Brücke zum Career-Modus; 19.12.2026)
-- [ ] Trait „Loyal“ und Trait-Wirkung bei gebrochenen Versprechen (Vorschlag PLAN_GM 7.1, offen bis zur Bestätigung)
+- [x] Trait „Loyal“ und Trait-Wirkung bei gebrochenen Versprechen (entschieden und gebaut 19.12.2026; Anwendung der Brüche mit den Versprechen in GM3)
+- [ ] Salary Caps als Welt-Einstellung (an/aus); nach Spieltests entscheiden (19.12.2026)
 - [x] Entscheidung für den GM-Plan: Gehaltsskala (19.12.2026: hochskalieren mit geld_faktor 3,3, umgesetzt in GM0). Die Wirtschaft (Gehälter, Budgets, Sponsoren, Preisgeld) liegt bei etwa 30 % der echten Werte; Gehaltsregeln sind darauf skaliert (Mindestgehalt × 0,3, Cap-Schwellen × 0,24). Entweder alles auf echte Werte hochskalieren (Faktor etwa 3,3: Marktwert-Formel, Budgets, Sponsor-Basis, Preisgeld, Staff, salary_rules.csv) oder Spielwerte behalten und im Spiel als solche kennzeichnen. Betrifft Anzeige, Lexikon und Vergleichbarkeit mit echten Zahlen, nicht das Verhalten (vorgemerkt 13.12.2026; offene Frage F1 in `docs/PLAN_GM.md`)
 - [ ] Career-Modus: eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche
 

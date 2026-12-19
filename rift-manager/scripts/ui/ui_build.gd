@@ -121,3 +121,20 @@ static func accent_border(panel: PanelContainer, width: int = 2) -> void:
 		apply.call()
 	else:
 		panel.ready.connect(apply, CONNECT_ONE_SHOT)
+
+
+## Legt hinter einen modalen Dialog einen dunklen, halbtransparenten Hintergrund
+## (UiPalette.MODAL_SHADE), solange er offen ist. Den Dialog vorher in den Baum hängen.
+## Der Hintergrund liegt als CanvasLayer (Ebene 40, unter dem Lade-Overlay) neben dem Dialog;
+## eingebettete Fenster zeichnet Godot darüber.
+static func shade_modal(dialog: Window) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	layer.visible = false
+	var shade := ColorRect.new()
+	shade.color = UiPalette.MODAL_SHADE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(shade)
+	dialog.add_sibling.call_deferred(layer)
+	dialog.visibility_changed.connect(func() -> void: layer.visible = dialog.visible)

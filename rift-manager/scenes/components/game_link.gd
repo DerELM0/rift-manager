@@ -31,6 +31,15 @@ static func player(p: Player, on_team: Team = null) -> GameLink:
 	return link
 
 
+## Link auf eine beliebige Seite des Spielrahmens (Adresse wie im Router).
+static func page(label: String, route: String, tip: String = "") -> GameLink:
+	var link := GameLink.new()
+	link.text = label
+	link._route = route
+	link.tooltip_text = tip
+	return link
+
+
 ## Link auf einen Spieler nur über den Gamertag (z. B. aus der Chronik).
 static func player_tag(tag: String) -> GameLink:
 	var link := GameLink.new()
@@ -67,7 +76,7 @@ static func team_with_crest(t: Team, edge: int = 22) -> HBoxContainer:
 
 
 ## Kleines Wappen und Kürzel als Link (für schmale Tabellenspalten).
-static func team_badge(t: Team, edge: int = 18) -> HBoxContainer:
+static func team_badge(t: Team, edge: int = 22) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var crest := TeamCrest.new()

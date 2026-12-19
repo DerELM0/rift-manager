@@ -1,0 +1,9 @@
+id,art,rang_bis,profil,erwartung,titel,text
+titel,liga,2,,Titelkandidat,Liga-Finale,"Dein Kader gehört zu den zwei stärksten der Liga. Der Vorstand erwartet, dass du in einem Split das Finale erreichst."
+playoffs,liga,5,,Playoffs,Playoffs,"Dein Kader liegt im oberen Mittelfeld der Liga. Der Vorstand erwartet in jedem Split die Playoffs."
+mittelfeld,liga,99,,Mittelfeld,Mittelfeld,"Dein Kader liegt hinten in der Liga. Der Vorstand erwartet, dass du nicht unter den letzten zwei landest."
+finanzen,immer,,,,Finanzen,"Komm ohne Zuschuss des Vorstands aus: Der Kontostand darf am Jahresende nicht unter null liegen."
+international,profil,,titeljagd,,International,"Der Vorstand will auf die große Bühne: Qualifiziere dich für MSI oder Worlds."
+talente,profil,,talentschmiede,,Talente,"Setze junge Spieler ein: Mindestens ein Starter soll 21 Jahre oder jünger sein."
+sparen,profil,,sparkurs,,Gehaltsrahmen,"Halte die Gehälter im Rahmen der Liga; Luxussteuer will der Vorstand nicht zahlen."
+heimat,profil,,heimatverein,,Teamsprache,"Der Verein setzt auf eigene Leute: Mindestens drei Starter sollen die Teamsprache sprechen."

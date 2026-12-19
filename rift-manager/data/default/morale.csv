@@ -35,3 +35,5 @@ wunsch_wechsel,0.10,Wirkung: Wechselwunsch senkt die Hürde für Angebote andere
 stimmung_team,1.0,Stimmung (nur Anzeige): Gewicht der Team-Moral (−1 bis 1)
 stimmung_form,0.5,Stimmung: Gewicht der eigenen Form (je 15 Punkte über/unter der Mitte = 1)
 stimmung_bank,0.3,Stimmung: Abzug für Ersatzspieler
+versprechen_bruch,25,GM-Modus (F5): Abzug an Zufriedenheit bei einem gebrochenen Versprechen (Traits ändern ihn mit versprechen_bruch)
+versprechen_sperre_jahre,1,… danach so viele Jahre keine neuen Versprechen bei diesem Spieler (Trait-Baustein versprechen_sperre)

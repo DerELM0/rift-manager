@@ -68,6 +68,8 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ### GM1 Spielstart und Rahmen
 
+**Stand 19.12.2026:** fertig, mit Einstellungs-Seite (nach der Teamwahl und im Spiel unter Menü › Einstellungen); Einzelheiten im GDD 17.23. Anforderungen im Backlog: LPL standardmäßig 14 Teams, Turnierformate standardmäßig originalgetreu.
+
 - **Neues Spiel:** Region und Liga wählen → Team-Karten mit Vorstandsprofil, Budget, Kader-OVR, Erwartung („Titelkandidat“, „Playoffs“, „Mittelfeld“) → Bestätigen. Seed bleibt optional. Optional ein GM-Name.
 - **Spiel-Einstellungen (Entscheidung 19.12.2026):** Bei jedem neuen GM-Spiel kommt nach der Teamwahl eine Seite mit allen schaltbaren Einstellungen (Liste in Abschnitt 7.2). Jede wird einzeln gesetzt, keine Sammel-Stufe, jede mit Tooltip und Standard. Die Werte stehen im Spielstand; einige sind im laufenden Spiel änderbar (Hauptmenü › Einstellungen bzw. Verein), andere nur beim Start.
 - **Saisonziele vom Vorstand** zum Start und in jeder Offseason (siehe GM5, hier nur Anzeige auf Portal und Vorstand).
@@ -167,10 +169,10 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 | Nr. | Entscheidung |
 | --- | --- |
 | F1 | **Gehaltsskala hochskalieren**, Faktor 3,3 als ein Wert in CSV (`geld_faktor` in market.csv). Umsetzung in GM0 statt GM7, damit alle GM-Phasen mit echten Zahlen getestet werden. Prüfung „Welt gleich bis auf Geld × Faktor“. |
-| F2 | **SVG-Wappen** für alle Teams plus Wappen-Baukasten im Spiel, beide aus denselben Bausteinen (Form, Muster, Symbol, Teamfarben). Stil und Musterreihe entwirft der Designer extern; Umsetzung danach in GM7 (Godot importiert SVG). Bis dahin wird nichts daran gebaut. |
+| F2 | **SVG-Wappen** für alle Teams plus Wappen-Baukasten im Spiel, beide aus denselben Bausteinen (Form, Muster, Symbol, Teamfarben). Stil und Musterreihe entwirft der Designer extern; Umsetzung danach in GM7 (Godot importiert SVG). **Stand 19.12.2026:** Die SVG-Wappen der 60 Tier-1-Teams sind drin (Anzeige, Teamfarben aus den Wappen). Offen: Baukasten im Spiel und Wappen für Tier 2/3. |
 | F3 | Vorschlag übernommen: Weiter bis Phasenende hält bei Pflicht-Entscheidungen an, „eine Woche“ geht immer. |
 | F4 | Vorschlag übernommen: Buyout erst fest, verhandelbar als GM3-Ausbau. |
-| F5 | **Versprechen** zuerst wie vorgeschlagen: Spielzeit, Gehaltserhöhung bei Verlängerung, Wechsel im nächsten Fenster erlauben. Bruch: Zufriedenheit −25, sofort Wechselwunsch, ein Jahr keine neuen Versprechen bei diesem Spieler. Traits wirken (Vorschlag unten). Anpassung nach Spieltests. |
+| F5 | **Versprechen** zuerst wie vorgeschlagen: Spielzeit, Gehaltserhöhung bei Verlängerung, Wechsel im nächsten Fenster erlauben. Bruch: Zufriedenheit −25, sofort Wechselwunsch, ein Jahr keine neuen Versprechen bei diesem Spieler. Traits wirken wie unten (**entschieden 19.12.2026**, inkl. neuem Trait „Loyal“, selten, etwa so häufig wie Mentor). Anpassung nach Spieltests. |
 | F6 | **Entlassung des GM als Einstellung** (an/aus). Wenn an: Im ersten Stand ist die Entlassung das Spielende mit Rückblick. Eine echte GM-Karriere mit Teamwechsel, GM-Reputation und Jobangeboten kommt später (Backlog, Brücke zum Career-Modus). |
 | F7 | Vorschlag übernommen: Training als Teamfokus je Woche mit kleiner Wirkung, ohne Burnout. |
 | F8 | Wie vorgeschlagen (Ziel aus Kader-Rang, Probezeit eine Saison, Entlassung nach drei Monaten in Folge unter 25), zusätzlich **Geduld je Vorstandsprofil**: Titeljagd ungeduldig, Talentschmiede geduldig; Werte in boards.csv. |
@@ -182,7 +184,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 | neu | **Spiel-Einstellungen beim Start** (GM1): nach der Teamwahl eine Seite mit allen schaltbaren Einstellungen, jede einzeln, mit Tooltip und Standard, im Spielstand. Datenmodell schon in GM0. |
 | neu | **Rückfallregel** zu Leitlinie 3: Wird ein selbst gesteuerter Bereich ungültig, springt die KI für diesen Fall ein, mit Nachricht im Posteingang. |
 
-**Vorschlag Traits bei Versprechen (F5, offen bis zur Bestätigung):**
+**Traits bei Versprechen (F5, entschieden 19.12.2026, gebaut als Regel `MoraleRules.promise_break`, angewendet ab GM3):**
 
 | Trait | Wirkung bei einem gebrochenen Versprechen |
 | --- | --- |
@@ -191,30 +193,47 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 | Tilt-Proof | Abzug × 0,8 |
 | Arrogant | Abzug × 1,5, Sperre für neue Versprechen 2 Jahre (verzeiht nicht) |
 | Egoist | Abzug × 1,3 |
-| Hot-Headed | Abzug × 1,2, und die Zufriedenheit fällt sofort statt über die Trägheit |
-| **Loyal** (neuer Trait, Vorschlag) | Abzug × 0,5, kein sofortiger Wechselwunsch, Sperre nur ein halbes Jahr; dazu im Markt: Wechselwunsch erst nach 3 statt 2 Updates unter der Schwelle |
+| Hot-Headed | Abzug × 1,2 (der Abzug wirkt für alle sofort, nicht über die Trägheit) |
+| **Loyal** (neuer Trait, Gewicht 2 im Rookie-Generator) | Abzug × 0,5, kein sofortiger Wechselwunsch, Sperre nur ein halbes Jahr; dazu im Markt: Wechselwunsch erst nach 3 statt 2 Updates unter der Schwelle |
 
-Umsetzung als zwei neue Trait-Bausteine (`versprechen_bruch|faktor=…|sofort_wunsch=0/1`, `versprechen_sperre|jahre=…`), Werte in traits.csv.
+Umsetzung als drei neue Trait-Bausteine (`versprechen_bruch|faktor=…|sofort_wunsch=0`, `versprechen_sperre|jahre=…`, `wechselwunsch_updates|wert=…`), Werte in traits.csv, Grundwerte in morale.csv.
 
-### 7.2 Vorschlag: Einstellungen im ersten Stand
+**Weitere Entscheidungen 19.12.2026 (zweiter Teil):**
 
-Liste und Standardwerte stehen ab GM0 in `data/default/gm_settings.csv`; jede Zeile hat Schlüssel, Art, Standard, ob sie im laufenden Spiel änderbar ist, und den Tooltip. „Start“ = nur beim neuen Spiel, „laufend“ = auch später änderbar. In der CSV stehen die zehn GM-Einstellungen; der Nachrichtenfilter kommt mit den Nachrichtentypen in GM1, Welt-Einstellungen, Autosave und Seed bleiben wie heute in `GameSettings` und erscheinen auf derselben Seite.
+- Welt-Einstellungen stehen auf der Startseite einzeln, nicht als Sammelpunkt (Liste 7.2). Einstellungen, die es nur im GDD gibt, erscheinen ausgegraut als „kommt später“ mit Tooltip.
+- Frist für Pflicht-Entscheidungen auch im laufenden Spiel änderbar.
+- Neu: „Vor eigenen Spielen anhalten“ (an/aus, Standard an, laufend): Weiter hält vor jeder Serie des eigenen Teams. Wirkung ab GM2, Einstellung schon in GM1.
+- „Verdeckte Werte anzeigen“ wird in der Spielstand-Liste sichtbar markiert.
+- Salary Caps als Welt-Einstellung: vorerst nicht, Backlog (nach Spieltests).
 
-| Einstellung | Werte | Standard | Änderbar | Wirkung |
-| --- | --- | --- | --- | --- |
-| Entlassung des GM | an / aus | an | Start | Verfehlst du die Ziele des Vorstands, wirst du entlassen; im ersten Stand ist das das Spielende |
-| Vorstandsgeduld | wie Profil / geduldiger / ungeduldiger | wie Profil | Start | Wie lange der Vorstand bei schlechten Ergebnissen zusieht (Faktor auf die Geduld aus boards.csv) |
-| Autopilot Aufstellung | an / aus | aus | laufend | KI stellt dein Team vor jeder Serie auf |
-| Autopilot Verlängerungen | an / aus | aus | laufend | KI verlängert oder lässt Verträge auslaufen |
-| Autopilot Transfers | an / aus | aus | laufend | KI macht und beantwortet Angebote (auch Ablösen) |
-| Autopilot Spielergespräche | an / aus | aus | laufend | KI reagiert auf Wechselwünsche (ohne Versprechen) |
-| Autopilot Training | an / aus | an | laufend | KI setzt den Wochenfokus |
-| Weiter hält bei Pflicht-Entscheidungen | an / aus | an | laufend | „Weiter bis Phasenende“ stoppt, solange eine Pflicht-Nachricht offen ist |
-| Frist für Pflicht-Entscheidungen | 1 / 2 / 3 Wochen | 1 | Start | Danach entscheidet der Autopilot |
-| Verdeckte Werte anzeigen | an / aus | aus | Start | Potential, Professionalität und Charisma als genaue Zahl (Test- und Lernhilfe) |
-| Nachrichten | je Typ an / aus | alle an | laufend | Welche Nachrichten in den Posteingang kommen (Pflicht-Nachrichten immer) |
-| Autosave | an / aus | an | laufend | wie heute |
-| Welt-Einstellungen (Tier-1-Modell, Formate, Spielerinnen) | wie heute | wie heute | Start | wie heute (GameSettings) |
-| Seed | Zahl | zufällig | Start | wie heute |
 
-Bewusst keine Einstellung: Geldfaktor (fest 3,3), Schwierigkeit als Stufe, Startbudget.
+### 7.2 Einstellungen: vollständige Liste (geprüft und übernommen 19.12.2026)
+
+Gesammelt aus GDD (inkl. Backlog), PLAN_GM, PLAN_UI und `GameSettings`. Die Startseite zeigt jede Einstellung einzeln mit Tooltip, Standard und „nur Start“ oder „laufend“. **Stand** sagt, ob sie schon wirkt; „kommt später“ erscheint ausgegraut (Wert steht auf dem Standard und wird gespeichert, damit ein Spielstand ihn später schon hat).
+
+| Gruppe | Einstellung | Werte | Standard | Änderbar | Stand | Quelle |
+| --- | --- | --- | --- | --- | --- | --- |
+| Welt | Tier-1-Modell (Auf- und Abstieg) | Geschlossen / Wie 2026 / Offen | Wie 2026 | nur Start | kommt später (die Welt spielt heute ohne Auf- und Abstieg) | GDD 10.4, GameSettings |
+| Welt | Turnierformate | Originalgetreu / Einheitlich | Originalgetreu | nur Start | kommt später (die Welt spielt heute immer „Einheitlich“) | GDD 10.3, GameSettings |
+| Welt | LPL mit 14 oder 16 Teams | 14 / 16 | 14 | nur Start | kommt später (heute immer 16) | GDD 10.3, GameSettings |
+| Welt | Spielerinnen | an / aus (ohne Quote) | an | nur Start | wirkt (Generator). Aus: Es entstehen keine neuen Spielerinnen; Spielerinnen aus den Standarddaten bleiben (entschieden 19.12.2026) | GDD 13, GameSettings |
+| Welt | Burnout | an / aus | an | nur Start | kommt später | GDD 9, GameSettings |
+| Welt | Draft | Coach draftet / selbst draften | Coach draftet | laufend | kommt später | GDD 3.4, GameSettings |
+| Welt | Verletzungen (Gesundheitswert) | an / aus | aus | nur Start | kommt später (aufgenommen 19.12.2026) | GDD 18.5 |
+| Welt | Seed | Zahl | zufällig | nur Start | wirkt | PLAN_UI |
+| Vorstand und Entlassung | Entlassung des GM | an / aus | an | nur Start | kommt später (GM5) | F6 |
+| Vorstand und Entlassung | Vorstandsgeduld | wie Profil / geduldiger / ungeduldiger | wie Profil | nur Start | kommt später (GM5) | F8 |
+| Autopiloten | Aufstellung | an / aus | aus | laufend | kommt später: Die Simulation kann es seit GM0, die Aufstellung bearbeiten kommt in GM2; bis dahin stellt die KI auf | GM0 |
+| Autopiloten | Verlängerungen | an / aus | aus | laufend | kommt später (GM3) | PLAN_GM |
+| Autopiloten | Transfers | an / aus | aus | laufend | kommt später (GM4) | PLAN_GM |
+| Autopiloten | Spielergespräche | an / aus | aus | laufend | kommt später (GM3) | PLAN_GM |
+| Autopiloten | Training | an / aus | an | laufend | kommt später (Teamfokus, F7) | F7 |
+| Ablauf | Weiter hält bei Pflicht-Entscheidungen | an / aus | an | laufend | wirkt ab GM1 | F3 |
+| Ablauf | Frist für Pflicht-Entscheidungen | 1 / 2 / 3 Wochen | 1 | laufend (geändert) | einstellbar ab GM1, wirkt mit den ersten Pflicht-Entscheidungen (GM3/GM4) | F11 |
+| Ablauf | Vor eigenen Spielen anhalten | an / aus | an | laufend | einstellbar ab GM1, wirkt ab GM2 | neu 19.12.2026 |
+| Ablauf | Autosave | an / aus | an | laufend | wirkt | GameSettings |
+| Anzeige | Verdeckte Werte genau anzeigen | an / aus | aus | nur Start | kommt später (Schätzungen, F10); im Spielstand markiert | F10 |
+| Anzeige | Nachrichten je Typ | je Typ an / aus | alle an | laufend | kommt später (sobald es mehr Nachrichtentypen gibt; Pflicht-Nachrichten immer) | F11 |
+
+Nicht auf der Startseite: UI-Skalierung und Tooltip-Zeiten (Oberfläche, `user://ui.cfg`, Hauptmenü › Einstellungen).
+Bewusst keine Einstellung: Geldfaktor (fest 3,3), Schwierigkeit als Stufe, Startbudget, Salary Caps (Backlog, nach Spieltests).

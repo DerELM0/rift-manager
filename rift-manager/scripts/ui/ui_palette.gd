@@ -27,6 +27,8 @@ const TEXT_ON_ACCENT: Color = Color(0.055, 0.071, 0.102)
 const GOOD: Color = Color(0.298, 0.761, 0.494)
 const WARN: Color = Color(0.886, 0.714, 0.298)
 const BAD: Color = Color(1.0, 0.478, 0.42)
+## Dunkler, halbtransparenter Hintergrund hinter modalen Dialogen (GM1).
+const MODAL_SHADE: Color = Color(0.0, 0.0, 0.0, 0.6)
 
 ## Feste Farbe je Rolle für Rollen-Badges (Plan UI2b). Nur hier ändern.
 const ROLE_COLORS: Dictionary[String, Color] = {

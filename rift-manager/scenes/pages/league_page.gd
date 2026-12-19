@@ -193,7 +193,7 @@ func _game_link(g: Dictionary, value: String) -> Control:
 
 func _team_link(short: String) -> Control:
 	var t: Team = WorldQuery.current_team(_world, short)
-	return GameLink.team_with_crest(t, 20) if t != null else UiBuild.label(short)
+	return GameLink.team_with_crest(t, 22) if t != null else UiBuild.label(short)
 
 
 # --- Tabelle ------------------------------------------------------------------------

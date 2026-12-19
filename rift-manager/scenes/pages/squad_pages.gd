@@ -255,7 +255,7 @@ static func result_lines(world: World, short: String) -> Array[Control]:
 			line.add_child(UiBuild.label("gegen", &"SmallMutedLabel"))
 			var opp: Team = WorldQuery.current_team(world, str(item["opponent"]))
 			if opp != null:
-				var crest: HBoxContainer = GameLink.team_with_crest(opp, 20)
+				var crest: HBoxContainer = GameLink.team_with_crest(opp, 22)
 				crest.custom_minimum_size.x = 190
 				line.add_child(crest)
 			else:
@@ -325,7 +325,7 @@ static func upcoming_lines(world: World, short: String, limit: int) -> Array[Con
 				line.add_child(UiBuild.label("gegen", &"SmallMutedLabel"))
 				var opp: Team = WorldQuery.current_team(world, opponent)
 				if opp != null:
-					line.add_child(GameLink.team_with_crest(opp, 20))
+					line.add_child(GameLink.team_with_crest(opp, 22))
 					var place: int = WorldQuery.table_place(world, opponent)
 					if place > 0:
 						line.add_child(UiBuild.label("(%d. der Tabelle)" % place, &"SmallMutedLabel"))

@@ -51,6 +51,14 @@ extends RefCounted
 ##                                      erfolg, chemie, heimat) zur Zufriedenheit × faktor
 ##   zufriedenheit_traegheit (faktor)   Moral v1: Anpassung der Zufriedenheit je Update ×
 ##                                      faktor (unter 1 = träger, über 1 = schneller)
+##   versprechen_bruch (faktor, [sofort_wunsch])  GM-Modus (F5, 19.12.2026): Abzug an
+##                                      Zufriedenheit bei einem gebrochenen Versprechen ×
+##                                      faktor; sofort_wunsch=0: kein sofortiger Wechselwunsch
+##                                      (erst wie üblich unter der Schwelle)
+##   versprechen_sperre (jahre)         So lange gibt er nach einem Bruch keine neuen
+##                                      Versprechen an (statt versprechen_sperre_jahre)
+##   wechselwunsch_updates (wert)       Wechselwunsch erst nach so vielen Updates in Folge
+##                                      unter der Schwelle (statt wunsch_updates)
 ##   chemie_woche     (wert, [form_unter], [ab_anzahl])  Team-Chemistry + wert pro Woche.
 ##                                      Mit form_unter: je Spieler, dessen Form darunter
 ##                                      liegt. Mit ab_anzahl: einmal, wenn so viele
@@ -89,11 +97,14 @@ const BLOCKS: Dictionary = {
 	"reputation": {"pflicht": ["faktor"], "optional": []},
 	"zufriedenheit": {"pflicht": ["teil", "faktor"], "optional": []},
 	"zufriedenheit_traegheit": {"pflicht": ["faktor"], "optional": []},
+	"versprechen_bruch": {"pflicht": ["faktor"], "optional": ["sofort_wunsch"]},
+	"versprechen_sperre": {"pflicht": ["jahre"], "optional": []},
+	"wechselwunsch_updates": {"pflicht": ["wert"], "optional": []},
 }
 
 ## Parameter, die Zahlen sind. Alle anderen sind Text.
 const NUMBER_PARAMS: Array[String] = ["wert", "faktor", "bonus", "eigene", "min_alter", "schueler_bis",
-	"bis_alter", "wie_alter", "ab_minute", "form_unter", "ab_anzahl", "jahre", "verlust"]
+	"bis_alter", "wie_alter", "ab_minute", "form_unter", "ab_anzahl", "jahre", "verlust", "sofort_wunsch"]
 ## Erlaubte Werte für Text-Parameter (rolle wird gegen RiftSim.ROLES geprüft).
 const TEXT_VALUES: Dictionary = {
 	"stat": ["mec", "lan", "mac", "tea", "men"],
@@ -427,6 +438,38 @@ static func satisfaction_inertia(p: Player) -> float:
 	for e: TraitEffect in _effects(p, "zufriedenheit_traegheit"):
 		factor *= e.num("faktor")
 	return factor
+
+
+## versprechen_bruch: Faktor auf den Zufriedenheits-Abzug bei einem gebrochenen Versprechen.
+static func promise_break_factor(p: Player) -> float:
+	var factor: float = 1.0
+	for e: TraitEffect in _effects(p, "versprechen_bruch"):
+		factor *= e.num("faktor")
+	return factor
+
+
+## versprechen_bruch sofort_wunsch: false, wenn ein Trait den sofortigen Wechselwunsch abschaltet.
+static func promise_break_wish(p: Player) -> bool:
+	for e: TraitEffect in _effects(p, "versprechen_bruch"):
+		if e.has("sofort_wunsch") and e.num("sofort_wunsch") == 0.0:
+			return false
+	return true
+
+
+## versprechen_sperre: Sperre in Jahren nach einem Bruch (längste eines Traits), sonst base.
+static func promise_block_years(p: Player, base: float) -> float:
+	var years: float = -1.0
+	for e: TraitEffect in _effects(p, "versprechen_sperre"):
+		years = maxf(years, e.num("jahre"))
+	return years if years >= 0.0 else base
+
+
+## wechselwunsch_updates: Updates unter der Schwelle bis zum Wechselwunsch (größter Wert), sonst base.
+static func wish_updates(p: Player, base: int) -> int:
+	var n: int = -1
+	for e: TraitEffect in _effects(p, "wechselwunsch_updates"):
+		n = maxi(n, int(e.num("wert")))
+	return n if n >= 0 else base
 
 
 ## sprache_lernen: Faktor auf das Englisch-Lernen.

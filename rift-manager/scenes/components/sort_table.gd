@@ -194,7 +194,7 @@ func _cell(row: Dictionary, col: Dictionary) -> Control:
 				return _clip(GameLink.player(row["_player"], row.get("_team") as Team))
 		"team":
 			if row.get("_team") is Team:
-				return _clip(GameLink.team_with_crest(row["_team"], 20))
+				return _clip(GameLink.team_with_crest(row["_team"], 22))
 		"team_badge":
 			var badge_key: String = "_team_" + str(col["key"])
 			var badge_team: Variant = row.get(badge_key) if row.has(badge_key) else row.get("_team")

@@ -26,6 +26,8 @@ signal message(text: String, is_error: bool)
 ## Eine Seite soll geöffnet werden (Link auf Spieler oder Team, siehe App.open).
 ## Der Spielrahmen nimmt sie in seinen Verlauf auf (Zurück/Vor).
 signal open_requested(route: String)
+## Gelesen/ungelesen im Posteingang hat sich geändert (Zahl am Reiter).
+signal inbox_changed
 
 const OVERLAY_SCENE: PackedScene = preload("res://scenes/components/progress_overlay.tscn")
 
@@ -35,6 +37,14 @@ var world: World = null
 var save_name: String = ""
 ## Einstellungen für das nächste neue Spiel (Hauptmenü → Einstellungen).
 var new_game_settings: GameSettings = null
+## Vorschau-Welt für „Neues Spiel“ (GM1): schon angelegt, damit die Team-Karten Vorstand,
+## Budget und Erwartung genau so zeigen, wie man sie bekommt. start_prepared_game macht sie
+## zur aktuellen Welt. Seed und Einstellungen, mit denen sie angelegt wurde:
+var preview_world: World = null
+var preview_seed: int = -1
+var _preview_settings: Dictionary = {}
+## Seit dem letzten Speichern, Laden oder Autosave verändert (Speicher-Abfrage beim Verlassen).
+var unsaved: bool = false
 
 var _job: BackgroundJob = null
 var _job_done: Callable = Callable()
@@ -128,6 +138,7 @@ func set_world(new_world: World, name_of_save: String = "") -> void:
 		_match_refs.clear()
 	world = new_world
 	save_name = name_of_save
+	unsaved = false
 	if world != null:
 		GameSettings.set_current(world.settings)
 	world_changed.emit()
@@ -166,7 +177,55 @@ func set_user_team(short: String) -> void:
 	if world == null or is_busy():
 		return
 	world.user_team = short
+	world.board_goals = GmRules.season_goals(world, short)
+	unsaved = true
 	team_changed.emit()
+
+
+# --- Einstellungen im laufenden Spiel ---------------------------------------
+
+## Ändert eine Einstellung des laufenden Spiels (Einstellungs-Seite im Spiel, GM1). Nur
+## „laufend“ und wirksame Einstellungen; Welt-Einstellungen in world.settings, GM-Einstellungen
+## in world.gm_settings. Kleine Änderung im Hauptthread, nur wenn kein Vorgang läuft.
+func set_game_setting(def: Dictionary, value: Variant) -> void:
+	if world == null or is_busy() or def.get("aenderbar") != "laufend" or not GmRules.is_available(def):
+		return
+	var key: String = def["schluessel"]
+	if def["ort"] == "welt":
+		world.settings.set(key, GmRules.convert_page_value(def, value, world.settings))
+	else:
+		world.gm_settings[key] = GmRules.convert_page_value(def, value, world.settings)
+	unsaved = true
+
+
+# --- Posteingang ------------------------------------------------------------
+
+## Markiert eine Nachricht als gelesen (index in world.inbox). Kleine Änderung im
+## Hauptthread, nur wenn kein Vorgang läuft.
+func mark_read(index: int, read: bool = true) -> void:
+	if world == null or is_busy() or index < 0 or index >= world.inbox.size():
+		return
+	if bool(world.inbox[index].get("gelesen", false)) != read:
+		world.inbox[index]["gelesen"] = read
+		unsaved = true
+		inbox_changed.emit()
+
+
+func mark_all_read() -> void:
+	if world == null or is_busy():
+		return
+	for i: int in world.inbox.size():
+		mark_read(i)
+
+
+## Ungelesene Nachrichten (für die Zahl am Reiter).
+func unread_count() -> int:
+	var n: int = 0
+	if world != null:
+		for msg: Dictionary in world.inbox:
+			if not bool(msg.get("gelesen", false)):
+				n += 1
+	return n
 
 
 # --- Hintergrund-Vorgänge ---------------------------------------------------
@@ -217,6 +276,54 @@ func _on_overlay_cancel_requested() -> void:
 
 # --- Neues Spiel ------------------------------------------------------------
 
+## Legt im Hintergrund die Vorschau-Welt für „Neues Spiel“ an (GM1). Gibt es schon eine mit
+## demselben Seed und denselben Einstellungen, passiert nichts und on_done(true) läuft sofort.
+func prepare_new_world(seed_value: int, on_done: Callable = Callable()) -> void:
+	if is_busy():
+		return
+	var settings_now: Dictionary = WorldSave._enc_settings(new_game_settings)
+	if preview_world != null and preview_seed == seed_value and settings_now == _preview_settings:
+		if on_done.is_valid():
+			on_done.call(true)
+		return
+	var teams: Array[Team] = Database.get_all_teams()
+	var league_defs: Array[League] = Database.get_all_league_defs()
+	var settings: GameSettings = new_game_settings.duplicate()
+	var work := func(job: BackgroundJob) -> void:
+		job.report(-1.0, "Teams, Vorstände und Budgets werden angelegt")
+		job.finish(World.create(teams, league_defs, settings, seed_value))
+	var done := func(job: BackgroundJob) -> void:
+		var ok: bool = job.ok() and job.result is World
+		if ok:
+			preview_world = job.result
+			preview_seed = seed_value
+			_preview_settings = settings_now
+		else:
+			preview_world = null
+			message.emit("Die Welt konnte nicht angelegt werden. " + job.error, true)
+		if on_done.is_valid():
+			on_done.call(ok)
+	_start_job("Lege Welt an …", false, work, done)
+
+
+## Macht die Vorschau-Welt zum laufenden Spiel: „dein Team“, GM-Name, Saisonziele,
+## Begrüßung. gm_settings: Werte der Einstellungs-Seite (leer = Standard, siehe unten).
+func start_prepared_game(team_short: String, name_of_gm: String, gm_settings: Dictionary = {}) -> bool:
+	if preview_world == null or is_busy():
+		return false
+	var created: World = preview_world
+	preview_world = null
+	preview_seed = -1
+	# Bis die Bereiche bedienbar sind (Aufstellung GM2, Verträge GM3, Transfers GM4, Training),
+	# entscheidet dort die KI; die übrigen Einstellungen haben ihren Standard.
+	created.gm_settings = GmRules.normalize(gm_settings, GmRules.defaults_all_autopilot())
+	created.start_gm(team_short, name_of_gm)
+	set_world(created)
+	unsaved = true
+	message.emit("Neues Spiel mit %s (Seed %d)." % [team_short, created.world_seed], false)
+	return true
+
+
 ## Legt im Hintergrund eine neue Welt an und setzt „dein Team“. Die Daten aus der
 ## Database werden vorher im Hauptthread geholt (Database ist ein Node).
 ## on_done(ok: bool) läuft danach im Hauptthread.
@@ -231,10 +338,10 @@ func new_game(team_short: String, seed_value: int, on_done: Callable = Callable(
 		var ok: bool = job.ok() and job.result is World
 		if ok:
 			var created: World = job.result
-			created.user_team = team_short
-			# GM0: Bis die Einstellungs-Seite kommt (GM1), entscheidet überall die KI wie bisher.
 			created.gm_settings = GmRules.defaults_all_autopilot()
+			created.start_gm(team_short, "")
 			set_world(created)
+			unsaved = true
 			message.emit("Neues Spiel mit %s (Seed %d)." % [team_short, seed_value], false)
 		else:
 			message.emit("Neues Spiel konnte nicht angelegt werden. " + job.error, true)
@@ -262,9 +369,15 @@ func advance(target: String) -> void:
 		var played: int = 0
 		var messages: PackedStringArray = []
 		var cancelled: bool = false
+		var stopped: bool = false
+		var autosaved_last: bool = false
 		while played < total:
 			if played > 0 and job.is_cancel_requested():
 				cancelled = true
+				break
+			# GM1: „Bis Phasenende“ hält bei offenen Pflicht-Entscheidungen (eine Woche geht immer).
+			if target == "phase" and w.should_stop_for_decisions():
+				stopped = true
 				break
 			job.report(float(played) / total, "Woche %d von %d · %s" % [w.week + 1,
 					World.weeks_per_year(), w.current_phase()["name"]])
@@ -272,16 +385,19 @@ func advance(target: String) -> void:
 			var year_before: int = w.year
 			w.advance_week()
 			played += 1
+			autosaved_last = false
 			if autosave and (w.year != year_before or w.phase_index() != phase_before):
 				var saved: WorldSave.SaveResult = WorldSave.save(w, WorldSave.AUTOSAVE_NAME, WorldSave.AUTOSAVE_ID)
 				if saved.ok():
+					autosaved_last = true
 					messages.append("Autosave nach %s %d." % [World.PHASES[phase_before]["name"], year_before])
 				else:
 					messages.append("Autosave fehlgeschlagen: " + saved.error)
 			if target == "phase" and (w.year != start_year or w.phase_index() != start_phase):
 				break
 		job.report(1.0, "Fertig")
-		job.finish({"played": played, "cancelled": cancelled, "messages": messages})
+		job.finish({"played": played, "cancelled": cancelled, "stopped": stopped, "messages": messages,
+			"autosaved_last": autosaved_last})
 	var title: String = "Spiele eine Woche …" if target == "week" else "Spiele bis Phasenende …"
 	_start_job(title, target != "week", work, _on_advance_done)
 
@@ -292,9 +408,14 @@ func _on_advance_done(job: BackgroundJob) -> void:
 		message.emit("Beim Weiterspielen ist ein Fehler aufgetreten. " + job.error, true)
 		return
 	var info: Dictionary = job.result
+	if int(info["played"]) > 0:
+		unsaved = not bool(info["autosaved_last"])
 	var text: String = "%d Woche(n) gespielt." % info["played"]
 	if info["cancelled"]:
 		text = "Abgebrochen nach %d Woche(n)." % info["played"]
+	if info["stopped"]:
+		text = ("Angehalten: Im Posteingang wartet eine Pflicht-Entscheidung (%d Woche(n) gespielt)."
+				% info["played"])
 	var messages: PackedStringArray = info["messages"]
 	var failed: bool = false
 	if not messages.is_empty():
@@ -318,6 +439,7 @@ func save_game(name_of_save: String, on_done: Callable = Callable()) -> void:
 		var ok: bool = job.ok() and (job.result as WorldSave.SaveResult).ok()
 		if ok:
 			save_name = name_of_save
+			unsaved = false
 			message.emit("Gespeichert: „%s“." % name_of_save, false)
 		else:
 			var err: String = job.error if not job.ok() else (job.result as WorldSave.SaveResult).error

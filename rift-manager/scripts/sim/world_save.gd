@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 21
+const VERSION: int = 22
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -89,6 +89,10 @@ class SaveInfo extends RefCounted:
 	var phase: String = ""
 	## Kürzel von „dein Team“ (ab Format 16), sonst leer.
 	var user_team: String = ""
+	## Name des GM (ab Format 22, sonst leer).
+	var gm_name: String = ""
+	## Einstellung „Verdeckte Werte genau anzeigen“ an (ab Format 22).
+	var hidden_values: bool = false
 	var version: int = 0
 	var file_bytes: int = 0
 	## Nicht leer, wenn die Infodatei fehlt oder kaputt ist. Laden kann trotzdem gehen.
@@ -179,6 +183,8 @@ static func list_saves() -> Array[SaveInfo]:
 			info.week = _as_int(meta.get("week", 0))
 			info.phase = str(meta.get("phase", ""))
 			info.user_team = str(meta.get("user_team", ""))
+			info.gm_name = str(meta.get("gm_name", ""))
+			info.hidden_values = bool(meta.get("verdeckte_werte", false))
 			info.version = _as_int(meta.get("version", 0))
 		else:
 			info.problem = "Infodatei fehlt oder ist beschädigt"
@@ -314,6 +320,11 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 21 -> 22 (Spielstart GM1, 19.12.2026): keine Umbauten. Die Welt hat "gm_name"
+## (fehlt er, leer) und "board_goals" (Saisonziele; fehlen sie und ist ein Team gewählt,
+## werden sie beim Laden aus dem aktuellen Kader neu bestimmt, ohne Nachricht). Die
+## Infodatei hat "gm_name" und "verdeckte_werte". Die Einstellungen haben "verletzungen" (fehlt
+## es, aus).
 ## Version 20 -> 21 (GM-Modus Grundlagen GM0, 19.12.2026): keine Umbauten im JSON. Die Welt
 ## hat "gm_settings" (Spiel-Einstellungen; fehlen sie, alle Autopiloten an = Verhalten wie
 ## vorher), "orders" und "inbox" (fehlen sie, leer) und "money_factor" (Geldfaktor der
@@ -482,6 +493,8 @@ static func _meta_for(world: World, save_name: String) -> Dictionary:
 		"phase": world.current_phase()["name"],
 		"world_seed": world.world_seed,
 		"user_team": world.user_team,
+		"gm_name": world.gm_name,
+		"verdeckte_werte": bool(world.gm_settings.get("verdeckte_werte", false)),
 	}
 
 
@@ -530,6 +543,8 @@ static func _enc_world(w: World) -> Dictionary:
 		"orders": w.orders,
 		"inbox": w.inbox,
 		"money_factor": _f(w.money_factor),
+		"gm_name": w.gm_name,
+		"board_goals": w.board_goals,
 	}
 
 
@@ -537,6 +552,7 @@ static func _enc_settings(s: GameSettings) -> Dictionary:
 	return {
 		"tier1_modell": s.tier1_modell, "formate": s.formate, "lpl_16_teams": s.lpl_16_teams,
 		"burnout": s.burnout, "draft": s.draft, "spielerinnen": s.spielerinnen, "autosave": s.autosave,
+		"verletzungen": s.verletzungen,
 	}
 
 
@@ -925,6 +941,13 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		if mv is Dictionary:
 			w.inbox.append(_normalize_numbers(mv))
 	w.money_factor = _to_float(d.get("money_factor", 1.0))
+	# ab Version 22 (GM1)
+	w.gm_name = str(d.get("gm_name", ""))
+	var raw_goals: Variant = d.get("board_goals", null)
+	if raw_goals is Dictionary:
+		w.board_goals = _normalize_numbers(raw_goals)
+	elif not w.user_team.is_empty():
+		w.board_goals = GmRules.season_goals(w, w.user_team)
 	return w
 
 
@@ -1222,6 +1245,7 @@ static func _dec_settings(v: Variant) -> GameSettings:
 	s.burnout = bool(d.get("burnout", s.burnout))
 	s.spielerinnen = bool(d.get("spielerinnen", s.spielerinnen))
 	s.autosave = bool(d.get("autosave", s.autosave))
+	s.verletzungen = bool(d.get("verletzungen", s.verletzungen))
 	return s
 
 

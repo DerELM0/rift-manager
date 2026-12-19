@@ -22,7 +22,7 @@ extends RefCounted
 const CSV_PATH: String = "res://data/default/lexikon.csv"
 const BOARDS_PATH: String = "res://data/default/boards.csv"
 ## Kategorien in der Reihenfolge der Seite.
-const CATEGORIES: Array[String] = ["Werte", "Traits", "Teamwerte", "Match", "Markt", "Wettbewerbe"]
+const CATEGORIES: Array[String] = ["Werte", "Spieler", "Traits", "Teamwerte", "Match", "Markt", "Wettbewerbe"]
 const ROLE_NAMES: Dictionary = {"TOP": "Top", "JGL": "Jungle", "MID": "Mid", "ADC": "ADC", "SUP": "Support"}
 const STAT_KEYS: Array[String] = ["MEC", "LAN", "MAC", "TEA", "MEN"]
 const STAT_NAMES: Dictionary = {"MEC": "Mechanics", "LAN": "Laning", "MAC": "Macro", "TEA": "Teamwork",

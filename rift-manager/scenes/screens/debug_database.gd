@@ -155,10 +155,12 @@ func _print_money_scale_check(want_json: String, years: int) -> void:
 		return
 	# Alter Spielstand (Format 20, Geld ohne Faktor, ohne GM-Daten): Beim Laden wird das Geld
 	# umgerechnet und alle Autopiloten sind an. Ergebnis gleich der Welt mit Faktor, bis auf
-	# Rundung (Vergleich mit Faktor 1) und die GM-Einstellungen.
+	# Rundung (Vergleich mit Faktor 1), die GM-Einstellungen und den Posteingang (GM1: Nachricht
+	# mit den Saisonzielen zum Jahreswechsel). Die Saisonziele (Format 22) entstehen beim Laden
+	# neu aus dem Kader und müssen gleich sein.
 	var old: Dictionary = JSON.parse_string(plain_save)
 	old["version"] = 20
-	for key: String in ["money_factor", "gm_settings", "orders", "inbox"]:
+	for key: String in ["money_factor", "gm_settings", "orders", "inbox", "gm_name", "board_goals"]:
 		(old["world"] as Dictionary).erase(key)
 	var migrated: WorldSave.LoadResult = WorldSave.from_json(JSON.stringify(old))
 	var stats_old: Dictionary = {"money": 0, "max_dev": 0.0, "bad": PackedStringArray()}
@@ -167,8 +169,10 @@ func _print_money_scale_check(want_json: String, years: int) -> void:
 		gm_ok = migrated.world.gm_settings == GmRules.defaults_all_autopilot()
 		var got: Dictionary = JSON.parse_string(WorldSave.world_json(migrated.world))
 		got.erase("gm_settings")
+		got.erase("inbox")
 		var want_cmp: Dictionary = want.duplicate()
 		want_cmp.erase("gm_settings")
+		want_cmp.erase("inbox")
 		_money_walk(got, want_cmp, 1.0, "", stats_old)
 	else:
 		(stats_old["bad"] as PackedStringArray).append(migrated.error)
@@ -723,10 +727,12 @@ func _print_world_check() -> World:
 		# Seit Schritt V3 (Kader 6–8): Jedes Team hat einen Ersatzspieler, der mittrainiert.
 		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
-		"LCK": "S1 DTS, S2 GSS, S3 DTS",
+		# 19.12.2026 neu (LCK, LEC, LCS, First Stand, MSI, Worlds): neuer Rookie-Trait Loyal
+		# (rookie_traits.csv) verschiebt den Zufall des Generators; ohne Loyal alles wie vorher.
+		"LCK": "S1 DTS, S2 BYN, S3 DTS",
 		"LPL": "S1 TQP, S2 HPT, S3 TQP",
-		"LEC": "S1 BPS, S2 BPS, S3 FJH",
-		"LCS": "S1 COLA, S2 COLA, S3 COLA",
+		"LEC": "S1 BPS, S2 BPS, S3 BPS",
+		"LCS": "S1 C7, S2 COLA, S3 COLA",
 		"CBLOL": "S1 TAI, S2 ONC, S3 TAI",
 		"LCP": "S1 PHO, S2 PSS, S3 PSS",
 	}
@@ -786,17 +792,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer DTS (LCK 1), TQP (LPL 1), BPS (LEC 1), COLA (LCS 1), TAI (CBLOL 1), PHO (LCP 1), HSH (LCK 2), MHG (LPL 2) | Gruppe A TQP, COLA, TAI, HSH -> TQP, HSH | Gruppe B DTS, BPS, PHO, MHG -> BPS, DTS | K.-o. TQP 1:3 DTS, BPS 2:3 HSH, DTS 2:3 HSH | Sieger HSH (Korea)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), TQP (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), PHO (LCP 1), HSH (LCK 2), MHG (LPL 2) | Gruppe A TQP, C7, TAI, HSH -> TQP, C7 | Gruppe B DTS, BPS, PHO, MHG -> BPS, DTS | K.-o. TQP 1:3 DTS, BPS 3:0 C7, DTS 3:2 BPS | Sieger DTS (Korea)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt GSS, HPT, BPS, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, BOS, GGG, NMK -> LTD | Sieger DTS (Korea), Finalist HPT (China)"
+	var msi_want: String = "Direkt BYN, HPT, BPS, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, HUS, GGG, NMK -> LTD | Sieger BYN (Korea), Finalist HPT (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In CPV, ALB, BAB, ONI -> ALB | Zusatzplatz LTD (China) | Swiss weiter PTE, LTD, DTS, TQP, GSS, COLA, TAI, BMB | Viertelfinale PTE-COLA, TQP-GSS, LTD-BMB, DTS-TAI | Sieger DTS (Korea), Finalist TQP (China), Halbfinalisten PTE, BMB"
+	var worlds_want: String = "MSI-Sieger BYN | Play-In CPV, FJH, BAB, ONI -> BAB | Zusatzplatz LTD (China) | Swiss weiter BYN, LTD, COLA, TAI, BMB, DTS, BPS, HPT | Viertelfinale BYN-HPT, TAI-BMB, LTD-DTS, COLA-BPS | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BMB, BPS"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -898,6 +904,103 @@ func _print_gm_checks() -> void:
 		same = WorldSave.world_json(loaded.world) == WorldSave.world_json(gm)
 	print("GM-Daten im Spielstand (Einstellungen, %d Auftrag, %d Nachricht): nach dem Laden gleich und spielt gleich weiter  [%s]" % [
 		gm.orders.size(), gm.inbox.size(), "OK" if same else "ABWEICHUNG"])
+	_print_gm1_checks()
+
+
+## GM1: Spielstart (Saisonziele, Begrüßung, GM-Name), Saisonziele aller Tier-1-Teams,
+## Anhalten bei Pflicht-Entscheidungen und GM-Name/Saisonziele im Spielstand.
+func _print_gm1_checks() -> void:
+	var w: World = _new_world(1)
+	w.gm_settings = GmRules.defaults_all_autopilot()
+	w.start_gm(GM_TEST_TEAM, "  Testname ")
+	var goals: Dictionary = w.board_goals
+	var start_ok: bool = w.gm_name == "Testname" and w.inbox.size() == 2 \
+			and w.inbox[0]["typ"] == GmRules.NACHRICHT_WILLKOMMEN and w.inbox[1]["typ"] == GmRules.NACHRICHT_VORSTAND \
+			and not str(goals.get("erwartung", "")).is_empty() and int(goals.get("jahr", 0)) == w.year
+	var titles: PackedStringArray = []
+	for g: Dictionary in goals.get("ziele", []):
+		titles.append(str(g["titel"]))
+	print("GM1-Spielstart %s: Rang %d von %d, Erwartung %s, Ziele %s, %d Nachrichten  [%s]" % [GM_TEST_TEAM,
+		int(goals.get("rang", 0)), int(goals.get("teams", 0)), goals.get("erwartung", ""), ", ".join(titles),
+		w.inbox.size(), "OK" if start_ok else "ABWEICHUNG"])
+
+	# Alle Tier-1-Teams: genau ein Liga-Ziel, die Erwartung passt zum Rang (1–2, 3–5, Rest).
+	var counts: Dictionary = {}
+	var all_ok: bool = true
+	for wl: World.WorldLeague in w.leagues:
+		if wl.league.tier != 1:
+			continue
+		for t: Team in wl.teams:
+			var g: Dictionary = GmRules.season_goals(w, t.short)
+			var rank: int = int(g.get("rang", 0))
+			var want: String = "Titelkandidat" if rank <= 2 else ("Playoffs" if rank <= 5 else "Mittelfeld")
+			var liga_goals: int = 0
+			for goal: Dictionary in g.get("ziele", []):
+				if ["titel", "playoffs", "mittelfeld"].has(str(goal["id"])):
+					liga_goals += 1
+			all_ok = all_ok and str(g.get("erwartung", "")) == want and liga_goals == 1
+			counts[want] = int(counts.get(want, 0)) + 1
+	print("GM1-Saisonziele aller Tier-1-Teams: %s, je Team genau ein Liga-Ziel  [%s]" % [
+		", ".join(counts.keys().map(func(k: Variant) -> String: return "%s %d" % [k, counts[k]])),
+		"OK" if all_ok else "ABWEICHUNG"])
+
+	# Anhalten bei Pflicht-Entscheidungen
+	var stop_none: bool = w.should_stop_for_decisions()
+	w.add_message(GmRules.message("test", w.year, w.week, "Testentscheidung", "", [], true,
+			GmRules.absolute_week(w.year, w.week) + 1))
+	var stop_open: bool = w.should_stop_for_decisions()
+	w.gm_settings["weiter_stopp"] = false
+	var stop_off: bool = w.should_stop_for_decisions()
+	w.gm_settings["weiter_stopp"] = true
+	w.advance_week()
+	var stop_in_time: bool = w.should_stop_for_decisions()
+	w.advance_week()
+	var stop_expired: bool = w.should_stop_for_decisions()
+	w.inbox[-1]["frist"] = -1
+	var stop_no_deadline: bool = w.should_stop_for_decisions()
+	(w.inbox[-1]["antworten"] as Array).append("ja")
+	var stop_answered: bool = w.should_stop_for_decisions()
+	var stop_ok: bool = not stop_none and stop_open and not stop_off and stop_in_time and not stop_expired \
+			and stop_no_deadline and not stop_answered
+	print("GM1-Weiter hält bei Pflicht-Entscheidung: ohne %s, offen %s, Einstellung aus %s, in der Frist %s, Frist abgelaufen %s, beantwortet %s  [%s]" % [
+		_yes_no(stop_none), _yes_no(stop_open), _yes_no(stop_off), _yes_no(stop_in_time), _yes_no(stop_expired),
+		_yes_no(stop_answered), "OK" if stop_ok else "ABWEICHUNG"])
+
+	# Spielstand: GM-Name und Saisonziele, Infodatei mit GM-Name und verdeckten Werten
+	w.gm_settings["verdeckte_werte"] = true
+	var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(w, WorldSave._meta_for(w, "x")))
+	var meta: Dictionary = WorldSave._meta_for(w, "x")
+	var save_ok: bool = loaded.ok() and loaded.world.gm_name == "Testname" \
+			and WorldSave.world_json(loaded.world) == WorldSave.world_json(w) \
+			and meta.get("gm_name") == "Testname" and meta.get("verdeckte_werte") == true
+	print("GM1-Spielstand: GM-Name, Saisonziele und Posteingang gleich nach dem Laden, Infodatei mit GM-Name und verdeckten Werten  [%s]" % [
+		"OK" if save_ok else "ABWEICHUNG"])
+
+	# Einstellungs-Seite: jede Zeile hat Gruppe, Name, Tooltip, Kennzeichnung; Auswahl-Werte passen
+	# zu den Namen; Welt-Werte lassen sich setzen und zurücklesen.
+	var defs: Array[Dictionary] = GmRules.page_definitions()
+	var per_group: Dictionary = {}
+	var later: int = 0
+	var page_ok: bool = defs.size() == GmRules.definitions().size() + 9
+	var gs: GameSettings = GameSettings.defaults()
+	for def: Dictionary in defs:
+		per_group[def["gruppe"]] = int(per_group.get(def["gruppe"], 0)) + 1
+		page_ok = page_ok and not str(def["tooltip"]).is_empty() and ["start", "laufend"].has(def["aenderbar"])
+		if def["art"] == "auswahl":
+			page_ok = page_ok and (def["werte_namen"] as PackedStringArray).size() == (def["werte"] as PackedStringArray).size()
+		if not GmRules.is_available(def):
+			later += 1
+		if def["ort"] == "welt" and def["art"] != "zahl":
+			var werte: PackedStringArray = def["werte"]
+			var last: String = werte[-1] if not werte.is_empty() else "1"
+			var before: Variant = gs.get(def["schluessel"])
+			gs.set(def["schluessel"], GmRules.convert_page_value(def, last, gs))
+			page_ok = page_ok and typeof(gs.get(def["schluessel"])) == typeof(before) \
+					and SettingsForm._as_text(gs.get(def["schluessel"])) == (last if def["art"] == "auswahl" else "1")
+	page_ok = page_ok and per_group.size() == GmRules.GRUPPEN.size()
+	print("GM1-Einstellungs-Seite: %d Einstellungen (%s), davon %d „kommt später“, Werte und Tooltips vollständig  [%s]" % [
+		defs.size(), ", ".join(per_group.keys().map(func(k: Variant) -> String: return "%s %d" % [k, per_group[k]])),
+		later, "OK" if page_ok else "ABWEICHUNG"])
 
 
 static func _yes_no(v: bool) -> String:

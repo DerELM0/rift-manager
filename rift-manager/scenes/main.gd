@@ -14,6 +14,8 @@ var _dev: DevScreens = null
 ## Ob seit dem letzten Betreten des Rahmens eine andere Welt aktiv wurde (dann startet
 ## der Rahmen auf der Startseite mit leerem Verlauf).
 var _new_world_pending: bool = true
+## Speicher-Abfrage, wenn das Fenster geschlossen wird (GM1).
+var _leave: LeavePrompt = null
 
 
 func _ready() -> void:
@@ -27,6 +29,19 @@ func _ready() -> void:
 	add_child(_frame)
 	_frame.main_menu_requested.connect(_on_main_menu_requested)
 	App.state().world_changed.connect(_on_world_changed)
+	_leave = LeavePrompt.new()
+	add_child(_leave)
+	UiBuild.shade_modal(_leave)
+	get_tree().set_auto_accept_quit(false)
+
+
+## Fenster schließen: bei ungespeichertem Fortschritt erst fragen.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _leave != null:
+		if App.state().is_busy():
+			get_tree().quit()  # GameState bricht den Vorgang ab und wartet auf sein Ende
+			return
+		_leave.ask("Beenden", func() -> void: get_tree().quit())
 
 
 ## Neue Welt oder geladene Welt mit Team: in den Spielrahmen.

@@ -338,13 +338,41 @@ static func board(parent: Control, world: World) -> void:
 		box.add_child(l)
 	box.add_child(UiBuild.label("Die Werte stehen in boards.csv; die genaue Rechnung im Lexikon.", &"SmallMutedLabel", true))
 
-	var later: VBoxContainer = UiBuild.tile_box(row, "Ziele und Zufriedenheit", 360)
-	later.add_child(UiBuild.label("Kommt mit dem GM-Modus: Saisonziele des Vorstands (z. B. Playoffs, Titel, "
-			+ "Budget halten), seine Zufriedenheit und Reaktionen darauf.", &"MutedLabel", true))
+	row.add_child(UiBuild.panel(&"Tile", goals_box(world, 440)))
+
+
+## Saisonziele des Vorstands für „dein Team“ (GM1: nur Anzeige; Bewertung, Zufriedenheit
+## des Vorstands und Entlassung kommen in GM5). Für Vorstand-Seite und Portal-Übersicht.
+static func goals_box(world: World, width: int) -> VBoxContainer:
+	var box := UiBuild.vbox(8)
+	box.custom_minimum_size.x = width
+	var goals: Dictionary = world.board_goals
+	box.add_child(UiBuild.label("Saisonziele %s" % (str(int(goals["jahr"])) if goals.has("jahr") else ""), &"SectionLabel"))
+	if goals.is_empty():
+		box.add_child(UiBuild.label("Kein Team gewählt.", &"MutedLabel"))
+		return box
+	var expectation := UiBuild.label("Erwartung: %s" % goals.get("erwartung", ""))
+	expectation.add_theme_color_override("font_color", TeamPicker.EXPECTATION_COLORS.get(str(goals.get("erwartung", "")), UiPalette.TEXT))
+	expectation.add_theme_font_size_override("font_size", 18)
+	box.add_child(expectation)
+	box.add_child(UiBuild.label("Kader zu Saisonbeginn auf Rang %d von %d der %s (Team-OVR)." % [int(goals.get("rang", 0)),
+			int(goals.get("teams", 0)), goals.get("liga", "")], &"MutedLabel", true))
+	for g: Dictionary in goals.get("ziele", []):
+		var line := UiBuild.vbox(0)
+		var title := UiBuild.label("• " + str(g["titel"]))
+		if UiTheme.bold_font() != null:
+			title.add_theme_font_override("font", UiTheme.bold_font())
+		line.add_child(title)
+		var text := UiBuild.label(str(g["text"]), &"MutedLabel", true)
+		text.custom_minimum_size.x = width - 20
+		line.add_child(text)
+		box.add_child(line)
 	var grid: GridContainer = UiBuild.kv_grid()
-	later.add_child(grid)
-	UiBuild.kv(grid, "Saisonziel", "–")
-	UiBuild.kv(grid, "Zufriedenheit", "–")
+	box.add_child(grid)
+	UiBuild.kv(grid, "Zufriedenheit des Vorstands", "kommt in GM5")
+	box.add_child(UiBuild.label("Die Ziele werden zu Beginn jedes Jahres neu gesetzt (board_goals.csv). Ob du sie "
+			+ "erreichst, bewertet der Vorstand ab GM5.", &"SmallMutedLabel", true))
+	return box
 
 
 ## Was der Vorstand bevorzugt, in Worten (aus boards.csv).

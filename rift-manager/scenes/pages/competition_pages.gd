@@ -308,4 +308,4 @@ static func series_row(world: World, ser: Season.Series, label: String, round_te
 ## Team-Link mit Wappen über das Kürzel (aktueller Stand des Teams).
 static func team_link(world: World, short: String) -> Control:
 	var t: Team = WorldQuery.current_team(world, short)
-	return GameLink.team_with_crest(t, 20) if t != null else UiBuild.label(short)
+	return GameLink.team_with_crest(t, 22) if t != null else UiBuild.label(short)

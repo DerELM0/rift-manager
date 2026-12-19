@@ -25,12 +25,18 @@ var _resume_button: Button = null
 var _message: Label = null
 var _confirm: ConfirmationDialog = null
 var _pending_action: Callable = Callable()
+var _leave: LeavePrompt = null
 
 # Neues Spiel
 var _picker: TeamPicker = null
 var _seed_spin: SpinBox = null
 var _start_button: Button = null
 var _selection_label: Label = null
+var _gm_name_edit: LineEdit = null
+# Einstellungs-Seite nach der Teamwahl (GM1)
+var _setup_form: SettingsForm = null
+var _setup_info: Label = null
+var _setup_gm: Dictionary = {}
 # Laden
 var _saves_list: VBoxContainer = null
 var _saves_empty: Label = null
@@ -98,7 +104,8 @@ func _build() -> void:
 		var dev := UiBuild.button("Entwicklung", &"MenuBigButton", func() -> void: dev_requested.emit())
 		dev.tooltip_text = "Die bisherigen Bildschirme Match, Saison und Welt (nur im Debug-Build)."
 		left.add_child(dev)
-	left.add_child(UiBuild.button("Beenden", &"MenuBigButton", func() -> void: get_tree().quit()))
+	left.add_child(UiBuild.button("Beenden", &"MenuBigButton", func() -> void:
+		_leave.ask("Beenden", func() -> void: get_tree().quit())))
 	for b: Node in left.get_children():
 		if b is Button:
 			(b as Button).alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -114,6 +121,7 @@ func _build() -> void:
 	row.add_child(_content)
 	_views["new"] = _build_new_game()
 	_views["load"] = _build_load()
+	_views["setup"] = _build_setup()
 	_views["settings"] = _build_settings()
 	_views["team"] = _build_late_team()
 	for view: Control in _views.values():
@@ -124,6 +132,10 @@ func _build() -> void:
 	_confirm.cancel_button_text = "Abbrechen"
 	_confirm.confirmed.connect(_on_confirmed)
 	add_child(_confirm)
+	UiBuild.shade_modal(_confirm)
+	_leave = LeavePrompt.new()
+	add_child(_leave)
+	UiBuild.shade_modal(_leave)
 
 
 ## Zeigt eine Ansicht rechts ("" = keine, nur das Menü).
@@ -134,8 +146,7 @@ func _show_view(id: String) -> void:
 	if id == "load":
 		_refresh_saves()
 	elif id == "new":
-		_picker.show_teams(Database.get_all_teams())
-		_update_selection("")
+		_prepare_world()
 
 
 ## Ansicht mit Überschrift und scrollbarem Inhalt; footer (optional) bleibt unten stehen.
@@ -179,8 +190,9 @@ func _build_new_game() -> Control:
 	career.tooltip_text = "Career-Modus: kommt später."
 	modes.add_child(career)
 
-	body.add_child(UiBuild.label("2 · Team", &"SectionLabel"))
-	body.add_child(UiBuild.label("Dein Team bestimmt Startseite und Hervorhebung. Entscheidungen trifft vorerst weiter die KI.",
+	body.add_child(UiBuild.label("2 · Liga und Team", &"SectionLabel"))
+	body.add_child(UiBuild.label("Wähle eine Liga und dein Team. Die Karten zeigen Kader-OVR, Vorstand, Budget und "
+			+ "was der Vorstand erwartet. Bereiche, die du noch nicht selbst steuern kannst, übernimmt die KI.",
 			&"MutedLabel", true))
 	_picker = TeamPicker.new()
 	_picker.team_selected.connect(_update_selection)
@@ -195,19 +207,35 @@ func _build_new_game() -> Control:
 	_seed_spin.rounded = true
 	_seed_spin.value = randi() & 0x7FFFFFFF
 	_seed_spin.custom_minimum_size = Vector2(170, 0)
-	_seed_spin.tooltip_text = "Gleicher Seed = gleiche Welt. Ohne Änderung ist er zufällig."
+	_seed_spin.tooltip_text = "Gleicher Seed = gleiche Welt (auch Vorstände und Budgets). Ohne Änderung ist er zufällig."
+	_seed_spin.value_changed.connect(func(_v: float) -> void: _prepare_world())
 	footer.add_child(_seed_spin)
 	footer.add_child(UiBuild.button("Zufall", &"", func() -> void: _seed_spin.value = randi() & 0x7FFFFFFF))
 	footer.add_child(UiBuild.spacer())
 	_selection_label = UiBuild.label("", &"MutedLabel")
 	footer.add_child(_selection_label)
-	_start_button = UiBuild.button("Spiel starten", &"AccentButton", _on_start_pressed)
+	_gm_name_edit = LineEdit.new()
+	_gm_name_edit.placeholder_text = "Dein Name (optional)"
+	_gm_name_edit.max_length = 32
+	_gm_name_edit.custom_minimum_size = Vector2(210, 0)
+	_gm_name_edit.tooltip_text = "Name des GM. Erscheint in der Begrüßung und in der Liste der Spielstände."
+	footer.add_child(_gm_name_edit)
+	_start_button = UiBuild.button("Weiter zu den Einstellungen", &"AccentButton", _show_setup)
 	footer.add_child(_start_button)
 	return _view("Neues Spiel", body, footer)
 
 
+## Vorschau-Welt zum Seed anlegen (im Hintergrund) und die Liga-Reiter und Karten zeigen.
+func _prepare_world() -> void:
+	if not _views.has("new") or not _views["new"].visible or App.state().is_busy():
+		return
+	App.state().prepare_new_world(int(_seed_spin.value), func(ok: bool) -> void:
+		_picker.show_world(App.state().preview_world if ok else null)
+		_update_selection(""))
+
+
 func _update_selection(short: String) -> void:
-	_start_button.disabled = short.is_empty() or App.state().is_busy()
+	_start_button.disabled = short.is_empty() or App.state().is_busy() or App.state().preview_world == null
 	if short.is_empty():
 		_selection_label.text = "Noch kein Team gewählt"
 	else:
@@ -215,20 +243,71 @@ func _update_selection(short: String) -> void:
 		_selection_label.text = "Dein Team: %s" % (team.name if team != null else short)
 
 
-func _on_start_pressed() -> void:
-	var short: String = _picker.selected()
-	if short.is_empty():
+# --- Spiel-Einstellungen (nach der Teamwahl) ------------------------------------
+
+func _build_setup() -> Control:
+	var body := UiBuild.vbox(14)
+	_setup_info = UiBuild.label("", &"MutedLabel", true)
+	body.add_child(_setup_info)
+	body.add_child(UiBuild.label("Jede Einstellung einzeln; der Tooltip erklärt sie. „Nur beim Start“ kannst du später "
+			+ "nicht mehr ändern, die übrigen im Spiel unter Menü › Einstellungen. Ausgegraut ist, was erst später kommt.",
+			&"MutedLabel", true))
+	_setup_form = SettingsForm.new()
+	_setup_form.changed.connect(_on_setup_changed)
+	body.add_child(_setup_form)
+	var footer := UiBuild.hbox(12)
+	footer.add_child(UiBuild.button("← Zurück zur Teamwahl", &"", func() -> void: _show_view("new")))
+	footer.add_child(UiBuild.spacer())
+	footer.add_child(UiBuild.button("Standard wiederherstellen", &"", func() -> void:
+		App.state().new_game_settings = GameSettings.defaults()
+		_reset_setup()))
+	footer.add_child(UiBuild.button("Spiel starten", &"AccentButton", _on_start_pressed))
+	return _view("Spiel-Einstellungen", body, footer)
+
+
+## Zur Einstellungs-Seite: Werte der GM-Einstellungen auf Standard (nur wirksame).
+func _show_setup() -> void:
+	if _picker.selected().is_empty() or App.state().is_busy():
 		return
-	if App.state().has_world():
-		_ask("Neues Spiel starten? Nicht gespeicherter Fortschritt des laufenden Spiels geht verloren.",
-				_start_new_game)
+	_reset_setup()
+	_show_view("setup")
+
+
+func _reset_setup() -> void:
+	_setup_gm = {}
+	for def: Dictionary in GmRules.definitions():
+		if GmRules.is_available(def):
+			_setup_gm[def["schluessel"]] = def["standard"]
+	var team: Team = Database.get_team(_picker.selected())
+	var gm_name: String = _gm_name_edit.text.strip_edges()
+	_setup_info.text = "Dein Team: %s · Seed %d%s" % [team.name if team != null else _picker.selected(),
+			int(_seed_spin.value), (" · GM " + gm_name) if not gm_name.is_empty() else ""]
+	_setup_form.setup("start", App.state().new_game_settings, _setup_gm, int(_seed_spin.value))
+
+
+func _on_setup_changed(def: Dictionary, value: Variant) -> void:
+	var settings: GameSettings = App.state().new_game_settings
+	var converted: Variant = GmRules.convert_page_value(def, value, settings)
+	if def["ort"] == "welt":
+		settings.set(def["schluessel"], converted)
 	else:
-		_start_new_game()
+		_setup_gm[def["schluessel"]] = converted
 
 
+func _on_start_pressed() -> void:
+	if _picker.selected().is_empty():
+		return
+	_leave.ask("Neues Spiel starten", _start_new_game)
+
+
+## Startet mit der Vorschau-Welt. Wurden Welt-Einstellungen geändert, entsteht sie vorher
+## neu (gleicher Seed); prepare_new_world tut nichts, wenn sie schon passt.
 func _start_new_game() -> void:
-	App.state().new_game(_picker.selected(), int(_seed_spin.value), func(ok: bool) -> void:
-		if ok:
+	var short: String = _picker.selected()
+	var gm_name: String = _gm_name_edit.text
+	var gm_values: Dictionary = _setup_gm.duplicate()
+	App.state().prepare_new_world(int(_seed_spin.value), func(ok: bool) -> void:
+		if ok and App.state().start_prepared_game(short, gm_name, gm_values):
 			game_ready.emit())
 
 
@@ -257,11 +336,7 @@ func _refresh_saves() -> void:
 
 
 func _on_load_requested(id: String, save_name: String) -> void:
-	if App.state().has_world():
-		_ask("Spielstand „%s“ laden? Nicht gespeicherter Fortschritt geht verloren." % save_name,
-				_load.bind(id, save_name))
-	else:
-		_load(id, save_name)
+	_leave.ask("Spielstand „%s“ laden" % save_name, _load.bind(id, save_name))
 
 
 func _load(id: String, save_name: String) -> void:
@@ -304,10 +379,7 @@ func _build_late_team() -> Control:
 
 func _show_late_team() -> void:
 	_show_view("team")
-	var teams: Array[Team] = []
-	for wl: World.WorldLeague in App.state().world.leagues:
-		teams.append_array(wl.teams)
-	_late_picker.show_teams(teams)
+	_late_picker.show_world(App.state().world)
 	_late_button.disabled = true
 
 
@@ -315,34 +387,11 @@ func _show_late_team() -> void:
 
 func _build_settings() -> Control:
 	var body := UiBuild.vbox(10)
-	var s: GameSettings = App.state().new_game_settings
 
-	body.add_child(UiBuild.label("Spiel (gilt für neue Spiele)", &"SectionLabel"))
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 10)
-	body.add_child(grid)
-
-	var later: String = "noch ohne Wirkung"
-	_setting_row(grid, "Tier-1-Modell", _option(["Geschlossen", "Wie 2026", "Offen"], s.tier1_modell), later)
-	_setting_row(grid, "Formate", _option(["Originalgetreu", "Einheitlich"], s.formate),
-			"noch ohne Wirkung (alle Ligen spielen vorerst einheitlich)")
-	_setting_row(grid, "LPL mit 16 Teams", _check(s.lpl_16_teams), later)
-	_setting_row(grid, "Burnout", _check(s.burnout), later)
-	_setting_row(grid, "Draft", _option(["Coach draftet", "Selbst draften"], s.draft), later)
-	var women := _check(s.spielerinnen)
-	women.disabled = false
-	women.toggled.connect(func(on: bool) -> void: App.state().new_game_settings.spielerinnen = on)
-	_setting_row(grid, "Spielerinnen und Trainerinnen", women, "im Generator (neue Spiele)")
-	var autosave := _check(s.autosave)
-	autosave.disabled = false
-	autosave.toggled.connect(func(on: bool) -> void:
-		App.state().new_game_settings.autosave = on
-		if App.state().has_world() and not App.state().is_busy():
-			App.state().world.settings.autosave = on)
-	_setting_row(grid, "Autosave am Phasenende", autosave, "auch für das laufende Spiel")
-
+	body.add_child(UiBuild.label("Spiel", &"SectionLabel"))
+	body.add_child(UiBuild.label("Die Spiel-Einstellungen (Welt, Vorstand, Autopiloten, Ablauf, Anzeige) wählst du bei "
+			+ "jedem neuen Spiel nach der Teamwahl. Was im laufenden Spiel änderbar ist, findest du dort unter "
+			+ "Menü › Einstellungen.", &"MutedLabel", true))
 	body.add_child(HSeparator.new())
 	body.add_child(UiBuild.label("Oberfläche", &"SectionLabel"))
 	var ui_grid := GridContainer.new()
@@ -390,25 +439,6 @@ func _seconds_spin(key: String, default: float, low: float, high: float) -> Spin
 		if tips != null:
 			tips.reload_settings())
 	return spin
-
-
-## Auswahlfeld, vorerst gesperrt (Einstellung ohne Wirkung).
-func _option(items: Array[String], selected: int) -> OptionButton:
-	var option := OptionButton.new()
-	for item: String in items:
-		option.add_item(item)
-	option.select(selected)
-	option.disabled = true
-	return option
-
-
-## Häkchen, vorerst gesperrt (Einstellung ohne Wirkung).
-func _check(value: bool) -> CheckBox:
-	var check := CheckBox.new()
-	check.button_pressed = value
-	check.text = "an"
-	check.disabled = true
-	return check
 
 
 # --- Rückfrage, Meldungen, Sperren -------------------------------------------

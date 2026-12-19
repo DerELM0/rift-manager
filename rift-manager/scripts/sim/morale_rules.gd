@@ -37,6 +37,15 @@ static func param(key: String, fallback: float = 0.0) -> float:
 	return float(_params.get(key, fallback))
 
 
+## Gebrochenes Versprechen (GM-Modus F5, 19.12.2026; wird ab GM3 angewendet): Abzug an
+## Zufriedenheit (versprechen_bruch × Trait-Faktor), ob sofort ein Wechselwunsch entsteht, und
+## wie viele Jahre der Spieler danach keine neuen Versprechen annimmt.
+static func promise_break(p: Player) -> Dictionary:
+	return {"abzug": param("versprechen_bruch", 25.0) * TraitRules.promise_break_factor(p),
+		"wunsch": TraitRules.promise_break_wish(p),
+		"sperre_jahre": TraitRules.promise_block_years(p, param("versprechen_sperre_jahre", 1.0))}
+
+
 ## Anspruch 0–1 aus OVR und Reputation; Rookies (bis anspruch_rookie_alter) halb so hoch.
 static func ambition(p: Player) -> float:
 	var lo: float = param("anspruch_ovr_von", 65)
@@ -122,7 +131,7 @@ static func step(p: Player, parts: Dictionary) -> String:
 		if p.satisfaction >= param("wunsch_ende", 45):
 			p.transfer_wish = ""
 		return ""
-	if p.satisfaction_low >= int(param("wunsch_updates", 2)):
+	if p.satisfaction_low >= TraitRules.wish_updates(p, int(param("wunsch_updates", 2))):
 		p.transfer_wish = main_reason(parts)
 		return p.transfer_wish
 	return ""

@@ -221,6 +221,11 @@ var inbox: Array[Dictionary] = []
 ## Geldfaktor, mit dem die Geldwerte dieser Welt gerechnet sind (GM0, market.csv
 ## geld_faktor). Weicht er beim Laden vom aktuellen ab, rechnet WorldSave die Beträge um.
 var money_factor: float = 1.0
+## Name des GM (GM1, optional, nur Anzeige). Im Spielstand und in der Infodatei.
+var gm_name: String = ""
+## Saisonziele des Vorstands für „dein Team“ (GM1, siehe GmRules.season_goals), gesetzt beim
+## Spielstart und zu Beginn jedes Jahres. Leer = kein Team. Im Spielstand.
+var board_goals: Dictionary = {}
 
 
 # --- Welt anlegen -----------------------------------------------------------
@@ -440,6 +445,7 @@ func advance_week() -> void:
 	week += 1
 	if week >= weeks_per_year():
 		_start_new_year()
+		_new_board_goals()
 	if year != year_before or phase_index() != phase_before:
 		phase_ended.emit(phase_before, year_before)
 
@@ -476,6 +482,50 @@ func set_lineup_order(team_short: String, lineup_names: Dictionary) -> void:
 ## Neue Nachricht in den Posteingang.
 func add_message(msg: Dictionary) -> void:
 	inbox.append(msg)
+
+
+## Beginn eines GM-Spiels (GM1): Team, GM-Name, Saisonziele und Begrüßung im Posteingang.
+func start_gm(team_short: String, name_of_gm: String) -> void:
+	user_team = team_short
+	gm_name = name_of_gm.strip_edges()
+	var team: Team = null
+	for wl: WorldLeague in leagues:
+		for t: Team in wl.teams:
+			if t.short == team_short:
+				team = t
+	var greeting: String = "Willkommen" + (", " + gm_name if not gm_name.is_empty() else "")
+	add_message(GmRules.message(GmRules.NACHRICHT_WILLKOMMEN, year, week, "%s bei %s" % [greeting,
+			team.name if team != null else team_short],
+			"Du bist ab sofort General Manager. Im Posteingang landen Nachrichten des Vorstands, Rückfälle "
+			+ "der KI und später Angebote und Entscheidungen. Pflicht-Entscheidungen stehen oben; solange "
+			+ "eine offen ist, hält „Weiter bis Phasenende“ an.", ["team:" + team_short, "seite:portal/kalender"]))
+	_new_board_goals()
+
+
+## Saisonziele für „dein Team“ neu setzen und als Nachricht melden (Spielstart, Jahresbeginn).
+func _new_board_goals() -> void:
+	if user_team.is_empty():
+		board_goals = {}
+		return
+	board_goals = GmRules.season_goals(self, user_team)
+	if not board_goals.is_empty():
+		add_message(GmRules.goals_message(self, board_goals))
+
+
+## Offene Pflicht-Entscheidungen im Posteingang (Indizes in inbox).
+func open_mandatory() -> Array[int]:
+	var out: Array[int] = []
+	for i: int in inbox.size():
+		if GmRules.is_open_mandatory(inbox[i], year, week):
+			out.append(i)
+	return out
+
+
+## Soll „Weiter bis Phasenende“ jetzt anhalten (Einstellung weiter_stopp an und eine
+## Pflicht-Entscheidung offen)? „Eine Woche“ fragt das nicht (Leitlinie 4).
+func should_stop_for_decisions() -> bool:
+	return not user_team.is_empty() and bool(gm_settings.get("weiter_stopp", true)) \
+			and not open_mandatory().is_empty()
 
 
 ## Vor einer Spielwoche: Steuert der Spieler die Aufstellung, bekommt die Saison seine
