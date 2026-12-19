@@ -177,7 +177,8 @@ def parse_seeds(spec: str) -> list:
     return seeds
 
 
-def run_many(kind: str, seeds: list, project: str, out: str, timeout: float, jobs: int, script: str = "") -> int:
+def run_many(kind: str, seeds: list, project: str, out: str, timeout: float, jobs: int, script: str = "",
+             window: bool = False) -> int:
     """Seeds je ein Godot-Prozess, höchstens jobs gleichzeitig."""
     print(f"[{stamp()}] Start {kind}: {len(seeds)} Seeds, {jobs} parallel, Timeout je Seed {timeout:.0f} s, Logs {out}")
     pending = list(seeds)
@@ -190,7 +191,8 @@ def run_many(kind: str, seeds: list, project: str, out: str, timeout: float, job
             env = dict(os.environ)
             if kind == "probe":
                 env["PSEED"] = str(sd)
-                args = ["--path", project, "--headless", "--script", script]
+                # --window: mit Fenster statt headless (z. B. Screenshot-Skripte, die rendern müssen)
+                args = ["--path", project] + ([] if window else ["--headless"]) + ["--script", script]
                 log_path = os.path.join(out, f"probe_{sd}.txt")
             else:
                 args = ["--path", project, "--headless", SCENES["seeds"], "--", f"seeds={sd}"]
@@ -229,6 +231,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=0)
     ap.add_argument("--out", default=os.path.join(ROOT, "tools", "checks", "logs"))
     ap.add_argument("--project", default=os.path.join(ROOT, "rift-manager"))
+    ap.add_argument("--window", action="store_true", help="probe mit Fenster statt headless (Screenshots)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if not take_lock():
@@ -255,7 +258,7 @@ def main() -> int:
                     return 2
                 script = "res://" + os.path.relpath(path, a.project).replace("\\", "/")
             rc = run_many("probe", parse_seeds(a.rest[1] if len(a.rest) > 1 else "1-5"), a.project, a.out,
-                          a.timeout or 900, a.jobs, script)
+                          a.timeout or 900, a.jobs, script, a.window)
         print(f"[{stamp()}] Ende nach {time.time() - t0:.1f} s, Exit-Code {rc}")
         return rc
     finally:

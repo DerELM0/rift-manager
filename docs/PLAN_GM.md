@@ -1,6 +1,6 @@
 # Plan: GM-Modus (GM0–GM7)
 
-Stand: 13.12.2026 · **Entwurf**, nichts gebaut · Fragen an den Designer in Abschnitt 6
+Stand: 19.12.2026 · Entscheidungen zu F1–F13 in Abschnitt 7 · GM0 gebaut (siehe GDD 17)
 
 Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 9 (Training), 12 (Markt, Verträge und Transfers), 15 (Oberfläche) und Backlog 18.12. Vorbild für den Aufbau ist `docs/PLAN_UI.md`.
 
@@ -49,7 +49,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 1. **Eine Simulation für alle.** Der Spieler entscheidet mit denselben Regeln wie die KI: gleiche Forderungen, gleicher Nutzen U, gleiche Ablöse-Regeln. Er bekommt nur mehr Möglichkeiten (verhandeln, Gespräche), keine anderen Zahlen.
 2. **Entscheidungen sind Daten.** Was der Spieler tut, wird als Auftrag in der Welt abgelegt (z. B. „Angebot an X: Gehalt, Laufzeit“, „Aufstellung für die nächste Serie“). Die Welt arbeitet die Aufträge in `advance_week` ab, zur selben Stelle, an der die KI entscheidet. Aufträge stehen im Spielstand. So bleiben Oberfläche (liest) und Simulation (ändert) getrennt, Speichern = ohne Speichern gilt weiter, und Aktionen laufen wie heute im Hintergrund-Thread.
-3. **Autopilot je Bereich.** Für „dein Team“ kann jeder Bereich (Aufstellung, Verlängerungen, Transfers, Gespräche) an die KI abgegeben werden. Mit Autopilot überall verhält sich die Welt genau wie heute; das wird eine Prüfung (Sollwerte unverändert).
+3. **Autopilot je Bereich.** Für „dein Team“ kann jeder Bereich (Aufstellung, Verlängerungen, Transfers, Gespräche) an die KI abgegeben werden. Mit Autopilot überall verhält sich die Welt genau wie heute; das wird eine Prüfung (Sollwerte unverändert). **Rückfallregel (19.12.2026):** Wird ein selbst gesteuerter Bereich ungültig (z. B. keine gültige Aufstellung, weil ein Starter fehlt oder die Importregel verletzt ist), springt die KI für genau diesen Fall ein, und eine Nachricht im Posteingang sagt, was sie entschieden hat und warum. Der Bereich bleibt selbst gesteuert.
 4. **Weiter hält an, wenn etwas zu entscheiden ist** (FM-Stil): offene Pflicht-Entscheidungen im Posteingang (z. B. Angebot für deinen Spieler mit Frist) stoppen „Weiter bis Phasenende“; „eine Woche“ geht immer, offene Fristen entscheidet dann der Autopilot.
 5. **Erst spielbar, dann tief.** Jede Phase endet mit etwas, das man spielen kann. Werte bleiben in CSV (`gm.csv` oder bestehende Dateien), Texte im Lexikon.
 
@@ -57,8 +57,10 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ## 3. Phasen
 
-### GM0 Grundlagen (ohne sichtbare Neuerung)
+### GM0 Grundlagen (ohne sichtbare Neuerung) – gebaut 19.12.2026 (GDD 17.22)
 
+- **Gehaltsskala (Entscheidung F1):** alle Geldwerte × 3,3 über einen Faktor `geld_faktor` in market.csv; die CSV-Werte bleiben die bisherigen Grundwerte. Prüfung „Welt gleich bis auf Geld × Faktor“.
+- **Einstellungen als Datenmodell** im Spielstand (Liste und Standardwerte in einer CSV); die Seite dazu kommt in GM1.
 - Auftragsliste in der Welt (`World.orders`, im Spielstand, Format 21) und Stellen in `advance_week`, an denen Aufträge für „dein Team“ statt der KI greifen.
 - Autopilot-Schalter je Bereich im Spielstand; Standard: alles an (Verhalten wie heute).
 - Posteingang als Modell: Nachrichten mit Typ, Datum, Text, Links, optional Antworten und Frist. Erzeugt aus Chronik-Ereignissen (wie die Neuigkeiten) und aus neuen Ereignissen (Angebot, Wechselwunsch, Vorstand).
@@ -67,6 +69,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 ### GM1 Spielstart und Rahmen
 
 - **Neues Spiel:** Region und Liga wählen → Team-Karten mit Vorstandsprofil, Budget, Kader-OVR, Erwartung („Titelkandidat“, „Playoffs“, „Mittelfeld“) → Bestätigen. Seed bleibt optional. Optional ein GM-Name.
+- **Spiel-Einstellungen (Entscheidung 19.12.2026):** Bei jedem neuen GM-Spiel kommt nach der Teamwahl eine Seite mit allen schaltbaren Einstellungen (Liste in Abschnitt 7.2). Jede wird einzeln gesetzt, keine Sammel-Stufe, jede mit Tooltip und Standard. Die Werte stehen im Spielstand; einige sind im laufenden Spiel änderbar (Hauptmenü › Einstellungen bzw. Verein), andere nur beim Start.
 - **Saisonziele vom Vorstand** zum Start und in jeder Offseason (siehe GM5, hier nur Anzeige auf Portal und Vorstand).
 - **Laden/Speichern/Autosave** gibt es; ergänzt um eine Speicher-Abfrage beim Verlassen und den Namen des GM in der Liste.
 - **Posteingang** als Seite (Portal › Nachrichten, heute ausgegraut): gelesen/ungelesen, Filter, Links; Pflicht-Entscheidungen oben.
@@ -108,8 +111,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ### GM7 Feinschliff und Spieltests
 
-- Gehaltsskala umsetzen (Frage F1).
-- Wappen (Frage F2).
+- Wappen (Entscheidung F2): SVG-Wappen für alle Teams und ein Wappen-Baukasten im Spiel aus denselben Bausteinen (Form, Muster, Symbol, Teamfarben). Stil und Musterreihe entwirft der Designer extern; vorher wird daran nichts gebaut. Stand 19.12.2026: SVG-Wappen der 60 Tier-1-Teams eingebaut (Anzeige, Teamfarben); offen sind der Baukasten im Spiel und Wappen für Tier 2/3.
 - Spieltests: Dynastie-Serien, Moral-Teil Erfolg, Meister-Rückkäufe (Backlog 18.3) mit Blick aus Spielersicht nachjustieren.
 - Lexikon-Einträge für alle neuen Aktionen, kurze Einführung beim ersten Start (Hinweise im Posteingang).
 
@@ -160,4 +162,59 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ## 7. Entscheidungen
 
-Noch keine. Entscheidungen werden hier und im GDD mit Datum eingetragen.
+### 7.1 Entscheidungen vom 19.12.2026
+
+| Nr. | Entscheidung |
+| --- | --- |
+| F1 | **Gehaltsskala hochskalieren**, Faktor 3,3 als ein Wert in CSV (`geld_faktor` in market.csv). Umsetzung in GM0 statt GM7, damit alle GM-Phasen mit echten Zahlen getestet werden. Prüfung „Welt gleich bis auf Geld × Faktor“. |
+| F2 | **SVG-Wappen** für alle Teams plus Wappen-Baukasten im Spiel, beide aus denselben Bausteinen (Form, Muster, Symbol, Teamfarben). Stil und Musterreihe entwirft der Designer extern; Umsetzung danach in GM7 (Godot importiert SVG). Bis dahin wird nichts daran gebaut. |
+| F3 | Vorschlag übernommen: Weiter bis Phasenende hält bei Pflicht-Entscheidungen an, „eine Woche“ geht immer. |
+| F4 | Vorschlag übernommen: Buyout erst fest, verhandelbar als GM3-Ausbau. |
+| F5 | **Versprechen** zuerst wie vorgeschlagen: Spielzeit, Gehaltserhöhung bei Verlängerung, Wechsel im nächsten Fenster erlauben. Bruch: Zufriedenheit −25, sofort Wechselwunsch, ein Jahr keine neuen Versprechen bei diesem Spieler. Traits wirken (Vorschlag unten). Anpassung nach Spieltests. |
+| F6 | **Entlassung des GM als Einstellung** (an/aus). Wenn an: Im ersten Stand ist die Entlassung das Spielende mit Rückblick. Eine echte GM-Karriere mit Teamwechsel, GM-Reputation und Jobangeboten kommt später (Backlog, Brücke zum Career-Modus). |
+| F7 | Vorschlag übernommen: Training als Teamfokus je Woche mit kleiner Wirkung, ohne Burnout. |
+| F8 | Wie vorgeschlagen (Ziel aus Kader-Rang, Probezeit eine Saison, Entlassung nach drei Monaten in Folge unter 25), zusätzlich **Geduld je Vorstandsprofil**: Titeljagd ungeduldig, Talentschmiede geduldig; Werte in boards.csv. |
+| F9 | Vorschlag übernommen: gleiche Grenzen für Spieler und KI; Lockerung höchstens über eine Budget-Anfrage beim Vorstand. |
+| F10 | Vorschlag übernommen: verdeckte Werte nur als Schätzung, genau erst mit Scouting. |
+| F11 | Vorschlag übernommen: Pflicht sind nur Angebote für eigene Spieler, Vertragsende in der Offseason und Vorstand; Filter je Typ. |
+| F12 | Vorschlag übernommen: eine Stufe; einzelne Stellschrauben stehen als Einstellungen (7.2) bereit. |
+| F13 | Vorschlag übernommen: Starter dürfen mitten in der Saison getauscht werden; die Zufriedenheit wirkt über den Spielanteil (verzögert). |
+| neu | **Spiel-Einstellungen beim Start** (GM1): nach der Teamwahl eine Seite mit allen schaltbaren Einstellungen, jede einzeln, mit Tooltip und Standard, im Spielstand. Datenmodell schon in GM0. |
+| neu | **Rückfallregel** zu Leitlinie 3: Wird ein selbst gesteuerter Bereich ungültig, springt die KI für diesen Fall ein, mit Nachricht im Posteingang. |
+
+**Vorschlag Traits bei Versprechen (F5, offen bis zur Bestätigung):**
+
+| Trait | Wirkung bei einem gebrochenen Versprechen |
+| --- | --- |
+| Teamplayer | Abzug × 0,6; Wechselwunsch erst, wenn die Zufriedenheit unter die Schwelle fällt (nicht sofort) |
+| Mentor | Abzug × 0,7 |
+| Tilt-Proof | Abzug × 0,8 |
+| Arrogant | Abzug × 1,5, Sperre für neue Versprechen 2 Jahre (verzeiht nicht) |
+| Egoist | Abzug × 1,3 |
+| Hot-Headed | Abzug × 1,2, und die Zufriedenheit fällt sofort statt über die Trägheit |
+| **Loyal** (neuer Trait, Vorschlag) | Abzug × 0,5, kein sofortiger Wechselwunsch, Sperre nur ein halbes Jahr; dazu im Markt: Wechselwunsch erst nach 3 statt 2 Updates unter der Schwelle |
+
+Umsetzung als zwei neue Trait-Bausteine (`versprechen_bruch|faktor=…|sofort_wunsch=0/1`, `versprechen_sperre|jahre=…`), Werte in traits.csv.
+
+### 7.2 Vorschlag: Einstellungen im ersten Stand
+
+Liste und Standardwerte stehen ab GM0 in `data/default/gm_settings.csv`; jede Zeile hat Schlüssel, Art, Standard, ob sie im laufenden Spiel änderbar ist, und den Tooltip. „Start“ = nur beim neuen Spiel, „laufend“ = auch später änderbar. In der CSV stehen die zehn GM-Einstellungen; der Nachrichtenfilter kommt mit den Nachrichtentypen in GM1, Welt-Einstellungen, Autosave und Seed bleiben wie heute in `GameSettings` und erscheinen auf derselben Seite.
+
+| Einstellung | Werte | Standard | Änderbar | Wirkung |
+| --- | --- | --- | --- | --- |
+| Entlassung des GM | an / aus | an | Start | Verfehlst du die Ziele des Vorstands, wirst du entlassen; im ersten Stand ist das das Spielende |
+| Vorstandsgeduld | wie Profil / geduldiger / ungeduldiger | wie Profil | Start | Wie lange der Vorstand bei schlechten Ergebnissen zusieht (Faktor auf die Geduld aus boards.csv) |
+| Autopilot Aufstellung | an / aus | aus | laufend | KI stellt dein Team vor jeder Serie auf |
+| Autopilot Verlängerungen | an / aus | aus | laufend | KI verlängert oder lässt Verträge auslaufen |
+| Autopilot Transfers | an / aus | aus | laufend | KI macht und beantwortet Angebote (auch Ablösen) |
+| Autopilot Spielergespräche | an / aus | aus | laufend | KI reagiert auf Wechselwünsche (ohne Versprechen) |
+| Autopilot Training | an / aus | an | laufend | KI setzt den Wochenfokus |
+| Weiter hält bei Pflicht-Entscheidungen | an / aus | an | laufend | „Weiter bis Phasenende“ stoppt, solange eine Pflicht-Nachricht offen ist |
+| Frist für Pflicht-Entscheidungen | 1 / 2 / 3 Wochen | 1 | Start | Danach entscheidet der Autopilot |
+| Verdeckte Werte anzeigen | an / aus | aus | Start | Potential, Professionalität und Charisma als genaue Zahl (Test- und Lernhilfe) |
+| Nachrichten | je Typ an / aus | alle an | laufend | Welche Nachrichten in den Posteingang kommen (Pflicht-Nachrichten immer) |
+| Autosave | an / aus | an | laufend | wie heute |
+| Welt-Einstellungen (Tier-1-Modell, Formate, Spielerinnen) | wie heute | wie heute | Start | wie heute (GameSettings) |
+| Seed | Zahl | zufällig | Start | wie heute |
+
+Bewusst keine Einstellung: Geldfaktor (fest 3,3), Schwierigkeit als Stufe, Startbudget.

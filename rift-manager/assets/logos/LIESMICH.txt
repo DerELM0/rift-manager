@@ -1,10 +1,35 @@
-Teamlogos (UI4, 12.12.2026)
+Teamwappen (SVG ab 19.12.2026, PNG seit UI4 12.12.2026)
 
-Hier liegen optionale Teamlogos als PNG, Dateiname = Teamkürzel aus teams.csv,
-z. B. DTS.png. Fehlt ein Logo, zeigt das Wappen die Initialen auf der Teamfarbe.
+Hier liegen die Wappen der Teams. Dateiname = Teamkürzel aus teams.csv
+(auch vier Buchstaben wie COLA.svg, COPA.svg).
 
+Reihenfolge beim Anzeigen:
+  1. <Kürzel>.svg
+  2. <Kürzel>.png
+  3. sonst Initialen auf der Teamfarbe (Spalte farbe in teams.csv),
+     z. B. für die Tier-3-Teams MMF und SBR.
+
+SVG (Standard, alle 60 Tier-1-Teams):
+- Erzeugt vom Wappen-Generator in tools/crests/ (Repo-Root), dort ausführen:
+    python crest_gen.py            alle Wappen neu erzeugen (schreibt nach
+                                   tools/crests/svg/; die Dateien dann hierher
+                                   nach rift-manager/assets/logos/ kopieren)
+    python sheet.py <Liga>         Vorschaubild einer Liga, z. B. python sheet.py LCK
+                                   (braucht rsvg-convert und Pillow, liest svg/,
+                                   schreibt sheet_<Liga>.png)
+  Die Teams stehen in den Listen TEAMS in lck.py, lpl.py, lec.py, lcs.py,
+  cblol.py und lcp.py (Form, Muster, Symbol, farbe, farbe2, symbolfarbe).
+  Vorschaubilder liegen in docs/wappen/.
+- Vorlage 120 x 120. Godot rastert SVGs beim Import; hier ist die
+  Skalierung 3 eingestellt (360 x 360 Pixel, Mipmaps an), damit auch die
+  größte Anzeige (Teamseite, 96 px) scharf bleibt. Neue SVG-Dateien
+  bekommen beim ersten Import Skalierung 1: im Import-Dock "Svg > Scale"
+  auf 3 und "Mipmaps > Generate" anhaken, dann "Reimport".
+- Ändert sich die Hauptfarbe eines Wappens, auch farbe in teams.csv
+  anpassen (die Farbe muss auf dem dunklen Hintergrund lesbar sein).
+
+PNG (für einzelne eigene Logos):
 - Quadratisch, mindestens 256 x 256 Pixel, transparenter Hintergrund.
-- Klein bleibt das Logo scharf, weil das Wappen Mipmaps erzeugt (Filter
-  "Linear mit Mipmaps"). Im Import-Dock kann man zusätzlich
-  "Mipmaps > Generate" anhaken; nötig ist es nicht.
-- Nur eigene oder frei verwendbare Grafiken (Fanprojekt, nicht kommerziell).
+- Liegt für ein Team ein SVG daneben, gewinnt das SVG.
+
+Nur eigene oder frei verwendbare Grafiken (Fanprojekt, nicht kommerziell).

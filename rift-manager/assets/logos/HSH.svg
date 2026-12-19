@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-HSH"><path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z"/></clipPath></defs>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="#1E3A5F"/>
+  <g clip-path="url(#clip-HSH)" fill="#F4C430"><rect x="0" y="22" width="120" height="10"/><rect x="0" y="88" width="120" height="10"/></g>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <path d="M60 34 L96 50 L60 66 L24 50 Z" fill="#F4F1E8" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><path d="M40 58 V74 C46 81 74 81 80 74 V58 L60 67 Z" fill="#F4F1E8" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><path d="M92 52 V74" stroke="#F4F1E8" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="78" r="5" fill="#F4F1E8"/>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -207,9 +207,20 @@ var retired_pool: Array[Dictionary] = []
 static var diag_on: bool = false
 static var diag_ovr: float = 80.0
 static var diag_log: Array[Dictionary] = []
-## Kürzel von „dein Team“ (Oberfläche, ab UI1). Nur der Blickwinkel der Oberfläche:
-## Die Simulation liest es nicht, Entscheidungen trifft weiter die KI. Leer = kein Team.
+## Kürzel von „dein Team“ (Oberfläche, ab UI1). Leer = kein Team. Ab GM0 entscheidet für
+## dieses Team in jedem Bereich ohne Autopilot der Spieler (über orders), sonst die KI.
 var user_team: String = ""
+## GM-Modus (GM0, 19.12.2026): Spiel-Einstellungen (Schlüssel -> Wert, siehe GmRules und
+## gm_settings.csv), darunter der Autopilot je Bereich. Im Spielstand.
+var gm_settings: Dictionary = {}
+## Aufträge des Spielers (Leitlinie 2): {"typ", "team", …}. GM0 kennt "aufstellung"
+## ({"aufstellung": {Rolle: Gamertag}}, gilt bis zur Änderung). Im Spielstand.
+var orders: Array[Dictionary] = []
+## Posteingang: Nachrichten (siehe GmRules.message), älteste zuerst. Im Spielstand.
+var inbox: Array[Dictionary] = []
+## Geldfaktor, mit dem die Geldwerte dieser Welt gerechnet sind (GM0, market.csv
+## geld_faktor). Weicht er beim Laden vom aktuellen ab, rechnet WorldSave die Beträge um.
+var money_factor: float = 1.0
 
 
 # --- Welt anlegen -----------------------------------------------------------
@@ -221,6 +232,8 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 	w.world_seed = seed_value
 	# Eigene Kopie: Jede Welt (und jeder Spielstand) hat ihre eigenen Einstellungen.
 	w.settings = game_settings.duplicate() as GameSettings
+	w.gm_settings = GmRules.defaults()
+	w.money_factor = MarketRules.param("geld_faktor", 1.0)
 	for def: League in league_defs:
 		if def.tier != 1:
 			continue  # Tier 2/3 kommen in einem späteren Teil
@@ -394,7 +407,9 @@ func advance_week() -> void:
 		for wl: WorldLeague in leagues:
 			if week_in_phase() == 0:
 				_start_split(wl, split)
+			_prepare_lineups(wl.season)
 			_play_league_week(wl, weeks_left)
+			_collect_lineup_fallbacks(wl.season)
 	elif phase.has("tournament"):
 		var weeks_left: int = int(phase["weeks"]) - week_in_phase()
 		var tournament_id: String = phase["tournament"]
@@ -402,7 +417,9 @@ func advance_week() -> void:
 			_start_tournament(tournament_id)
 		var t: Tournament = get_tournament(year, tournament_id)
 		if t != null and not t.done:
+			_prepare_lineups(t.engine)
 			t.advance_week(weeks_left)
+			_collect_lineup_fallbacks(t.engine)
 			if t.done:
 				_finish_tournament(t)
 		# Kleine Transferfenster (Schritt V6) in der letzten Woche von First Stand und MSI.
@@ -425,6 +442,81 @@ func advance_week() -> void:
 		_start_new_year()
 	if year != year_before or phase_index() != phase_before:
 		phase_ended.emit(phase_before, year_before)
+
+
+# --- GM-Modus: Aufträge, Autopilot, Posteingang (GM0) -----------------------
+
+## Entscheidet der Spieler in diesem Bereich für sein Team (Team gewählt, Autopilot aus)?
+func user_controls(bereich: String) -> bool:
+	return not user_team.is_empty() and not GmRules.autopilot(gm_settings, bereich)
+
+
+## Auftrag eines Typs für ein Team, oder ein leeres Dictionary.
+func get_order(typ: String, team_short: String) -> Dictionary:
+	for o: Dictionary in orders:
+		if o.get("typ") == typ and o.get("team") == team_short:
+			return o
+	return {}
+
+
+## Legt einen Auftrag an oder ersetzt den bisherigen desselben Typs für dasselbe Team.
+func set_order(order: Dictionary) -> void:
+	for i: int in orders.size():
+		if orders[i].get("typ") == order.get("typ") and orders[i].get("team") == order.get("team"):
+			orders[i] = order
+			return
+	orders.append(order)
+
+
+## Aufstellung vorgeben (Rolle -> Gamertag); gilt, bis sie geändert wird.
+func set_lineup_order(team_short: String, lineup_names: Dictionary) -> void:
+	set_order({"typ": "aufstellung", "team": team_short, "aufstellung": lineup_names.duplicate()})
+
+
+## Neue Nachricht in den Posteingang.
+func add_message(msg: Dictionary) -> void:
+	inbox.append(msg)
+
+
+## Vor einer Spielwoche: Steuert der Spieler die Aufstellung, bekommt die Saison seine
+## Vorgabe. Ohne Auftrag gilt die aktuelle Aufstellung des Teams als Vorgabe.
+func _prepare_lineups(s: Season) -> void:
+	if s == null:
+		return
+	s.manual_lineups.clear()
+	if not user_controls("aufstellung"):
+		return
+	var st: SeasonTeam = s.get_team(user_team)
+	if st == null:
+		return
+	var order: Dictionary = get_order("aufstellung", user_team)
+	if order.is_empty():
+		var names: Dictionary = {}
+		for role: String in RiftSim.ROLES:
+			var p: Player = st.team.get_player(role)
+			names[role] = p.nickname if p != null else ""
+		set_lineup_order(user_team, names)
+		order = get_order("aufstellung", user_team)
+	s.manual_lineups[user_team] = (order["aufstellung"] as Dictionary).duplicate()
+
+
+## Nach einer Spielwoche: Rückfälle (KI ist eingesprungen) als Nachricht melden und die
+## Aufstellung der KI als neue Vorgabe übernehmen (Leitlinie 3).
+func _collect_lineup_fallbacks(s: Season) -> void:
+	if s == null:
+		return
+	for f: Dictionary in s.lineup_fallbacks:
+		var short: String = f["team"]
+		var names: Dictionary = s.manual_lineups.get(short, {})
+		set_lineup_order(short, names)
+		var parts: PackedStringArray = []
+		for role: String in RiftSim.ROLES:
+			parts.append("%s %s" % [role, names.get(role, "–")])
+		add_message(GmRules.message(GmRules.NACHRICHT_RUECKFALL, year, week,
+				"Aufstellung ungültig, die KI ist eingesprungen",
+				"%s Die KI hat für die Serie aufgestellt: %s. Diese Aufstellung gilt, bis du sie änderst."
+				% [f["grund"], ", ".join(parts)], ["team:" + short]))
+	s.lineup_fallbacks.clear()
 
 
 ## Spielt bis zum Ende der aktuellen Phase (mindestens eine Woche).
@@ -1409,16 +1501,19 @@ func _cap_max_salary(team: Team, region: String, p: Player, entries: Array) -> i
 	var limit: int = maxi(allow, SalaryRules.cap_sum(entries, region, year))
 	var with_new: Array = entries.duplicate()
 	with_new.append([p, 0])
+	# Suche in Grundwerten (bis 4 Mio. €, auf 1.000 € genau), geprüft wird der Betrag × Geldfaktor
+	# (GM0, 19.12.2026): Bei Faktor 1 rechnet sie genau wie vorher.
+	var factor: float = MarketRules.param("geld_faktor", 1.0)
 	var lo: int = 0
 	var hi: int = 4000000
 	while hi - lo > 1000:
 		var mid: int = (lo + hi) / 2
-		with_new[with_new.size() - 1] = [p, mid]
+		with_new[with_new.size() - 1] = [p, roundi(mid * factor)]
 		if SalaryRules.cap_sum(with_new, region, year) <= limit:
 			lo = mid
 		else:
 			hi = mid
-	return lo
+	return roundi(lo * factor)
 
 
 ## Mehr Luxussteuer durch das Gehalt salary für p (0 ohne Cap).

@@ -63,6 +63,8 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
   TraitRules ab und enthalten keine Trait-Namen. Die Zeilenreihenfolge in traits.csv ist die
   Anwendungsreihenfolge; Umsortieren ändert Ergebnisse bei gleichem Seed.
 - Teamwerte: Form, Chemistry, Coach (Coach hat eigene Stats).
+- Geld: Alle Geldwerte in den CSVs sind Grundwerte; `Database` multipliziert sie beim Laden mit `geld_faktor` (market.csv, 3,3). Neue Geldwerte in `Database.MONEY_*` und neue Geldfelder im Spielstand in `WorldSave.MONEY_*` eintragen, sonst schlägt die Prüfung „Welt gleich bis auf Geld × Faktor“ an.
+- GM-Modus (Plan `docs/PLAN_GM.md`): Entscheidungen des Spielers sind Aufträge in `World.orders`, Einstellungen in `World.gm_settings` (Liste `gm_settings.csv`, Logik `GmRules`), Nachrichten in `World.inbox`. Mit Autopilot entscheidet für „dein Team“ die KI wie für alle anderen.
 - Kader 6–8 Spieler pro Team (in der Welt; die Standarddatenbank hat 5), je Rolle ein Starter auf Top/Jungle/Mid/ADC/Support. `Team.lineup` hält die Aufstellung, `Team.get_player(role)` liefert den Starter; die KI setzt sie vor jeder Serie (`Season._pick_lineup`).
 
 ## Architektur
@@ -110,6 +112,7 @@ python tools/checks/run_godot.py quick           # schnelle Prüfung, Timeout 5 
 python tools/checks/run_godot.py full            # volle Prüfung, Timeout 10 min
 python tools/checks/run_godot.py seeds 1-20      # Mehr-Seed-Messung, je Seed ein Prozess
 python tools/checks/run_godot.py probe rift-manager/_tmp/<probe>.gd 1-20   # Mess-Skript je Seed (PSEED)
+python tools/checks/run_godot.py probe rift-manager/_tmp/<shots>.gd 1 --window   # mit Fenster (Screenshots)
 ```
 
 - Das Skript protokolliert Start, erste Godot-Ausgabe, „fertig“ und Prozessende mit Zeit, fasst `[OK]`/Abweichungen/Skriptfehler zusammen und liefert den Exit-Code (0 OK, 1 Abweichung/Fehler, 2 Timeout). Logs in `tools/checks/logs/` (nicht eingecheckt) oder `--out <ordner>`.

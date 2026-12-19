@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-COPA"><path d="M34 12 H86 Q108 12 108 34 V86 Q108 108 86 108 H34 Q12 108 12 86 V34 Q12 12 34 12 Z"/></clipPath></defs>
+  <path d="M34 12 H86 Q108 12 108 34 V86 Q108 108 86 108 H34 Q12 108 12 86 V34 Q12 12 34 12 Z" fill="#7FCBEA"/>
+  <g clip-path="url(#clip-COPA)" fill="#7FCBEA"></g>
+  <path d="M34 12 H86 Q108 12 108 34 V86 Q108 108 86 108 H34 Q12 108 12 86 V34 Q12 12 34 12 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <g transform="translate(60 60) scale(0.84) translate(-60 -60)"><circle cx="34" cy="34" r="10" fill="#FFD23F" stroke="#0D1117" stroke-width="2.5"/><path d="M14 74 C24 60 34 58 40 66 C46 46 56 24 70 26 C82 28 88 50 92 74 Z" fill="#3E6B48" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><path d="M70 26 C64 32 60 44 60 56" stroke="#2C5236" stroke-width="3" fill="none"/><path d="M40 56 L70 30" stroke="#0D1117" stroke-width="1.8"/><rect x="52" y="40" width="6" height="4" fill="#E9E2CF" stroke="#0D1117" stroke-width="1.2" transform="rotate(-42 55 42)"/><rect x="8" y="74" width="104" height="30" fill="#FFFFFF"/><path d="M8 80 C16 76 20 86 28 82 C36 78 40 88 48 84 C56 80 60 90 68 86 C76 82 80 92 88 88 C96 84 100 94 112 90 V100 C100 104 96 94 88 98 C80 102 76 92 68 96 C60 100 56 90 48 94 C40 98 36 88 28 92 C20 96 16 86 8 90 Z" fill="#1A1A1A"/><path d="M8 74 H112" stroke="#0D1117" stroke-width="3"/></g>
+  <path d="M34 12 H86 Q108 12 108 34 V86 Q108 108 86 108 H34 Q12 108 12 86 V34 Q12 12 34 12 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-BYN"><path d="M60 10 A50 50 0 1 1 59.99 10 Z"/></clipPath></defs>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="#2B2F8F"/>
+  <g clip-path="url(#clip-BYN)" fill="#7C4DFF"><circle cx="60" cy="60" r="31"/></g>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <ellipse cx="60" cy="60" rx="34" ry="13" fill="none" stroke="#FFE27A" stroke-width="4" transform="rotate(-24 60 60)"/><path d="M60 30 C63 51 69 57 90 60 C69 63 63 69 60 90 C57 69 51 63 30 60 C51 57 57 51 60 30 Z" fill="#FFE27A" stroke="#0D1117" stroke-width="2.5" stroke-linejoin="round"/><circle cx="87" cy="44" r="4" fill="#FFE27A"/>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

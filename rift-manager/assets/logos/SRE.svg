@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-SRE"><path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z"/></clipPath></defs>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="#F2C27A"/>
+  <g clip-path="url(#clip-SRE)" fill="#F2C27A"></g>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <circle cx="82" cy="38" r="10" fill="#FFF1C2" stroke="#0D1117" stroke-width="2.5"/><path d="M14 92 C34 82 50 86 64 92 C78 84 96 82 108 90 V104 H14 Z" fill="#D9A55A" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><path d="M30 84 L32 64 C30 56 34 48 42 48 C46 40 54 40 56 48 C60 42 68 42 70 50 C74 50 76 46 78 42 L82 40 C88 40 90 44 88 46 L84 48 C82 56 80 62 76 64 L78 84 H72 L70 68 H58 L56 84 H50 L48 68 C44 68 40 66 38 64 L36 84 Z" fill="#7A4A22" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><circle cx="84" cy="44" r="1.6" fill="#0D1117"/><path d="M40 58 H70" stroke="#C9343A" stroke-width="4"/>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

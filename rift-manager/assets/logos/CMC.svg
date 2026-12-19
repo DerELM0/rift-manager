@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-CMC"><path d="M60 8 L105 34 L105 86 L60 112 L15 86 L15 34 Z"/></clipPath></defs>
+  <path d="M60 8 L105 34 L105 86 L60 112 L15 86 L15 34 Z" fill="#3B2A1E"/>
+  <g clip-path="url(#clip-CMC)" fill="#E8A33D"><path d="M0 120 L0 92 L60 52 L120 92 L120 120 Z"/></g>
+  <path d="M60 8 L105 34 L105 86 L60 112 L15 86 L15 34 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <g transform="rotate(-35 60 60)"><ellipse cx="60" cy="48" rx="20" ry="24" fill="#D9822B" stroke="#0D1117" stroke-width="3"/><rect x="55" y="68" width="10" height="20" fill="#F3EBDD" stroke="#0D1117" stroke-width="3"/><circle cx="53" cy="92" r="6" fill="#F3EBDD" stroke="#0D1117" stroke-width="3"/><circle cx="67" cy="92" r="6" fill="#F3EBDD" stroke="#0D1117" stroke-width="3"/><rect x="56.5" y="84" width="7" height="8" fill="#F3EBDD"/><path d="M48 40 Q52 34 58 36 M62 50 Q66 46 70 48" stroke="#0D1117" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+  <path d="M60 8 L105 34 L105 86 L60 112 L15 86 L15 34 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

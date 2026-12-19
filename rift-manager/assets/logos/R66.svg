@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-R66"><path d="M60 10 A50 50 0 1 1 59.99 10 Z"/></clipPath></defs>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="#2F5D8A"/>
+  <g clip-path="url(#clip-R66)" fill="#1C3A58"><circle cx="60" cy="60" r="31"/></g>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <g transform="translate(60 60) scale(0.9) translate(-60 -60)"><path d="M30 30 C38 32 44 28 46 24 H74 C76 28 82 32 90 30 C92 46 90 54 86 60 C92 70 90 84 76 92 C70 96 64 98 60 102 C56 98 50 96 44 92 C30 84 28 70 34 60 C30 54 28 46 30 30 Z" fill="#FFFFFF" stroke="#0D1117" stroke-width="3.5" stroke-linejoin="round"/><path d="M34 34 C40 35 46 32 48 29 H72 C74 32 80 35 86 34 C87 44 86 50 83 56 H37 C34 50 33 44 34 34 Z" fill="none" stroke="#0D1117" stroke-width="2"/><text x="60" y="48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10" fill="#0D1117">ROUTE</text><text x="60" y="88" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="30" fill="#0D1117">66</text><path d="M36 58 H84" stroke="#0D1117" stroke-width="2.5"/></g>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

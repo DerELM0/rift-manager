@@ -1,10 +1,12 @@
 class_name TeamCrest
 extends PanelContainer
 ## Wappen eines Teams (Entscheidung 05.12.2026, Logos ab UI4 12.12.2026):
-## - Liegt unter res://assets/logos/<KÜRZEL>.png ein Logo, zeigt das Wappen dieses Bild,
-##   eingepasst in die Kantenlänge (Seitenverhältnis bleibt). Damit es auch klein scharf
-##   bleibt, rechnet das Wappen beim ersten Laden Mipmaps aus (unabhängig von den
-##   Import-Einstellungen) und zeichnet mit Mipmap-Filter. Empfohlen: quadratisch, 256 px.
+## - Liegt unter res://assets/logos/<KÜRZEL>.svg (zuerst, ab 19.12.2026) oder <KÜRZEL>.png
+##   ein Logo, zeigt das Wappen dieses Bild, eingepasst in die Kantenlänge (Seitenverhältnis
+##   bleibt). SVGs werden beim Import gerastert (Skalierung 3: Vorlage 120 px -> 360 px, die
+##   größte Anzeige ist 96 px auf der Teamseite). Damit es auch klein scharf bleibt, rechnet
+##   das Wappen beim ersten Laden Mipmaps aus, falls der Import keine hat, und zeichnet mit
+##   Mipmap-Filter. PNG empfohlen: quadratisch, 256 px.
 ## - Sonst Platzhalter: Initialen des Teamnamens auf der Teamfarbe. Teamfarbe aus
 ##   teams.csv (Spalte farbe), sonst aus dem Namen erzeugt (UiPalette.team_color).
 ##
@@ -76,15 +78,30 @@ func setup_custom(text: String, color: Color, edge: int = 40, tip: String = "") 
 	tooltip_text = tip
 
 
+## Dateiendungen in der Reihenfolge, in der nach einem Logo gesucht wird.
+const LOGO_EXTENSIONS: Array[String] = ["svg", "png"]
+
+
+## Pfad des Logos eines Teams (erst SVG, dann PNG), oder "", wenn es keins gibt.
+static func logo_path(short: String) -> String:
+	if short.is_empty():
+		return ""
+	for ext: String in LOGO_EXTENSIONS:
+		var path: String = LOGO_DIR + short + "." + ext
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
 ## Logo eines Teams mit Mipmaps, oder null, wenn es keine Datei gibt.
 static func logo_for(short: String) -> Texture2D:
 	if short.is_empty():
 		return null
 	if _logo_cache.has(short):
 		return _logo_cache[short]
-	var path: String = LOGO_DIR + short + ".png"
+	var path: String = logo_path(short)
 	var result: Texture2D = null
-	if ResourceLoader.exists(path):
+	if not path.is_empty():
 		var tex: Texture2D = load(path) as Texture2D
 		if tex != null:
 			var img: Image = tex.get_image()

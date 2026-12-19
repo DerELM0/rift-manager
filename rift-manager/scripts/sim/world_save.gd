@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 20
+const VERSION: int = 21
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -276,6 +276,14 @@ static func from_json(text: String) -> LoadResult:
 		too_new.version = version
 		return too_new
 	data = _migrate(data, version)
+	# Geldfaktor (GM0): Beträge auf den aktuellen geld_faktor umrechnen.
+	var world_data: Variant = data.get("world")
+	if world_data is Dictionary:
+		var saved_factor: float = _to_float(world_data.get("money_factor", 1.0))
+		var factor: float = MarketRules.param("geld_faktor", 1.0)
+		if saved_factor > 0.0 and not is_equal_approx(saved_factor, factor):
+			scale_money(world_data, factor / saved_factor)
+			world_data["money_factor"] = factor
 
 	var reader := Reader.new()
 	var world: World = _dec_world(reader, reader.dict(data, "world", "Datei"))
@@ -306,6 +314,11 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 20 -> 21 (GM-Modus Grundlagen GM0, 19.12.2026): keine Umbauten im JSON. Die Welt
+## hat "gm_settings" (Spiel-Einstellungen; fehlen sie, alle Autopiloten an = Verhalten wie
+## vorher), "orders" und "inbox" (fehlen sie, leer) und "money_factor" (Geldfaktor der
+## Beträge; fehlt er, 1). Weicht er vom aktuellen geld_faktor ab, werden beim Laden alle
+## Geldbeträge umgerechnet (scale_money): Alte Stände kommen so auf die Skala × 3,3.
 ## Version 19 -> 20 (Moral v1 und Ablösen, Schritt V9d, 13.12.2026): keine Umbauten. Spieler
 ## haben "satisfaction" (Zufriedenheit, −1 = ohne Wert), "satisfaction_low" und
 ## "transfer_wish" (Wechselwunsch mit Grund); fehlen sie, −1, 0 und "" (der Wert entsteht beim
@@ -513,6 +526,10 @@ static func _enc_world(w: World) -> Dictionary:
 		"window_stats": w.window_stats,
 		"user_team": w.user_team,
 		"retired_pool": retired_pool,
+		"gm_settings": w.gm_settings,
+		"orders": w.orders,
+		"inbox": w.inbox,
+		"money_factor": _f(w.money_factor),
 	}
 
 
@@ -895,6 +912,19 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		w.retired_pool.append({"player": _dec_player(rd, rd.dict(e, "player", "Ruhestand"), "Ruhestand"),
 			"year": rd.integer(e, "year", "Ruhestand"), "ovr": rd.num(e, "ovr", "Ruhestand"),
 			"region": rd.text(e, "region", "Ruhestand"), "team": rd.text(e, "team", "Ruhestand")})
+	# ab Version 21 (GM0)
+	var raw_settings: Variant = d.get("gm_settings", null)
+	w.gm_settings = GmRules.normalize(raw_settings if raw_settings is Dictionary else {},
+			{} if raw_settings is Dictionary else GmRules.defaults_all_autopilot())
+	var raw_orders: Variant = d.get("orders", [])
+	for ov: Variant in (raw_orders if raw_orders is Array else []):
+		if ov is Dictionary:
+			w.orders.append(_normalize_numbers(ov))
+	var raw_inbox: Variant = d.get("inbox", [])
+	for mv: Variant in (raw_inbox if raw_inbox is Array else []):
+		if mv is Dictionary:
+			w.inbox.append(_normalize_numbers(mv))
+	w.money_factor = _to_float(d.get("money_factor", 1.0))
 	return w
 
 
@@ -1092,6 +1122,64 @@ static func _dec_source(v: Variant) -> Dictionary:
 	if not v is Dictionary or (v as Dictionary).is_empty():
 		return {}
 	return {"kind": str(v.get("kind", "")), "ref": _as_int(v.get("ref", -1))}
+
+
+## Geldbeträge im Spielstand (GM0): Schlüssel, deren Zahl ein Betrag ist, überall in der Welt.
+const MONEY_KEYS: Array[String] = ["salary", "buyout", "budget", "start_budget", "sponsor_basis"]
+## Geld in den Transfer-Zahlen der Chronik und der kleinen Fenster (Schlüssel bzw. Anfang).
+const MONEY_STAT_KEYS: Array[String] = ["ablose_summe", "ablose_buyout", "gehalt_summe", "forderung_summe",
+	"gehalt_angebot", "gehalt_alt"]
+const MONEY_STAT_PREFIXES: Array[String] = ["verkauf_ein|", "fenster_gehalt|"]
+
+
+## Rechnet alle Geldbeträge einer Welt (JSON-Dictionary, vor dem Lesen) mit ratio um und
+## rundet auf ganze €: Verträge, Budgets, Liga-Finanzen, die Bilanz der Chronik (alle Zahlen
+## unter "finances"), Geld in den Transfer-Zahlen und Ablöse/Gehalt in der Wechselliste.
+## Neue Geldfelder hier eintragen (Prüfung „Welt gleich bis auf Geld × Faktor“).
+static func scale_money(v: Variant, ratio: float) -> void:
+	if v is Array:
+		for item: Variant in v:
+			scale_money(item, ratio)
+		return
+	if not v is Dictionary:
+		return
+	var d: Dictionary = v
+	for key: Variant in d.keys():
+		var k: String = str(key)
+		var value: Variant = d[key]
+		if MONEY_KEYS.has(k) and (value is float or value is int):
+			d[key] = roundi(float(value) * ratio)
+		elif k == "finances" and value is Dictionary:
+			for team_key: Variant in value:
+				var f: Variant = value[team_key]
+				if f is Dictionary:
+					for fk: Variant in f:
+						if f[fk] is float or f[fk] is int:
+							f[fk] = roundi(float(f[fk]) * ratio)
+		elif (k == "transfers" or k == "window_stats") and value is Dictionary:
+			_scale_money_stats(value, ratio)
+		else:
+			scale_money(value, ratio)
+
+
+static func _scale_money_stats(stats: Dictionary, ratio: float) -> void:
+	for key: Variant in stats:
+		var k: String = str(key)
+		var value: Variant = stats[key]
+		var is_money: bool = MONEY_STAT_KEYS.has(k)
+		for prefix: String in MONEY_STAT_PREFIXES:
+			is_money = is_money or k.begins_with(prefix)
+		if is_money and (value is float or value is int):
+			stats[key] = roundi(float(value) * ratio)
+		elif k == "wechsel_liste" and value is Array:
+			var list: Array = value
+			for i: int in list.size():
+				var parts: PackedStringArray = str(list[i]).split("|")
+				if parts.size() >= 6:
+					for field: int in [4, 5]:
+						if parts[field].is_valid_int():
+							parts[field] = str(roundi(parts[field].to_int() * ratio))
+					list[i] = "|".join(parts)
 
 
 ## Formate (Turnier-Presets, Stufen-Konfiguration) enthalten nur ganze Zahlen:

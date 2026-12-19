@@ -1,4 +1,5 @@
 schluessel,wert,beschreibung
+geld_faktor,3.3,"Geldfaktor (GM0, 19.12.2026): Alle Geldwerte der Daten (Marktwert-Basis, Rundung, Budgets, Sponsoren, Preisgeld, Staff, Mindestgehalt, Cap, Geldnot) werden beim Laden damit multipliziert; die Werte in den CSV-Dateien sind Grundwerte. 3,3 = echte Größenordnung, 1 = alte Spielwerte"
 wert_basis,10000,Marktwert: Grundbetrag in € bei OVR 50 (GDD)
 wert_faktor,1.12,Marktwert: Faktor je OVR-Punkt über 50 (GDD)
 alter_mult_jung,1.3,AltersMult bis alter_jung_bis Jahre (GDD)

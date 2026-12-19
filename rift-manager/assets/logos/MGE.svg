@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-MGE"><path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z"/></clipPath></defs>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="#3B2E6B"/>
+  <g clip-path="url(#clip-MGE)" fill="#3B2E6B"></g>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <g transform="translate(60 52) scale(0.82) translate(-60 -64)"><path d="M18 40 C30 42 40 38 46 32 H74 C80 38 90 42 102 40 C98 48 92 50 86 50 H34 C28 50 22 48 18 40 Z" fill="#2E3440" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><path d="M28 50 H92 V100 H28 Z" fill="#E9E2CF" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="76" r="20" fill="#141C33" stroke="#0D1117" stroke-width="3"/><circle cx="57" cy="76" r="12" fill="#FFE27A"/><circle cx="63" cy="71" r="11" fill="#141C33"/><g fill="#FFFFFF"><circle cx="50" cy="68" r="1.5"/><circle cx="55" cy="86" r="1.2"/></g><path d="M28 100 H92" stroke="#0D1117" stroke-width="5" stroke-linecap="round"/></g>
+  <path d="M18 12 H102 V56 C102 86 84 103 60 113 C36 103 18 86 18 56 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

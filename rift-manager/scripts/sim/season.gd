@@ -144,6 +144,12 @@ var _rng: RiftSim.Rng = null
 ## Zähler für die Seeds der Serien (seedCtr im Original).
 var _seed_ctr: int = 0
 var _by_short: Dictionary = {}
+## GM-Modus (GM0): Aufstellungen, die der Spieler vorgibt (Kürzel -> {Rolle: Gamertag}).
+## Die Welt setzt sie vor jeder Woche aus ihren Aufträgen; nicht im Spielstand der Saison.
+var manual_lineups: Dictionary = {}
+## Rückfälle (Leitlinie 3): Vorgaben, die ungültig waren, so dass die KI aufgestellt hat.
+## Einträge {"team", "grund"}; die Welt macht daraus Posteingang-Nachrichten und leert sie.
+var lineup_fallbacks: Array[Dictionary] = []
 
 
 # --- Saison anlegen ---------------------------------------------------------
@@ -545,6 +551,54 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 ## Bei Gleichstand bleibt der bisherige Starter. Teams mit 5 Spielern: nichts zu tun.
 ## Ligen (opt "importMax", "region"): danach die Importregel im Line-up (Schritt V6).
 func _pick_lineup(t: SeasonTeam) -> void:
+	if manual_lineups.has(t.team.short):
+		var reason: String = _apply_manual_lineup(t, manual_lineups[t.team.short])
+		if reason.is_empty():
+			return
+		# Rückfallregel: Die KI stellt auf, ihre Aufstellung gilt ab jetzt als Vorgabe.
+		_pick_ai_lineup(t)
+		var names: Dictionary = {}
+		for role: String in RiftSim.ROLES:
+			var p: Player = t.team.get_player(role)
+			names[role] = p.nickname if p != null else ""
+		manual_lineups[t.team.short] = names
+		lineup_fallbacks.append({"team": t.team.short, "grund": reason})
+		return
+	_pick_ai_lineup(t)
+
+
+## Vorgabe des Spielers übernehmen (GM0). Gibt "" zurück oder den Grund, warum sie
+## ungültig ist (Spieler fehlt, falsche Rolle, Importregel); dann bleibt die Aufstellung
+## unverändert und die KI springt ein.
+func _apply_manual_lineup(t: SeasonTeam, order: Dictionary) -> String:
+	var chosen: Dictionary = {}
+	for role: String in RiftSim.ROLES:
+		var nick: String = str(order.get(role, ""))
+		var found: Player = null
+		for p: Player in t.team.players:
+			if p.nickname == nick and p.role == role:
+				found = p
+				break
+		if found == null:
+			if nick.is_empty():
+				return "Für %s ist niemand aufgestellt." % role
+			return "%s steht nicht mehr als %s im Kader." % [nick, role]
+		chosen[role] = found
+	if opt.has("importMax"):
+		var region: String = str(opt.get("region", ""))
+		var imports: int = 0
+		for role: String in chosen:
+			if not MarketRules.counts_as_resident(chosen[role], region):
+				imports += 1
+		if imports > int(opt["importMax"]):
+			return "Zu viele Importspieler in der Aufstellung (%d, erlaubt %d)." % [imports, int(opt["importMax"])]
+	for role: String in chosen:
+		t.team.lineup[role] = chosen[role]
+	return ""
+
+
+## Aufstellung der KI (siehe _pick_lineup).
+func _pick_ai_lineup(t: SeasonTeam) -> void:
 	if t.team.players.size() <= 5:
 		return
 	for role: String in RiftSim.ROLES:

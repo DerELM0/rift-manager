@@ -70,6 +70,10 @@ func _ready() -> void:
 	_section("Turniere")
 	_print_save_check(reference)
 	_section("Speichern/Laden")
+	_print_money_scale_check(WorldSave.world_json(reference), 1)
+	_section("Geldfaktor")
+	_print_gm_checks()
+	_section("GM-Grundlagen")
 	_print_market_check(reference)
 	_section("Markt/Moral")
 	if full_check:
@@ -121,6 +125,145 @@ func _finish() -> bool:
 		return false
 	get_tree().quit(1 if _log.deviations > 0 or _log.errors > 0 else 0)
 	return true
+
+
+## Geldfaktor (GM0, 19.12.2026): Dieselbe Welt (Seed 1) mit Geldfaktor 1 muss bis auf Geld
+## gleich sein wie die Welt mit dem Faktor aus market.csv: gleiche Ergebnisse, Kader, Werte,
+## Wechsel; jeder Geldbetrag × Faktor (bis auf Rundung). want_json = Welt mit dem Faktor aus
+## market.csv nach years Jahren.
+func _print_money_scale_check(want_json: String, years: int) -> void:
+	var factor: float = Database.money_factor
+	if is_equal_approx(factor, 1.0):
+		print("Geldfaktor 1: Prüfung „Welt gleich bis auf Geld × Faktor“ entfällt  [OK]")
+		return
+	var want: Dictionary = JSON.parse_string(want_json)
+	Database.set_money_factor(1.0)
+	var plain: World = _new_world(1)
+	plain.user_team = str(want.get("user_team", ""))
+	plain.gm_settings = GmRules.normalize(want.get("gm_settings", {}))
+	while plain.year < World.START_YEAR + years:
+		plain.advance_week()
+	var plain_save: String = WorldSave.to_json(plain)
+	Database.set_money_factor(-1.0)
+	var stats: Dictionary = {"money": 0, "max_dev": 0.0, "bad": PackedStringArray()}
+	_money_walk(JSON.parse_string(WorldSave.world_json(plain)), want, factor, "", stats)
+	var bad: PackedStringArray = stats["bad"]
+	print("Geldfaktor %s: Welt nach %d Jahr(en) gleich bis auf Geld × Faktor (%d Geldwerte, größte Rundungsabweichung %.0f €; %d Kommazahlen mit Rundungsrest unter 0,001 %%)  [%s]" % [
+		str(factor), years, int(stats["money"]), float(stats["max_dev"]), int(stats.get("rest", 0)),
+		"OK" if bad.is_empty() else "ABWEICHUNG: %d Stellen, z. B. %s" % [bad.size(), " | ".join(bad.slice(0, 3))]])
+	if years != 1:
+		return
+	# Alter Spielstand (Format 20, Geld ohne Faktor, ohne GM-Daten): Beim Laden wird das Geld
+	# umgerechnet und alle Autopiloten sind an. Ergebnis gleich der Welt mit Faktor, bis auf
+	# Rundung (Vergleich mit Faktor 1) und die GM-Einstellungen.
+	var old: Dictionary = JSON.parse_string(plain_save)
+	old["version"] = 20
+	for key: String in ["money_factor", "gm_settings", "orders", "inbox"]:
+		(old["world"] as Dictionary).erase(key)
+	var migrated: WorldSave.LoadResult = WorldSave.from_json(JSON.stringify(old))
+	var stats_old: Dictionary = {"money": 0, "max_dev": 0.0, "bad": PackedStringArray()}
+	var gm_ok: bool = false
+	if migrated.ok():
+		gm_ok = migrated.world.gm_settings == GmRules.defaults_all_autopilot()
+		var got: Dictionary = JSON.parse_string(WorldSave.world_json(migrated.world))
+		got.erase("gm_settings")
+		var want_cmp: Dictionary = want.duplicate()
+		want_cmp.erase("gm_settings")
+		_money_walk(got, want_cmp, 1.0, "", stats_old)
+	else:
+		(stats_old["bad"] as PackedStringArray).append(migrated.error)
+	var bad_old: PackedStringArray = stats_old["bad"]
+	print("Alter Spielstand (Format 20) mit Geldfaktor 1: beim Laden umgerechnet, gleich bis auf Rundung (größte Abweichung %.0f €), Autopilot überall %s  [%s]" % [
+		float(stats_old["max_dev"]), _yes_no(gm_ok),
+		"OK" if bad_old.is_empty() and gm_ok else "ABWEICHUNG: %d Stellen, z. B. %s" % [bad_old.size(), " | ".join(bad_old.slice(0, 3))]])
+
+
+## Vergleicht zwei Welt-JSONs: Zahlen gleich (bis auf Rechenrest) oder × factor (Geld, bis auf
+## Rundung: höchstens 20 € oder 0,1 %, z. B. Entnahme = Differenz zweier gerundeter Beträge);
+## Texte gleich, Zahlen darin wie oben.
+func _money_walk(a: Variant, b: Variant, factor: float, path: String, stats: Dictionary) -> void:
+	var bad: PackedStringArray = stats["bad"]
+	if bad.size() > 20:
+		return
+	a = _tagged_float(a)
+	b = _tagged_float(b)
+	if typeof(a) == TYPE_DICTIONARY and typeof(b) == TYPE_DICTIONARY:
+		if (a as Dictionary).size() != (b as Dictionary).size():
+			bad.append(path + " (Schlüssel)")
+			return
+		for k: Variant in a:
+			if not (b as Dictionary).has(k):
+				bad.append(path + "/" + str(k))
+				continue
+			_money_walk(a[k], b[k], factor, path + "/" + str(k), stats)
+		return
+	if typeof(a) == TYPE_ARRAY and typeof(b) == TYPE_ARRAY:
+		if (a as Array).size() != (b as Array).size():
+			bad.append(path + " (Länge)")
+			return
+		for i: int in (a as Array).size():
+			_money_walk(a[i], b[i], factor, "%s/%d" % [path, i], stats)
+		return
+	if typeof(a) == TYPE_STRING and typeof(b) == TYPE_STRING:
+		if a == b:
+			return
+		var ta: PackedStringArray = _split_numbers(a)
+		var tb: PackedStringArray = _split_numbers(b)
+		if ta.size() != tb.size():
+			bad.append(path)
+			return
+		for i: int in ta.size():
+			if ta[i] == tb[i]:
+				continue
+			if not (ta[i].is_valid_float() and tb[i].is_valid_float() and _money_pair(ta[i].to_float(), tb[i].to_float(), factor, stats)):
+				bad.append(path)
+				return
+		return
+	var na: bool = typeof(a) == TYPE_INT or typeof(a) == TYPE_FLOAT
+	var nb: bool = typeof(b) == TYPE_INT or typeof(b) == TYPE_FLOAT
+	if na and nb:
+		if not _money_pair(float(a), float(b), factor, stats):
+			bad.append("%s (%s gegen %s)" % [path, str(a), str(b)])
+		return
+	if typeof(a) != typeof(b) or a != b:
+		bad.append(path)
+
+
+## Zwei Zahlen gleich oder b = a × factor bis auf Rundung (zählt als Geldwert). Kommazahlen,
+## die aus Geld-Verhältnissen entstehen (Zufriedenheit: Gehalt / Forderung), weichen durch
+## die Rundung der Beträge um bis zu 1e-5 ab; sie zählen als „Rundungsrest“.
+func _money_pair(a: float, b: float, factor: float, stats: Dictionary) -> bool:
+	if absf(a - b) <= 1e-9 * maxf(1.0, absf(a)):
+		return true
+	if absf(a - b) <= 1e-5 * maxf(1.0, absf(a)):
+		stats["rest"] = int(stats.get("rest", 0)) + 1
+		return true
+	var dev: float = absf(b - a * factor)
+	if dev <= maxf(20.0, absf(a * factor) * 0.001):
+		stats["money"] = int(stats["money"]) + 1
+		stats["max_dev"] = maxf(float(stats["max_dev"]), dev)
+		return true
+	return false
+
+
+## Kommazahl, die der Spielstand als Bitmuster speichert ("f64:…"), wieder als Zahl.
+static func _tagged_float(v: Variant) -> Variant:
+	if typeof(v) == TYPE_STRING and str(v).begins_with(WorldSave.FLOAT_TAG):
+		return str(v).substr(WorldSave.FLOAT_TAG.length()).hex_decode().decode_double(0)
+	return v
+
+
+## Zerlegt einen Text in Zahlen und den Rest dazwischen.
+static func _split_numbers(text: String) -> PackedStringArray:
+	var parts: PackedStringArray = []
+	var regex: RegEx = RegEx.create_from_string("-?\\d+(\\.\\d+)?")
+	var last: int = 0
+	for m: RegExMatch in regex.search_all(text):
+		parts.append(text.substr(last, m.get_start() - last))
+		parts.append(m.get_string())
+		last = m.get_end()
+	parts.append(text.substr(last))
+	return parts
 
 
 ## Gibt die ersten 5 Zufallszahlen für Seed 12345 aus, zum Vergleich mit
@@ -596,6 +739,10 @@ func _print_world_check() -> World:
 	var sim_us: Dictionary = {"Splits": 0, "Turniere": 0, "Offseason": 0, "leere Wochen": 0}
 	var capture_us: int = 0
 	var at_once: World = _new_world(1)
+	# GM0: Die Referenzwelt hat „dein Team“ mit Autopilot überall. Alle Sollwerte unverändert
+	# = Autopilot verhält sich genau wie die Welt ohne GM-Modus (PLAN_GM, Leitlinie 3).
+	at_once.user_team = GM_TEST_TEAM
+	at_once.gm_settings = GmRules.defaults_all_autopilot()
 	_captures.clear()
 	var stops: Array = [["mitten in Playoffs", _stop_in_playoffs], ["mitten in der Worlds-Swiss-Stage", _stop_in_worlds_swiss],
 		["vor der Offseason", _stop_before_offseason]]
@@ -660,6 +807,8 @@ func _print_world_check() -> World:
 
 	if full_check:
 		var in_one: World = _new_world(1)
+		in_one.user_team = at_once.user_team
+		in_one.gm_settings = at_once.gm_settings.duplicate()
 		in_one.advance_to_year_end()
 		var same: bool = _world_fingerprint(in_one) == _world_fingerprint(at_once) \
 				and WorldSave.world_json(in_one) == WorldSave.world_json(at_once)
@@ -669,6 +818,110 @@ func _print_world_check() -> World:
 	print("Database nach dem Welt-Jahr unverändert  [%s]" % (
 			"OK" if _database_fingerprint() == database_before else "ABWEICHUNG, Database wurde verändert"))
 	return at_once
+
+
+## „Dein Team“ in den GM-Prüfungen (LCK).
+const GM_TEST_TEAM: String = "DTS"
+
+
+## GM0: Aufträge, Autopilot, Rückfallregel und Posteingang (PLAN_GM, GM0).
+## 1. Aufstellungs-Auftrag: Ein Ersatzspieler wird Starter; das eigene Team spielt so, andere
+##    Ligen bleiben gleich wie ohne Auftrag.
+## 2. Rückfall: Ein ungültiger Auftrag (Spieler gibt es nicht) → die KI stellt auf, eine
+##    Nachricht im Posteingang, der Auftrag ist danach die Aufstellung der KI.
+## 3. Einstellungen, Aufträge und Posteingang überstehen Speichern/Laden.
+func _print_gm_checks() -> void:
+	var plain: World = _new_world(1)
+	var gm: World = _new_world(1)
+	gm.user_team = GM_TEST_TEAM
+	gm.gm_settings = GmRules.defaults_all_autopilot()
+	gm.gm_settings["autopilot_aufstellung"] = false
+	var team: Team = null
+	var league_index: int = -1
+	for i: int in gm.leagues.size():
+		for t: Team in gm.leagues[i].teams:
+			if t.short == GM_TEST_TEAM:
+				team = t
+				league_index = i
+	if team == null:
+		print("GM-Prüfung: Team %s fehlt  [ABWEICHUNG]" % GM_TEST_TEAM)
+		return
+	var order: Dictionary = {}
+	var swapped: String = ""
+	for role: String in RiftSim.ROLES:
+		var starter: Player = team.get_player(role)
+		order[role] = starter.nickname
+		if swapped.is_empty():
+			for p: Player in team.players:
+				if p.role == role and p != starter:
+					order[role] = p.nickname
+					swapped = "%s %s statt %s" % [role, p.nickname, starter.nickname]
+					break
+	gm.set_lineup_order(GM_TEST_TEAM, order)
+	plain.advance_week()
+	gm.advance_week()
+	var played: Team = gm.leagues[league_index].season.get_team(GM_TEST_TEAM).team
+	var applied: bool = true
+	for role: String in RiftSim.ROLES:
+		applied = applied and played.get_player(role) != null and played.get_player(role).nickname == order[role]
+	var others_same: bool = true
+	for i: int in gm.leagues.size():
+		if i != league_index:
+			others_same = others_same and _season_results(gm.leagues[i].season) == _season_results(plain.leagues[i].season)
+	var own_differs: bool = _season_results(gm.leagues[league_index].season) != _season_results(plain.leagues[league_index].season) \
+			or _team_state(played) != _team_state(plain.leagues[league_index].season.get_team(GM_TEST_TEAM).team)
+	print("GM-Auftrag Aufstellung (%s): gilt in der Serie %s, eigene Liga anders %s, andere Ligen gleich %s  [%s]" % [
+		swapped, _yes_no(applied), _yes_no(own_differs), _yes_no(others_same),
+		"OK" if applied and own_differs and others_same and gm.inbox.is_empty() else "ABWEICHUNG"])
+
+	# Rückfall: ungültiger Auftrag
+	var broken: Dictionary = order.duplicate()
+	broken["MID"] = "GibtEsNicht"
+	gm.set_lineup_order(GM_TEST_TEAM, broken)
+	gm.advance_week()
+	var after: Dictionary = gm.get_order("aufstellung", GM_TEST_TEAM).get("aufstellung", {})
+	var played_after: Team = gm.leagues[league_index].season.get_team(GM_TEST_TEAM).team
+	var valid_after: bool = true
+	for role: String in RiftSim.ROLES:
+		valid_after = valid_after and played_after.get_player(role) != null and played_after.get_player(role).nickname == str(after.get(role, ""))
+	var msg_ok: bool = gm.inbox.size() == 1 and gm.inbox[0]["typ"] == GmRules.NACHRICHT_RUECKFALL
+	print("GM-Rückfall bei ungültiger Aufstellung: %d Nachricht(en)%s, Auftrag jetzt die Aufstellung der KI %s  [%s]" % [
+		gm.inbox.size(), (" („%s“)" % gm.inbox[0]["text"]) if msg_ok else "", _yes_no(valid_after),
+		"OK" if msg_ok and valid_after and str(after.get("MID", "")) != "GibtEsNicht" else "ABWEICHUNG"])
+
+	# Speichern/Laden
+	var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(gm))
+	var same: bool = loaded.ok() and WorldSave.world_json(loaded.world) == WorldSave.world_json(gm)
+	if same:
+		gm.advance_week()
+		loaded.world.advance_week()
+		same = WorldSave.world_json(loaded.world) == WorldSave.world_json(gm)
+	print("GM-Daten im Spielstand (Einstellungen, %d Auftrag, %d Nachricht): nach dem Laden gleich und spielt gleich weiter  [%s]" % [
+		gm.orders.size(), gm.inbox.size(), "OK" if same else "ABWEICHUNG"])
+
+
+static func _yes_no(v: bool) -> String:
+	return "ja" if v else "nein"
+
+
+## Ergebnisse einer Saison als Text (alle gespielten Serien).
+static func _season_results(s: Season) -> String:
+	if s == null:
+		return ""
+	var parts: PackedStringArray = []
+	for w: Season.Week in s.results:
+		for day: Array in w.days:
+			for sr: Season.Series in day:
+				parts.append("%s-%s %d:%d" % [sr.a, sr.b, sr.wins_a, sr.wins_b])
+	return " ".join(parts)
+
+
+## Form und Werte der Spieler eines Teams als Text.
+static func _team_state(t: Team) -> String:
+	var parts: PackedStringArray = []
+	for p: Player in t.players:
+		parts.append("%s %.6f %.6f" % [p.nickname, p.form, p.overall()])
+	return " ".join(parts)
 
 
 func _new_world(seed_value: int) -> World:
@@ -1244,6 +1497,7 @@ func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> 
 	var rates: Array[float] = []
 	var after_two_years: String = ""
 	var after_two_years_state: String = ""
+	var money_three_years: String = ""  # Stand nach drei Jahren für die Geldfaktor-Prüfung
 	var split_seen: Dictionary = {}  # Liga -> Anzahl Split-Ergebnisse (Dynastie-Info)
 	var last_budget: Dictionary = {}  # Kürzel -> Budget nach der letzten Buchung (Geldfluss-Info)
 	for wl: World.WorldLeague in world.leagues:
@@ -1347,6 +1601,8 @@ func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> 
 		if i == 1:
 			after_two_years = _world_fingerprint(world)
 			after_two_years_state = WorldSave.world_json(world)
+		if i == 2 and not measure_only:
+			money_three_years = WorldSave.world_json(world)
 	var seconds: float = (Time.get_ticks_msec() - start_ms) / 1000.0
 	var finance_end: Dictionary = _league_money(world)
 	var runaway: PackedStringArray = []
@@ -1428,6 +1684,7 @@ func _print_offseason_check(seed_value: int = 1, measure_only: bool = false) -> 
 			if snap["label"] == label:
 				_save_load_two_years(snap, after_two_years, after_two_years_state)
 	_two_year_saves.clear()
+	_print_money_scale_check(money_three_years, 3)
 
 
 ## Dynastie-Info (V8a, nur Info): für jeden gerade beendeten Split einer Liga der Meister

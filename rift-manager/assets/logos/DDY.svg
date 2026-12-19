@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs><clipPath id="clip-DDY"><path d="M60 10 A50 50 0 1 1 59.99 10 Z"/></clipPath></defs>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="#B3121A"/>
+  <g clip-path="url(#clip-DDY)" fill="#8C0E14"><circle cx="60" cy="60" r="31"/></g>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" transform="translate(60 60) scale(0.88) translate(-60 -60)"/>
+  <path d="M44 40 L48 22 L56 34 L60 18 L64 34 L72 22 L76 40 Z" fill="#FFD23F" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><circle cx="48" cy="22" r="3" fill="#E11D2A" stroke="#0D1117" stroke-width="1.5"/><circle cx="60" cy="18" r="3" fill="#E11D2A" stroke="#0D1117" stroke-width="1.5"/><circle cx="72" cy="22" r="3" fill="#E11D2A" stroke="#0D1117" stroke-width="1.5"/><path d="M20 78 C22 56 42 44 60 44 C78 44 98 56 100 78 C86 90 34 90 20 78 Z" fill="#F7F0E1" stroke="#0D1117" stroke-width="3" stroke-linejoin="round"/><path d="M24 70 C40 56 80 56 96 70" stroke="#0D1117" stroke-width="2.5" fill="none"/><path d="M38 62 L36 54 M50 58 L49 49 M60 57 V48 M70 58 L71 49 M82 62 L84 54" stroke="#0D1117" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="46" cy="76" rx="4" ry="2.5" fill="#FF9BB0" opacity="0.8"/><ellipse cx="74" cy="76" rx="4" ry="2.5" fill="#FF9BB0" opacity="0.8"/><path d="M54 76 C57 79 63 79 66 76" stroke="#0D1117" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M60 10 A50 50 0 1 1 59.99 10 Z" fill="none" stroke="#0D1117" stroke-width="5" stroke-linejoin="round"/>
+</svg>

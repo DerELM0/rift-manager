@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 13.12.2026 (Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
+Stand: 19.12.2026 (SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -106,6 +106,7 @@ Stand: 13.12.2026 (Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich he
   - [17.19 Sollwerte und Prüfung](#1719-sollwerte-und-prüfung)
   - [17.20 Bisheriger Weg](#1720-bisheriger-weg)
   - [17.21 Match-Simulation: Kalibrierung](#1721-match-simulation-kalibrierung)
+  - [17.22 GM-Modus: Grundlagen (GM0)](#1722-gm-modus-grundlagen-gm0)
 - [18. Backlog](#18-backlog)
   - [18.1 Roadmap Weltbau](#181-roadmap-weltbau)
   - [18.2 Oberfläche (UI1–UI4, vor V7)](#182-oberfläche-ui1ui4-vor-v7)
@@ -150,7 +151,17 @@ Rift Manager ist ein LoL-Esport-Managementspiel mit zwei Modi: General Manager u
 
 Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Wochentakt. Sie unterscheiden sich nur darin, was der Spieler steuert.
 
-**Bauplan GM-Modus:** `docs/PLAN_GM.md` (Entwurf vom 13.12.2026, Phasen GM0–GM7 mit offenen Fragen). Erster spielbarer Stand sind GM0–GM5: Entscheidungen als Aufträge an die Welt, Spielstart, Wochenablauf, Verträge und Spielergespräche, Transfers, Vorstand.
+**Bauplan GM-Modus:** `docs/PLAN_GM.md` (Entwurf vom 13.12.2026, Phasen GM0–GM7). Erster spielbarer Stand sind GM0–GM5: Entscheidungen als Aufträge an die Welt, Spielstart, Wochenablauf, Verträge und Spielergespräche, Transfers, Vorstand.
+
+**Entscheidungen zum GM-Modus (19.12.2026, Einzelheiten in PLAN_GM Abschnitt 7):**
+
+- Spieler und KI entscheiden mit denselben Regeln und Grenzen (auch 1 Ablöse-Kauf je Fenster); Lockerung höchstens über eine Budget-Anfrage beim Vorstand.
+- Jeder Bereich (Aufstellung, Verlängerungen, Transfers, Spielergespräche, Training) kann an den Autopilot (KI) abgegeben werden. **Rückfallregel:** Wird ein selbst gesteuerter Bereich ungültig (z. B. keine gültige Aufstellung), entscheidet die KI für diesen Fall, mit Nachricht im Posteingang.
+- **Spiel-Einstellungen beim Start:** Nach der Teamwahl kommt bei jedem neuen GM-Spiel eine Seite mit allen schaltbaren Einstellungen, jede einzeln mit Tooltip und Standard (keine Sammel-Stufe). Sie stehen im Spielstand; manche sind später änderbar, manche nur beim Start (Liste: `data/default/gm_settings.csv`, PLAN_GM 7.2).
+- **Entlassung des GM** ist eine Einstellung (an/aus). Wenn an, ist die Entlassung im ersten Stand das Spielende mit Rückblick. Eine GM-Karriere mit Teamwechsel, GM-Reputation und Jobangeboten kommt später.
+- **Vorstandsziele** aus dem Kader-Rang in der Liga, Probezeit eine Saison, Entlassung nach drei Monaten in Folge mit Vorstandszufriedenheit unter 25; die Geduld hängt am Vorstandsprofil (Titeljagd ungeduldig, Talentschmiede geduldig; Werte in boards.csv).
+- **Versprechen** (Spielzeit, Gehaltserhöhung, Wechsel erlauben): Bruch kostet 25 Zufriedenheit, löst sofort einen Wechselwunsch aus und sperrt neue Versprechen bei diesem Spieler für ein Jahr. Traits verändern das (Vorschlag in PLAN_GM 7.1). Anpassung nach Spieltests.
+- Weiter bis Phasenende hält bei Pflicht-Entscheidungen an; Buyout zunächst fest; Training als Teamfokus ohne Burnout; verdeckte Werte nur als Schätzung; eine Schwierigkeitsstufe.
 
 |  | GM-Modus | Career-Modus |
 | --- | --- | --- |
@@ -1209,6 +1220,8 @@ OVR\_Ziel hängt an Liga und Vorstandsprofil. Die Rolle mit dem höchsten Bedarf
 
 **Gehaltsskala und Faktor 0,3:** Unsere Gehälter liegen bei etwa 30 % der echten (V8e, Seed 1, 2026: LEC Ø 65 Tsd. € gegen real rund 240 Tsd. €, Median 59 Tsd. € gegen real rund 165 Tsd. €). Damit Caps im Spiel dieselbe Wirkung haben wie in echt, waren alle Geldwerte der echten Regeln mit **0,3** skaliert. Ausnahme China (siehe unten). Ob die Wirtschaft später auf echte Werte hochskaliert wird, ist offen (Backlog, GM-Modus).
 
+**Entscheidung 19.12.2026 (GM-Plan F1): Geldfaktor 3,3.** Alle Geldwerte werden beim Laden mit `geld_faktor` (market.csv, 3,3) multipliziert: Marktwert-Basis, Rundungsschritte, Startbudgets, Sponsor-Basis, Preisgeld, Staff-Kosten, Mindestgehälter, Cap-Schwellen und Untergrenzen, Geldnot-Grenze. Die Zahlen in den CSV-Dateien und in diesem Dokument bleiben die Grundwerte; im Spiel erscheinen sie × 3,3 (z. B. LCK-Schwelle 600 Tsd. € → 1,98 Mio. €, Marktwert-Basis 10.000 € → 33.000 €). Anteile, Faktoren und Prozente ändern sich nicht. Umgesetzt in GM0, damit alle GM-Phasen mit echten Zahlen getestet werden; Prüfung „Welt gleich bis auf Geld × Faktor“ (17.22).
+
 **Entscheidung 13.12.2026 (Schritt V9b):** Die Cap-Schwellen werden mit **0,24** statt 0,3 skaliert (Mindestgehälter bleiben bei 0,3), weil der Cap mit 0,3 kaum griff (0,4–1,3 Teams mit Steuer je Liga und Jahr). Die Untergrenze bleibt 50 % der Schwelle. Die Grenze für Titeljagd sinkt von 30 % auf **15 %** über der Schwelle. Die Einzel-Obergrenzen in China bleiben in Euro gleich (245 / 154 / 84 Tsd. €; als Anteil der neuen Schwelle 43,75 / 27,5 / 15 %). Der REP-Zuwachs zählt für den Gehaltsanstieg erst ab **+3 REP** in der Saison (`erfolg_rep_ab`), damit nicht fast jeder junge Spieler einen Aufschlag bekommt. Die Tabelle zeigt die Werte seit V9b.
 
 | Region (Liga) | Cap | Schwelle | Untergrenze | Toleranz | Mindestgehalt | Besonderheit | Quelle real 2026 / Hinweis |
@@ -1428,7 +1441,7 @@ Jeder Spielername ist ein Link auf die Spielerakte:
 - **Traits** mit Tooltip, **Saisonform** (Spielerform, Team-Moral, Zuschlag), **Form der letzten 5 Spiele** als Kurve, **Saisonstatistik**, **Vertrag** (Gehalt, Ende, Buyout, Marktwert), **Karriereverlauf** je Jahr.
 - **Erfolge** zeigen Titel des laufenden Jahres sofort, sobald der Wettbewerb entschieden ist (Split-Titel, Finale, MVP, All-Pro, Turnierplatzierungen), aus den gespeicherten Ergebnissen des Jahres plus Chronik (Entscheidung 06.12.2026, vorher erschienen Titel erst am Jahresende). Akte und Chronik zählen Titel für den ganzen Kader zum Zeitpunkt des Titels; Spieler ohne Einsatz im Wettbewerb bekommen den Zusatz „ohne Einsatz“ (z. B. „1× Liga-Titel (ohne Einsatz)“). Den Reputations-Bonus gibt es nur mit Einsatz (Entscheidung 06.12.2026, siehe 12.2).
 - Verdeckte Werte (Professionalität, Charisma, Potential als genaue Zahl) nur als Debug-Info mit dem Hinweis „Debug“; später über Scouting als Spanne.
-- **Porträts und Wappen:** vorerst Platzhalter, Initialen auf der Teamfarbe (Entscheidung 05.12.2026). Die Teamfarbe steht in teams.csv (Spalte `farbe`, Hex wie `#C8102E`); fehlt sie, wird sie aus dem Teamnamen erzeugt (gleicher Name, gleiche Farbe).
+- **Porträts und Wappen:** vorerst Platzhalter, Initialen auf der Teamfarbe (Entscheidung 05.12.2026). **Entscheidung 19.12.2026 (GM-Plan F2):** SVG-Wappen für alle Teams und ein Wappen-Baukasten im Spiel, beide aus denselben Bausteinen (Form, Muster, Symbol, Teamfarben). Stil und Musterreihe entwirft der Designer extern; Umsetzung danach in GM7. Bis dahin wird daran nichts gebaut. **Nachtrag 19.12.2026:** Die SVG-Wappen der 60 Tier-1-Teams liegen vor (Generator `tools/crests/`, Vorschau `docs/wappen/`) und werden angezeigt. Die Teamfarbe in teams.csv kommt aus dem Wappen: Hauptfarbe, wenn sie auf dem dunklen Hintergrund lesbar ist, sonst Zweitfarbe oder Symbolfarbe. Der Baukasten im Spiel bleibt für GM7. Die Teamfarbe steht in teams.csv (Spalte `farbe`, Hex wie `#C8102E`); fehlt sie, wird sie aus dem Teamnamen erzeugt (gleicher Name, gleiche Farbe).
 
 Die Teamseite ist analog aufgebaut: Kopf mit Liga, Teamsprache, Vorstand, Reputation, Budget, Team-OVR, Chemistry und Moral; dazu Aufstellung, Kader, letzte Serien, Finanzen und Titel.
 
@@ -1486,7 +1499,7 @@ Die Seiten zeigen vorerst nur an; Aktionen (Angebote, Verlängern, Aufstellen, Z
 - Markt › Verträge: „wechselwillig“ ist dieselbe Unzufriedenheit, mit der die Simulation entscheidet, ob ein Spieler auf den Markt kommt (Schwelle `wechselwillig_ab`); die Forderung ist die aktuelle mit Reputation und Saisonleistung.
 - Markt › Transfers liest eine Wechselliste aus der Chronik: Jeder Wechsel (Fenster First Stand, MSI, Hauptfenster, Notfall in Offseason-Woche 6) wird mit Spieler, Rolle, von, nach, Ablöse, Gehalt, Fenster und OVR beim Wechsel aufgezeichnet. Ein Transferjahr umfasst die kleinen Fenster der Saison und das Hauptfenster danach. Nur Aufzeichnung, die Simulation ändert sich nicht.
 - Portal › Kalender zeigt das Jahr nach Phasen und Wochen mit den Transferfenstern; kommende Spiele nur aus dem Liga-Spielplan, weil Playoff- und Turniergegner erst nach dem letzten Spieltag bzw. der Auslosung feststehen.
-- Teamlogos sind optional: `assets/logos/<Kürzel>.png` (quadratisch, ab 256 px, transparent); ohne Datei zeigt das Wappen die Initialen auf der Teamfarbe.
+- Teamwappen: zuerst `assets/logos/<Kürzel>.svg` (ab 19.12.2026, alle 60 Tier-1-Teams; Import-Skalierung 3 = 360 px, Mipmaps), dann `<Kürzel>.png` (quadratisch, ab 256 px, transparent); ohne Datei zeigt das Wappen die Initialen auf der Teamfarbe (z. B. Tier-3-Teams MMF, SBR). Anleitung `assets/logos/LIESMICH.txt`.
 - Nachbesserung (12.12.2026): Finanzen sagen „für nächste Saison gebunden“ statt „belegt“; der Verlauf ist erst ab zwei Bilanzen ein Diagramm. Transfers starten im letzten Fenster mit Wechseln, chronologisch (neueste oben), mit Woche und Alter beim Wechsel. Der Kalender zeigt den restlichen Spielplan und alle Ergebnisse des Jahres mit Match-Link.
 - Teil B (12.12.2026): Welt › Historie zeigt je Jahr Turniersieger, Meister aller Ligen, Auszeichnungen, Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) und die größten Transfers. Welt › Statistiken zeigt ewige Bestenlisten (Titel von Spielern und Teams, MVPs, Ligaspiele als Maps). Portal › Übersicht hat „Neuigkeiten der Woche“ als Vorstufe zum Postfach. Dafür behält die Chronik die Erfolge und die Reputation zurückgetretener Spieler und die Ligaspiele je Spieler und Jahr.
 - Hall of Fame: noch nicht entschieden. Die Seite zeigt als Entwurf die Kandidaten nach Legendenstatus (mindestens 3 große Titel mit Einsatz, Worlds doppelt), aktive und zurückgetretene. Offen: Aufnahme erst nach dem Rücktritt, weitere Kriterien (MVPs, All-Pro, Spiele, Reputation), eigene Hall of Fame je Region.
@@ -1992,6 +2005,19 @@ Alle Stellschrauben verschieben die ganze Kurve: Was 3 und 5 OVR genau trifft, l
 
 **Welt danach** (volle Prüfung, Seed 1, 10 Jahre): größte Abweichung des Liga-Schnitts 3,76 OVR (vorher 4,13), Rücktritte 6,3 %, Starterwechsel Ø 1,34.
 
+### 17.22 GM-Modus: Grundlagen (GM0)
+
+**GM0 (19.12.2026), ohne sichtbare Neuerung in der Oberfläche** (Plan `docs/PLAN_GM.md`):
+
+- **Geldfaktor 3,3** (Entscheidung 12.1, F1): `geld_faktor` in market.csv. `Database` multipliziert beim Laden alle Geldwerte: market.csv (Marktwert-Basis, Rundungsschritte, Standard-Startbudget, Preisgeld-Referenz, Coach-Kosten, Geldnot-Grenze), leagues.csv (Startbudget, Sponsor-Basis), prize_money.csv (Beträge), salary_rules.csv (Schwelle, Untergrenze, Mindestgehalt). Die Liste der Geldwerte steht in `Database.MONEY_*`. Die Suche nach dem höchsten Gehalt unter dem Cap läuft weiter über Grundwerte (bis 4 Mio. €, auf 1.000 € genau) und prüft den Betrag × Geldfaktor; bei Faktor 1 rechnet sie genau wie vorher.
+- **Prüfung „Welt gleich bis auf Geld × Faktor“:** Dieselbe Welt (Seed 1) mit Faktor 1 und mit 3,3 ist nach einem Jahr (schnelle Prüfung) und nach drei Jahren (volle Prüfung) gleich: gleiche Ergebnisse, Kader, Werte und Wechsel, jeder Geldbetrag × 3,3. Abweichungen gibt es nur durch die Rundung auf ganze € (größte 8 €), und eine Kommazahl der Zufriedenheit (Gehalt / Forderung) weicht um weniger als 0,001 % ab. Die Sollwerte bleiben unverändert.
+- **Spielstand Format 21:** Die Welt speichert `gm_settings`, `orders`, `inbox` und `money_factor`. Alte Stände (Format ≤ 20) werden beim Laden auf den aktuellen Geldfaktor umgerechnet (`WorldSave.scale_money`: Verträge, Budgets, Liga-Finanzen, Bilanzen, Geld in den Transfer-Zahlen, Ablöse und Gehalt der Wechselliste) und bekommen alle Autopiloten an. Geprüft: Ein Stand mit Faktor 1 als Format 20 geladen ergibt bis auf Rundung dieselbe Welt.
+- **Spiel-Einstellungen** (`data/default/gm_settings.csv`, `GmRules`): zehn Einstellungen mit Art, Standard, „start“ oder „laufend“ und Tooltip (Liste in PLAN_GM 7.2). Die Seite dazu kommt in GM1. Bis dahin legt „Neues Spiel“ die Welt mit allen Autopiloten an, das Spiel verhält sich also wie vorher.
+- **Aufträge und Autopilot:** `World.user_controls(bereich)` ist wahr, wenn „dein Team“ gewählt und der Autopilot des Bereichs aus ist. Gebaut ist der Bereich Aufstellung: Auftrag `{"typ": "aufstellung", "team", "aufstellung": {Rolle: Gamertag}}`, gilt bis zur Änderung; ohne Auftrag gilt die aktuelle Aufstellung als Vorgabe. Die Welt gibt ihn vor jeder Spielwoche an die laufende Saison bzw. das Turnier (`Season.manual_lineups`).
+- **Rückfallregel** (Leitlinie 3): Ist die Vorgabe ungültig (Spieler fehlt, falsche Rolle, zu viele Importspieler), stellt die KI für die Serie auf. Ihre Aufstellung wird die neue Vorgabe, und eine Nachricht (Typ `rueckfall`) im Posteingang nennt Grund und Aufstellung.
+- **Posteingang:** Nachrichten mit Typ, Jahr, Woche, Titel, Text, Links, Pflicht, Frist, Antworten und gelesen (`GmRules.message`). In GM0 erzeugt nur die Rückfallregel Nachrichten.
+- **Prüfungen:** Die Referenzwelt der Prüfung hat jetzt „dein Team“ (DTS) mit Autopilot überall, und alle Sollwerte sind unverändert. Ein Aufstellungs-Auftrag (Ersatzspieler als Starter) gilt in der Serie: Die eigene Liga verläuft anders, die anderen Ligen gleich. Ein ungültiger Auftrag löst genau eine Rückfall-Nachricht aus. Einstellungen, Aufträge und Posteingang überstehen Speichern/Laden und spielen gleich weiter. Ergebnis: schnelle Prüfung 54 [OK] (24,6 s), volle Prüfung 72 [OK] (116 s; neu Geldfaktor 4,5 s, GM-Grundlagen 0,9 s), wie bisher nur das verfehlte Ziel Liga-Schnitt (3,35). Die Welt mit Faktor 3,3 entwickelt sich über 10 Jahre genau wie vorher, bis auf die Beträge.
+
 ## 18. Backlog
 
 Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppiert nach System. Erledigte Punkte werden abgehakt und das Kapitel Prototyp-Stand angepasst.
@@ -2047,7 +2073,8 @@ Plan: `docs/PLAN_UI.md`.
   - [ ] Turnierspiele in den Spielzahlen und ein Turnier-MVP (für Bestenlisten)
   - [ ] Vorstand: Ziele und Zufriedenheit (mit dem GM-Modus)
   - [ ] Coach: Vertrag (mit dem Mitarbeitermarkt, V9)
-  - [ ] Teamlogos zeichnen bzw. eintragen (`assets/logos/<Kürzel>.png`; ohne Datei Initialen; im Repo liegt nur die Anleitung `LIESMICH.txt`)
+  - [x] Teamwappen eintragen: SVG-Wappen der 60 Tier-1-Teams aus dem Generator `tools/crests/`, Teamfarben in teams.csv daraus (19.12.2026)
+  - [ ] Wappen für Tier-2/3-Teams und Wappen-Baukasten im Spiel (GM7)
   - [x] Feinschliff: Kalender kürzt lange Namen mit „…“ und zeigt sie im Tooltip, Statistiken „vereinslos“ statt leer, Hall of Fame mit allen Erfolgen im Tooltip; Test-Logo DTS entfernt – 12.12.2026
 
 ### 18.3 Verträge und Weltentwicklung
@@ -2239,8 +2266,12 @@ Plan: `docs/PLAN_UI.md`.
 ### 18.12 Spielmodi
 
 - [ ] Wochenloop mit Ereignissen (Mails, Angebote, Konflikte, Medien)
-- [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung (Plan `docs/PLAN_GM.md`, Phasen GM0–GM7, Fragen F1–F13 offen)
-- [ ] Entscheidung für den GM-Plan: Gehaltsskala. Die Wirtschaft (Gehälter, Budgets, Sponsoren, Preisgeld) liegt bei etwa 30 % der echten Werte; Gehaltsregeln sind darauf skaliert (Mindestgehalt × 0,3, Cap-Schwellen × 0,24). Entweder alles auf echte Werte hochskalieren (Faktor etwa 3,3: Marktwert-Formel, Budgets, Sponsor-Basis, Preisgeld, Staff, salary_rules.csv) oder Spielwerte behalten und im Spiel als solche kennzeichnen. Betrifft Anzeige, Lexikon und Vergleichbarkeit mit echten Zahlen, nicht das Verhalten (vorgemerkt 13.12.2026; offene Frage F1 in `docs/PLAN_GM.md`)
+- [ ] GM-Modus: Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung (Plan `docs/PLAN_GM.md`, Phasen GM0–GM7, Entscheidungen F1–F13 am 19.12.2026)
+  - [x] GM0 Grundlagen: Geldfaktor 3,3, Spielstand Format 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag mit Rückfallregel (19.12.2026, 17.22)
+  - [ ] GM1 Spielstart mit Einstellungs-Seite, Posteingang in der Oberfläche
+- [ ] GM-Karriere: Teamwechsel nach Entlassung, GM-Reputation, Jobangebote (Brücke zum Career-Modus; 19.12.2026)
+- [ ] Trait „Loyal“ und Trait-Wirkung bei gebrochenen Versprechen (Vorschlag PLAN_GM 7.1, offen bis zur Bestätigung)
+- [x] Entscheidung für den GM-Plan: Gehaltsskala (19.12.2026: hochskalieren mit geld_faktor 3,3, umgesetzt in GM0). Die Wirtschaft (Gehälter, Budgets, Sponsoren, Preisgeld) liegt bei etwa 30 % der echten Werte; Gehaltsregeln sind darauf skaliert (Mindestgehalt × 0,3, Cap-Schwellen × 0,24). Entweder alles auf echte Werte hochskalieren (Faktor etwa 3,3: Marktwert-Formel, Budgets, Sponsor-Basis, Preisgeld, Staff, salary_rules.csv) oder Spielwerte behalten und im Spiel als solche kennzeichnen. Betrifft Anzeige, Lexikon und Vergleichbarkeit mit echten Zahlen, nicht das Verhalten (vorgemerkt 13.12.2026; offene Frage F1 in `docs/PLAN_GM.md`)
 - [ ] Career-Modus: eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche
 
 ### 18.13 Daten und Import

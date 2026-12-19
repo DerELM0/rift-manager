@@ -29,6 +29,8 @@ const PRIZE_MONEY_PATH: String = "res://data/default/prize_money.csv"
 const SALARY_RULES_PATH: String = "res://data/default/salary_rules.csv"
 ## Moral v1: Zufriedenheit, Stimmung, Wechselwunsch (siehe MoraleRules).
 const MORALE_PATH: String = "res://data/default/morale.csv"
+## GM-Modus (GM0): Spiel-Einstellungen mit Standard und Tooltip (siehe GmRules).
+const GM_SETTINGS_PATH: String = "res://data/default/gm_settings.csv"
 
 const TEAM_COLUMNS: Array[String] = [
 	"short", "name", "league", "tier", "team_language", "chem",
@@ -38,6 +40,19 @@ const PLAYER_COLUMNS: Array[String] = [
 	"team_short", "name", "nickname", "role", "age", "gender", "language", "english",
 	"mechanics", "laning", "macro", "teamwork", "mental", "charisma", "potential", "ovr", "traits",
 ]
+
+## Geldfaktor (GM0, Entscheidung 19.12.2026): Alle Geldwerte der Daten werden beim Laden
+## damit multipliziert (geld_faktor in market.csv, 3,3 = echte Größenordnung). Die CSV-Werte
+## bleiben die Grundwerte. Welche Werte Geld sind, steht in diesen Listen; neue Geldwerte
+## hier eintragen. Prüfung: debug_database.gd, „Welt gleich bis auf Geld × Faktor“.
+const MONEY_MARKET_KEYS: Array[String] = ["wert_basis", "gehalt_runden", "budget_runden", "start_budget_standard",
+	"preisgeld_referenz_sponsor", "coach_kosten_basis", "geldnot_kontostand"]
+const MONEY_SALARY_COLUMNS: Array[String] = ["schwelle", "untergrenze", "mindestgehalt"]
+const MONEY_LEAGUE_COLUMNS: Array[String] = ["start_budget", "sponsor_basis"]
+## Geldfaktor aus market.csv (1, wenn der Schlüssel fehlt).
+var money_factor: float = 1.0
+## Nur für Prüfungen: erzwungener Geldfaktor (< 0 = aus market.csv), siehe set_money_factor.
+var _money_factor_override: float = -1.0
 
 var _teams: Array[Team] = []
 var _teams_by_short: Dictionary[String, Team] = {}
@@ -63,10 +78,25 @@ func _ready() -> void:
 	load_market()
 	load_salary_rules()
 	load_morale()
+	load_gm_settings()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
 	check_team_leagues()
 	print("Einstellungen: %s" % GameSettings.current().describe())
+
+
+## Nur für Prüfungen: lädt Markt, Gehaltsregeln und Ligen mit einem anderen Geldfaktor neu
+## (factor < 0 = wieder aus market.csv). Laufende Welten behalten ihre Werte.
+func set_money_factor(factor: float) -> void:
+	_money_factor_override = factor
+	load_market()
+	load_salary_rules()
+	load_leagues(LEAGUES_PATH)
+
+
+## Geldbetrag aus den Daten mit dem Geldfaktor (gerundet auf ganze €).
+func money(value: float) -> int:
+	return roundi(value * money_factor)
 
 
 # --- Abfragen ---------------------------------------------------------------
@@ -155,8 +185,8 @@ func load_leagues(path: String) -> void:
 		league.tier1_model = row.get("tier1_modell", "")
 		league.guest_slots = _optional_int(row, "gastplaetze", id)
 		league.parent = row.get("parent", "")
-		league.start_budget = _optional_int(row, "start_budget", id)
-		league.sponsor_basis = _optional_int(row, "sponsor_basis", id)
+		league.start_budget = money(_optional_int(row, "start_budget", id))
+		league.sponsor_basis = money(_optional_int(row, "sponsor_basis", id))
 		if not str(row.get("import_max", "")).is_empty():
 			league.import_max = _to_int(row, "import_max", id, 2)
 		if league.tier == 1 and league.start_budget <= 0:
@@ -352,10 +382,10 @@ func load_salary_rules() -> void:
 			var bits: PackedStringArray = part.split(":")
 			if bits.size() == 2:
 				shares[bits[0].strip_edges()] = bits[1].to_float()
-		rules[region] = {"cap_typ": row.get("cap_typ", "keiner"), "schwelle": _to_int(row, "schwelle", context),
-			"untergrenze": _to_int(row, "untergrenze", context), "top_n": _to_int(row, "top_n", context, 5),
+		rules[region] = {"cap_typ": row.get("cap_typ", "keiner"), "schwelle": money(_to_int(row, "schwelle", context)),
+			"untergrenze": money(_to_int(row, "untergrenze", context)), "top_n": _to_int(row, "top_n", context, 5),
 			"stufen": SalaryRules.parse_stages(str(row.get("steuer_stufen", ""))),
-			"toleranz": _to_float(row, "toleranz", context), "mindestgehalt": _to_int(row, "mindestgehalt", context),
+			"toleranz": _to_float(row, "toleranz", context), "mindestgehalt": money(_to_int(row, "mindestgehalt", context)),
 			"star_rabatt": _to_float(row, "star_rabatt", context), "star_rabatt_max": _to_int(row, "star_rabatt_max", context),
 			"star_punkte": star_points, "star_jahre": star_years, "einzel": shares, "quelle": row.get("quelle", "")}
 	SalaryRules.register(rules)
@@ -373,12 +403,51 @@ func load_morale() -> void:
 	print("Database: Moral geladen (%d Parameter)." % params.size())
 
 
+## Spiel-Einstellungen des GM-Modus (GM0): eine Zeile je Einstellung. art "schalter"
+## (standard 1/0) oder "auswahl" (werte mit ; getrennt; sind alle Werte Zahlen, ist der
+## Wert eine Zahl). aenderbar "start" oder "laufend".
+func load_gm_settings() -> void:
+	var defs: Array[Dictionary] = []
+	for row: Dictionary in _read_csv(GM_SETTINGS_PATH, ["schluessel", "art", "standard", "werte", "aenderbar", "name", "tooltip"]):
+		var key: String = row.get("schluessel", "")
+		if key.is_empty():
+			continue
+		var art: String = row.get("art", "")
+		var werte: PackedStringArray = str(row.get("werte", "")).split(";", false)
+		var standard: Variant = str(row.get("standard", ""))
+		if art == "schalter":
+			standard = standard == "1"
+		elif art == "auswahl":
+			var numeric: bool = not werte.is_empty()
+			for w: String in werte:
+				numeric = numeric and w.is_valid_int()
+			if numeric:
+				standard = int(standard)
+			if not werte.has(str(row.get("standard", ""))):
+				push_warning("Database: gm_settings.csv %s: Standard '%s' ist keiner der Werte %s." % [key, row.get("standard", ""), ", ".join(werte)])
+		else:
+			push_warning("Database: gm_settings.csv %s: unbekannte Art '%s' (erlaubt: schalter, auswahl)." % [key, art])
+			continue
+		var aenderbar: String = row.get("aenderbar", "")
+		if aenderbar != "start" and aenderbar != "laufend":
+			push_warning("Database: gm_settings.csv %s: aenderbar '%s' (erlaubt: start, laufend)." % [key, aenderbar])
+		defs.append({"schluessel": key, "art": art, "standard": standard, "werte": werte, "aenderbar": aenderbar,
+			"name": row.get("name", key), "tooltip": row.get("tooltip", "")})
+	GmRules.register(defs)
+	print("Database: GM-Einstellungen geladen (%d)." % defs.size())
+
+
 func load_market() -> void:
 	var params: Dictionary = {}
 	for row: Dictionary in _read_csv(MARKET_PATH, ["schluessel", "wert"]):
 		var key: String = row.get("schluessel", "")
 		if not key.is_empty():
 			params[key] = _to_float(row, "wert", "market.csv " + key)
+	money_factor = _money_factor_override if _money_factor_override > 0.0 else float(params.get("geld_faktor", 1.0))
+	params["geld_faktor"] = money_factor  # Spielstände lesen ihn über MarketRules (Umrechnung beim Laden)
+	for key: String in MONEY_MARKET_KEYS:
+		if params.has(key):
+			params[key] = float(params[key]) * money_factor
 	var boards: Array[Dictionary] = []
 	var board_columns: Array[String] = ["id", "name", "gewicht", "bonus_hohe_rep", "bonus_kleines_budget",
 		"bonus_einheitliche_sprache", "ovr_ziel_zuschlag", "unter_buyout_annahme", "ruecklage_faktor", "angebot_faktor",
@@ -396,10 +465,10 @@ func load_market() -> void:
 	for row: Dictionary in _read_csv(PRIZE_MONEY_PATH, ["wettbewerb", "platz_von", "platz_bis", "betrag"]):
 		var context: String = "prize_money.csv %s" % row.get("wettbewerb", "?")
 		prizes.append({"wettbewerb": row.get("wettbewerb", ""), "von": _to_int(row, "platz_von", context),
-			"bis": _to_int(row, "platz_bis", context), "betrag": _to_int(row, "betrag", context)})
+			"bis": _to_int(row, "platz_bis", context), "betrag": money(_to_int(row, "betrag", context))})
 	MarketRules.register(params, boards, prizes)
-	print("Database: Markt geladen (%d Parameter, %d Vorstandsprofile, %d Preisgeld-Zeilen)." % [
-		params.size(), boards.size(), prizes.size()])
+	print("Database: Markt geladen (%d Parameter, %d Vorstandsprofile, %d Preisgeld-Zeilen, Geldfaktor %s)." % [
+		params.size(), boards.size(), prizes.size(), str(money_factor)])
 
 
 ## Meldet Traits eines Spielers, die es in traits.csv nicht gibt (sie wirken nicht).

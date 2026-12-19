@@ -161,7 +161,7 @@ func close_world() -> void:
 
 
 ## Setzt „dein Team“ (z. B. nach dem Laden eines alten Spielstands ohne Team).
-## Nur der Blickwinkel der Oberfläche; die Simulation liest es nicht.
+## Die Simulation liest es nur für Bereiche ohne Autopilot (GM0).
 func set_user_team(short: String) -> void:
 	if world == null or is_busy():
 		return
@@ -232,6 +232,8 @@ func new_game(team_short: String, seed_value: int, on_done: Callable = Callable(
 		if ok:
 			var created: World = job.result
 			created.user_team = team_short
+			# GM0: Bis die Einstellungs-Seite kommt (GM1), entscheidet überall die KI wie bisher.
+			created.gm_settings = GmRules.defaults_all_autopilot()
 			set_world(created)
 			message.emit("Neues Spiel mit %s (Seed %d)." % [team_short, seed_value], false)
 		else:
