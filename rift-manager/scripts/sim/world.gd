@@ -239,13 +239,21 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 	w.settings = game_settings.duplicate() as GameSettings
 	w.gm_settings = GmRules.defaults()
 	w.money_factor = MarketRules.param("geld_faktor", 1.0)
+	var benched: Array = []  # [Team, League] der Teams, die ohne Einstellung nicht mitspielen
 	for def: League in league_defs:
 		if def.tier != 1:
 			continue  # Tier 2/3 kommen in einem späteren Teil
 		var wl := WorldLeague.new()
 		wl.league = def
+		# LPL mit 14 oder 16 Teams (19.12.2026): Ohne die Einstellung spielen die Teams aus
+		# teams_nur_einstellung nicht mit; ihre Spieler starten vereinslos (siehe unten).
+		var sit_out: bool = not (w.settings.lpl_16_teams and def.team_count_setting > 0)
 		for team: Team in teams:
-			if team.league == def.id:
+			if team.league != def.id:
+				continue
+			if sit_out and def.setting_only_teams.has(team.short):
+				benched.append([team.copy(), def])
+			else:
 				wl.teams.append(team.copy())
 		if wl.teams.size() < MIN_TEAMS:
 			push_warning("World: Liga %s hat nur %d Teams (mindestens %d), spielt nicht mit."
@@ -255,8 +263,31 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 	w._damp_start_potential()
 	w.ensure_rosters(false)
 	w.init_market_data()
+	w._bench_players(benched)
 	w._ensure_women_start()
 	return w
+
+
+## Spieler der Teams, die ohne Einstellung nicht mitspielen (LPL mit 14 Teams: DDY und
+## GKG), starten als Vereinslose im Pool ihrer Region, mit Markt-Werten wie alle anderen.
+## Eigener Zufall; mit 16 Teams passiert hier nichts.
+func _bench_players(benched: Array) -> void:
+	if benched.is_empty():
+		return
+	var rng: RiftSim.Rng = RiftSim.make_rng(sub_seed(world_seed, year, "start:pool", 0))
+	for entry: Array in benched:
+		var team: Team = entry[0]
+		var def: League = entry[1]
+		var natives: PackedStringArray = PlayerGenerator.region_languages(def.region)
+		for p: Player in team.players:
+			if MarketRules.is_ready():
+				_fill_player_market(p, def.tier, def.region, natives, rng)
+			p.contract = null
+			p.team_short = ""
+			p.free_since = year
+			if not free_agents.has(def.region):
+				free_agents[def.region] = []
+			(free_agents[def.region] as Array).append(p)
 
 
 ## Startwelt-Potential dämpfen (05.12.2026): Junge Spieler der Standarddatenbank (bis
@@ -588,26 +619,43 @@ func advance_to_year_end() -> void:
 
 # --- Intern -----------------------------------------------------------------
 
-## Format einer Liga in einem Split. Vorerst gilt für alle Ligen „Einheitlich“,
-## egal was leagues.csv oder GameSettings.formate sagen (originalgetreue Formate
-## kommen in einem späteren Teil).
-func _format_for(_league: League, split: int) -> Dictionary:
+## Format einer Liga in einem Split. Einstellung „Einheitlich“: UNIFORM_FORMATS.
+## „Originalgetreu“ (Standard, 20.12.2026): das Format aus leagues.csv (LeagueFormats);
+## Ligen, deren Format noch geplant ist (LPL, LCP bis Schritt B), spielen einheitlich.
+func _format_for(league: League, split: int) -> Dictionary:
+	if settings != null and settings.formate == GameSettings.Formate.ORIGINALGETREU:
+		var id: String = league.format_for_split(split)
+		if LeagueFormats.has(id):
+			return LeagueFormats.get_format(id)
 	return UNIFORM_FORMATS[split - 1]
 
 
 func _start_split(wl: WorldLeague, split: int) -> void:
 	wl.format = _format_for(wl.league, split)
-	wl.season = Season.create(wl.teams, {
+	var options: Dictionary = {
 		"seed": sub_seed(world_seed, year, wl.id(), split),
 		"preset": wl.format["id"],
 		"bestOf": wl.format["bestOf"],
 		"keepForm": true,
 		"importMax": wl.league.import_max,
 		"region": wl.league.region,
-	})
+	}
+	if wl.format.has("stages"):
+		# Originalgetreu: Stufen nach der regulären Saison, Training einmal je Spielwoche
+		# der Phase (über die Welt), Bilanz aus dem vorigen Split (LCK Runden 3–4).
+		options["format"] = wl.format
+		options["worldDev"] = true
+		options["year"] = year
+		options["league"] = wl.id()
+		options["carry"] = _carry_table(wl, split)
+	wl.season = Season.create(wl.teams, options)
+	wl.season.opt.erase("carry")
 	# Training normiert (05.12.2026): Trainiert wird nur in Spielwochen; damit jede Liga
 	# gleich viel trainiert, zählt jede Spielwoche wie Phasenwochen / Spielwochen.
-	wl.season.opt["trainScale"] = float(current_phase()["weeks"]) / maxi(1, wl.season.total_weeks()) \
+	# Originalgetreu: jede Phasenwoche einmal (gleich viel Training, egal wie viele Spiele).
+	var train_weeks: int = int(current_phase()["weeks"]) if wl.season.is_format_mode() \
+			else maxi(1, wl.season.total_weeks())
+	wl.season.opt["trainScale"] = float(current_phase()["weeks"]) / train_weeks \
 			* PlayerGenerator.param("training_faktor", 0.8)
 	_set_game_bonus(wl.season)
 	wl.season.opt["formSpan"] = PlayerGenerator.param("sf_spanne_split%d" % split, float(split))
@@ -618,21 +666,38 @@ func _play_league_week(wl: WorldLeague, weeks_left: int) -> void:
 	var s: Season = wl.season
 	if s == null:
 		return
-	var remaining: int = _remaining_steps(s)
+	var remaining: int = s.remaining_steps()
 	var steps: int = ceili(float(remaining) / maxi(1, weeks_left))
+	if weeks_left <= 1 and s.is_format_mode():
+		steps = 1000  # letzte Woche: alles zu Ende spielen (Schätzung kann zu niedrig sein)
 	for i: int in steps:
+		if s.done:
+			break
 		if not s.regular_done():
 			s.play_week()
 		else:
 			s.play_playoff_round()
+	if s.is_format_mode():
+		if s.bracket != null:
+			s.bracket.weeks_played += 1
+		s.develop_world_week()
 	if s.done:
 		_finish_split(wl)
 
 
-## Offene Schritte einer Saison: restliche Spielwochen plus offene Playoff-Runden.
-static func _remaining_steps(s: Season) -> int:
-	var playoff_rounds: int = 0 if s.playoffs == null else s.playoffs.rounds.size()
-	return (s.total_weeks() - s.week) + (PLAYOFF_ROUNDS - playoff_rounds)
+## Tabelle des vorigen Splits dieses Jahres für Formate mit weiterlaufender Bilanz
+## ("carry_groups"): [[Kürzel, Siege, Niederlagen, Maps +, Maps −], …] nach Tabelle.
+func _carry_table(wl: WorldLeague, split: int) -> Array:
+	var result: Array = []
+	if str((wl.format.get("regular", {}) as Dictionary).get("type", "")) != "carry_groups":
+		return result
+	var r: SplitRecord = wl.record_for(year, split - 1)
+	if r == null:
+		return result
+	for row: Dictionary in r.table:
+		result.append([str(row["short"]), int(row["wins"]), int(row["losses"]), int(row["maps_won"]),
+				int(row["maps_lost"])])
+	return result
 
 
 ## Split vorbei: Ergebnis speichern und die Teams für den nächsten Split übernehmen.
@@ -643,10 +708,9 @@ func _finish_split(wl: WorldLeague) -> void:
 	r.split = int(current_phase()["split"])
 	r.league_id = wl.id()
 	r.format = wl.format
-	r.champion = s.playoffs.champion
+	r.champion = s.champion()
 	r.champion_name = s.get_team(r.champion).team.name
-	var final_series: Season.Series = s.playoffs.rounds[PLAYOFF_ROUNDS - 1].series[0]
-	r.runner_up = final_series.b if final_series.winner == final_series.a else final_series.a
+	r.runner_up = s.runner_up()
 	for t: SeasonTeam in s.standings():
 		r.table.append({"short": t.short(), "name": t.team.name, "wins": t.wins, "losses": t.losses,
 				"maps_won": t.maps_won, "maps_lost": t.maps_lost})
@@ -673,7 +737,9 @@ func _finish_split(wl: WorldLeague) -> void:
 	# Saisonform: Meister und Finalist gewinnen Moral, frühes Aus (erste Playoff-Runde)
 	# kostet Moral. Wirkt in den nächsten Split bzw. das nächste Turnier.
 	var first_round: Array[String] = []
-	if not s.playoffs.rounds.is_empty():
+	if s.is_format_mode():
+		first_round = s.bracket_first_out()
+	elif not s.playoffs.rounds.is_empty():
 		for ser: Season.Series in s.playoffs.rounds[0].series:
 			first_round.append(ser.b if ser.winner == ser.a else ser.a)
 	for team: Team in next_teams:
@@ -684,6 +750,8 @@ func _finish_split(wl: WorldLeague) -> void:
 
 ## Platzierung nach dem Split (siehe SplitRecord.final_ranking).
 static func _final_ranking(s: Season) -> Array[String]:
+	if s.is_format_mode():
+		return s.bracket_ranking()
 	var table: Array[SeasonTeam] = s.standings()
 	var order: Array[String] = []
 	for t: SeasonTeam in table:

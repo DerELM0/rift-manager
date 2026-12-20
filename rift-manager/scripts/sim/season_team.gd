@@ -59,6 +59,6 @@ func record_of(player: Player) -> SeasonPlayer:
 
 ## Rang der Gruppe für die Tabelle: obere Gruppe 0, untere 1 (groupRank im Original).
 func group_rank() -> int:
-	if group == "Rise" or group == "Nirvana":
+	if group == "Rise" or group == "Nirvana" or group == "Elder":
 		return 1
 	return 0

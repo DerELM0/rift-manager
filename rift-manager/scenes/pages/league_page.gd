@@ -115,7 +115,7 @@ func _add_overview(s: Season, label: String) -> void:
 	var box: VBoxContainer = UiBuild.tile_box(row, "Split %d" % _split, 340, true)
 	var grid: GridContainer = UiBuild.kv_grid()
 	box.add_child(grid)
-	var champion: String = s.playoffs.champion if s.playoffs != null else ""
+	var champion: String = s.champion()
 	if not champion.is_empty():
 		grid.add_child(UiBuild.label("Meister", &"MutedLabel"))
 		grid.add_child(_team_link(champion))
@@ -132,6 +132,12 @@ func _add_overview(s: Season, label: String) -> void:
 	var rec: World.SplitRecord = _wl.record_for(_world.year, _split)
 	if rec != null and not str(rec.awards.get("mvp", "")).is_empty():
 		UiBuild.kv(grid, "Split-MVP", str(rec.awards["mvp"]))
+	var fmt: Dictionary = rec.format if rec != null else _wl.format
+	if not fmt.is_empty():
+		UiBuild.kv(grid, "Format", str(fmt.get("name", "")))
+		var note := UiBuild.label(str(fmt.get("note", "")), &"SmallMutedLabel", true)
+		note.custom_minimum_size.x = 300
+		box.add_child(note)
 
 	var games: Array[Dictionary] = _games(s, label)
 	var facts: VBoxContainer = UiBuild.tile_box(row, "Zahlen", 420, true)
@@ -202,38 +208,51 @@ func _add_table(s: Season) -> void:
 	var box: VBoxContainer = UiBuild.tile_box(self, "Tabelle Split %d (reguläre Saison)" % _split, 0, true)
 	var rows: Array[Dictionary] = []
 	var table_rows: Array[SeasonTeam] = s.standings()
+	var has_groups: bool = table_rows.any(func(x: SeasonTeam) -> bool: return not x.group.is_empty())
 	for i: int in table_rows.size():
 		var st: SeasonTeam = table_rows[i]
 		var current: Team = WorldQuery.current_team(_world, st.short())
 		var t: Team = current if current != null else st.team
 		rows.append({
 			"_team": t, "_highlight": st.short() == _world.user_team,
-			"place": i + 1, "team": t.name,
+			"place": i + 1, "team": t.name, "group": st.group,
 			"w": st.wins, "l": st.losses, "mw": st.maps_won, "ml": st.maps_lost,
 			"maps": st.maps_won - st.maps_lost,
 			"ovr": t.overall(),
 		})
-	var table := SortTable.new()
-	table.setup(SortTable.cols([
+	var columns: Array = [
 		["place", "Platz", 50, "right", ""],
 		["team", "Team", 0, "left", "", "team"],
+	]
+	if has_groups:
+		columns.append(["group", "Gruppe", 90, "left", ""])
+	columns.append_array([
 		["w", "S", 44, "right", ""],
 		["l", "N", 44, "right", ""],
 		["mw", "Maps +", 64, "right", ""],
 		["ml", "Maps −", 64, "right", ""],
 		["maps", "Diff.", 56, "right", "%+d"],
 		["ovr", "OVR", 56, "right", "%.1f"],
-	]), rows, "place", true)
+	])
+	var table := SortTable.new()
+	table.setup(SortTable.cols(columns), rows, "place", true)
 	box.add_child(table)
 	var text: String = "S/N = gewonnene/verlorene Serien. OVR = aktueller Team-OVR."
 	if s.playoffs != null and not s.playoffs.seeds.is_empty():
 		text += " Die ersten %d kamen in die Playoffs." % s.playoffs.seeds.size()
+	elif s.is_format_mode():
+		text += " " + str(s.format().get("note", ""))
+		if s.weeks.is_empty():
+			text += " (Keine reguläre Saison: Die Tabelle bleibt leer, gespielt wird nur in den Stufen.)"
 	box.add_child(UiBuild.label(text, &"SmallMutedLabel", true))
 
 
 # --- Playoffs -----------------------------------------------------------------------
 
 func _add_playoffs(s: Season, label: String) -> void:
+	if s.is_format_mode():
+		_format_stages(s, label)
+		return
 	if not s.regular_done():
 		add_child(UiBuild.panel(&"Tile", UiBuild.label("Die Playoffs beginnen nach der regulären Saison (Top 6 im Bo5).",
 				&"MutedLabel")))
@@ -257,6 +276,36 @@ func _playoff_tree(content: VBoxContainer, s: Season, label: String) -> void:
 	box.add_child(bracket)
 	box.add_child(UiBuild.label("Top 6 im Bo5. Platz 1 und 2 steigen im Halbfinale ein: Platz 1 gegen den schwächer "
 			+ "gesetzten Viertelfinal-Sieger. Klick auf eine gespielte Paarung öffnet das Match.", &"SmallMutedLabel", true))
+
+
+## Originalgetreue Formate: je Stufe (Play-In, Playoffs, Swiss) ein Turnierbaum wie bei
+## First Stand, MSI und Worlds (BracketView), oder als Liste.
+func _format_stages(s: Season, label: String) -> void:
+	if s.bracket == null:
+		var names: PackedStringArray = []
+		for c: Dictionary in s.format().get("stages", []):
+			names.append(str(c.get("name", "")))
+		add_child(UiBuild.panel(&"Tile", UiBuild.label("Nach der regulären Saison: %s. %s" % [" und ".join(names),
+				str(s.format().get("note", ""))], &"MutedLabel", true)))
+		return
+	CompetitionPages.switchable(self, func(content: VBoxContainer, mode: String) -> void:
+		var champion: String = s.champion()
+		if not champion.is_empty():
+			var champ := UiBuild.hbox(8)
+			champ.add_child(UiBuild.label("Meister", &"MutedLabel"))
+			champ.add_child(_team_link(champion))
+			content.add_child(champ)
+		for i: int in range(s.bracket.stages.size() - 1, -1, -1):
+			var st: TournamentStage = s.bracket.stages[i]
+			var box: VBoxContainer = UiBuild.tile_box(content, "%s · Split %d" % [st.name, _split], 0, true)
+			if mode == "liste":
+				for m: TournamentMatch in st.all_matches():
+					if m.series != null:
+						box.add_child(CompetitionPages.series_row(_world, m.series, "%s · %s · %s" % [label, st.name, m.label]))
+			else:
+				CompetitionPages.stage_view(box, s.bracket, st, "%s · %s" % [label, st.name])
+		content.add_child(UiBuild.label(str(s.format().get("note", "")) + " Klick auf eine gespielte Paarung öffnet das Match.",
+				&"SmallMutedLabel", true)))
 
 
 func _playoff_list(content: VBoxContainer, s: Season, label: String) -> void:

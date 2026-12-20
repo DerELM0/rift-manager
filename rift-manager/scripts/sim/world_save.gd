@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 22
+const VERSION: int = 23
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -320,6 +320,9 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 22 -> 23 (Welt-Standards, 19.12.2026): Ältere Welten spielen alle Ligen
+## einheitlich und die LPL mit 16 Teams. Ihre Einstellungen werden darauf gesetzt
+## ("formate" Einheitlich, "lpl_16_teams" an), damit sie so weiterlaufen wie bisher.
 ## Version 21 -> 22 (Spielstart GM1, 19.12.2026): keine Umbauten. Die Welt hat "gm_name"
 ## (fehlt er, leer) und "board_goals" (Saisonziele; fehlen sie und ist ein Team gewählt,
 ## werden sie beim Laden aus dem aktuellen Kader neu bestimmt, ohne Nachricht). Die
@@ -391,6 +394,12 @@ static func from_json(text: String) -> LoadResult:
 ## (leer, frühere Jahre haben keine Chronik).
 static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 	data = _migrate_to_3(data, from_version)
+	if from_version < 23:
+		var w23: Variant = data.get("world")
+		if w23 is Dictionary and (w23 as Dictionary).get("settings") is Dictionary:
+			var st: Dictionary = (w23 as Dictionary)["settings"]
+			st["formate"] = GameSettings.Formate.EINHEITLICH
+			st["lpl_16_teams"] = true
 	if from_version < 4:
 		var world: Variant = data.get("world")
 		if world is Dictionary:
@@ -657,7 +666,7 @@ static func _enc_record(r: World.SplitRecord) -> Dictionary:
 	}
 
 
-static func _enc_tournament(t: Tournament) -> Dictionary:
+static func _enc_tournament(t: Tournament, with_engine: bool = true) -> Dictionary:
 	var entries: Array = []
 	for e: Tournament.Entry in t.entries:
 		entries.append({"short": e.short, "name": e.name, "region": e.region, "league_id": e.league_id,
@@ -667,7 +676,7 @@ static func _enc_tournament(t: Tournament) -> Dictionary:
 		stages.append(_enc_stage(t, st))
 	return {
 		"id": t.id, "name": t.name, "year": t.year, "seed": t.tournament_seed, "preset": t.preset,
-		"entries": entries, "engine": _enc_season(t.engine), "stages": stages,
+		"entries": entries, "engine": _enc_season(t.engine) if with_engine else null, "stages": stages,
 		"stage_index": t.stage_index, "weeks_played": t.weeks_played, "done": t.done,
 		"champion": t.champion,
 	}
@@ -762,6 +771,10 @@ static func _enc_season(s: Season) -> Dictionary:
 		"opt": _enc_opt(s.opt), "teams": teams, "weeks": s.weeks, "week": s.week, "results": results,
 		"playoffs": playoffs, "done": s.done, "phase": s.phase, "phase2_pending": s.phase2_pending,
 		"form_leader": s.form_leader,
+		# Originalgetreue Formate (Format 23): Stufen nach der regulären Saison (Turnier auf
+		# dieser Saison, ohne eigene Engine) und Zahl der Wochenentwicklungen über die Welt.
+		"bracket": _enc_tournament(s.bracket, false) if s.bracket != null else null,
+		"dev_count": s.dev_count,
 		# interne Felder der Saison: Serien-Zähler und Zufallsgenerator
 		"seed_ctr": s._seed_ctr, "rng_state": s._rng.get_state(),
 	}
@@ -1017,7 +1030,7 @@ static func _dec_year(rd: Reader, d: Dictionary) -> World.YearRecord:
 	return r
 
 
-static func _dec_tournament(rd: Reader, d: Dictionary) -> Tournament:
+static func _dec_tournament(rd: Reader, d: Dictionary, engine: Season = null) -> Tournament:
 	var t := Tournament.new()
 	t.id = rd.text(d, "id", "Turnier")
 	var where: String = "Turnier %s" % t.id
@@ -1037,7 +1050,7 @@ static func _dec_tournament(rd: Reader, d: Dictionary) -> Tournament:
 		e.stage = rd.integer(ed, "stage", where)
 		e.place = rd.integer(ed, "place", where)
 		t.entries.append(e)
-	t.engine = _dec_season(rd, rd.dict(d, "engine", where), where)
+	t.engine = engine if engine != null else _dec_season(rd, rd.dict(d, "engine", where), where)
 	for sv: Variant in rd.arr(d, "stages", where):
 		var st: TournamentStage = _dec_stage(rd, t, rd.item(sv, where), where)
 		if st != null:
@@ -1277,7 +1290,7 @@ static func _dec_league(rd: Reader, d: Dictionary) -> League:
 static func _dec_format(v: Variant) -> Dictionary:
 	if not v is Dictionary:
 		return {}
-	var f: Dictionary = (v as Dictionary).duplicate()
+	var f: Dictionary = _normalize_numbers(v)
 	if f.has("bestOf"):
 		f["bestOf"] = _as_int(f["bestOf"])
 	return f
@@ -1420,6 +1433,11 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	if od.has("importMax"):
 		s.opt["importMax"] = _as_int(od["importMax"])
 		s.opt["region"] = str(od.get("region", ""))
+	if od.get("format") is Dictionary:
+		s.opt["format"] = _normalize_numbers(od["format"])
+		s.opt["worldDev"] = bool(od.get("worldDev", false))
+		s.opt["year"] = _as_int(od.get("year", 0))
+		s.opt["league"] = str(od.get("league", ""))
 	for key: String in ["trainScale", "gameBonus", "gameBonusMult", "formSpan"]:
 		if od.has(key):
 			s.opt[key] = _to_float(od[key])
@@ -1527,6 +1545,10 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 					pr.series.append(sr)
 			po.rounds.append(pr)
 		s.playoffs = po
+	s.dev_count = _as_int(d.get("dev_count", 0))
+	var bracket_data: Variant = d.get("bracket", null)
+	if bracket_data is Dictionary:
+		s.bracket = _dec_tournament(rd, bracket_data, s)
 	return s
 
 

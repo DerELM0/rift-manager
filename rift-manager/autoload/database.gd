@@ -168,6 +168,8 @@ func load_leagues(path: String) -> void:
 	_league_defs.clear()
 	_league_defs_by_id.clear()
 	var known_presets: PackedStringArray = Season.preset_ids()
+	for format_id: String in LeagueFormats.PRESETS:
+		known_presets.append(format_id)
 	for row: Dictionary in _read_csv(path, LEAGUE_COLUMNS):
 		var id: String = row.get("id", "")
 		if id.is_empty():
@@ -183,6 +185,8 @@ func load_leagues(path: String) -> void:
 		league.tier = _to_int(row, "tier", id, 1)
 		league.team_count = _to_int(row, "teams", id)
 		league.team_count_setting = _optional_int(row, "teams_einstellung", id)
+		for short: String in str(row.get("teams_nur_einstellung", "")).split(";", false):
+			league.setting_only_teams.append(short.strip_edges())
 		for split: int in range(1, 4):
 			league.formats.append(row.get("format_split%d" % split, ""))
 		league.slots_first_stand = _to_int(row, "first_stand", id)
@@ -254,6 +258,16 @@ func check_team_leagues() -> void:
 		if league.team_count_setting > 0:
 			expected += " (mit Einstellung %d)" % league.team_count_setting
 		push_warning("Database: Liga %s hat %d Teams in teams.csv, erwartet %s." % [league.id, count, expected])
+	for league: League in _league_defs:
+		if league.setting_only_teams.is_empty():
+			continue
+		if league.setting_only_teams.size() != league.team_count_setting - league.team_count:
+			push_warning("Database: Liga %s: teams_nur_einstellung nennt %d Teams, erwartet %d (teams_einstellung − teams)."
+					% [league.id, league.setting_only_teams.size(), league.team_count_setting - league.team_count])
+		for short: String in league.setting_only_teams:
+			var team: Team = get_team(short)
+			if team == null or team.league != league.id:
+				push_warning("Database: Liga %s: teams_nur_einstellung nennt %s, das nicht in dieser Liga spielt." % [league.id, short])
 
 ## Lädt die Traits aus traits.csv, prüft die Effekt-Bausteine und gibt sie an
 ## TraitRules weiter. Muss vor den Spielern geladen werden.

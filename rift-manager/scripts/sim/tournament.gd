@@ -109,17 +109,39 @@ static func create(preset_id: String, for_year: int, seed_value: int, source_tea
 	t.entries = turnier_entries
 	t.engine = Season.create(source_teams, {"seed": seed_value, "preset": Season.TOURNAMENT_PRESET,
 		"bestOf": 1, "keepForm": true, "international": true})
+	t._start_first_stage()
+	return t
+
+
+## Turnier auf einer vorhandenen Saison als Serien-Engine (Ligaformate, siehe
+## LeagueFormats): keine Kopien, kein Kontext international; Form, Moral und Statistik
+## landen direkt in der Saison.
+static func create_on(engine_season: Season, preset_id: String, for_year: int, seed_value: int,
+		turnier_entries: Array[Entry], custom_preset: Dictionary) -> Tournament:
+	var t := Tournament.new()
+	t.id = preset_id
+	t.preset = custom_preset.duplicate(true)
+	t.name = str(t.preset.get("name", preset_id))
+	t.year = for_year
+	t.tournament_seed = seed_value
+	t.entries = turnier_entries
+	t.engine = engine_season
+	t._start_first_stage()
+	return t
+
+
+func _start_first_stage() -> void:
+	var t: Tournament = self
 	var seeds: Array[String] = t.direct_entries(0)
 	var stage_configs: Array = t.preset.get("stages", [])
 	if stage_configs.is_empty() or seeds.size() < 2:
 		t.done = true
-		return t
+		return
 	var first: TournamentStage = make_stage(stage_configs[0], seeds, t, 0)
 	if first == null:
 		t.done = true
-		return t
+		return
 	t.stages.append(first)
-	return t
 
 
 ## Legt den passenden Baustein an (Feld "type"). index: Nummer der Stufe im Turnier
@@ -221,6 +243,8 @@ func remaining_steps() -> int:
 	var total: int = stages[stage_index].remaining_steps()
 	var teams_next: int = TournamentStage.estimate_advancing(configs[stage_index], stages[stage_index].seeds.size())
 	for i: int in range(stage_index + 1, configs.size()):
+		if (configs[i] as Dictionary).has("take"):
+			teams_next = int(configs[i]["take"])
 		teams_next += direct_entries(i).size()
 		total += TournamentStage.estimate_steps(configs[i], teams_next)
 		teams_next = TournamentStage.estimate_advancing(configs[i], teams_next)
@@ -254,7 +278,11 @@ func _stage_seeds(index: int) -> Array[String]:
 			and previous.advancing().size() == 8:
 		return _swiss_ko_seeds(previous as SwissStage, index)
 	var seeds: Array[String] = direct_entries(index)
-	seeds.append_array(previous.advancing())
+	if config.has("take"):
+		# Ligaformate: die besten n der vorigen Stufe (z. B. Top 6 nach der Swiss Stage)
+		seeds.append_array(previous.placements().slice(0, int(config["take"])))
+	else:
+		seeds.append_array(previous.advancing())
 	return seeds
 
 

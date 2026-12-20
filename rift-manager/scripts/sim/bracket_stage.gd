@@ -6,6 +6,8 @@ extends TournamentStage
 ## Konfiguration:
 ##   "best_of": int        Spiele pro Serie (Standard 1)
 ##   "best_of_final": int  Finale bzw. Grand Final (Standard wie best_of)
+##   "best_of_early": int, "early_rounds": int  Upper- und Lower-Runden bis early_rounds
+##                         im Bo best_of_early (z. B. LEC Versus: Runde 1–2 Bo3)
 ##   "advance": int        nur Double Elimination: 1 = mit Grand Final, ein Sieger;
 ##                         2 = Gruppenmodus ohne Grand Final: Sieger des Upper-Finales
 ##                         und Sieger des Lower-Finales kommen weiter
@@ -69,7 +71,7 @@ func setup(_tournament: Tournament, _index: int) -> void:
 				src_b = {"kind": "winner", "ref": upper[r - 2][2 * i + 1]}
 			var last: bool = r == rounds
 			var label: String
-			var bo: int = best_of  # im Double Elimination bekommt nur das Grand Final best_of_final
+			var bo: int = _early_bo(r, best_of)  # im Double Elimination bekommt nur das Grand Final best_of_final
 			if double:
 				label = "Upper-Finale" if last else "Upper Runde %d" % r
 			else:
@@ -93,7 +95,7 @@ func setup(_tournament: Tournament, _index: int) -> void:
 		var losers_r1: Array = upper[0]
 		for i: int in losers_r1.size() / 2:
 			first.append(_add("lower", lower_round, "", {"kind": "loser", "ref": losers_r1[2 * i]},
-					{"kind": "loser", "ref": losers_r1[2 * i + 1]}, best_of, true))
+					{"kind": "loser", "ref": losers_r1[2 * i + 1]}, _early_bo(lower_round, best_of), true))
 		prev = first
 		for k: int in range(2, rounds + 1):
 			# Verlierer der Upper-Runde k steigen ein (über Kreuz)
@@ -103,14 +105,14 @@ func setup(_tournament: Tournament, _index: int) -> void:
 			var count: int = upper_k.size()
 			for i: int in count:
 				drop.append(_add("lower", lower_round, "", {"kind": "winner", "ref": prev[i]},
-						{"kind": "loser", "ref": upper_k[count - 1 - i]}, best_of, true))
+						{"kind": "loser", "ref": upper_k[count - 1 - i]}, _early_bo(lower_round, best_of), true))
 			prev = drop
 			if k < rounds:
 				lower_round += 1
 				var inner: Array[int] = []
 				for i: int in prev.size() / 2:
 					inner.append(_add("lower", lower_round, "", {"kind": "winner", "ref": prev[2 * i]},
-							{"kind": "winner", "ref": prev[2 * i + 1]}, best_of, true))
+							{"kind": "winner", "ref": prev[2 * i + 1]}, _early_bo(lower_round, best_of), true))
 				prev = inner
 	for m: TournamentMatch in matches:
 		if m.bracket == "lower":
@@ -127,6 +129,13 @@ func setup(_tournament: Tournament, _index: int) -> void:
 			{"kind": "winner", "ref": lower_final}, best_of_final, true)
 	advance_from = [grand_final]
 	_resolve()
+
+
+## Bo einer Runde: best_of_early bis early_rounds, sonst best_of.
+func _early_bo(round_number: int, best_of: int) -> int:
+	if config.has("best_of_early") and round_number <= int(config.get("early_rounds", 0)):
+		return int(config["best_of_early"])
+	return best_of
 
 
 func _add(bracket: String, round_number: int, label: String, src_a: Dictionary, src_b: Dictionary,

@@ -16,6 +16,9 @@ var tier: int = 1
 var team_count: int = 0
 ## Teamzahl, wenn eine Einstellung sie ändert (LPL mit 16 Teams), sonst 0.
 var team_count_setting: int = 0
+## Teams (Kürzel), die nur mit dieser Einstellung mitspielen (LPL: DDY und GKG). Ohne die
+## Einstellung bleiben sie in den Daten, ihre Spieler starten vereinslos (19.12.2026).
+var setting_only_teams: PackedStringArray = []
 ## Format-Preset je Split (Index 0 = Split 1). Ids aus Season.PRESETS
 ## oder "geplant:…" für Formate, die noch gebaut werden.
 var formats: PackedStringArray = []

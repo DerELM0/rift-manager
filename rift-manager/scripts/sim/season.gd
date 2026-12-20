@@ -138,6 +138,12 @@ var done: bool = false
 var phase: int = 1
 ## LCK: Phase 2 (Legend/Rise Group) wird nach Phase 1 noch angesetzt.
 var phase2_pending: bool = false
+## Originalgetreue Formate (opt "format", siehe LeagueFormats): Stufen nach der regulären
+## Saison (Play-In, Playoffs, Swiss) als Turnier auf dieser Saison als Serien-Engine.
+## null, solange die reguläre Saison läuft, und bei den alten Formaten.
+var bracket: Tournament = null
+## Wochenentwicklungen, die die Welt angestoßen hat (opt "worldDev", siehe develop_world_week).
+var dev_count: int = 0
 
 var _c: Dictionary = {}
 var _rng: RiftSim.Rng = null
@@ -177,6 +183,10 @@ static func create(source_teams: Array[Team], options: Dictionary) -> Season:
 	var ids: Array[String] = st._shuffle(shorts)
 	st._seed_ctr = seed_value * 1000 + 1
 
+	var fmt: Dictionary = options.get("format", {})
+	if not fmt.is_empty():
+		st._schedule_format(ids, fmt, options.get("carry", []))
+		return st
 	if preset == "lck":
 		st.weeks = _to_weeks(_double(_round_robin(ids)))
 		st.phase2_pending = true
@@ -213,6 +223,7 @@ func play_week() -> bool:
 		else:
 			return false
 	var best_of: int = int(opt.get("bestOf", 1))
+	var world_dev: bool = bool(opt.get("worldDev", false))
 	var result := Week.new()
 	result.number = week + 1
 	result.phase = phase
@@ -236,7 +247,8 @@ func play_week() -> bool:
 			team_b.maps_lost += r.wins_a
 			day.append(r)
 		result.days.append(day)
-	_weekly_development()
+	if not world_dev:
+		_weekly_development()
 	results.append(result)
 	week += 1
 	return true
@@ -288,6 +300,8 @@ func play_remaining_playoffs() -> void:
 func play_playoff_round() -> bool:
 	if done or not regular_done():
 		return false
+	if is_format_mode():
+		return _play_bracket_step()
 	if playoffs == null:
 		# Seeds erst aus der Tabelle holen, DANN das Playoffs-Objekt anlegen:
 		# playoff_seeds() liefert die gespeicherten Seeds, sobald playoffs existiert.
@@ -318,6 +332,228 @@ func play_playoff_round() -> bool:
 			playoffs.champion = final_series.winner
 			done = true
 	return true
+
+
+# --- Originalgetreue Formate --------------------------------------------------
+
+## true bei einem originalgetreuen Format (opt "format").
+func is_format_mode() -> bool:
+	return not (opt.get("format", {}) as Dictionary).is_empty()
+
+
+## Das Format (opt "format"), leer bei den alten Formaten.
+func format() -> Dictionary:
+	return opt.get("format", {})
+
+
+## Meister: Sieger der letzten Stufe bzw. der Playoffs, leer solange offen.
+func champion() -> String:
+	if is_format_mode():
+		return bracket.champion if bracket != null and bracket.done else ""
+	return playoffs.champion if playoffs != null else ""
+
+
+## Finalist, leer solange offen.
+func runner_up() -> String:
+	if is_format_mode():
+		return bracket.runner_up() if bracket != null else ""
+	if playoffs == null or playoffs.rounds.size() < 3:
+		return ""
+	var f: Series = playoffs.rounds[2].series[0]
+	return f.b if f.winner == f.a else f.a
+
+
+## Platzierung nach dem Split: Platzierung der Stufen (letzte Stufe zuerst, dann wer
+## früher ausgeschieden ist), dahinter der Rest nach Tabelle. Nur Formate.
+func bracket_ranking() -> Array[String]:
+	var result: Array[String] = []
+	if bracket != null:
+		result = bracket.placements()
+	for t: SeasonTeam in standings():
+		if not result.has(t.short()):
+			result.append(t.short())
+	return result
+
+
+## Früh ausgeschieden (Moral wie nach dem Viertelfinale): die beiden Letzten der
+## letzten Stufe. Nur Formate.
+func bracket_first_out() -> Array[String]:
+	var result: Array[String] = []
+	if bracket == null or bracket.stages.is_empty():
+		return result
+	var p: Array[String] = bracket.stages[bracket.stages.size() - 1].placements()
+	for i: int in range(maxi(0, p.size() - 2), p.size()):
+		result.append(p[i])
+	return result
+
+
+## Wochenentwicklung, angestoßen von der Welt (opt "worldDev"): einmal je Spielwoche
+## der Liga, egal ob reguläre Saison, Play-In oder Playoffs.
+func develop_world_week() -> void:
+	_weekly_development()
+	dev_count += 1
+
+
+## Offene Schritte: restliche Spielwochen plus Stufen (geschätzt, eher zu hoch).
+func remaining_steps() -> int:
+	var regular: int = total_weeks() - week
+	if not is_format_mode():
+		return regular + (3 - (0 if playoffs == null else playoffs.rounds.size()))
+	if done:
+		return 0
+	if bracket != null:
+		return regular + bracket.remaining_steps()
+	var total: int = 0
+	var teams_next: int = 0
+	for config: Dictionary in format().get("stages", []):
+		var n: int = _table_seeds(config).size()
+		n += int(config.get("take", teams_next))
+		total += TournamentStage.estimate_steps(config, n)
+		teams_next = TournamentStage.estimate_advancing(config, n)
+	return regular + total
+
+
+## Spielplan eines Formats (siehe LeagueFormats). ids: gemischte Kürzel.
+func _schedule_format(ids: Array[String], fmt: Dictionary, carry: Array) -> void:
+	var regular: Dictionary = fmt.get("regular", {})
+	var rounds_per: int = int(regular.get("rounds", 1))
+	match str(regular.get("type", "round_robin")):
+		"none":
+			weeks = []
+		"groups":
+			var names: Array = regular.get("groups", [])
+			var by_ovr: Array = RiftSim.stable_sort(teams, func(x: SeasonTeam, y: SeasonTeam) -> bool:
+				return x.team.overall() > y.team.overall())
+			var lists: Array = []
+			for g: int in names.size():
+				lists.append([] as Array[String])
+			var n: int = names.size()
+			for i: int in by_ovr.size():
+				var lap: int = i / n
+				var g: int = i % n if lap % 2 == 0 else n - 1 - i % n  # Schlangenlinie
+				var t: SeasonTeam = by_ovr[i]
+				t.group = str(names[g])
+				(lists[g] as Array[String]).append(t.short())
+			var schedules: Array = []
+			for list: Array[String] in lists:
+				var rr: Array = _round_robin(_shuffle(list))
+				schedules.append(_double(rr) if rounds_per >= 2 else rr)
+			weeks = _to_weeks(_merge(schedules))
+		"carry_groups":
+			var names: Array = regular.get("groups", [])
+			var size: int = int(regular.get("size", 5))
+			var order: Array[String] = []
+			for row: Variant in carry:
+				if row is Array and (row as Array).size() >= 5 and get_team(str(row[0])) != null:
+					order.append(str(row[0]))
+			if order.size() != teams.size():
+				# Keine Tabelle des vorigen Splits (z. B. alter Spielstand): nach Team-OVR.
+				order.clear()
+				var by_ovr: Array = RiftSim.stable_sort(teams, func(x: SeasonTeam, y: SeasonTeam) -> bool:
+					return x.team.overall() > y.team.overall())
+				for t: SeasonTeam in by_ovr:
+					order.append(t.short())
+			else:
+				for row: Variant in carry:
+					var t: SeasonTeam = get_team(str(row[0]))
+					t.wins = int(row[1])
+					t.losses = int(row[2])
+					t.maps_won = int(row[3])
+					t.maps_lost = int(row[4])
+			var upper: Array[String] = []
+			var lower: Array[String] = []
+			for i: int in order.size():
+				get_team(order[i]).group = str(names[0] if i < size else names[1])
+				if i < size:
+					upper.append(order[i])
+				else:
+					lower.append(order[i])
+			var a: Array = _round_robin(upper)
+			var b: Array = _round_robin(lower)
+			if rounds_per >= 2:
+				a = _double(a)
+				b = _double(b)
+			weeks = _to_weeks(_merge([a, b]))
+		_:
+			var rr: Array = _round_robin(ids)
+			weeks = _to_weeks(_double(rr) if rounds_per >= 2 else rr)
+
+
+## Teams, die laut "from_table" direkt in eine Stufe einsteigen (Setzreihenfolge).
+func _table_seeds(config: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	var spec: Dictionary = config.get("from_table", {})
+	if spec.is_empty():
+		return result
+	var table: Array[SeasonTeam] = standings()
+	if bool(spec.get("all", false)):
+		var by_ovr: Array = RiftSim.stable_sort(teams, func(x: SeasonTeam, y: SeasonTeam) -> bool:
+			return x.team.overall() > y.team.overall())
+		for t: SeasonTeam in by_ovr:
+			result.append(t.short())
+		return result
+	if spec.has("places"):
+		var p: Array = spec["places"]
+		for i: int in range(int(p[0]) - 1, mini(int(p[1]), table.size())):
+			result.append(table[i].short())
+		return result
+	if spec.has("group_places"):
+		var p: Array = spec["group_places"]
+		var place_in_group: Dictionary = {}
+		var counts: Dictionary = {}
+		for t: SeasonTeam in table:
+			counts[t.group] = int(counts.get(t.group, 0)) + 1
+			place_in_group[t.short()] = int(counts[t.group])
+		var picked: Array = []
+		for t: SeasonTeam in table:
+			var place: int = place_in_group[t.short()]
+			if place >= int(p[0]) and place <= int(p[1]):
+				picked.append(t)
+		var sorted: Array = RiftSim.stable_sort(picked, func(x: SeasonTeam, y: SeasonTeam) -> bool:
+			var px: int = place_in_group[x.short()]
+			var py: int = place_in_group[y.short()]
+			if px != py:
+				return px < py
+			return _record_compare(x, y) < 0)
+		for t: SeasonTeam in sorted:
+			result.append(t.short())
+	return result
+
+
+## Vergleich nur nach Bilanz (Siege, Map-Differenz, Team-OVR), ohne Gruppe.
+func _record_compare(x: SeasonTeam, y: SeasonTeam) -> float:
+	var by_wins: int = y.wins - x.wins
+	if by_wins != 0:
+		return by_wins
+	var by_maps: int = (y.maps_won - y.maps_lost) - (x.maps_won - x.maps_lost)
+	if by_maps != 0:
+		return by_maps
+	return y.team.overall() - x.team.overall()
+
+
+## Ein Schritt der Stufen (alle gerade spielbaren Paarungen). Beim ersten Aufruf
+## entsteht das Turnier aus der Tabelle.
+func _play_bracket_step() -> bool:
+	if bracket == null:
+		form_leader = _best_season_form()
+		var entries: Array[Tournament.Entry] = []
+		var stages: Array = format().get("stages", [])
+		for i: int in stages.size():
+			for short: String in _table_seeds(stages[i]):
+				var e := Tournament.Entry.new()
+				e.short = short
+				e.name = get_team(short).team.name
+				e.region = str(opt.get("region", ""))
+				e.league_id = str(opt.get("league", ""))
+				e.stage = i
+				e.label = "Platz %d" % (standings().find(get_team(short)) + 1)
+				entries.append(e)
+		bracket = Tournament.create_on(self, str(format().get("id", "")), int(opt.get("year", 0)),
+				int(opt.get("seed", 0)), entries, LeagueFormats.tournament_preset(format()))
+	var played: bool = bracket.play_step()
+	if bracket.done:
+		done = true
+	return played or done
 
 
 ## Die 6 Playoff-Teams (Kürzel), Platz 1 zuerst. Vor dem ersten Playoff-Spiel aus
@@ -418,6 +654,7 @@ func team_of(season_player: SeasonPlayer) -> SeasonTeam:
 
 
 ## Gesamtzahl der Wochen; bei der LCK vor Phase 2 inklusive der 4 noch kommenden.
+## Bei den originalgetreuen Formaten nur die reguläre Saison (ohne Stufen).
 func total_weeks() -> int:
 	return weeks.size() + (4 if phase2_pending else 0)
 
@@ -855,7 +1092,8 @@ func _weekly_development() -> void:
 			# Ersatzspieler trainieren mit, ihre Form bewegt sich erst, wenn sie spielen.
 			if t.team.is_starter(p):
 				p.form = clampf(p.form + _rng.gauss() * _c["formDrift"], 25.0, 99.0)
-			sp.history.append({"week": week + 1, "form": p.form, "ovr": p.overall()})
+			sp.history.append({"week": (dev_count if bool(opt.get("worldDev", false)) else week) + 1,
+					"form": p.form, "ovr": p.overall()})
 
 		# Saisonform (Welt): wöchentlicher Zug zur Mitte für Form und Team-Moral
 		if float(opt.get("formSpan", 0.0)) > 0.0:

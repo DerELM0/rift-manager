@@ -260,7 +260,7 @@ func _refresh_progress() -> void:
 	var status: String = ""
 	if _season.done:
 		status = " · abgeschlossen"
-	elif _season.playoffs != null:
+	elif _season.playoffs != null or _season.bracket != null:
 		status = " · Playoffs laufen"
 	elif _season.regular_done():
 		status = " · Playoffs stehen an"
@@ -341,7 +341,7 @@ func _refresh_playoffs() -> void:
 	_all_playoffs_button.disabled = next_round < 0
 	_awards_panel.visible = _season.done
 
-	var show_tree: bool = _season.regular_done()
+	var show_tree: bool = _season.regular_done() and not _season.is_format_mode()
 	_bracket_scroll.visible = show_tree
 	_playoff_note_label.text = _playoff_note(show_tree)
 	if not show_tree:
@@ -382,6 +382,8 @@ func _refresh_playoffs() -> void:
 
 
 func _playoff_note(show_tree: bool) -> String:
+	if _season.is_format_mode():
+		return "%s Den Turnierbaum je Stufe zeigt die Liga-Seite im Spiel." % str(_season.format().get("note", ""))
 	if show_tree:
 		return "Top 6 im Bo5. Platz 1 und 2 haben ein Freilos und steigen im Halbfinale ein: Platz 1 gegen den schwächer gesetzten Viertelfinal-Sieger. Klick auf eine gespielte Paarung öffnet die Serie."
 	var note: String = "Nach der regulären Saison spielen die Top 6 im Bo5: Platz 3 gegen 6 und 4 gegen 5 im Viertelfinale, Platz 1 und 2 steigen im Halbfinale ein."

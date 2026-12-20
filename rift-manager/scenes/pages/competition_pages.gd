@@ -202,6 +202,11 @@ static func stage_format(stage: TournamentStage, entry: Array[String]) -> String
 	return text + "."
 
 
+## Turnierbaum einer Stufe (auch für Ligaformate, siehe LeaguePage).
+static func stage_view(parent: Control, t: Tournament, stage: TournamentStage, prefix: String) -> void:
+	_bracket_view(parent, t, stage, prefix)
+
+
 ## Vorhandener Baustein BracketView; er braucht beim Füllen den Szenenbaum.
 static func _bracket_view(parent: Control, t: Tournament, stage: TournamentStage, prefix: String) -> void:
 	var view := BracketView.new()

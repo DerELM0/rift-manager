@@ -153,7 +153,7 @@ func _standard_text(def: Dictionary) -> String:
 			var i: int = werte.find(_as_text(standard))
 			return "Standard: " + (namen[i] if i >= 0 and i < namen.size() else _as_text(standard))
 		"zahl":
-			return "Standard: zufällig"
+			return "bei der Teamwahl gesetzt"
 		_:
 			return "Standard: alle an"
 

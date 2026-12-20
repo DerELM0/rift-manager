@@ -80,8 +80,14 @@ func _status_text(world: World, wl: World.WorldLeague) -> String:
 		return "Pause (%s)" % world.current_phase()["name"]
 	var split_text: String = "Split %d · %s · Bo%d" % [int(world.current_phase()["split"]),
 			wl.format.get("name", ""), int(wl.format.get("bestOf", 1))]
+	if s.is_format_mode():
+		split_text = "Split %d · %s" % [int(world.current_phase()["split"]), wl.format.get("name", "")]
 	if not s.regular_done():
 		return "%s · Spielwoche %d von %d" % [split_text, s.week, s.total_weeks()]
+	if s.is_format_mode():
+		if s.bracket == null or s.bracket.stages.is_empty():
+			return "%s · %s steht an" % [split_text, str((s.format().get("stages", [{}]) as Array)[0].get("name", "Playoffs"))]
+		return "%s · %s läuft" % [split_text, s.bracket.stages[s.bracket.stage_index].name]
 	var next_round: int = s.next_playoff_round()
 	if next_round >= 0:
 		return "%s · Playoffs: %s steht an" % [split_text, Season.PLAYOFF_ROUND_NAMES[next_round]]

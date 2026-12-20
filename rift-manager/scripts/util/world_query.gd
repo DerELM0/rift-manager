@@ -270,6 +270,19 @@ static func team_series_of_year(world: World, short: String) -> Array[Dictionary
 ## nach Schritt.
 static func competition_series(s: Season, tournament: Tournament = null) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	if tournament == null and s != null and s.bracket != null:
+		# Ligaformate (originalgetreu): erst die reguläre Saison, dann die Stufen.
+		result = _week_series(s)
+		result.append_array(_stage_series(s.bracket))
+		return result
+	if tournament != null:
+		return _stage_series(tournament)
+	return _week_series(s)
+
+
+## Serien aller Stufen eines Turniers in Spielreihenfolge.
+static func _stage_series(tournament: Tournament) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	if tournament != null:
 		for st: TournamentStage in tournament.stages:
 			var matches: Array[TournamentMatch] = st.all_matches()
@@ -279,7 +292,12 @@ static func competition_series(s: Season, tournament: Tournament = null) -> Arra
 				if m.series != null and not m.series.games.is_empty():
 					result.append({"stage": "%s · %s" % [st.name, m.label] if not m.label.is_empty() else st.name,
 							"series": m.series})
-		return result
+	return result
+
+
+## Serien der regulären Saison und der alten Top-6-Playoffs.
+static func _week_series(s: Season) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
 	if s == null:
 		return result
 	for w: Season.Week in s.results:
