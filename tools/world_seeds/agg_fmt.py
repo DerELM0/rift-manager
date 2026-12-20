@@ -16,7 +16,8 @@ TOUR = ["first_stand", "msi", "worlds"]
 def load(folder):
     d = {"champ": collections.defaultdict(list), "games": collections.defaultdict(list),
          "avg": collections.defaultdict(list), "intl": collections.defaultdict(collections.Counter),
-         "final": collections.defaultdict(collections.Counter), "seeds": set()}
+         "final": collections.defaultdict(collections.Counter), "seeds": set(),
+         "wslot": collections.defaultdict(list)}
     for path in sorted(glob.glob(f"{folder}/probe_*.txt")):
         for line in open(path, encoding="utf-8", errors="replace"):
             p = line.rstrip("\n").split("|")
@@ -29,6 +30,8 @@ def load(folder):
                 d["games"][(lg, sd, yr)].append((split, teams, series, games))
             elif p[0] == "AVG":
                 d["avg"][(p[3], int(p[2]))].append(float(p[5]))
+            elif p[0] == "WSLOT":
+                d["wslot"][p[3]].append(int(p[4]))
             elif p[0] == "INTL":
                 d["intl"][p[3]][p[5]] += 1
                 d["final"][p[3]][p[7]] += 1
@@ -96,6 +99,12 @@ def main():
         print(f"  {t}")
         for r in REG:
             print(f"    {r:28} Sieger {a['intl'][t][r]:3} -> {b['intl'][t][r]:3} | Finalist {a['final'][t][r]:3} -> {b['final'][t][r]:3}")
+    print("\nWorlds-Plätze je Region im Schnitt pro Jahr (mit MSI-Sieger und Zusatzplatz; '–' = nicht gemessen)")
+    for r in REG:
+        va, vb = a["wslot"].get(r, []), b["wslot"].get(r, [])
+        na = len(a["seeds"]) * 10 if va else 0
+        nb = len(b["seeds"]) * 10 if vb else 0
+        print(f"    {r:28} {sum(va)/na if na else float('nan'):.2f} -> {sum(vb)/nb if nb else float('nan'):.2f}")
 
 
 if __name__ == "__main__":

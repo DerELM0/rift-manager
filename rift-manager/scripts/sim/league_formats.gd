@@ -14,15 +14,26 @@ extends RefCounted
 ##                           verteilt, je Gruppe alle gegen alle ("rounds")
 ##           "carry_groups"  Gruppen nach der Tabelle des vorigen Splits (die ersten
 ##                           "size" in die erste Gruppe), Bilanz läuft weiter (LCK Runden 3–4)
+##           "ranked_groups" Gruppen der Größen "sizes" nach der Platzierung des vorigen
+##                           Splits (Split 1: letzter Split des Vorjahres), ohne Bilanz;
+##                           fehlt sie (erstes Jahr), nach Team-OVR (LPL)
 ##           "none"          keine reguläre Saison (z. B. LCS Lock-In: gleich Swiss)
 ## Stufe, zusätzlich zu den Einstellungen des Bausteins:
 ##   "from_table": {"places": [a, b]}        Tabellenplätze a bis b steigen hier ein
 ##                 {"group_places": [a, b]}  Plätze a bis b jeder Gruppe, sortiert nach
 ##                                           Gruppenplatz, dann Bilanz
 ##                 {"all": true}             alle Teams (Setzliste nach Team-OVR)
+##                 {"places_list": [[a, b], …]}  mehrere Bereiche von Tabellenplätzen
+##   "from_points": n  die n Besten nach Championship Points, ohne den Sieger der
+##                Titel-Stufe und den Punktbesten (LPL Regional Finals)
 ##   "take": n    die besten n der vorigen Stufe (nach Platzierung) statt nur der
 ##                Weitergekommenen (z. B. Top 6 nach einer Swiss Stage)
 ## "bestOf" ist das Bo der regulären Saison (Anzeige und Spielplan).
+## "title_stage": Index der Stufe, deren Sieger Meister ist (Standard: die letzte); spätere
+##                Stufen dienen nur der Qualifikation (LPL Regional Finals).
+## "qualification": Reihenfolge der Plätze für First Stand, MSI und Worlds aus diesem Split:
+##                "platz<k>" Platz k im Split, "cp" der Punktbeste, der noch fehlt,
+##                "stufe<k>" Platz k der letzten Stufe; dahinter der Rest nach Platzierung.
 
 const PRESETS: Dictionary = {
 	"lck_cup": {
@@ -105,6 +116,93 @@ const PRESETS: Dictionary = {
 		"regular": {"type": "round_robin", "rounds": 1},
 		"stages": [
 			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1, "from_table": {"places": [1, 6]}},
+		],
+	},
+	"lpl_split1": {
+		"id": "lpl_split1", "name": "Split 1: Ascend, Perseverance, Nirvana", "bestOf": 3,
+		"note": "Drei Gruppen (Ascend 6, Perseverance 4, Nirvana 4, nach der Platzierung des Vorjahres), je doppelte Runde im Bo3. Ascend 1–4 direkt in die Playoffs; Ascend 5–6, Perseverance 1–2 und Nirvana 1–2 spielen Knight's Road (Double Elimination, Bo5), die besten 4 kommen weiter. Playoffs mit 8 Teams im Double Elimination (Bo5).",
+		"regular": {"type": "ranked_groups", "groups": ["Ascend", "Perseverance", "Nirvana"], "sizes": [6, 4, 4], "rounds": 2},
+		"stages": [
+			{"type": "double_elim", "name": "Knight's Road", "best_of": 5, "advance": 2,
+				"from_table": {"places_list": [[5, 6], [7, 8], [11, 12]]}},
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1, "take": 4,
+				"from_table": {"places": [1, 4]}},
+		],
+	},
+	"lpl_split2": {
+		"id": "lpl_split2", "name": "Split 2: Ascend und Nirvana", "bestOf": 3,
+		"note": "Ascend (Platz 1–8 aus Split 1) und Nirvana (Rest), je doppelte Runde im Bo3. Ascend 1–6 und Nirvana 1–2 spielen Playoffs mit 8 Teams im Double Elimination (Bo5).",
+		"regular": {"type": "ranked_groups", "groups": ["Ascend", "Nirvana"], "sizes": [8, 6], "rounds": 2},
+		"stages": [
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1,
+				"from_table": {"places_list": [[1, 6], [9, 10]]}},
+		],
+	},
+	"lpl_split3": {
+		"id": "lpl_split3", "name": "Split 3: Ascend und Nirvana, Regional Finals", "bestOf": 3,
+		"note": "Wie Split 2 (Gruppen nach Split 2). Worlds: Seed 1 der Sieger des Grand Final, Seed 2 der Punktbeste nach Championship Points, Seed 3 und ein möglicher Seed 4 aus den Regional Finals (die nächsten 4 nach Punkten, K.-o. im Bo5).",
+		"regular": {"type": "ranked_groups", "groups": ["Ascend", "Nirvana"], "sizes": [8, 6], "rounds": 2},
+		"title_stage": 0,
+		"qualification": ["platz1", "cp", "stufe1", "stufe2"],
+		"stages": [
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1,
+				"from_table": {"places_list": [[1, 6], [9, 10]]}},
+			{"type": "single_elim", "name": "Regional Finals", "best_of": 5, "from_points": 4},
+		],
+	},
+	"lpl_split1_16": {
+		"id": "lpl_split1_16", "name": "Ascend und Nirvana (16 Teams)", "bestOf": 3,
+		"note": "LPL mit 16 Teams (Einstellung): Ascend (die 8 Besten nach der Platzierung des vorigen Splits, im ersten Jahr nach Team-OVR) und Nirvana (8), je doppelte Runde im Bo3. Die Top 6 der Ascend spielen Double Elimination (Bo5).",
+		"regular": {"type": "ranked_groups", "groups": ["Ascend", "Nirvana"], "sizes": [8, 8], "rounds": 2},
+		"stages": [
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1, "from_table": {"places": [1, 6]}},
+		],
+	},
+	"lpl_split2_16": {
+		"id": "lpl_split2_16", "name": "Ascend und Nirvana (16 Teams)", "bestOf": 3,
+		"note": "LPL mit 16 Teams (Einstellung): Ascend 8 und Nirvana 8 nach Split 1, je doppelte Runde im Bo3. Die Top 6 der Ascend spielen Double Elimination (Bo5).",
+		"regular": {"type": "ranked_groups", "groups": ["Ascend", "Nirvana"], "sizes": [8, 8], "rounds": 2},
+		"stages": [
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1, "from_table": {"places": [1, 6]}},
+		],
+	},
+	"lpl_split3_16": {
+		"id": "lpl_split3_16", "name": "Ascend und Nirvana, Regional Finals (16 Teams)", "bestOf": 3,
+		"note": "LPL mit 16 Teams (Einstellung): wie Split 2. Worlds wie mit 14 Teams: Seed 1 Grand-Final-Sieger, Seed 2 Punktbester, Seed 3 und 4 aus den Regional Finals.",
+		"regular": {"type": "ranked_groups", "groups": ["Ascend", "Nirvana"], "sizes": [8, 8], "rounds": 2},
+		"title_stage": 0,
+		"qualification": ["platz1", "cp", "stufe1", "stufe2"],
+		"stages": [
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1, "from_table": {"places": [1, 6]}},
+			{"type": "single_elim", "name": "Regional Finals", "best_of": 5, "from_points": 4},
+		],
+	},
+	"lcp_split1": {
+		"id": "lcp_split1", "name": "Split 1", "bestOf": 3,
+		"note": "Einfache Runde im Bo3, die Top 6 spielen K.-o. im Bo5 (Platz 1 und 2 steigen im Halbfinale ein). Championship Points für Tabelle, Spielpunkte und Playoffs.",
+		"regular": {"type": "round_robin", "rounds": 1},
+		"stages": [
+			{"type": "single_elim", "name": "Playoffs", "best_of": 5, "from_table": {"places": [1, 6]}},
+		],
+	},
+	"lcp_split2": {
+		"id": "lcp_split2", "name": "Split 2", "bestOf": 3,
+		"note": "Wie Split 1, Spielpunkte doppelt. MSI: der Sieger und der Punktbeste aus Split 1 und 2.",
+		"regular": {"type": "round_robin", "rounds": 1},
+		"qualification": ["platz1", "cp"],
+		"stages": [
+			{"type": "single_elim", "name": "Playoffs", "best_of": 5, "from_table": {"places": [1, 6]}},
+		],
+	},
+	"lcp_swiss": {
+		"id": "lcp_swiss", "name": "Split 3: Swiss und Playoffs", "bestOf": 3,
+		"note": "Swiss Stage mit allen 8 Teams (Bo3; 3 Siege weiter, 3 Niederlagen raus; Punkte nach Bilanz), die besten 4 spielen Double Elimination im Bo5. Worlds: Platz 1 und 2 der Playoffs, dazu der Punktbeste nach Championship Points.",
+		"regular": {"type": "none"},
+		"qualification": ["platz1", "platz2", "cp"],
+		"stages": [
+			{"type": "swiss", "name": "Swiss Stage", "wins": 3, "losses": 3, "best_of": 3, "best_of_decider": 3,
+				"from_table": {"all": true}},
+			{"type": "double_elim", "name": "Playoffs", "best_of": 5, "advance": 1, "take": 4},
 		],
 	},
 }

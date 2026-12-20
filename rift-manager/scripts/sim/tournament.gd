@@ -245,6 +245,8 @@ func remaining_steps() -> int:
 	for i: int in range(stage_index + 1, configs.size()):
 		if (configs[i] as Dictionary).has("take"):
 			teams_next = int(configs[i]["take"])
+		if (configs[i] as Dictionary).has("from_points"):
+			teams_next = int(configs[i]["from_points"])
 		teams_next += direct_entries(i).size()
 		total += TournamentStage.estimate_steps(configs[i], teams_next)
 		teams_next = TournamentStage.estimate_advancing(configs[i], teams_next)
@@ -278,6 +280,9 @@ func _stage_seeds(index: int) -> Array[String]:
 			and previous.advancing().size() == 8:
 		return _swiss_ko_seeds(previous as SwissStage, index)
 	var seeds: Array[String] = direct_entries(index)
+	if config.has("from_points"):
+		# Ligaformate (LPL Regional Finals): die Besten nach Championship Points
+		return engine.points_seeds(int(config["from_points"]))
 	if config.has("take"):
 		# Ligaformate: die besten n der vorigen Stufe (z. B. Top 6 nach der Swiss Stage)
 		seeds.append_array(previous.placements().slice(0, int(config["take"])))

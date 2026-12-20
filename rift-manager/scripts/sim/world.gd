@@ -86,6 +86,13 @@ class SplitRecord extends RefCounted:
 	## Qualifikation zu internationalen Turnieren (vereinfacht, solange alle Ligen
 	## einheitlich spielen).
 	var final_ranking: Array[String] = []
+	## Championship Points (LPL, LCP): dieser Split und Gesamtstand des Jahres danach
+	## (Kürzel -> Punkte), leer bei Ligen ohne Punkte.
+	var points: Dictionary = {}
+	var points_total: Dictionary = {}
+	## Reihenfolge für First Stand, MSI und Worlds, wenn sie von der Platzierung abweicht
+	## (Format "qualification", z. B. LPL Seed 2 nach Punkten), sonst leer.
+	var qualification: Array[String] = []
 	## Die ganze Saison mit allen Spielen. Bleibt nur im laufenden Jahr erhalten,
 	## beim Jahreswechsel wird sie verworfen (siehe GDD Speicherregeln). Spielstände
 	## speichern genau das, was hier noch vorhanden ist.
@@ -625,6 +632,9 @@ func advance_to_year_end() -> void:
 func _format_for(league: League, split: int) -> Dictionary:
 	if settings != null and settings.formate == GameSettings.Formate.ORIGINALGETREU:
 		var id: String = league.format_for_split(split)
+		# LPL mit 16 Teams (Einstellung): eigene Variante "<id>_16", wenn es sie gibt.
+		if league.team_count_setting > 0 and settings.lpl_16_teams and LeagueFormats.has(id + "_16"):
+			id += "_16"
 		if LeagueFormats.has(id):
 			return LeagueFormats.get_format(id)
 	return UNIFORM_FORMATS[split - 1]
@@ -647,9 +657,13 @@ func _start_split(wl: WorldLeague, split: int) -> void:
 		options["worldDev"] = true
 		options["year"] = year
 		options["league"] = wl.id()
+		options["split"] = split
 		options["carry"] = _carry_table(wl, split)
 	wl.season = Season.create(wl.teams, options)
 	wl.season.opt.erase("carry")
+	var before: SplitRecord = wl.record_for(year, split - 1)
+	if before != null and ChampionshipPoints.has_league(wl.id()) and wl.season.is_format_mode():
+		wl.season.points_before = before.points_total.duplicate()
 	# Training normiert (05.12.2026): Trainiert wird nur in Spielwochen; damit jede Liga
 	# gleich viel trainiert, zählt jede Spielwoche wie Phasenwochen / Spielwochen.
 	# Originalgetreu: jede Phasenwoche einmal (gleich viel Training, egal wie viele Spiele).
@@ -689,7 +703,15 @@ func _play_league_week(wl: WorldLeague, weeks_left: int) -> void:
 ## ("carry_groups"): [[Kürzel, Siege, Niederlagen, Maps +, Maps −], …] nach Tabelle.
 func _carry_table(wl: WorldLeague, split: int) -> Array:
 	var result: Array = []
-	if str((wl.format.get("regular", {}) as Dictionary).get("type", "")) != "carry_groups":
+	var kind: String = str((wl.format.get("regular", {}) as Dictionary).get("type", ""))
+	if kind == "ranked_groups":
+		# Gruppen nach der Platzierung des vorigen Splits (Split 1: Split 3 des Vorjahres).
+		var prev: SplitRecord = wl.record_for(year, split - 1) if split > 1 else wl.record_for(year - 1, 3)
+		if prev != null:
+			for short: String in prev.final_ranking:
+				result.append([short])
+		return result
+	if kind != "carry_groups":
 		return result
 	var r: SplitRecord = wl.record_for(year, split - 1)
 	if r == null:
@@ -726,6 +748,11 @@ func _finish_split(wl: WorldLeague) -> void:
 		"improved_gain": aw.improved_gain,
 	}
 	r.final_ranking = _final_ranking(s)
+	if s.is_format_mode() and ChampionshipPoints.has_league(wl.id()):
+		r.points = s.split_points()
+		r.points_total = s.points_totals()
+	if s.is_format_mode() and s.format().has("qualification"):
+		r.qualification = s.qualification_order()
 	r.season = s
 	wl.records.append(r)
 
@@ -918,7 +945,7 @@ func _ranking(wl: WorldLeague, split: int) -> Array[String]:
 	var r: SplitRecord = wl.record_for(year, split)
 	var result: Array[String] = []
 	if r != null:
-		result.assign(r.final_ranking)
+		result.assign(r.qualification if not r.qualification.is_empty() else r.final_ranking)
 	return result
 
 

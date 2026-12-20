@@ -148,7 +148,7 @@ func _print_money_scale_check(want_json: String, years: int) -> void:
 	var stats: Dictionary = {"money": 0, "max_dev": 0.0, "bad": PackedStringArray()}
 	_money_walk(JSON.parse_string(WorldSave.world_json(plain)), want, factor, "", stats)
 	var bad: PackedStringArray = stats["bad"]
-	print("Geldfaktor %s: Welt nach %d Jahr(en) gleich bis auf Geld × Faktor (%d Geldwerte, größte Rundungsabweichung %.0f €; %d Kommazahlen mit Rundungsrest unter 0,001 %%)  [%s]" % [
+	print("Geldfaktor %s: Welt nach %d Jahr(en) gleich bis auf Geld × Faktor (%d Geldwerte, größte Rundungsabweichung %.0f €; %d Kommazahlen mit Rundungsrest unter 0,01 %%)  [%s]" % [
 		str(factor), years, int(stats["money"]), float(stats["max_dev"]), int(stats.get("rest", 0)),
 		"OK" if bad.is_empty() else "ABWEICHUNG: %d Stellen, z. B. %s" % [bad.size(), " | ".join(bad.slice(0, 3))]])
 	if years != 1:
@@ -241,11 +241,12 @@ func _money_walk(a: Variant, b: Variant, factor: float, path: String, stats: Dic
 
 ## Zwei Zahlen gleich oder b = a × factor bis auf Rundung (zählt als Geldwert). Kommazahlen,
 ## die aus Geld-Verhältnissen entstehen (Zufriedenheit: Gehalt / Forderung), weichen durch
-## die Rundung der Beträge um bis zu 1e-5 ab; sie zählen als „Rundungsrest“.
+## die Rundung der Beträge leicht ab und sammeln das über Jahre an (20.12.2026 nach drei
+## Jahren bis 1,5e-5); bis 1e-4 zählen sie als „Rundungsrest“.
 func _money_pair(a: float, b: float, factor: float, stats: Dictionary) -> bool:
 	if absf(a - b) <= 1e-9 * maxf(1.0, absf(a)):
 		return true
-	if absf(a - b) <= 1e-5 * maxf(1.0, absf(a)):
+	if absf(a - b) <= 1e-4 * maxf(1.0, absf(a)):
 		stats["rest"] = int(stats.get("rest", 0)) + 1
 		return true
 	var dev: float = absf(b - a * factor)
@@ -735,15 +736,16 @@ func _print_world_check() -> World:
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
 		# 19.12.2026 neu (LCK, LEC, LCS, First Stand, MSI, Worlds): neuer Rookie-Trait Loyal
 		# (rookie_traits.csv) verschiebt den Zufall des Generators; ohne Loyal alles wie vorher.
-		# 20.12.2026 neu (alle): Welt-Standards LPL mit 14 Teams und originalgetreue Formate
+		# 20.12.2026 neu (alle): Welt-Standards LPL mit 14 Teams und originalgetreue Formate;
+		# LPL, LCP und die Turniere nach Schritt B (LPL/LCP-Formate, Championship Points)
 		# (LCK, LEC, LCS, CBLOL; LPL und LCP bis Schritt B einheitlich). Die alten Werte stehen in
 		# UNIFORM_WANT und gelten weiter für „Einheitlich“ mit 16 LPL-Teams (_print_uniform_check).
 		"LCK": "S1 DTS, S2 DTS, S3 DTS",
-		"LPL": "S1 HPT, S2 LTD, S3 HPT",
+		"LPL": "S1 HPT, S2 LTD, S3 LTD",
 		"LEC": "S1 HUS, S2 FJH, S3 FJH",
 		"LCS": "S1 C7, S2 COLA, S3 BAB",
 		"CBLOL": "S1 TAI, S2 CPV, S3 TAI",
-		"LCP": "S1 PHO, S2 NMK, S3 PHO",
+		"LCP": "S1 NMK, S2 PHO, S3 NMK",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -802,17 +804,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), HUS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), PHO (LCP 1), GSS (LCK 2), TCW (LPL 2) | Gruppe A HPT, C7, TAI, GSS -> GSS, TAI | Gruppe B DTS, HUS, PHO, TCW -> DTS, TCW | K.-o. GSS 3:0 TCW, DTS 3:1 TAI, GSS 0:3 DTS | Sieger DTS (Korea)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), HUS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), NMK (LCP 1), GSS (LCK 2), LTD (LPL 2) | Gruppe A HPT, C7, TAI, GSS -> GSS, TAI | Gruppe B DTS, HUS, NMK, LTD -> DTS, LTD | K.-o. GSS 1:3 LTD, DTS 3:1 TAI, LTD 1:3 DTS | Sieger DTS (Korea)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt DTS, LTD, FJH, COLA, CPV, NMK, BYN (LCK 2 (First-Stand-Bonus)) | Play-In SRE, BPS, MPL, PSS -> SRE | Sieger DTS (Korea), Finalist LTD (China)"
+	var msi_want: String = "Direkt DTS, LTD, FJH, COLA, CPV, PHO, BYN (LCK 2 (First-Stand-Bonus)) | Play-In HPT, BPS, MPL, NMK -> HPT | Sieger DTS (Korea), Finalist LTD (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In COPA, LUM, GGG, HLB -> LUM | Zusatzplatz SZC (China) | Swiss weiter DTS, LUM, FJH, ALB, MPL, HPT, BAB, LTD | Viertelfinale DTS-HPT, ALB-MPL, LUM-LTD, FJH-BAB | Sieger DTS (Korea), Finalist LTD (China), Halbfinalisten ALB, BAB"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In COPA, LUM, GGG, PHO -> GGG | Zusatzplatz KLP (China) | Swiss weiter TAI, BYN, DTS, LTD, HPT, KCF, FJH, GSS | Viertelfinale TAI-KCF, LTD-HPT, BYN-GSS, DTS-FJH | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten TAI, GSS"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -1325,6 +1327,10 @@ func _stop_in_worlds_swiss(world: World) -> bool:
 func _stop_in_playoffs(world: World) -> bool:
 	for wl: World.WorldLeague in world.leagues:
 		if wl.season != null and wl.season.playoffs != null and not wl.season.done:
+			return true
+		# Originalgetreue Formate (20.12.2026): mitten in den Stufen nach der regulären Saison
+		if wl.season != null and wl.season.bracket != null and not wl.season.done \
+				and wl.season.bracket.stages.size() > 1:
 			return true
 	return false
 
@@ -2973,6 +2979,13 @@ func _print_uniform_check() -> void:
 ## zu Ende, der Meister ist Sieger der letzten Stufe und Platz 1 der Platzierung, alle
 ## Serien haben das Bo aus dem Format, die Teams der Stufen stimmen (Tabellenplätze, Top 6
 ## nach Swiss), LCK Runden 3–4 übernehmen die Bilanz aus Runden 1–2.
+static func _sum_ints(a: Array) -> int:
+	var total: int = 0
+	for v: Variant in a:
+		total += int(v)
+	return total
+
+
 func _format_check(w: World) -> String:
 	var lines: PackedStringArray = []
 	var bad: PackedStringArray = []
@@ -3002,11 +3015,16 @@ func _format_check(w: World) -> String:
 				elif (c.get("from_table", {}) as Dictionary).has("group_places"):
 					var gp: Array = c["from_table"]["group_places"]
 					want_seeds += (int(gp[1]) - int(gp[0]) + 1) * 2
+				elif (c.get("from_table", {}) as Dictionary).has("places_list"):
+					for pl: Array in c["from_table"]["places_list"]:
+						want_seeds += int(pl[1]) - int(pl[0]) + 1
 				elif bool((c.get("from_table", {}) as Dictionary).get("all", false)):
 					want_seeds += s.teams.size()
+				if c.has("from_points"):
+					want_seeds = int(c["from_points"])
 				if c.has("take"):
 					want_seeds += int(c["take"])
-				if i > 0 and not c.has("take") and str((configs[i - 1] as Dictionary).get("type", "")) == "double_elim":
+				if i > 0 and not c.has("take") and not c.has("from_points") and str((configs[i - 1] as Dictionary).get("type", "")) == "double_elim":
 					want_seeds += int((configs[i - 1] as Dictionary).get("advance", 1))
 				if st.seeds.size() != want_seeds:
 					bad.append("%s %s: %d Teams statt %d" % [where, st.name, st.seeds.size(), want_seeds])
@@ -3028,6 +3046,45 @@ func _format_check(w: World) -> String:
 							before = int(row["wins"]) + int(row["losses"])
 					if t.wins + t.losses != before + 8:
 						bad.append("%s Bilanz %s" % [where, t.short()])
+			var regular: Dictionary = r.format.get("regular", {})
+			if str(regular.get("type", "")) == "ranked_groups":
+				var sizes: Array = regular["sizes"]
+				var names: Array = regular["groups"]
+				for g: int in names.size():
+					var n: int = s.teams.filter(func(t: SeasonTeam) -> bool: return t.group == names[g]).size()
+					var want: int = int(sizes[g]) if g < names.size() - 1 else s.teams.size() - _sum_ints(sizes.slice(0, g))
+					if n != want:
+						bad.append("%s Gruppe %s: %d statt %d" % [where, names[g], n, want])
+			# Championship Points: Gesamtstand = voriger Stand + dieser Split (Untergrenze),
+			# Qualifikation nach Format (Meister zuerst, "cp" = Punktbester der Übrigen).
+			if ChampionshipPoints.has_league(wl.id()):
+				var prev_total: Dictionary = {}
+				var prev_rec: World.SplitRecord = wl.record_for(World.START_YEAR, r.split - 1)
+				if prev_rec != null:
+					prev_total = prev_rec.points_total
+				var want_total: Dictionary = prev_total.duplicate()
+				ChampionshipPoints.add_split(want_total, wl.id(), r.split, r.points)
+				if r.points.is_empty() or want_total != r.points_total:
+					bad.append(where + " Punkte")
+				var rules: Array = r.format.get("qualification", [])
+				for k: int in rules.size():
+					if r.qualification.size() <= k:
+						bad.append(where + " Qualifikation fehlt")
+						break
+					var q: String = r.qualification[k]
+					var rule: String = str(rules[k])
+					var ok: bool = true
+					if rule == "platz1":
+						ok = q == r.champion
+					elif rule == "cp":
+						for other: String in r.points_total:
+							if not r.qualification.slice(0, k).has(other) \
+									and int(r.points_total[other]) > int(r.points_total[q]):
+								ok = false
+					elif rule == "stufe1":
+						ok = q == s.bracket.stages[s.bracket.stages.size() - 1].placements()[0]
+					if not ok:
+						bad.append("%s Qualifikation %s (%s)" % [where, rule, q])
 			lines.append("%s %s: %d Serien, Meister %s" % [where, r.format["id"], series, r.champion])
 	return "Originalgetreue Formate Seed 1, %d: %s  [%s]" % [World.START_YEAR, "; ".join(lines),
-		"OK" if bad.is_empty() and lines.size() == 12 else "ABWEICHUNG: " + " | ".join(bad.slice(0, 5))]
+		"OK" if bad.is_empty() and lines.size() == 18 else "ABWEICHUNG: " + " | ".join(bad.slice(0, 5))]

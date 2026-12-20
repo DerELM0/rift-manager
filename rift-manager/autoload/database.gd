@@ -84,6 +84,7 @@ func _ready() -> void:
 	load_morale()
 	load_gm_settings()
 	load_board_goals()
+	load_championship_points()
 	load_world_settings()
 	load_leagues(LEAGUES_PATH)
 	load_from_files(TEAMS_PATH, PLAYERS_PATH)
@@ -481,6 +482,45 @@ func load_world_settings() -> void:
 			"tooltip": row.get("tooltip", ""), "ort": "welt",
 			"standard": defaults.get(key) if key != "seed" else ""})
 	GmRules.register_world(defs)
+
+
+## Championship Points (LPL, LCP) aus championship_points.csv (siehe ChampionshipPoints).
+func load_championship_points() -> void:
+	var rules: Dictionary = {}
+	var count: int = 0
+	for row: Dictionary in _read_csv("res://data/default/championship_points.csv", ["liga", "split", "art", "schluessel", "punkte"]):
+		var liga: String = row.get("liga", "")
+		var split: int = int(str(row.get("split", "0")))
+		var art: String = row.get("art", "")
+		var key: String = str(row.get("schluessel", ""))
+		var points: float = float(str(row.get("punkte", "0")))
+		if liga.is_empty() or split < 1 or split > 3:
+			push_warning("Database: championship_points.csv: Zeile ohne gültige Liga oder Split (%s)." % str(row))
+			continue
+		if not rules.has(liga):
+			rules[liga] = {}
+		if not (rules[liga] as Dictionary).has(split):
+			rules[liga][split] = {}
+		var r: Dictionary = rules[liga][split]
+		match art:
+			"platz", "tabelle":
+				if not r.has(art):
+					r[art] = {}
+				r[art][int(key)] = int(points)
+			"swiss":
+				if not r.has(art):
+					r[art] = {}
+				r[art][key] = int(points)
+			"maps":
+				r["maps"] = points
+			"minimum":
+				r["minimum"] = int(points)
+			_:
+				push_warning("Database: championship_points.csv: unbekannte Art '%s' (erlaubt: platz, tabelle, maps, swiss, minimum)." % art)
+				continue
+		count += 1
+	ChampionshipPoints.register(rules)
+	print("Database: Championship Points geladen (%d Zeilen, Ligen %s)." % [count, ", ".join(PackedStringArray(rules.keys()))])
 
 
 func load_board_goals() -> void:

@@ -144,6 +144,9 @@ var phase2_pending: bool = false
 var bracket: Tournament = null
 ## Wochenentwicklungen, die die Welt angestoßen hat (opt "worldDev", siehe develop_world_week).
 var dev_count: int = 0
+## Championship Points der vorigen Splits dieses Jahres (Kürzel -> Punkte), von der Welt
+## beim Start des Splits gesetzt (LPL, LCP).
+var points_before: Dictionary = {}
 
 var _c: Dictionary = {}
 var _rng: RiftSim.Rng = null
@@ -346,17 +349,35 @@ func format() -> Dictionary:
 	return opt.get("format", {})
 
 
-## Meister: Sieger der letzten Stufe bzw. der Playoffs, leer solange offen.
+## Index der Stufe, deren Sieger Meister ist ("title_stage", Standard: die letzte).
+func title_stage_index() -> int:
+	var n: int = (format().get("stages", []) as Array).size()
+	return clampi(int(format().get("title_stage", n - 1)), 0, maxi(0, n - 1))
+
+
+## Die Titel-Stufe, wenn sie gespielt ist, sonst null.
+func title_stage() -> TournamentStage:
+	var i: int = title_stage_index()
+	if bracket == null or bracket.stages.size() <= i or not bracket.stages[i].is_done():
+		return null
+	return bracket.stages[i]
+
+
+## Meister: Sieger der Titel-Stufe bzw. der Playoffs, leer solange offen.
 func champion() -> String:
 	if is_format_mode():
-		return bracket.champion if bracket != null and bracket.done else ""
+		var st: TournamentStage = title_stage()
+		var adv: Array[String] = st.advancing() if st != null else ([] as Array[String])
+		return adv[0] if not adv.is_empty() else ""
 	return playoffs.champion if playoffs != null else ""
 
 
 ## Finalist, leer solange offen.
 func runner_up() -> String:
 	if is_format_mode():
-		return bracket.runner_up() if bracket != null else ""
+		var st: TournamentStage = title_stage()
+		var p: Array[String] = st.placements() if st != null else ([] as Array[String])
+		return p[1] if p.size() > 1 else ""
 	if playoffs == null or playoffs.rounds.size() < 3:
 		return ""
 	var f: Series = playoffs.rounds[2].series[0]
@@ -368,7 +389,12 @@ func runner_up() -> String:
 func bracket_ranking() -> Array[String]:
 	var result: Array[String] = []
 	if bracket != null:
-		result = bracket.placements()
+		# Titel-Stufe zuerst, dann wer in früheren Stufen ausschied; spätere Stufen
+		# (Regional Finals) zählen nicht für den Platz im Split.
+		for i: int in range(mini(title_stage_index(), bracket.stages.size() - 1), -1, -1):
+			for short: String in bracket.stages[i].placements():
+				if not result.has(short):
+					result.append(short)
 	for t: SeasonTeam in standings():
 		if not result.has(t.short()):
 			result.append(t.short())
@@ -379,9 +405,9 @@ func bracket_ranking() -> Array[String]:
 ## letzten Stufe. Nur Formate.
 func bracket_first_out() -> Array[String]:
 	var result: Array[String] = []
-	if bracket == null or bracket.stages.is_empty():
+	if bracket == null or bracket.stages.size() <= title_stage_index():
 		return result
-	var p: Array[String] = bracket.stages[bracket.stages.size() - 1].placements()
+	var p: Array[String] = bracket.stages[title_stage_index()].placements()
 	for i: int in range(maxi(0, p.size() - 2), p.size()):
 		result.append(p[i])
 	return result
@@ -407,7 +433,7 @@ func remaining_steps() -> int:
 	var teams_next: int = 0
 	for config: Dictionary in format().get("stages", []):
 		var n: int = _table_seeds(config).size()
-		n += int(config.get("take", teams_next))
+		n += int(config.get("take", config.get("from_points", teams_next)))
 		total += TournamentStage.estimate_steps(config, n)
 		teams_next = TournamentStage.estimate_advancing(config, n)
 	return regular + total
@@ -437,6 +463,36 @@ func _schedule_format(ids: Array[String], fmt: Dictionary, carry: Array) -> void
 			var schedules: Array = []
 			for list: Array[String] in lists:
 				var rr: Array = _round_robin(_shuffle(list))
+				schedules.append(_double(rr) if rounds_per >= 2 else rr)
+			weeks = _to_weeks(_merge(schedules))
+		"ranked_groups":
+			var names: Array = regular.get("groups", [])
+			var sizes: Array = regular.get("sizes", [])
+			var order: Array[String] = []
+			for row: Variant in carry:
+				var short: String = str(row[0]) if row is Array and not (row as Array).is_empty() else ""
+				if get_team(short) != null and not order.has(short):
+					order.append(short)
+			# Neue oder fehlende Teams (kein voriger Split, z. B. im ersten Jahr): nach Team-OVR.
+			var by_ovr: Array = RiftSim.stable_sort(teams, func(x: SeasonTeam, y: SeasonTeam) -> bool:
+				return x.team.overall() > y.team.overall())
+			if order.size() < teams.size() / 2:
+				order.clear()
+			for t: SeasonTeam in by_ovr:
+				if not order.has(t.short()):
+					order.append(t.short())
+			var schedules: Array = []
+			var start: int = 0
+			for g: int in names.size():
+				var size: int = int(sizes[g]) if g < sizes.size() else order.size() - start
+				if g == names.size() - 1:
+					size = order.size() - start
+				var members: Array[String] = []
+				for i: int in range(start, mini(start + size, order.size())):
+					get_team(order[i]).group = str(names[g])
+					members.append(order[i])
+				start += size
+				var rr: Array = _round_robin(_shuffle(members))
 				schedules.append(_double(rr) if rounds_per >= 2 else rr)
 			weeks = _to_weeks(_merge(schedules))
 		"carry_groups":
@@ -497,6 +553,11 @@ func _table_seeds(config: Dictionary) -> Array[String]:
 		for i: int in range(int(p[0]) - 1, mini(int(p[1]), table.size())):
 			result.append(table[i].short())
 		return result
+	if spec.has("places_list"):
+		for p: Array in spec["places_list"]:
+			for i: int in range(int(p[0]) - 1, mini(int(p[1]), table.size())):
+				result.append(table[i].short())
+		return result
 	if spec.has("group_places"):
 		var p: Array = spec["group_places"]
 		var place_in_group: Dictionary = {}
@@ -529,6 +590,86 @@ func _record_compare(x: SeasonTeam, y: SeasonTeam) -> float:
 	if by_maps != 0:
 		return by_maps
 	return y.team.overall() - x.team.overall()
+
+
+## Championship Points dieses Splits bisher (Tabelle, Spielpunkte, Platzierung der Stufen
+## bis zur Titel-Stufe, Swiss-Bilanz), siehe ChampionshipPoints. Leer ohne Punkte-Regeln.
+func split_points() -> Dictionary:
+	var league_id: String = str(opt.get("league", ""))
+	var split: int = int(opt.get("split", 0))
+	if not ChampionshipPoints.has_league(league_id):
+		return {}
+	var table: Array = []
+	if not weeks.is_empty() and regular_done():
+		for t: SeasonTeam in standings():
+			table.append({"short": t.short(), "maps_won": t.maps_won, "maps_lost": t.maps_lost})
+	var ranking: Array[String] = []
+	if title_stage() != null:
+		ranking = bracket_ranking()
+	var swiss: Dictionary = {}
+	if bracket != null:
+		for st: TournamentStage in bracket.stages:
+			if st is SwissStage and st.is_done():
+				swiss = (st as SwissStage).records
+	return ChampionshipPoints.split_points(league_id, split, ranking, table, swiss)
+
+
+## Gesamtstand Championship Points: vorige Splits des Jahres (points_before) plus
+## dieser Split.
+func points_totals() -> Dictionary:
+	var totals: Dictionary = points_before.duplicate()
+	ChampionshipPoints.add_split(totals, str(opt.get("league", "")), int(opt.get("split", 0)), split_points())
+	return totals
+
+
+## Die n Besten nach Championship Points ohne den Meister (Sieger der Titel-Stufe) und
+## ohne den Punktbesten danach (LPL: Seed 2). Gleichstand nach Platz im Split.
+func points_seeds(n: int) -> Array[String]:
+	var totals: Dictionary = points_totals()
+	var order: Array[String] = ChampionshipPoints.sorted_by_points(totals, bracket_ranking())
+	var champ: String = champion()
+	order.erase(champ)
+	if not order.is_empty():
+		order.remove_at(0)  # der Punktbeste (Seed 2)
+	var result: Array[String] = []
+	for short: String in order:
+		if get_team(short) != null and result.size() < n:
+			result.append(short)
+	return result
+
+
+## Reihenfolge für First Stand, MSI und Worlds aus diesem Split (Format "qualification",
+## siehe LeagueFormats); ohne Angabe die Platzierung (bracket_ranking).
+func qualification_order() -> Array[String]:
+	var ranking: Array[String] = bracket_ranking()
+	var rules: Array = format().get("qualification", [])
+	if rules.is_empty():
+		return ranking
+	var result: Array[String] = []
+	var by_points: Array[String] = ChampionshipPoints.sorted_by_points(points_totals(), ranking)
+	var last: Array[String] = []
+	if bracket != null and not bracket.stages.is_empty():
+		last = bracket.stages[bracket.stages.size() - 1].placements()
+	for rule: Variant in rules:
+		var r: String = str(rule)
+		var pick: String = ""
+		if r == "cp":
+			for short: String in by_points:
+				if not result.has(short):
+					pick = short
+					break
+		elif r.begins_with("platz"):
+			var i: int = int(r.substr(5)) - 1
+			pick = ranking[i] if i < ranking.size() else ""
+		elif r.begins_with("stufe"):
+			var i: int = int(r.substr(5)) - 1
+			pick = last[i] if i < last.size() else ""
+		if not pick.is_empty() and not result.has(pick):
+			result.append(pick)
+	for short: String in ranking:
+		if not result.has(short):
+			result.append(short)
+	return result
 
 
 ## Ein Schritt der Stufen (alle gerade spielbaren Paarungen). Beim ersten Aufruf

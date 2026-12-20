@@ -7,7 +7,7 @@ extends VBoxContainer
 ## was fehlt, steht im GDD-Backlog. Liest nur.
 
 const TABS: Array[Array] = [["uebersicht", "Übersicht"], ["tabelle", "Tabelle"], ["playoffs", "Playoffs"],
-		["statistiken", "Statistiken"]]
+		["statistiken", "Statistiken"], ["punkte", "Championship Points"]]
 
 var _world: World = null
 var _wl: World.WorldLeague = null
@@ -44,6 +44,8 @@ func open(world: World, league_id: String, tab: String, split: int) -> String:
 			_add_playoffs(s, label)
 		"statistiken":
 			_add_stats(s)
+		"punkte":
+			_add_points()
 		_:
 			_add_overview(s, label)
 	return _wl.id()
@@ -62,6 +64,8 @@ func _add_header(tab: String) -> void:
 	var row := UiBuild.hbox(4)
 	var tabs := ButtonGroup.new()
 	for t: Array in TABS:
+		if t[0] == "punkte" and not ChampionshipPoints.has_league(_wl.id()):
+			continue
 		row.add_child(_tab_button(str(t[1]), t[0] == tab, tabs,
 				App.league_route(_wl.id(), str(t[0]), _split)))
 	row.add_child(UiBuild.spacer())
@@ -206,37 +210,41 @@ func _team_link(short: String) -> Control:
 
 func _add_table(s: Season) -> void:
 	var box: VBoxContainer = UiBuild.tile_box(self, "Tabelle Split %d (reguläre Saison)" % _split, 0, true)
-	var rows: Array[Dictionary] = []
 	var table_rows: Array[SeasonTeam] = s.standings()
-	var has_groups: bool = table_rows.any(func(x: SeasonTeam) -> bool: return not x.group.is_empty())
-	for i: int in table_rows.size():
-		var st: SeasonTeam = table_rows[i]
-		var current: Team = WorldQuery.current_team(_world, st.short())
-		var t: Team = current if current != null else st.team
-		rows.append({
-			"_team": t, "_highlight": st.short() == _world.user_team,
-			"place": i + 1, "team": t.name, "group": st.group,
-			"w": st.wins, "l": st.losses, "mw": st.maps_won, "ml": st.maps_lost,
-			"maps": st.maps_won - st.maps_lost,
-			"ovr": t.overall(),
-		})
-	var columns: Array = [
-		["place", "Platz", 50, "right", ""],
-		["team", "Team", 0, "left", "", "team"],
-	]
-	if has_groups:
-		columns.append(["group", "Gruppe", 90, "left", ""])
-	columns.append_array([
-		["w", "S", 44, "right", ""],
-		["l", "N", 44, "right", ""],
-		["mw", "Maps +", 64, "right", ""],
-		["ml", "Maps −", 64, "right", ""],
-		["maps", "Diff.", 56, "right", "%+d"],
-		["ovr", "OVR", 56, "right", "%.1f"],
-	])
-	var table := SortTable.new()
-	table.setup(SortTable.cols(columns), rows, "place", true)
-	box.add_child(table)
+	# Gruppen (z. B. LCK Cup Baron/Elder, LPL Ascend/Perseverance/Nirvana): je Gruppe eine
+	# eigene Tabelle, Platz je Gruppe gezählt. Reihenfolge der Gruppen wie in der Tabelle.
+	var groups: Array[String] = []
+	for st: SeasonTeam in table_rows:
+		if not groups.has(st.group):
+			groups.append(st.group)
+	for g: String in groups:
+		var rows: Array[Dictionary] = []
+		for st: SeasonTeam in table_rows:
+			if st.group != g:
+				continue
+			var current: Team = WorldQuery.current_team(_world, st.short())
+			var t: Team = current if current != null else st.team
+			rows.append({
+				"_team": t, "_highlight": st.short() == _world.user_team,
+				"place": rows.size() + 1, "team": t.name,
+				"w": st.wins, "l": st.losses, "mw": st.maps_won, "ml": st.maps_lost,
+				"maps": st.maps_won - st.maps_lost,
+				"ovr": t.overall(),
+			})
+		if not g.is_empty():
+			box.add_child(UiBuild.label("%s Group" % g, &"WinnerLabel"))
+		var table := SortTable.new()
+		table.setup(SortTable.cols([
+			["place", "Platz", 50, "right", ""],
+			["team", "Team", 0, "left", "", "team"],
+			["w", "S", 44, "right", ""],
+			["l", "N", 44, "right", ""],
+			["mw", "Maps +", 64, "right", ""],
+			["ml", "Maps −", 64, "right", ""],
+			["maps", "Diff.", 56, "right", "%+d"],
+			["ovr", "OVR", 56, "right", "%.1f"],
+		]), rows, "place", true)
+		box.add_child(table)
 	var text: String = "S/N = gewonnene/verlorene Serien. OVR = aktueller Team-OVR."
 	if s.playoffs != null and not s.playoffs.seeds.is_empty():
 		text += " Die ersten %d kamen in die Playoffs." % s.playoffs.seeds.size()
@@ -244,6 +252,81 @@ func _add_table(s: Season) -> void:
 		text += " " + str(s.format().get("note", ""))
 		if s.weeks.is_empty():
 			text += " (Keine reguläre Saison: Die Tabelle bleibt leer, gespielt wird nur in den Stufen.)"
+	box.add_child(UiBuild.label(text, &"SmallMutedLabel", true))
+
+
+# --- Championship Points --------------------------------------------------------------
+
+## Punktetabelle des Jahres (LPL, LCP): Punkte je Split, Gesamtstand und wer über welchen
+## Weg zu den Worlds fährt. Der laufende Split zählt mit dem bisherigen Stand.
+func _add_points() -> void:
+	var box: VBoxContainer = UiBuild.tile_box(self, "Championship Points %d" % _world.year, 0, true)
+	if not ChampionshipPoints.has_league(_wl.id()):
+		box.add_child(UiBuild.label("Diese Liga vergibt keine Championship Points.", &"MutedLabel"))
+		return
+	var per_split: Array[Dictionary] = []
+	var totals: Dictionary = {}
+	for k: int in range(1, 4):
+		var rec: World.SplitRecord = _wl.record_for(_world.year, k)
+		var s: Season = _season(k)
+		if rec != null:
+			per_split.append(rec.points)
+			totals = rec.points_total
+		elif s != null and s.is_format_mode():
+			per_split.append(s.split_points())
+			totals = s.points_totals()
+		else:
+			per_split.append({})
+	var worlds_label: Dictionary = {}
+	var worlds: Tournament = _world.get_tournament(_world.year, "worlds")
+	var rec3: World.SplitRecord = _wl.record_for(_world.year, 3)
+	if rec3 != null and not rec3.qualification.is_empty():
+		# Weg zu den Worlds nach Format (vor und während der Worlds gleich)
+		var ways: Dictionary = {"platz1": "Meister", "platz2": "Finalist", "cp": "Punkte",
+				"stufe1": "Regional Finals", "stufe2": "Regional Finals 2."}
+		var rules: Array = rec3.format.get("qualification", [])
+		for k: int in mini(rules.size(), rec3.qualification.size()):
+			if k < _wl.league.slots_worlds:
+				worlds_label[rec3.qualification[k]] = "Seed %d (%s)" % [k + 1, ways.get(str(rules[k]), str(rules[k]))]
+	if worlds != null:
+		for e: Tournament.Entry in worlds.entries:
+			if e.league_id == _wl.id():
+				worlds_label[e.short] = e.label
+	var order: Array[String] = []
+	for t: Team in _wl.teams:
+		order.append(t.short)
+	var sorted: Array[String] = ChampionshipPoints.sorted_by_points(totals, order)
+	var rows: Array[Dictionary] = []
+	for short: String in sorted:
+		var t: Team = WorldQuery.current_team(_world, short)
+		if t == null:
+			continue
+		rows.append({
+			"_team": t, "_highlight": short == _world.user_team,
+			"place": rows.size() + 1, "team": t.name,
+			"s1": int((per_split[0] as Dictionary).get(short, 0)),
+			"s2": int((per_split[1] as Dictionary).get(short, 0)),
+			"s3": int((per_split[2] as Dictionary).get(short, 0)),
+			"total": int(totals.get(short, 0)),
+			"worlds": str(worlds_label.get(short, "")),
+		})
+	var table := SortTable.new()
+	table.setup(SortTable.cols([
+		["place", "Platz", 50, "right", ""],
+		["team", "Team", 0, "left", "", "team"],
+		["s1", "Split 1", 64, "right", ""],
+		["s2", "Split 2", 64, "right", ""],
+		["s3", "Split 3", 64, "right", ""],
+		["total", "Gesamt", 64, "right", ""],
+		["worlds", "Worlds", 220, "left", ""],
+	]), rows, "place", true)
+	box.add_child(table)
+	var text: String = "Punkte gibt es für die Platzierung in jedem Split"
+	if _wl.id() == "LCP":
+		text += ", in Split 1 und 2 auch für den Tabellenplatz und die Map-Bilanz (Split 2 doppelt; ein negativer Stand wird danach auf 0 gesetzt), in Split 3 für die Bilanz in der Swiss Stage. Worlds: Platz 1 und 2 der Playoffs in Split 3, dazu der Punktbeste."
+	else:
+		text += " (Split 3 ohne den Meister, der als Seed 1 fährt). Worlds: Seed 1 der Sieger des Grand Final in Split 3, Seed 2 der Punktbeste, Seed 3 der Sieger der Regional Finals (die nächsten vier nach Punkten), ein Zusatzplatz aus dem MSI geht an den Zweiten der Regional Finals."
+	text += " Gleichstand: bessere Platzierung im letzten Split. Punktetabellen in championship_points.csv."
 	box.add_child(UiBuild.label(text, &"SmallMutedLabel", true))
 
 
@@ -295,8 +378,7 @@ func _format_stages(s: Season, label: String) -> void:
 			champ.add_child(UiBuild.label("Meister", &"MutedLabel"))
 			champ.add_child(_team_link(champion))
 			content.add_child(champ)
-		for i: int in range(s.bracket.stages.size() - 1, -1, -1):
-			var st: TournamentStage = s.bracket.stages[i]
+		for st: TournamentStage in s.bracket.stages:  # zeitliche Reihenfolge
 			var box: VBoxContainer = UiBuild.tile_box(content, "%s · Split %d" % [st.name, _split], 0, true)
 			if mode == "liste":
 				for m: TournamentMatch in st.all_matches():
