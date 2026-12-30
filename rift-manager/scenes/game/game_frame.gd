@@ -20,8 +20,8 @@ const AREAS: Array[Dictionary] = [
 		"pages": [["uebersicht", "Übersicht"], ["nachrichten", "Nachrichten"], ["kalender", "Kalender"]],
 		"later": []},
 	{"id": "kader", "title": "Kader",
-		"pages": [["kader", "Kader"], ["aufstellung", "Aufstellung"]],
-		"later": [["training", "Training"], ["taktik", "Taktik"]]},
+		"pages": [["kader", "Kader"], ["aufstellung", "Aufstellung"], ["training", "Training"], ["taktik", "Taktik"]],
+		"later": []},
 	{"id": "markt", "title": "Markt",
 		"pages": [["vereinslose", "Vereinslose"], ["transfers", "Transfers"], ["vertraege", "Verträge"]],
 		"later": [["angebote", "Angebote"], ["scouting", "Scouting"]]},
@@ -58,6 +58,8 @@ const PAGE_NOTES: Dictionary[String, String] = {
 const START_ROUTE: String = "portal/uebersicht"
 ## Spiel-Einstellungen im laufenden Spiel (Menü › Einstellungen, GM1).
 const SETTINGS_ROUTE: String = "einstellungen"
+## Vor-Spiel-Bildschirm (GM2), geöffnet, wenn „Weiter“ vor einer eigenen Serie hält.
+const PREMATCH_ROUTE: String = "vorspiel"
 const MESSAGE_SECONDS: float = 6.0
 
 var _router := Router.new()
@@ -172,7 +174,7 @@ func _build() -> void:
 	top_row.add_child(date_box)
 	var weiter_box := UiBuild.hbox(2)
 	top_row.add_child(weiter_box)
-	_weiter_button = UiBuild.button("Weiter", &"WeiterButton", App.state().advance.bind("week"))
+	_weiter_button = UiBuild.button("Weiter", &"WeiterButton", _on_weiter.bind("week"))
 	_weiter_button.focus_mode = Control.FOCUS_NONE
 	_weiter_button.tooltip_text = "Eine Woche weiterspielen (Leertaste)"
 	weiter_box.add_child(_weiter_button)
@@ -184,7 +186,7 @@ func _build() -> void:
 	_weiter_menu.get_popup().add_item("Eine Woche (Leertaste)", 0)
 	_weiter_menu.get_popup().add_item("Bis Phasenende (hält bei Pflicht-Entscheidungen)", 1)
 	_weiter_menu.get_popup().id_pressed.connect(func(id: int) -> void:
-		App.state().advance("week" if id == 0 else "phase"))
+		_on_weiter("week" if id == 0 else "phase"))
 	weiter_box.add_child(_weiter_menu)
 	_game_menu = MenuButton.new()
 	_game_menu.text = "Menü"
@@ -266,6 +268,25 @@ func _bar_button(text: String, tip: String, action: Callable) -> Button:
 	return b
 
 
+## Weiter: wartet eine eigene Serie, führt der Knopf erst zum Vor-Spiel-Bildschirm und
+## spielt sie von dort.
+func _on_weiter(target: String) -> void:
+	if App.state().match_waiting() and _router.current() != PREMATCH_ROUTE:
+		_router.go(PREMATCH_ROUTE)
+		return
+	App.state().advance(target)
+
+
+## Beschriftung des Weiter-Knopfs: „Weiter“, „Zum Spiel“ (eigene Serie wartet) oder
+## „Spielen“ (auf dem Vor-Spiel-Bildschirm).
+func _refresh_weiter() -> void:
+	var waiting: bool = App.state().match_waiting()
+	var here: bool = _router.current() == PREMATCH_ROUTE
+	_weiter_button.text = "Weiter" if not waiting else ("Spielen" if here else "Zum Spiel")
+	_weiter_button.tooltip_text = "Eine Woche weiterspielen (Leertaste)" if not waiting \
+			else ("Diese Serie spielen (Leertaste)" if here else "Dein Team spielt als Nächstes (Leertaste)")
+
+
 # --- Navigation -----------------------------------------------------------------
 
 func _on_route_changed(route: String) -> void:
@@ -284,6 +305,7 @@ func _show_page(route: String) -> void:
 		_area_buttons[id].set_pressed_no_signal(id == area_id)
 	_build_sub_tabs(area_id, route)
 	_refresh_inbox_badge()
+	_refresh_weiter()
 	_back_button.disabled = not _router.can_back()
 	_forward_button.disabled = not _router.can_forward()
 	UiBuild.clear(_page_host)
@@ -380,6 +402,10 @@ func _build_page(route: String) -> Control:
 		return lexikon
 	if route == SETTINGS_ROUTE:
 		return _settings_page(world)
+	if route == PREMATCH_ROUTE:
+		var prematch := PrematchPage.new()
+		prematch.open(world)
+		return prematch
 	if route == "portal/nachrichten" or route.begins_with("portal/nachrichten/"):
 		var inbox := InboxPage.new()
 		inbox.open(world, route.get_slice("/", 2) if route.count("/") >= 2 else "")
@@ -403,7 +429,8 @@ func _build_page(route: String) -> Control:
 		CompetitionPages.tournament(page, world, route.get_slice("/", 2) if route.count("/") >= 2 else "")
 		return page
 	var simple: Dictionary = {
-		"kader/aufstellung": SquadPages.lineup, "portal/kalender": SquadPages.calendar,
+		"kader/aufstellung": SquadPages.lineup, "kader/training": TrainingPages.training,
+		"kader/taktik": TrainingPages.tactics, "portal/kalender": SquadPages.calendar,
 		"markt/vertraege": MarketPages.contracts, "markt/transfers": MarketPages.transfers,
 		"verein/finanzen": ClubPages.finances, "verein/vorstand": ClubPages.board, "verein/coach": ClubPages.coach,
 		"welt/historie": WorldPages.history, "welt/statistiken": WorldPages.all_time,
@@ -577,6 +604,10 @@ func _on_world_changed() -> void:
 		return
 	_refresh_date()
 	_refresh_team()
+	# Die Woche ist zu Ende gespielt: zurück vom Vor-Spiel-Bildschirm zur Übersicht
+	if _router.current() == PREMATCH_ROUTE and App.state().world != null and App.state().world.open_week.is_empty():
+		_router.go(START_ROUTE)
+		return
 	_show_page(_router.current())
 
 
@@ -689,5 +720,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_SPACE:
 		if _save_dialog.visible or _confirm.visible:
 			return
-		App.state().advance("week")
+		_on_weiter("week")
 		get_viewport().set_input_as_handled()

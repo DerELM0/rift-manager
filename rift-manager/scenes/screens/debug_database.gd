@@ -74,6 +74,8 @@ func _ready() -> void:
 	_section("Geldfaktor")
 	_print_gm_checks()
 	_section("GM-Grundlagen")
+	_print_pause_check(reference)
+	_section("Anhalten (GM2)")
 	_print_market_check(reference)
 	_section("Markt/Moral")
 	if full_check:
@@ -891,7 +893,7 @@ func _print_gm_checks() -> void:
 			or _team_state(played) != _team_state(plain.leagues[league_index].season.get_team(GM_TEST_TEAM).team)
 	print("GM-Auftrag Aufstellung (%s): gilt in der Serie %s, eigene Liga anders %s, andere Ligen gleich %s  [%s]" % [
 		swapped, _yes_no(applied), _yes_no(own_differs), _yes_no(others_same),
-		"OK" if applied and own_differs and others_same and gm.inbox.is_empty() else "ABWEICHUNG"])
+		"OK" if applied and own_differs and others_same and _messages_of(gm, GmRules.NACHRICHT_RUECKFALL).is_empty() else "ABWEICHUNG"])
 
 	# Rückfall: ungültiger Auftrag
 	var broken: Dictionary = order.duplicate()
@@ -903,9 +905,10 @@ func _print_gm_checks() -> void:
 	var valid_after: bool = true
 	for role: String in RiftSim.ROLES:
 		valid_after = valid_after and played_after.get_player(role) != null and played_after.get_player(role).nickname == str(after.get(role, ""))
-	var msg_ok: bool = gm.inbox.size() == 1 and gm.inbox[0]["typ"] == GmRules.NACHRICHT_RUECKFALL
+	var fallbacks: Array[Dictionary] = _messages_of(gm, GmRules.NACHRICHT_RUECKFALL)
+	var msg_ok: bool = fallbacks.size() == 1
 	print("GM-Rückfall bei ungültiger Aufstellung: %d Nachricht(en)%s, Auftrag jetzt die Aufstellung der KI %s  [%s]" % [
-		gm.inbox.size(), (" („%s“)" % gm.inbox[0]["text"]) if msg_ok else "", _yes_no(valid_after),
+		fallbacks.size(), (" („%s“)" % fallbacks[0]["text"]) if msg_ok else "", _yes_no(valid_after),
 		"OK" if msg_ok and valid_after and str(after.get("MID", "")) != "GibtEsNicht" else "ABWEICHUNG"])
 
 	# Speichern/Laden
@@ -920,6 +923,7 @@ func _print_gm_checks() -> void:
 	_print_gm1_checks()
 	_print_lpl_size_check()
 	_print_uniform_check()
+	_print_gm2_checks()
 
 
 ## Ergebnis von _format_check, festgehalten vor der Offseason des Referenz-Jahres.
@@ -1012,6 +1016,7 @@ func _print_gm1_checks() -> void:
 	var stop_none: bool = w.should_stop_for_decisions()
 	w.add_message(GmRules.message("test", w.year, w.week, "Testentscheidung", "", [], true,
 			GmRules.absolute_week(w.year, w.week) + 1))
+	var test_msg: Dictionary = w.inbox[-1]
 	var stop_open: bool = w.should_stop_for_decisions()
 	w.gm_settings["weiter_stopp"] = false
 	var stop_off: bool = w.should_stop_for_decisions()
@@ -1020,9 +1025,9 @@ func _print_gm1_checks() -> void:
 	var stop_in_time: bool = w.should_stop_for_decisions()
 	w.advance_week()
 	var stop_expired: bool = w.should_stop_for_decisions()
-	w.inbox[-1]["frist"] = -1
+	test_msg["frist"] = -1
 	var stop_no_deadline: bool = w.should_stop_for_decisions()
-	(w.inbox[-1]["antworten"] as Array).append("ja")
+	(test_msg["antworten"] as Array).append("ja")
 	var stop_answered: bool = w.should_stop_for_decisions()
 	var stop_ok: bool = not stop_none and stop_open and not stop_off and stop_in_time and not stop_expired \
 			and stop_no_deadline and not stop_answered
@@ -1065,6 +1070,197 @@ func _print_gm1_checks() -> void:
 	print("GM1-Einstellungs-Seite: %d Einstellungen (%s), davon %d „kommt später“, Werte und Tooltips vollständig  [%s]" % [
 		defs.size(), ", ".join(per_group.keys().map(func(k: Variant) -> String: return "%s %d" % [k, per_group[k]])),
 		later, "OK" if page_ok else "ABWEICHUNG"])
+
+
+## Nachrichten eines Typs im Posteingang.
+static func _messages_of(w: World, typ: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for msg: Dictionary in w.inbox:
+		if msg["typ"] == typ:
+			out.append(msg)
+	return out
+
+
+## GM2: Ein Jahr mit Anhalten vor jeder eigenen Serie (Autopilot überall) muss Zeichen für
+## Zeichen dieselbe Welt ergeben wie das Referenz-Jahr ohne Anhalten. In jeder Turnierart wird
+## dabei einmal mit offener Vor-Spiel-Entscheidung gespeichert und mit dem geladenen Stand
+## weitergespielt.
+func _print_pause_check(reference: World) -> void:
+	var w: World = _new_world(1)
+	w.user_team = GM_TEST_TEAM
+	w.gm_settings = GmRules.defaults_all_autopilot()
+	var pauses: int = 0
+	var saved: PackedStringArray = []
+	var saves_ok: bool = true
+	var own_ok: bool = true
+	while w.year == World.START_YEAR:
+		if w.advance_week(true):
+			continue
+		pauses += 1
+		var m: Dictionary = w.open_match()
+		own_ok = own_ok and (m.get("a", "") == GM_TEST_TEAM or m.get("b", "") == GM_TEST_TEAM)
+		var kind: String = "%s %s" % [m.get("wettbewerb", ""), str(m.get("stufe", "")).get_slice(" ", 0)]
+		if not saved.has(kind):
+			# Alle Arten einmal; jede Liga-Phase nur in Split 1 (gleicher Code)
+			if kind.begins_with("LCK Split 2") or kind.begins_with("LCK Split 3"):
+				continue
+			saved.append(kind)
+			var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(w))
+			if not loaded.ok() or WorldSave.world_json(loaded.world) != WorldSave.world_json(w):
+				saves_ok = false
+				print("  offener Stand %s: nach dem Laden anders. %s" % [kind, loaded.error])
+			else:
+				w = loaded.world
+	var same: bool = WorldSave.world_json(w) == WorldSave.world_json(reference)
+	print("GM2-Anhalten: %d Serien, jede eigene %s, Jahr gleich wie ohne Anhalten %s, Speichern/Laden mit offener Vor-Spiel-Entscheidung gleich %s (%s)  [%s]" % [
+		pauses, _yes_no(own_ok), _yes_no(same), _yes_no(saves_ok), ", ".join(saved),
+		"OK" if pauses > 0 and own_ok and same and saves_ok else "ABWEICHUNG"])
+
+	# Alte Top-6-Playoffs („Einheitlich“): Runde angehalten und fortgesetzt
+	var texts: PackedStringArray = []
+	var stops: int = 0
+	for pausing: bool in [false, true]:
+		var s: Season = _regular_season("LCK", {"seed": 1, "preset": "double1", "bestOf": 1})
+		s.pause_team = s.playoff_seeds()[2] if pausing else ""
+		while not s.done:
+			s.play_playoff_round()
+			if s.is_waiting():
+				stops += 1
+				s.waiting = {}
+				s.cleared = true
+		texts.append(_bracket_text(s))
+	print("GM2-Anhalten in den alten Top-6-Playoffs: %d Halt(e), Ergebnis gleich  [%s]" % [stops,
+		"OK" if stops > 0 and texts[0] == texts[1] else "ABWEICHUNG"])
+
+
+## Test-Aufträge für GM2: feste Regeln, damit zwei Läufe dieselben Entscheidungen treffen.
+## Beim zweiten Halt kommt der Ersatzspieler ins Team, ab Halt 6 wechselt der Wochenfokus.
+func _gm2_run(weeks: int, reload_at: int) -> World:
+	var w: World = _new_world(1)
+	w.user_team = GM_TEST_TEAM
+	w.gm_settings = GmRules.defaults_all_autopilot()
+	w.gm_settings["autopilot_aufstellung"] = false
+	w.gm_settings["autopilot_training"] = false
+	w.set_training_order("scrims")
+	var stops: int = 0
+	var start: int = w.week
+	while w.week < start + weeks:
+		if w.advance_week(true):
+			continue
+		stops += 1
+		if stops == 2:
+			w.set_user_lineup(_swap_bench(w))
+		if stops == 6:
+			w.set_training_order("vod_review")
+		if stops == reload_at:
+			w = WorldSave.from_json(WorldSave.to_json(w)).world
+	return w
+
+
+## Aufstellung mit dem ersten Ersatzspieler statt seines Starters.
+func _swap_bench(w: World) -> Dictionary:
+	var names: Dictionary = w.planned_lineup()
+	var bench: Array[Player] = w.user_team_now().bench()
+	if not bench.is_empty():
+		names[bench[0].role] = bench[0].nickname
+	return names
+
+
+## GM2: Aufstellung beim Halt ändern, Reproduzierbarkeit, Rückfall, Training, Nachrichten.
+func _print_gm2_checks() -> void:
+	# 1. Beim Halt geänderte Aufstellung gilt in genau dieser Serie, nur im eigenen Team
+	var w: World = _new_world(1)
+	w.user_team = GM_TEST_TEAM
+	w.gm_settings = GmRules.defaults_all_autopilot()
+	w.gm_settings["autopilot_aufstellung"] = false
+	w.advance_week(true)
+	var match_open: Dictionary = w.open_match()
+	var opponent: String = str(match_open["b"] if match_open["a"] == GM_TEST_TEAM else match_open["a"])
+	var names: Dictionary = _swap_bench(w)
+	var engine: Season = w.get_league("LCK").season
+	var opponent_before: Dictionary = GmRules.lineup_names(engine.get_team(opponent).team)
+	w.set_user_lineup(names)
+	w.advance_week(true)
+	var last: Dictionary = {}
+	for item: Dictionary in WorldQuery.team_series_of_year(w, GM_TEST_TEAM):
+		last = item
+	var played: Dictionary = {}
+	var played_opponent: Dictionary = {}
+	for side: String in ["A", "B"]:
+		for pr: MatchResult.PlayerRating in (last["series"] as Season.Series).games[0].ratings[side]:
+			if side == last["side"]:
+				played[pr.role] = pr.player.nickname
+			else:
+				played_opponent[pr.role] = pr.player.nickname
+	var lineup_ok: bool = played.size() == 5 and played_opponent.size() == 5
+	for role: String in RiftSim.ROLES:
+		lineup_ok = lineup_ok and played.get(role) == names[role] and played_opponent.get(role) == opponent_before[role]
+	print("GM2-Aufstellung beim Halt geändert: gilt in dieser Serie, Gegner %s wie angezeigt  [%s]" % [opponent,
+		"OK" if lineup_ok else "ABWEICHUNG"])
+
+	# 2. Feste Test-Aufträge: zweimal gleich, auch mit Speichern/Laden beim Halt; andere Ligen unberührt
+	var run_a: World = _gm2_run(6, -1)
+	var run_b: World = _gm2_run(6, 4)
+	var plain: World = _new_world(1)
+	for i: int in 6:
+		plain.advance_week()
+	var others: bool = true
+	for i: int in plain.leagues.size():
+		if plain.leagues[i].id() != "LCK":
+			for t: Team in plain.leagues[i].teams:
+				others = others and _team_state(WorldQuery.current_team(plain, t.short)) == _team_state(WorldQuery.current_team(run_a, t.short))
+	var repro: bool = WorldSave.world_json(run_a) == WorldSave.world_json(run_b)
+	var differs: bool = _team_state(WorldQuery.current_team(plain, GM_TEST_TEAM)) != _team_state(WorldQuery.current_team(run_a, GM_TEST_TEAM))
+	print("GM2-Test-Aufträge (Aufstellung, Training) 6 Wochen: reproduzierbar mit Speichern/Laden beim Halt %s, eigenes Team anders %s, andere Ligen gleich %s  [%s]" % [
+		_yes_no(repro), _yes_no(differs), _yes_no(others), "OK" if repro and differs and others else "ABWEICHUNG"])
+	var results: Array[Dictionary] = _messages_of(run_a, GmRules.NACHRICHT_ERGEBNIS)
+	var lines: int = 0
+	for msg: Dictionary in results:
+		lines += str(msg["text"]).count("•")
+	var series_count: int = WorldQuery.team_series_of_year(run_a, GM_TEST_TEAM).size()
+	print("GM2-Wochennachrichten: %d Ergebnis-Nachrichten mit %d Serien, gespielt %d  [%s]" % [results.size(), lines,
+		series_count, "OK" if lines == series_count and lines > 0 else "ABWEICHUNG"])
+
+	# 3. Importregel: ungültige Aufstellung erkannt, vor der Serie springt die KI ein
+	var team: Team = w.user_team_now()
+	var problem: String = GmRules.lineup_problem(team, GmRules.lineup_names(team), "Nirgendwo", 2)
+	var empty_role: Dictionary = GmRules.lineup_names(team)
+	empty_role["SUP"] = ""
+	var missing: String = GmRules.lineup_problem(team, empty_role, "Korea", 2)
+	w.set_lineup_order(GM_TEST_TEAM, empty_role)
+	w.advance_week()
+	var fallback: int = _messages_of(w, GmRules.NACHRICHT_RUECKFALL).size()
+	print("GM2-Prüfung der Aufstellung: „%s“, „%s“, Rückfall mit %d Nachricht  [%s]" % [problem, missing, fallback,
+		"OK" if problem.begins_with("Zu viele Import") and missing.begins_with("Für SUP") and fallback == 1 else "ABWEICHUNG"])
+
+	# 4. Wochenfokus: kleine Wirkung in die richtige Richtung (Split 1, 8 Wochen, gleiche Spiele)
+	var chem: Dictionary = {}
+	var stats: Dictionary = {}
+	for def: Dictionary in TrainingRules.definitions():
+		var s: Season = Season.create(Database.get_teams_in_league("LCK"), {"seed": 1, "preset": "tournament",
+			"keepForm": true, "formSpan": 1.0, "trainScale": 0.8})
+		var effect: Dictionary = TrainingRules.effect(def["id"])
+		if not effect.is_empty():
+			s.training[GM_TEST_TEAM] = effect
+		for i: int in 8:
+			s.develop_week()
+		var t: Team = s.get_team(GM_TEST_TEAM).team
+		chem[def["id"]] = t.chemistry
+		var sums: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+		for p: Player in t.players:
+			for i: int in 5:
+				sums[i] += p.stats()[i] / t.players.size()
+		stats[def["id"]] = sums
+	var base: Array[float] = stats["ausgewogen"]
+	var info: PackedStringArray = []
+	for id: String in stats:
+		var v: Array[float] = stats[id]
+		info.append("%s Chemistry %+.1f, MEC %+.2f, MAC %+.2f" % [id, float(chem[id]) - float(chem["ausgewogen"]),
+			v[0] - base[0], v[2] - base[2]])
+	var training_ok: bool = float(chem["scrims"]) > float(chem["ausgewogen"]) and float(chem["pause"]) < float(chem["ausgewogen"]) \
+			and (stats["solo_queue"] as Array)[0] > base[0] and (stats["vod_review"] as Array)[2] > base[2] \
+			and (stats["pause"] as Array)[0] < base[0]
+	print("GM2-Wochenfokus nach 8 Wochen gegen ausgewogen: %s  [%s]" % ["; ".join(info), "OK" if training_ok else "ABWEICHUNG"])
 
 
 static func _yes_no(v: bool) -> String:
@@ -2954,8 +3150,31 @@ func _print_uniform_check() -> void:
 	gs.formate = GameSettings.Formate.EINHEITLICH
 	gs.lpl_16_teams = true
 	var w: World = World.create(Database.get_all_teams(), Database.get_all_league_defs(), gs, 1)
-	w.advance_to_year_end()
+	# Mit Anhalten (GM2): Beim Halt mitten in einer angefangenen Runde der Top-6-Playoffs wird
+	# gespeichert und geladen. Die Ergebnisse müssen trotzdem stimmen. Dafür ist „dein Team“ in
+	# den Playoffs der LCK Platz 2 (spielt das zweite Halbfinale); mit Autopilot ändert das nichts.
+	w.user_team = GM_TEST_TEAM
+	w.gm_settings = GmRules.defaults_all_autopilot()
 	var bad: PackedStringArray = []
+	var reloads: int = 0
+	while w.year == World.START_YEAR and not (w.phase_index() == World.PHASES.size() - 1 and w.week_in_phase() > 0):
+		var lck: Season = w.get_league("LCK").season
+		if w.open_week.is_empty() and lck != null and lck.regular_done() and not lck.done:
+			w.user_team = lck.playoff_seeds()[1]
+		if w.advance_week(true) or not str(w.open_match()["stufe"]).begins_with("Playoffs"):
+			continue
+		var open_round: Season.PlayoffRound = w.leagues[int(w.open_week["liga"])].season.open_round
+		if open_round == null or open_round.series.is_empty():
+			continue
+		var before: String = WorldSave.world_json(w)
+		var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(w))
+		if not loaded.ok() or WorldSave.world_json(loaded.world) != before:
+			bad.append("Speichern/Laden in den Playoffs " + loaded.error)
+			break
+		w = loaded.world
+		reloads += 1
+	if reloads == 0:
+		bad.append("kein Halt mitten in einer Playoff-Runde")
 	for wl: World.WorldLeague in w.leagues:
 		var parts: PackedStringArray = []
 		for r: World.SplitRecord in wl.records:
@@ -2971,7 +3190,8 @@ func _print_uniform_check() -> void:
 	for key: String in texts:
 		if texts[key] != UNIFORM_WANT[key]:
 			bad.append(key)
-	print("Einstellung Einheitlich mit 16 LPL-Teams: Meister aller Splits, First Stand, MSI und Worlds wie vor den Welt-Standards  [%s]" % [
+	print("Einstellung Einheitlich mit 16 LPL-Teams: Meister aller Splits, First Stand, MSI und Worlds wie vor den Welt-Standards, dabei %d-mal beim Halt mitten in einer Playoff-Runde gespeichert und geladen  [%s]" % [
+		reloads,
 		"OK" if bad.is_empty() else "ABWEICHUNG: " + " | ".join(bad)])
 
 

@@ -17,8 +17,13 @@ const BEREICHE: Array[String] = ["aufstellung", "verlaengerung", "transfers", "g
 const NACHRICHT_RUECKFALL: String = "rueckfall"
 const NACHRICHT_VORSTAND: String = "vorstand"
 const NACHRICHT_WILLKOMMEN: String = "willkommen"
+## GM2: wöchentliche Nachrichten.
+const NACHRICHT_ERGEBNIS: String = "ergebnis"
+const NACHRICHT_WUNSCH: String = "wechselwunsch"
+const NACHRICHT_STIMMUNG: String = "stimmung"
 const NACHRICHT_NAMEN: Dictionary[String, String] = {
-	"vorstand": "Vorstand", "rueckfall": "Aufstellung", "willkommen": "Allgemein",
+	"vorstand": "Vorstand", "ergebnis": "Ergebnisse", "wechselwunsch": "Wechselwünsche",
+	"stimmung": "Stimmung", "rueckfall": "Aufstellung", "willkommen": "Allgemein",
 }
 
 ## Saisonziele des Vorstands aus board_goals.csv (GM1, nur Anzeige; Bewertung kommt in GM5):
@@ -135,6 +140,66 @@ static func goals_message(world: World, goals: Dictionary) -> Dictionary:
 			["seite:verein/vorstand", "team:" + str(goals["team"])])
 
 
+## Ergebnisse der eigenen Serien einer Woche (GM2); results siehe World.week_results.
+static func results_message(world: World, results: Array[Dictionary]) -> Dictionary:
+	var wins: int = 0
+	var lines: PackedStringArray = []
+	var links: Array = []
+	for r: Dictionary in results:
+		var won: bool = int(r["siege"]) > int(r["niederlagen"])
+		wins += 1 if won else 0
+		lines.append("• %s · %s: %s %d:%d gegen %s (Bo%d)" % [r["wettbewerb"], r["stufe"], "Sieg" if won else "Niederlage",
+			int(r["siege"]), int(r["niederlagen"]), team_name(world, str(r["gegner"])), int(r["bo"])])
+		if not links.has("team:" + str(r["gegner"])):
+			links.append("team:" + str(r["gegner"]))
+	links.append("seite:portal/kalender")
+	var losses: int = results.size() - wins
+	var title: String = ""
+	if results.size() == 1:
+		title = "%s gegen %s (%d:%d)" % ["Sieg" if wins == 1 else "Niederlage", team_name(world, str(results[0]["gegner"])),
+			int(results[0]["siege"]), int(results[0]["niederlagen"])]
+	else:
+		title = "Ergebnisse der Woche: %d %s, %d %s" % [wins, "Sieg" if wins == 1 else "Siege", losses,
+			"Niederlage" if losses == 1 else "Niederlagen"]
+	return message(NACHRICHT_ERGEBNIS, world.year, world.week, title, "\n".join(lines), links)
+
+
+## Neuer Wechselwunsch in deinem Team (GM2). reason = Teil der Zufriedenheit.
+static func wish_message(world: World, p: Player, reason: String) -> Dictionary:
+	return message(NACHRICHT_WUNSCH, world.year, world.week, "%s möchte wechseln" % p.display_name(),
+			"Zufriedenheit %d, schon länger zu niedrig. Hauptgrund: %s. Mit Wechselwunsch hört sich ein Spieler Angebote "
+			% [roundi(p.satisfaction), MoraleRules.NAMEN.get(reason, reason)]
+			+ "anderer Teams eher an und verlängert ungern. Der Wunsch endet, wenn die Zufriedenheit wieder steigt.",
+			["spieler:" + p.display_name(), "seite:kader/kader"])
+
+
+## Zufriedenheit eines Spielers ist unter die Meldegrenze gefallen (GM2).
+static func unhappy_message(world: World, p: Player, reason: String) -> Dictionary:
+	return message(NACHRICHT_STIMMUNG, world.year, world.week, "%s ist unzufrieden" % p.display_name(),
+			"Zufriedenheit %d. Hauptgrund: %s. Fällt sie weiter und bleibt niedrig, will der Spieler wechseln."
+			% [roundi(p.satisfaction), MoraleRules.NAMEN.get(reason, reason)],
+			["spieler:" + p.display_name(), "seite:kader/kader"])
+
+
+## Umschwung der Team-Stimmung (GM2): mood 1 = sehr gut, −1 = schlecht.
+static func mood_message(world: World, team: Team, mood: int) -> Dictionary:
+	if mood > 0:
+		return message(NACHRICHT_STIMMUNG, world.year, world.week, "Das Team ist in Hochstimmung",
+				"Die Siege der letzten Zeit tragen das Team (Moral %+.2f). Das hebt die Form, bis die Stimmung wieder abklingt."
+				% team.morale, ["seite:kader/aufstellung"])
+	return message(NACHRICHT_STIMMUNG, world.year, world.week, "Die Stimmung im Team kippt",
+			"Die Niederlagen drücken auf die Stimmung (Moral %+.2f), das kostet Form. Siege helfen am meisten, eine Woche "
+			% team.morale + "Pause im Training bringt etwas Erholung.", ["seite:kader/training", "seite:kader/aufstellung"])
+
+
+static func team_name(world: World, short: String) -> String:
+	for wl: World.WorldLeague in world.leagues:
+		for t: Team in wl.teams:
+			if t.short == short:
+				return t.name
+	return short
+
+
 ## Absolute Woche (für Fristen): Jahr × Wochen je Jahr + Woche.
 static func absolute_week(year: int, week: int) -> int:
 	return year * World.weeks_per_year() + week
@@ -167,6 +232,16 @@ static func defaults_all_autopilot() -> Dictionary:
 	return d
 
 
+## Standardwerte für ein neues Spiel: Bereiche, die der Spieler noch nicht selbst steuern
+## kann (kommt_spaeter), bleiben beim Autopilot; alles andere hat seinen Standard.
+static func defaults_playable() -> Dictionary:
+	var d: Dictionary = defaults()
+	for bereich: String in BEREICHE:
+		if not is_available(definition("autopilot_" + bereich)):
+			d["autopilot_" + bereich] = true
+	return d
+
+
 ## Werte aus dem Spielstand: bekannte Schlüssel in ihre Art umwandeln, fehlende mit
 ## fallback (Schlüssel -> Wert) bzw. dem Standard auffüllen, unbekannte behalten.
 static func normalize(raw: Dictionary, fallback: Dictionary = {}) -> Dictionary:
@@ -194,6 +269,77 @@ static func convert_value(def: Dictionary, value: Variant) -> Variant:
 ## Ist der Bereich im Autopilot? Ohne Eintrag: ja (Verhalten wie vor dem GM-Modus).
 static func autopilot(settings: Dictionary, bereich: String) -> bool:
 	return bool(settings.get("autopilot_" + bereich, true))
+
+
+## Warnungen für den Vor-Spiel-Bildschirm (GM2): ungültige Aufstellung, Formtief eines
+## Starters, Wechselwunsch, niedrige Zufriedenheit. Einträge {"art" ("aufstellung", "form",
+## "wunsch", "zufriedenheit"), "text", "spieler" (Gamertag oder "")}.
+static func match_warnings(world: World, import_max: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var team: Team = world.user_team_now()
+	if team == null:
+		return out
+	var names: Dictionary = world.planned_lineup()
+	if world.user_controls("aufstellung"):
+		var problem: String = lineup_problem(team, names, world.region_of_user(), import_max)
+		if not problem.is_empty():
+			out.append({"art": "aufstellung", "spieler": "",
+				"text": problem + " Änderst du nichts, stellt für diese Serie die KI auf."})
+	for role: String in RiftSim.ROLES:
+		var p: Player = _find_for_role(team, role, str(names.get(role, "")))
+		if p != null and p.has_form() and p.form <= MoraleRules.param("warnung_form", 61.0):
+			out.append({"art": "form", "spieler": p.display_name(), "text": "steckt im Formtief (Form %d)." % roundi(p.form)})
+	for p: Player in team.players:
+		if not p.transfer_wish.is_empty():
+			out.append({"art": "wunsch", "spieler": p.display_name(), "text": "möchte wechseln. Hauptgrund: %s."
+				% MoraleRules.NAMEN.get(p.transfer_wish, p.transfer_wish)})
+		elif p.satisfaction >= 0.0 and p.satisfaction < MoraleRules.param("meldung_zufriedenheit", 45.0):
+			out.append({"art": "zufriedenheit", "spieler": p.display_name(),
+				"text": "ist unzufrieden (Zufriedenheit %d)." % roundi(p.satisfaction)})
+	return out
+
+
+## Warum eine Aufstellung (Rolle -> Gamertag) für dieses Team nicht geht: Rolle unbesetzt,
+## Spieler nicht (mehr) auf dieser Rolle im Kader, zu viele Importe. "" = gültig.
+## import_max < 0: keine Importregel (internationale Turniere).
+static func lineup_problem(team: Team, names: Dictionary, region: String, import_max: int) -> String:
+	var imports: int = 0
+	for role: String in RiftSim.ROLES:
+		var nick: String = str(names.get(role, ""))
+		if nick.is_empty():
+			return "Für %s ist niemand aufgestellt." % role
+		var p: Player = _find_for_role(team, role, nick)
+		if p == null:
+			return "%s steht nicht mehr als %s im Kader." % [nick, role]
+		if not MarketRules.counts_as_resident(p, region):
+			imports += 1
+	if import_max >= 0 and imports > import_max:
+		return "Zu viele Importspieler in der Aufstellung (%d, erlaubt %d)." % [imports, import_max]
+	return ""
+
+
+## Setzt eine gültige Aufstellung (siehe lineup_problem) im Team.
+static func apply_lineup(team: Team, names: Dictionary) -> void:
+	for role: String in RiftSim.ROLES:
+		var p: Player = _find_for_role(team, role, str(names.get(role, "")))
+		if p != null:
+			team.lineup[role] = p
+
+
+static func _find_for_role(team: Team, role: String, nick: String) -> Player:
+	for p: Player in team.players:
+		if p.nickname == nick and p.role == role:
+			return p
+	return null
+
+
+## Aktuelle Aufstellung eines Teams als Rolle -> Gamertag ("" = unbesetzt).
+static func lineup_names(team: Team) -> Dictionary:
+	var names: Dictionary = {}
+	for role: String in RiftSim.ROLES:
+		var p: Player = team.get_player(role)
+		names[role] = p.nickname if p != null else ""
+	return names
 
 
 ## Neue Nachricht für den Posteingang. links: z. B. ["team:C7", "spieler:Faker"].

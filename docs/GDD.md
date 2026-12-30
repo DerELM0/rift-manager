@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 20.12.2026 (Welt-Standards fertig: LPL standardmäßig 14 Teams, 16 als Einstellung; Turnierformate standardmäßig originalgetreu für alle sechs Tier-1-Ligen auf den Turnier-Bausteinen, LPL und LCP mit Championship Points (eigene CSV), LPL Regional Finals, Worlds-Plätze aus Punkten; Speicherformat 24. Vorher 19.12.2026 (GM1 fertig: Einstellungs-Seite mit allen Einstellungen einzeln, auch im laufenden Spiel, Verletzungen als Einstellung, dunkler Hintergrund hinter Dialogen; Teamwahl mit Liga-Reitern und Team-Karten, Saisonziele des Vorstands, Posteingang-Seite, Weiter hält bei Pflicht-Entscheidungen, Speicher-Abfrage, GM-Name, Speicherformat 22; Trait Loyal und Trait-Wirkung bei gebrochenen Versprechen, Sollwerte neu; vollständige Einstellungsliste zur Prüfung in PLAN_GM 7.2; SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten))
+Stand: 30.12.2026 (GM2 fertig: Aufstellung selbst setzen, Halt vor eigenen Spielen mit Vor-Spiel-Bildschirm, Wochenfokus im Training, Taktik-Seite als Platzhalter, wöchentliche Nachrichten; Speicherformat 25; Regionsstärke im Backlog vor den ersten Spieltests. Vorher 20.12.2026 (Welt-Standards fertig: LPL standardmäßig 14 Teams, 16 als Einstellung; Turnierformate standardmäßig originalgetreu für alle sechs Tier-1-Ligen auf den Turnier-Bausteinen, LPL und LCP mit Championship Points (eigene CSV), LPL Regional Finals, Worlds-Plätze aus Punkten; Speicherformat 24. Vorher 19.12.2026 (GM1 fertig: Einstellungs-Seite mit allen Einstellungen einzeln, auch im laufenden Spiel, Verletzungen als Einstellung, dunkler Hintergrund hinter Dialogen; Teamwahl mit Liga-Reitern und Team-Karten, Saisonziele des Vorstands, Posteingang-Seite, Weiter hält bei Pflicht-Entscheidungen, Speicher-Abfrage, GM-Name, Speicherformat 22; Trait Loyal und Trait-Wirkung bei gebrochenen Versprechen, Sollwerte neu; vollständige Einstellungsliste zur Prüfung in PLAN_GM 7.2; SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten))
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -109,6 +109,7 @@ Stand: 20.12.2026 (Welt-Standards fertig: LPL standardmäßig 14 Teams, 16 als E
   - [17.22 GM-Modus: Grundlagen (GM0)](#1722-gm-modus-grundlagen-gm0)
   - [17.23 GM-Modus: Spielstart und Rahmen (GM1)](#1723-gm-modus-spielstart-und-rahmen-gm1)
   - [17.24 Welt-Standards: LPL-Größe und originalgetreue Formate](#1724-welt-standards-lpl-größe-und-originalgetreue-formate)
+  - [17.25 GM-Modus: Wochenablauf in der Saison (GM2)](#1725-gm-modus-wochenablauf-in-der-saison-gm2)
 - [18. Backlog](#18-backlog)
   - [18.1 Roadmap Weltbau](#181-roadmap-weltbau)
   - [18.2 Oberfläche (UI1–UI4, vor V7)](#182-oberfläche-ui1ui4-vor-v7)
@@ -840,6 +841,16 @@ Die anderen vier Leistungswerte steigen um 30 % davon. B sammelt die Boni: Mento
 
 **Wochenplan des Teams:** Scrims (Chemistry ×1,3), Solo Queue (Fokus MEC/LAN), VOD-Review (Fokus MAC), Pause (Burnout sinkt, Chemistry ×0,5).
 
+**Wochenfokus im GM-Modus (Entscheidung F7, umgesetzt 30.12.2026):** Der GM wählt einen Fokus für das ganze Team; er gilt bis zur Änderung und wirkt in jeder Woche, in der das Team in einem Wettbewerb steht. Die Wirkung ist bewusst klein und noch ohne Burnout. Neu ist der neutrale Fokus „Ausgewogen“: So trainieren alle KI-Teams und das eigene Team mit Autopilot. Faktoren auf den wöchentlichen Zuwachs (`training.csv`):
+
+| Fokus | Chemistry | MEC | LAN | MAC | TEA | MEN | Zusatz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ausgewogen | 1 | 1 | 1 | 1 | 1 | 1 | – |
+| Scrims | 1,3 | 0,9 | 0,9 | 1 | 1,3 | 1 | – |
+| Solo Queue | 0,9 | 1,25 | 1,25 | 0,9 | 0,8 | 1 | – |
+| VOD-Review | 0,95 | 0,85 | 0,85 | 1,3 | 1,05 | 1,05 | – |
+| Pause | 0,5 | 0,5 | 0,5 | 0,5 | 0,5 | 0,5 | Form unter der Mitte und schlechte Team-Moral holen 10 % des Abstands auf |
+
 **Burnout (0–100):** Einstellung, standardmäßig an. Steigt pro Woche ohne Pause um 3 bis 5. Ab 70 gibt es −5 auf Form und mehr Konflikte. Grinder steigt 50 % schneller. Ältere Spieler brennen schneller aus: +10 % Burnout-Zuwachs pro Lebensjahr über 27 (Ironman und Langlebig halbieren den Zuschlag).
 
 ### 9.2 Trainingsmenge und Spielbonus
@@ -1161,6 +1172,8 @@ Einnahmen und Ausgaben werden einmal im Jahr in der ersten Offseason-Woche verbu
 
 **Kader:** Jedes Team hat mindestens 6 Spieler (5 Starter und mindestens 1 Ersatz), höchstens 8. Vor jeder Serie stellt die KI je Rolle den Spieler mit der besten Spielstärke auf (OVR + Spielerform-Anteil der Saisonform). Ersatzspieler trainieren mit; Statistik und Spielbonus bekommen nur Spieler, die spielen.
 
+**Eigene Aufstellung (30.12.2026):** Im GM-Modus stellt der Spieler selbst auf (Autopilot Aufstellung standardmäßig aus). Die Aufstellung gilt bis zur Änderung. Ist sie vor einer Serie ungültig (Rolle unbesetzt, Spieler nicht mehr im Kader, zu viele Importe), stellt die KI für diese Serie auf, und eine Nachricht erklärt warum.
+
 **Importregel:** Je Liga steht `import_max` in den Daten (Standard 2). In der Aufstellung stehen höchstens so viele Nicht-Residenten; sonst wird der Import ersetzt, dessen bester residenter Ersatz am wenigsten Spielstärke kostet. Ein Nicht-Resident wird als Starter nur verpflichtet, wenn im Line-up ein Importplatz frei ist, als Ersatzspieler immer. Internationale Turniere haben keine Importregel.
 
 **Residenz:** Nach 4 Jahren in einer Region gilt ein Spieler dort als Resident. Muttersprachler der Region sind sofort Resident. Importe der Standarddatenbank starten mit 2 Jahren Residenz. Bei einem Wechsel in eine neue Region beginnen die Jahre dort bei 0.
@@ -1457,14 +1470,14 @@ Eine Oberleiste wie im Football Manager mit Bereichen und Unterseiten:
 
 | Bereich | Unterseiten |
 | --- | --- |
-| Portal | Übersicht, Kalender |
-| Kader | Kader, Aufstellung |
+| Portal | Übersicht, Nachrichten, Kalender |
+| Kader | Kader, Aufstellung, Training, Taktik (Platzhalter) |
 | Markt | Vereinslose, Transfers, Verträge |
 | Wettbewerbe | Übersicht (Kachel je Liga und Turnier), Liga-Seite mit Reitern, First Stand / MSI / Worlds |
 | Verein | Finanzen, Vorstand, Coach |
 | Welt | Ligen, Statistiken, Historie, Lexikon |
 
-Rechts stehen Datum, Woche und Phase und ein großer **Weiter**-Knopf (eine Woche oder bis Phasenende). Zurück und Vor funktionieren wie im Browser. Spätere Seiten (Training, Taktik, Scouting, Angebote) stehen ausgegraut im Menü. Das gewählte Team ist „dein Team“: Es bestimmt Startseite und Hervorhebung; Entscheidungen trifft vorerst weiter die KI. „Dein Team“ steht im Spielstand (Entscheidung 05.12.2026, Speicherformat 16).
+Rechts stehen Datum, Woche und Phase und ein großer **Weiter**-Knopf (eine Woche oder bis Phasenende). Zurück und Vor funktionieren wie im Browser. Spätere Seiten (Scouting, Angebote) stehen ausgegraut im Menü. Das gewählte Team ist „dein Team“: Es bestimmt Startseite und Hervorhebung; Entscheidungen trifft vorerst weiter die KI. „Dein Team“ steht im Spielstand (Entscheidung 05.12.2026, Speicherformat 16).
 
 - **Tasten** (Entscheidung 05.12.2026): Leertaste = Weiter (eine Woche), Alt+Pfeil links/rechts und Maustasten 4/5 = Zurück/Vor. F-Tasten für Bereiche kommen, wenn die Seiten feststehen.
 - **Kalender** (Entscheidung 05.12.2026): eine Liste mit einer Zeile je Woche (Phase, Spiele deines Teams), die aktuelle Woche hervorgehoben.
@@ -1534,7 +1547,7 @@ Die Texte sind Daten (`data/default/lexikon.csv` mit id, kategorie, titel, kurz,
 
 ### 15.6 Seiten für den GM-Modus (UI4)
 
-Die Seiten zeigen vorerst nur an; Aktionen (Angebote, Verlängern, Aufstellen, Ziele) kommen mit dem GM-Modus.
+Die Seiten zeigen vorerst nur an; Aktionen kommen mit dem GM-Modus (Aufstellen und Training seit 30.12.2026, Verlängern mit GM3, Angebote mit GM4).
 
 **Festlegungen beim Bau (Entscheidung 12.12.2026):**
 
@@ -1547,6 +1560,13 @@ Die Seiten zeigen vorerst nur an; Aktionen (Angebote, Verlängern, Aufstellen, Z
 - Nachbesserung (12.12.2026): Finanzen sagen „für nächste Saison gebunden“ statt „belegt“; der Verlauf ist erst ab zwei Bilanzen ein Diagramm. Transfers starten im letzten Fenster mit Wechseln, chronologisch (neueste oben), mit Woche und Alter beim Wechsel. Der Kalender zeigt den restlichen Spielplan und alle Ergebnisse des Jahres mit Match-Link.
 - Teil B (12.12.2026): Welt › Historie zeigt je Jahr Turniersieger, Meister aller Ligen, Auszeichnungen, Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) und die größten Transfers. Welt › Statistiken zeigt ewige Bestenlisten (Titel von Spielern und Teams, MVPs, Ligaspiele als Maps). Portal › Übersicht hat „Neuigkeiten der Woche“ als Vorstufe zum Postfach. Dafür behält die Chronik die Erfolge und die Reputation zurückgetretener Spieler und die Ligaspiele je Spieler und Jahr.
 - Hall of Fame: noch nicht entschieden. Die Seite zeigt als Entwurf die Kandidaten nach Legendenstatus (mindestens 3 große Titel mit Einsatz, Worlds doppelt), aktive und zurückgetretene. Offen: Aufnahme erst nach dem Rücktritt, weitere Kriterien (MVPs, All-Pro, Spiele, Reputation), eigene Hall of Fame je Region.
+
+**Wochenablauf (Entscheidung 30.12.2026, GM2):**
+
+- **Vor-Spiel-Bildschirm:** Mit „Vor eigenen Spielen anhalten“ (Standard an) hält Weiter vor jeder eigenen Serie, in Liga, Playoffs und Turnieren. Der Bildschirm zeigt Gegner mit Wappen, Wettbewerb, Stufe und Bo-Format, beide Aufstellungen mit OVR und Form, die eigene Chemistry und Warnungen (Formtief, Wechselwunsch, niedrige Zufriedenheit, ungültige Aufstellung). Die Aufstellung ist dort änderbar. „Spielen“ läuft bis zum nächsten Halt weiter; „Rest der Woche ohne Halt“ spielt die Woche zu Ende.
+- Andere Seiten bleiben beim Halt erreichbar; der Weiter-Knopf heißt dann „Zum Spiel“. Speichern geht auch mitten in der angehaltenen Woche.
+- **Taktik** ist eine ausgegraute Seite mit Hinweis und ohne Einfluss.
+- **Nachrichten je Woche:** eine Nachricht mit allen Ergebnissen der eigenen Serien; dazu neue Wechselwünsche, Spieler, deren Zufriedenheit unter 45 fällt, und Umschwünge der Team-Moral (Grenzen in `morale.csv`). Nachrichten, die älter als ein Jahr sind, verschwinden zum Jahreswechsel.
 
 ## 16. Ausblick: Was noch kommt
 
@@ -1637,7 +1657,7 @@ Keine Picks und Bans. Per Zufall wird bestimmt, welches Team zuerst seinen Arche
 
 ### 17.8 Training und Entwicklung: Training
 
-Kein Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Burnout fehlt noch. Die Alterung läuft seit 27.11.2026 in der Offseason nach der Tabelle oben (siehe Offseason); der Trainingsfaktor A im Code ist dabei noch der alte.
+Für das eigene Team gibt es seit 30.12.2026 einen Wochenfokus (17.25); KI-Teams haben keinen Wochenplan. Der Trainingsfokus ist pro Rolle fest: Top LAN, Jungle MAC, Mid und ADC MEC, Support TEA. Zusätzlich gilt B × (1 + (Form − 71)/60), gute Form trainiert also besser, und jeder Wert schwankt pro Woche um N(0; 0,9). Der Altersfaktor A ist im Code 1,3 / 1,0 / 0,6 bis 25 Jahre, 0,2 von 26 bis 28 und 0,1 ab 29. Burnout fehlt noch. Die Alterung läuft seit 27.11.2026 in der Offseason nach der Tabelle oben (siehe Offseason); der Trainingsfaktor A im Code ist dabei noch der alte.
 
 ### 17.9 Saison und Jahresablauf: Ligen und Weltkalender
 
@@ -2105,6 +2125,20 @@ Alle Stellschrauben verschieben die ganze Kurve: Was 3 und 5 OVR genau trifft, l
 - **Mehr-Seed-Lauf (20 Seeds × 10 Jahre, vorher = einheitlich mit 16 LPL-Teams, bitgleich zum gesicherten Lauf; `tools/world_seeds/logs_fmt_nachher/auswertung.txt`):** Titelanteil des besten Teams LCK 0,39 → 0,44, LPL 0,27 → 0,34, LEC 0,31 → 0,36, LCS 0,43 → 0,42, CBLOL 0,37 → 0,43, LCP 0,45 → 0,45; längste Serie Ø LCK 4,2 → 5,2, CBLOL 4,3 → 5,5. Spiele je Team und Jahr LCK 32 → 57, LPL 48 → 55, LEC 33 → 39, LCS 28 → 37, CBLOL 28 → 36, LCP 28 → 30. Liga-Schnitt 2035: größte Abweichung 3,40 → 3,29 (Ziel ±2 weiter verfehlt). Worlds-Sieger (200 Turniere): Korea 69 → 84, China 82 → 62, EMEA 19 → 32, Nordamerika 28 → 20, Brasilien 0 → 0, APAC 2 → 2. Worlds-Plätze je Jahr im Schnitt: Korea 3,75 → 3,80, China 3,62 → 3,54, EMEA 3,30 → 3,29, Nordamerika 3,23 → 3,27, Brasilien 2,04 → 2,04, APAC 3,04 → 3,06.
 - **Screenshots:** `docs/formate/formate_12` bis `formate_19` (LPL Tabelle mit Gruppen, Championship Points, Playoffs, Regional Finals, Knight's Road; LCP Swiss, Playoffs, Punkte).
 
+### 17.25 GM-Modus: Wochenablauf in der Saison (GM2)
+
+Gebaut am 30.12.2026, Plan in `docs/PLAN_GM.md`.
+
+- **Anhalten:** `World.advance_week(true)` hält vor jeder Serie von „dein Team“ und gibt false zurück; der nächste Aufruf spielt sie und macht genau dort weiter. Die Frage stellt an allen Stellen dieselbe Funktion, `Season.pause_before` (Liga-Woche, alte Top-6-Playoffs, Turnierbaum, Swiss, Gruppen). Reihenfolge und Zufallszahlen ändern sich nicht: Ein Jahr mit 62 Halten ergibt Zeichen für Zeichen dieselbe Welt wie ohne.
+- **Aufstellung:** Kader › Aufstellung und Vor-Spiel-Bildschirm schreiben denselben Auftrag (`GameState.set_lineup_player`, `World.set_user_lineup`). Geprüft wird mit `GmRules.lineup_problem`, auch in der Simulation. Bei internationalen Turnieren gilt keine Importregel. Wird der Autopilot eingeschaltet, verfällt der Auftrag.
+- **Training:** `TrainingRules` und `training.csv`, Auftrag vom Typ „training“. Nach 8 Wochen gegen „Ausgewogen“ (Prüfteam DTS): Scrims Chemistry +1,3; Solo Queue MEC +0,09; VOD-Review MAC +0,05; Pause Chemistry −2,3 und MEC −0,17.
+- **Nachrichten:** Typen „Ergebnisse“, „Wechselwünsche“, „Stimmung“ (`World._weekly_messages`, `_update_morale`).
+- **Spielstand Format 25:** angehaltene Woche (`open_week`), Wochenergebnisse, wartende Serie, offene Playoff-Runde und Turnierstufe. Ältere Spielstände laden ohne Umbau; ihr Autopilot Aufstellung und Training bleibt so, wie er gespeichert ist (in GM1 immer an).
+- **Neue Spiele:** Autopilot Aufstellung aus, Training an; Verlängerungen, Transfers und Gespräche bleiben bei der KI, bis GM3 und GM4 gebaut sind.
+- **Vereinfachungen:** Der Fokus wirkt nur in Wochen mit Wettbewerb. Der Vor-Spiel-Bildschirm zeigt die Aufstellung des Gegners genau so, wie er gleich spielt. Einstellungen für einzelne Nachrichtentypen fehlen noch.
+- **Prüfungen (schnelle Prüfung):** Jahr mit Anhalten = ohne Anhalten, Speichern/Laden mit offener Vor-Spiel-Entscheidung in 7 Wettbewerbsstufen und mitten in einer Runde der alten Top-6-Playoffs, Aufstellung gilt in genau dieser Serie und nur im eigenen Team, feste Test-Aufträge reproduzierbar, Rückfall, Nachrichten, Wirkung des Wochenfokus. Alle bisherigen Sollwerte sind unverändert.
+- **Screenshots:** `docs/gm2/`.
+
 ## 18. Backlog
 
 Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppiert nach System. Erledigte Punkte werden abgehakt und das Kapitel Prototyp-Stand angepasst.
@@ -2305,14 +2339,15 @@ Plan: `docs/PLAN_UI.md`.
 ### 18.7 Teamwerte und Konflikte
 
 - [ ] Chemistry pro Spielerpaar, Duos Jungle–Mid und ADC–Support doppelt gewichtet; Startwerte 20/40; `chemistry.csv`
-- [ ] Scrim-Faktor S aus dem Wochenplan
+- [ ] Scrim-Faktor S aus dem Wochenplan für alle Teams (für das eigene Team über den Wochenfokus seit 30.12.2026, 17.25)
 - [ ] Aufstellung genauer: Chemistry pro Paar, Rollenvertrautheit, Meta/Champion Pool, Rotation bei Burnout; Starter-Status im Nutzen U aus der Aufstellung ableiten
 - [ ] Manche Teams spielen bewusst mit größerem Kader und rotieren oder probieren Spieler aus
 - [ ] Konflikte: Typen, Entstehung, Schwere, Folgen, Reaktionen (Gespräch, Strafe, Bank, Ignorieren), Wechselwunsch
 
 ### 18.8 Training und Entwicklung
 
-- [ ] Wochenplan des Teams (Scrims, Solo Queue, VOD-Review, Pause) und Trainingsfokus pro Spieler statt fest pro Rolle
+- [x] Wochenfokus für das eigene Team (Scrims, Solo Queue, VOD-Review, Pause, Ausgewogen) mit kleiner Wirkung – 30.12.2026 (17.25)
+- [ ] Wochenplan auch für KI-Teams und Trainingsfokus pro Spieler statt fest pro Rolle
 - [ ] Alle Teams trainieren jede Woche, auch in Turnier- und Offseason-Wochen ohne eigenes Spiel (kommt mit dem Wochenplan; bis dahin gleicht die Trainingsnormierung die Spielwochen aus)
 - [ ] Altersfaktor A wie im GDD (26–27: 0,2; 28–30: 0,15; 31+: 0,1)
 - [ ] Burnout als Einstellung (Zuwachs, Wirkung ab 70, Alterszuschlag; Ironman und Langlebig halbieren den Zuschlag)
@@ -2343,6 +2378,11 @@ Plan: `docs/PLAN_UI.md`.
 
 ### 18.10 Welt
 
+- [ ] **Regionsstärke (vor den ersten Spieltests angehen, aufgenommen 30.12.2026):** Der Westen (EMEA und NA) gewinnt in der Messung 26 % aller Worlds, in echt fast nie. Ziel: Korea und China zusammen etwa 85–90 % der Worlds-Titel, EMEA selten (etwa 5–10 %), NA sehr selten (unter 5 %). Zuerst die Ursache messen, dann den Hebel wählen (Vorschlag, noch nicht umgesetzt; 20 Seeds × 10 Jahre):
+  - OVR-Abstand: OVR der besten 1, 2 und 3 Teams je Region zu Worlds-Beginn, je Jahr. Zeigt, ob der Abstand schon beim Start zu klein ist oder über die Jahre schrumpft (Importe, Nachwuchs, Geld).
+  - Bo5-Varianz: Siegquote des Favoriten im Bo5 nach OVR-Abstand (0–2, 2–4, 4–6, über 6) und daraus die erwartete Titelchance über drei K.-o.-Runden. Vergleich mit der gemessenen Quote.
+  - Form: Form- und Moralbonus je Region zu Beginn und im Verlauf der internationalen Turniere. Zeigt, ob westliche Teams mit besserer Form anreisen, weil sie ihre Liga klarer dominieren.
+  - Auswertung: Welcher Anteil der 26 % bleibt, wenn Form ausgeschaltet ist oder der Startabstand festgehalten wird.
 - [ ] Sieben Regionen mit bis zu drei Ligastufen (rund 290 Teams, etwa 3.000 Spieler)
 - [x] Generator für neue Spieler (Namensmuster, Sprache nach Herkunft, Spielerinnen als Einstellung) – 27.11.2026
 - [x] Einstellung Spielerinnen aus: wirkt nur im Generator (es entstehen keine neuen Spielerinnen); Spielerinnen aus den Standarddaten bleiben. Entscheidung 19.12.2026, kein Umbau der Standarddaten.
@@ -2363,6 +2403,7 @@ Plan: `docs/PLAN_UI.md`.
   - [x] GM0 Grundlagen: Geldfaktor 3,3, Spielstand Format 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag mit Rückfallregel (19.12.2026, 17.22)
   - [x] GM1 Spielstart: Teamwahl mit Karten, Saisonziele, Posteingang-Seite, Weiter-Stopp, Speicher-Abfrage, GM-Name (19.12.2026, 17.23)
   - [x] GM1 Einstellungs-Seite nach der Teamwahl und im Spiel (Menü › Einstellungen), dunkler Hintergrund hinter Dialogen (19.12.2026, 17.23)
+  - [x] GM2 Wochenablauf: Aufstellung setzen, Vor-Spiel-Bildschirm, Wochenfokus, Taktik-Platzhalter, wöchentliche Nachrichten; Speicherformat 25 (30.12.2026, 17.25)
 - [ ] GM-Karriere: Teamwechsel nach Entlassung, GM-Reputation, Jobangebote (Brücke zum Career-Modus; 19.12.2026)
 - [x] Trait „Loyal“ und Trait-Wirkung bei gebrochenen Versprechen (entschieden und gebaut 19.12.2026; Anwendung der Brüche mit den Versprechen in GM3)
 - [ ] Salary Caps als Welt-Einstellung (an/aus); nach Spieltests entscheiden (19.12.2026)

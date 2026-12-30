@@ -21,6 +21,9 @@ var config: Dictionary = {}
 var seeds: Array[String] = []
 ## Anzahl gespielter Schritte.
 var steps_played: int = 0
+## Angehaltener Schritt (GM2, Anhalten vor eigenen Serien): −1 = keiner, sonst ist der
+## Schritt noch nicht fertig (bei Gruppen: Index der Gruppe, in der es weitergeht).
+var open_step: int = -1
 
 
 ## Angelegt werden Bausteine mit Tournament.make_stage() (die Basisklasse kennt
@@ -75,7 +78,8 @@ func setup(_tournament: Tournament, _index: int) -> void:
 	pass
 
 
-## Spielt alle gerade spielbaren Paarungen. false, wenn nichts zu spielen war.
+## Spielt alle gerade spielbaren Paarungen. false, wenn nichts zu spielen war oder vor einer
+## eigenen Serie gehalten wird (Season.is_waiting); der nächste Aufruf macht dort weiter.
 func play_step(_tournament: Tournament) -> bool:
 	return false
 
@@ -115,6 +119,12 @@ func matches_of(short: String) -> Array[TournamentMatch]:
 
 
 # --- Hilfen für die Bausteine -----------------------------------------------
+
+## Vor dieser Paarung anhalten (GM2, siehe Season.pause_before)?
+func _pause_before(tournament: Tournament, m: TournamentMatch) -> bool:
+	return tournament.engine.pause_before(m.team_a, m.team_b, m.best_of,
+			"%s · %s" % [name, m.label] if not m.label.is_empty() else name)
+
 
 ## Spielt eine Paarung über das Turnier und trägt das Ergebnis ein.
 func _play_match(tournament: Tournament, m: TournamentMatch) -> void:

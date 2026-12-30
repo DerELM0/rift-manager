@@ -90,6 +90,8 @@ var stages: Array[TournamentStage] = []
 ## Index der laufenden Stufe.
 var stage_index: int = 0
 var weeks_played: int = 0
+## Angehaltene Turnierwoche (GM2): so viele Schritte fehlen noch, −1 = keine.
+var open_steps: int = -1
 var done: bool = false
 ## Kürzel des Siegers, leer solange das Turnier läuft.
 var champion: String = ""
@@ -210,6 +212,8 @@ func play_step() -> bool:
 	if done:
 		return false
 	var played: bool = stages[stage_index].play_step(self)
+	if engine.is_waiting():
+		return false
 	_advance_stages()
 	if not played and not done:
 		push_warning("Turnier %s: Stufe %s hat nichts zu spielen, ist aber nicht fertig." % [name, stages[stage_index].name])
@@ -223,14 +227,18 @@ func play_step() -> bool:
 func advance_week(weeks_left: int) -> void:
 	if done:
 		return
-	if weeks_left <= 1:
-		while play_step():
-			pass
-	else:
-		var steps: int = ceili(float(remaining_steps()) / weeks_left)
-		for i: int in steps:
-			if not play_step():
-				break
+	var steps: int = open_steps
+	if steps < 0:
+		steps = 1000 if weeks_left <= 1 else ceili(float(remaining_steps()) / weeks_left)
+	open_steps = -1
+	while steps > 0:
+		var played: bool = play_step()
+		if engine.is_waiting():
+			open_steps = steps  # GM2: vor einer eigenen Serie gehalten, der Schritt ist noch offen
+			return
+		if not played:
+			break
+		steps -= 1
 	engine.develop_week()
 	weeks_played += 1
 

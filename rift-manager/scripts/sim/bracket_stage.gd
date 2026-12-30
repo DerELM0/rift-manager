@@ -197,18 +197,24 @@ func _source_team(src: Dictionary) -> String:
 
 
 func play_step(tournament: Tournament) -> bool:
-	_resolve()
+	if open_step < 0:
+		_resolve()  # im angehaltenen Schritt nicht: neue Paarungen erst im nächsten Schritt
 	var ready: Array[TournamentMatch] = []
 	for m: TournamentMatch in matches:
 		if m.is_ready():
 			ready.append(m)
 	if ready.is_empty():
 		return false
-	steps_played += 1
+	if open_step < 0:
+		steps_played += 1
+		open_step = 0
 	for m: TournamentMatch in ready:
+		if _pause_before(tournament, m):
+			return false
 		_play_match(tournament, m)
 		if m.elimination:
 			out_step[m.loser] = steps_played
+	open_step = -1
 	_resolve()
 	return true
 

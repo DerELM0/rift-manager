@@ -31,6 +31,7 @@ const SALARY_RULES_PATH: String = "res://data/default/salary_rules.csv"
 const MORALE_PATH: String = "res://data/default/morale.csv"
 ## GM-Modus (GM0): Spiel-Einstellungen mit Standard und Tooltip (siehe GmRules).
 const GM_SETTINGS_PATH: String = "res://data/default/gm_settings.csv"
+const TRAINING_PATH: String = "res://data/default/training.csv"
 ## GM-Modus (GM1): Saisonziele des Vorstands (siehe GmRules.season_goals).
 const BOARD_GOALS_PATH: String = "res://data/default/board_goals.csv"
 ## Welt-Einstellungen für die Einstellungs-Seite (GM1): Werte stehen in GameSettings.
@@ -83,6 +84,7 @@ func _ready() -> void:
 	load_salary_rules()
 	load_morale()
 	load_gm_settings()
+	load_training()
 	load_board_goals()
 	load_championship_points()
 	load_world_settings()
@@ -422,6 +424,26 @@ func load_morale() -> void:
 			params[key] = _to_float(row, "wert", "morale.csv " + key)
 	MoraleRules.register(params)
 	print("Database: Moral geladen (%d Parameter)." % params.size())
+
+
+## Wochenfokus im Training (GM2): je Zeile ein Fokus mit Faktoren für Chemistry und die fünf
+## Leistungswerte und der Erholung (siehe TrainingRules).
+func load_training() -> void:
+	var defs: Array[Dictionary] = []
+	for row: Dictionary in _read_csv(TRAINING_PATH, ["id", "name", "chemie", "mec", "lan", "mac", "tea", "men", "erholung"]):
+		var id: String = row.get("id", "")
+		if id.is_empty():
+			continue
+		var context: String = "training.csv " + id
+		var factors: Array[float] = []
+		for key: String in ["mec", "lan", "mac", "tea", "men"]:
+			factors.append(_to_float(row, key, context))
+		defs.append({"id": id, "name": row.get("name", id), "chemie": _to_float(row, "chemie", context),
+			"werte": factors, "erholung": _to_float(row, "erholung", context), "beschreibung": row.get("beschreibung", "")})
+	TrainingRules.register(defs)
+	if TrainingRules.definition(TrainingRules.NEUTRAL).is_empty():
+		push_warning("Database: training.csv: Der neutrale Fokus '%s' fehlt." % TrainingRules.NEUTRAL)
+	print("Database: Wochenfokus geladen (%d)." % defs.size())
 
 
 ## Spiel-Einstellungen des GM-Modus (GM0): eine Zeile je Einstellung. art "schalter"

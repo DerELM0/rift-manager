@@ -33,6 +33,8 @@ const OVERLAY_SCENE: PackedScene = preload("res://scenes/components/progress_ove
 
 ## Die aktuelle Welt oder null (Hauptmenü ohne Spiel). Während is_busy() nicht lesen.
 var world: World = null
+## Ziel des letzten „Weiter“ ("week" oder "phase"); „Spielen“ läuft damit weiter.
+var _target: String = "week"
 ## Name des zuletzt geladenen oder gespeicherten Spielstands (leer = noch nie gespeichert).
 var save_name: String = ""
 ## Einstellungen für das nächste neue Spiel (Hauptmenü → Einstellungen).
@@ -136,6 +138,7 @@ func date_info() -> Dictionary:
 func set_world(new_world: World, name_of_save: String = "") -> void:
 	if new_world != world:
 		_match_refs.clear()
+		_target = "week"
 	world = new_world
 	save_name = name_of_save
 	unsaved = false
@@ -195,7 +198,46 @@ func set_game_setting(def: Dictionary, value: Variant) -> void:
 		world.settings.set(key, GmRules.convert_page_value(def, value, world.settings))
 	else:
 		world.gm_settings[key] = GmRules.convert_page_value(def, value, world.settings)
+		# Autopilot Aufstellung an: Der alte Auftrag verfällt. Schaltest du ihn wieder aus, gilt
+		# die Aufstellung, die das Team dann hat.
+		if key == "autopilot_aufstellung" and bool(world.gm_settings[key]):
+			world.clear_order("aufstellung", world.user_team)
 	unsaved = true
+
+
+# --- Aufstellung und Training (GM2) -------------------------------------------
+
+## Setzt einen Spieler auf seine Rolle in die Aufstellung von „dein Team“. Gilt bis zur
+## Änderung. Kleine Änderung im Hauptthread, nur wenn kein Vorgang läuft.
+func set_lineup_player(role: String, nickname: String) -> bool:
+	if world == null or is_busy() or not world.user_controls("aufstellung"):
+		return false
+	var names: Dictionary = world.planned_lineup()
+	names[role] = nickname
+	world.set_user_lineup(names)
+	unsaved = true
+	return true
+
+
+## Setzt den Wochenfokus im Training (id aus training.csv). Gilt bis zur Änderung.
+func set_training_focus(focus_id: String) -> bool:
+	if world == null or is_busy() or not world.user_controls("training"):
+		return false
+	world.set_training_order(focus_id)
+	unsaved = true
+	return true
+
+
+## Wartet gerade eine eigene Serie auf „Spielen“ (Vor-Spiel-Bildschirm)?
+func match_waiting() -> bool:
+	return world != null and not is_busy() and not world.open_week.is_empty()
+
+
+## „Spielen“ im Vor-Spiel-Bildschirm: spielt die wartende Serie und läuft weiter bis zum
+## nächsten Halt, höchstens bis zum Ziel des letzten „Weiter“. halt = false: Rest der Woche
+## ohne weiteren Halt.
+func play_match(halt: bool = true) -> void:
+	advance(_target if halt else "week", halt)
 
 
 # --- Posteingang ------------------------------------------------------------
@@ -314,9 +356,9 @@ func start_prepared_game(team_short: String, name_of_gm: String, gm_settings: Di
 	var created: World = preview_world
 	preview_world = null
 	preview_seed = -1
-	# Bis die Bereiche bedienbar sind (Aufstellung GM2, Verträge GM3, Transfers GM4, Training),
-	# entscheidet dort die KI; die übrigen Einstellungen haben ihren Standard.
-	created.gm_settings = GmRules.normalize(gm_settings, GmRules.defaults_all_autopilot())
+	# Bis die Bereiche bedienbar sind (Verträge GM3, Transfers GM4), entscheidet dort die KI;
+	# die übrigen Einstellungen haben ihren Standard.
+	created.gm_settings = GmRules.normalize(gm_settings, GmRules.defaults_playable())
 	created.start_gm(team_short, name_of_gm)
 	set_world(created)
 	unsaved = true
@@ -338,7 +380,7 @@ func new_game(team_short: String, seed_value: int, on_done: Callable = Callable(
 		var ok: bool = job.ok() and job.result is World
 		if ok:
 			var created: World = job.result
-			created.gm_settings = GmRules.defaults_all_autopilot()
+			created.gm_settings = GmRules.defaults_playable()
 			created.start_gm(team_short, "")
 			set_world(created)
 			unsaved = true
@@ -353,12 +395,17 @@ func new_game(team_short: String, seed_value: int, on_done: Callable = Callable(
 # --- Weiterspielen ----------------------------------------------------------
 
 ## Spielt im Hintergrund weiter: "week" (eine Woche) oder "phase" (bis Phasenende).
-## Abbrechen hält nach der laufenden Woche an. Autosave am Phasenende wie im
+## Abbrechen hält nach der laufenden Woche an. Ist „Vor eigenen Spielen anhalten“ an, hält
+## jeder Lauf vor der nächsten eigenen Serie und öffnet den Vor-Spiel-Bildschirm (GM2);
+## halt = false schaltet das für diesen Lauf ab. Autosave am Phasenende wie im
 ## Welt-Bildschirm (Einstellung autosave).
-func advance(target: String) -> void:
+func advance(target: String, halt: bool = true) -> void:
 	if world == null or is_busy():
 		return
 	var w: World = world
+	_target = target
+	var pause: bool = halt and not w.user_team.is_empty() and bool(w.gm_settings.get("vor_spielen_anhalten", true))
+	var own_before: int = _own_series_count(w)
 	var autosave: bool = w.settings.autosave
 	var start_year: int = w.year
 	var start_phase: int = w.phase_index()
@@ -370,20 +417,24 @@ func advance(target: String) -> void:
 		var messages: PackedStringArray = []
 		var cancelled: bool = false
 		var stopped: bool = false
+		var at_match: bool = false
 		var autosaved_last: bool = false
 		while played < total:
 			if played > 0 and job.is_cancel_requested():
 				cancelled = true
 				break
 			# GM1: „Bis Phasenende“ hält bei offenen Pflicht-Entscheidungen (eine Woche geht immer).
-			if target == "phase" and w.should_stop_for_decisions():
+			if target == "phase" and w.open_week.is_empty() and w.should_stop_for_decisions():
 				stopped = true
 				break
 			job.report(float(played) / total, "Woche %d von %d · %s" % [w.week + 1,
 					World.weeks_per_year(), w.current_phase()["name"]])
 			var phase_before: int = w.phase_index()
 			var year_before: int = w.year
-			w.advance_week()
+			if not w.advance_week(pause):
+				at_match = true
+				autosaved_last = false
+				break
 			played += 1
 			autosaved_last = false
 			if autosave and (w.year != year_before or w.phase_index() != phase_before):
@@ -397,7 +448,7 @@ func advance(target: String) -> void:
 				break
 		job.report(1.0, "Fertig")
 		job.finish({"played": played, "cancelled": cancelled, "stopped": stopped, "messages": messages,
-			"autosaved_last": autosaved_last})
+			"autosaved_last": autosaved_last, "at_match": at_match, "own_before": own_before})
 	var title: String = "Spiele eine Woche …" if target == "week" else "Spiele bis Phasenende …"
 	_start_job(title, target != "week", work, _on_advance_done)
 
@@ -408,9 +459,14 @@ func _on_advance_done(job: BackgroundJob) -> void:
 		message.emit("Beim Weiterspielen ist ein Fehler aufgetreten. " + job.error, true)
 		return
 	var info: Dictionary = job.result
-	if int(info["played"]) > 0:
+	if int(info["played"]) > 0 or info["at_match"]:
 		unsaved = not bool(info["autosaved_last"])
 	var text: String = "%d Woche(n) gespielt." % info["played"]
+	if info["at_match"]:
+		text = "Dein Team spielt als Nächstes."
+	var result_text: String = _new_results_text(int(info["own_before"]))
+	if not result_text.is_empty():
+		text = result_text + " " + text
 	if info["cancelled"]:
 		text = "Abgebrochen nach %d Woche(n)." % info["played"]
 	if info["stopped"]:
@@ -422,6 +478,28 @@ func _on_advance_done(job: BackgroundJob) -> void:
 		text += " " + messages[-1]
 		failed = messages[-1].begins_with("Autosave fehlgeschlagen")
 	message.emit(text, failed)
+	if info["at_match"]:
+		open_requested.emit("vorspiel")
+
+
+## Anzahl der eigenen Serien im laufenden Jahr.
+static func _own_series_count(w: World) -> int:
+	return WorldQuery.team_series_of_year(w, w.user_team).size() if not w.user_team.is_empty() else 0
+
+
+## Ergebnis der gerade gespielten eigenen Serie für die Meldung, z. B. „Sieg 2:1 gegen X.“;
+## leer bei keiner oder mehreren neuen Serien (dafür gibt es die Wochen-Nachricht).
+func _new_results_text(before: int) -> String:
+	if world == null or world.user_team.is_empty():
+		return ""
+	var series: Array[Dictionary] = WorldQuery.team_series_of_year(world, world.user_team)
+	if series.size() != before + 1:
+		return ""
+	var sr: Season.Series = series[-1]["series"]
+	var own_a: bool = series[-1]["side"] == "A"
+	return "%s %d:%d gegen %s." % ["Sieg" if sr.winner == world.user_team else "Niederlage",
+			sr.wins_a if own_a else sr.wins_b, sr.wins_b if own_a else sr.wins_a,
+			GmRules.team_name(world, str(series[-1]["opponent"]))]
 
 
 # --- Speichern und Laden ----------------------------------------------------

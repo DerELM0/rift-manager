@@ -1,6 +1,6 @@
 # Plan: GM-Modus (GM0–GM7)
 
-Stand: 19.12.2026 · Entscheidungen zu F1–F13 in Abschnitt 7 · GM0 gebaut (siehe GDD 17)
+Stand: 30.12.2026 · Entscheidungen zu F1–F13 in Abschnitt 7 · GM0, GM1 und GM2 gebaut (siehe GDD 17)
 
 Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 9 (Training), 12 (Markt, Verträge und Transfers), 15 (Oberfläche) und Backlog 18.12. Vorbild für den Aufbau ist `docs/PLAN_UI.md`.
 
@@ -78,6 +78,8 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 - **Weiter** mit Stopp bei Pflicht-Entscheidungen (Leitlinie 4).
 
 ### GM2 Wochenablauf in der Saison
+
+**Gebaut am 30.12.2026** (GDD 17.25). Angebote anderer Teams als Nachricht kommen mit GM4.
 
 - **Aufstellung:** Starter je Rolle selbst setzen (Seite Kader › Aufstellung wird bedienbar), gilt bis zur Änderung. Importregel und fehlende Rollen werden geprüft; mit Autopilot setzt die KI wie heute.
 - **Training (Platzhalter):** Teamfokus je Woche aus dem GDD-Wochenplan (Scrims, Solo Queue, VOD-Review, Pause) mit kleiner Wirkung auf Chemistry und Trainingsfokus, ohne Burnout. Alternativ nur Anzeige, siehe Frage F7.
@@ -214,8 +216,8 @@ Gesammelt aus GDD (inkl. Backlog), PLAN_GM, PLAN_UI und `GameSettings`. Die Star
 | Gruppe | Einstellung | Werte | Standard | Änderbar | Stand | Quelle |
 | --- | --- | --- | --- | --- | --- | --- |
 | Welt | Tier-1-Modell (Auf- und Abstieg) | Geschlossen / Wie 2026 / Offen | Wie 2026 | nur Start | kommt später (die Welt spielt heute ohne Auf- und Abstieg) | GDD 10.4, GameSettings |
-| Welt | Turnierformate | Originalgetreu / Einheitlich | Originalgetreu | nur Start | kommt später (die Welt spielt heute immer „Einheitlich“) | GDD 10.3, GameSettings |
-| Welt | LPL mit 14 oder 16 Teams | 14 / 16 | 14 | nur Start | kommt später (heute immer 16) | GDD 10.3, GameSettings |
+| Welt | Turnierformate | Originalgetreu / Einheitlich | Originalgetreu | nur Start | wirkt seit 20.12.2026 | GDD 10.3, GameSettings |
+| Welt | LPL mit 14 oder 16 Teams | 14 / 16 | 14 | nur Start | wirkt seit 19.12.2026 | GDD 10.3, GameSettings |
 | Welt | Spielerinnen | an / aus (ohne Quote) | an | nur Start | wirkt (Generator). Aus: Es entstehen keine neuen Spielerinnen; Spielerinnen aus den Standarddaten bleiben (entschieden 19.12.2026) | GDD 13, GameSettings |
 | Welt | Burnout | an / aus | an | nur Start | kommt später | GDD 9, GameSettings |
 | Welt | Draft | Coach draftet / selbst draften | Coach draftet | laufend | kommt später | GDD 3.4, GameSettings |
@@ -223,14 +225,14 @@ Gesammelt aus GDD (inkl. Backlog), PLAN_GM, PLAN_UI und `GameSettings`. Die Star
 | Welt | Seed | Zahl | zufällig | nur Start | wirkt | PLAN_UI |
 | Vorstand und Entlassung | Entlassung des GM | an / aus | an | nur Start | kommt später (GM5) | F6 |
 | Vorstand und Entlassung | Vorstandsgeduld | wie Profil / geduldiger / ungeduldiger | wie Profil | nur Start | kommt später (GM5) | F8 |
-| Autopiloten | Aufstellung | an / aus | aus | laufend | kommt später: Die Simulation kann es seit GM0, die Aufstellung bearbeiten kommt in GM2; bis dahin stellt die KI auf | GM0 |
+| Autopiloten | Aufstellung | an / aus | aus | laufend | wirkt seit GM2 (30.12.2026) | GM0 |
 | Autopiloten | Verlängerungen | an / aus | aus | laufend | kommt später (GM3) | PLAN_GM |
 | Autopiloten | Transfers | an / aus | aus | laufend | kommt später (GM4) | PLAN_GM |
 | Autopiloten | Spielergespräche | an / aus | aus | laufend | kommt später (GM3) | PLAN_GM |
-| Autopiloten | Training | an / aus | an | laufend | kommt später (Teamfokus, F7) | F7 |
+| Autopiloten | Training | an / aus | an | laufend | wirkt seit GM2 (30.12.2026, Wochenfokus) | F7 |
 | Ablauf | Weiter hält bei Pflicht-Entscheidungen | an / aus | an | laufend | wirkt ab GM1 | F3 |
 | Ablauf | Frist für Pflicht-Entscheidungen | 1 / 2 / 3 Wochen | 1 | laufend (geändert) | einstellbar ab GM1, wirkt mit den ersten Pflicht-Entscheidungen (GM3/GM4) | F11 |
-| Ablauf | Vor eigenen Spielen anhalten | an / aus | an | laufend | einstellbar ab GM1, wirkt ab GM2 | neu 19.12.2026 |
+| Ablauf | Vor eigenen Spielen anhalten | an / aus | an | laufend | wirkt seit GM2 (30.12.2026) | neu 19.12.2026 |
 | Ablauf | Autosave | an / aus | an | laufend | wirkt | GameSettings |
 | Anzeige | Verdeckte Werte genau anzeigen | an / aus | aus | nur Start | kommt später (Schätzungen, F10); im Spielstand markiert | F10 |
 | Anzeige | Nachrichten je Typ | je Typ an / aus | alle an | laufend | kommt später (sobald es mehr Nachrichtentypen gibt; Pflicht-Nachrichten immer) | F11 |

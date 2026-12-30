@@ -64,7 +64,7 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
   Anwendungsreihenfolge; Umsortieren ändert Ergebnisse bei gleichem Seed.
 - Teamwerte: Form, Chemistry, Coach (Coach hat eigene Stats).
 - Geld: Alle Geldwerte in den CSVs sind Grundwerte; `Database` multipliziert sie beim Laden mit `geld_faktor` (market.csv, 3,3). Neue Geldwerte in `Database.MONEY_*` und neue Geldfelder im Spielstand in `WorldSave.MONEY_*` eintragen, sonst schlägt die Prüfung „Welt gleich bis auf Geld × Faktor“ an.
-- GM-Modus (Plan `docs/PLAN_GM.md`): Entscheidungen des Spielers sind Aufträge in `World.orders`, Einstellungen in `World.gm_settings` (Liste `gm_settings.csv`, Logik `GmRules`), Nachrichten in `World.inbox`. Mit Autopilot entscheidet für „dein Team“ die KI wie für alle anderen.
+- GM-Modus (Plan `docs/PLAN_GM.md`): Entscheidungen des Spielers sind Aufträge in `World.orders`, Einstellungen in `World.gm_settings` (Liste `gm_settings.csv`, Logik `GmRules`), Nachrichten in `World.inbox`. Mit Autopilot entscheidet für „dein Team“ die KI wie für alle anderen. `World.advance_week(true)` hält vor jeder eigenen Serie (`World.open_match`) und wird durch erneuten Aufruf fortgesetzt; Anhalten darf keine Ergebnisse ändern, neue Spielstellen fragen deshalb `Season.pause_before`.
 - Kader 6–8 Spieler pro Team (in der Welt; die Standarddatenbank hat 5), je Rolle ein Starter auf Top/Jungle/Mid/ADC/Support. `Team.lineup` hält die Aufstellung, `Team.get_player(role)` liefert den Starter; die KI setzt sie vor jeder Serie (`Season._pick_lineup`).
 
 ## Architektur
@@ -100,8 +100,8 @@ godot --path rift-manager --headless --script res://<pfad>.gd   # einzelnes Skri
 
 **Prüfungen (Debug-Szene):** Die Sollwerte stehen in `scenes/screens/debug_database.gd` und erscheinen in der Ausgabe als `[OK]` oder `[ABWEICHUNG]`, verfehlte GDD-Ziele als `[ZIEL VERFEHLT]` (kein Fehler), am Ende Laufzeit je Abschnitt und Gesamtlaufzeit. Headless beenden sich die Szenen nach „fertig“ selbst (Exit-Code 0 = alles OK, 1 = Abweichung oder Skriptfehler); im Editor (F6) bleiben sie offen.
 
-- Schnelle Prüfung (Standard, ca. 20 s): Szene `scenes/screens/debug_database.tscn` starten (im Editor F6). Alle Sollwerte, ein Welt-Jahr, Speichern/Laden an mehreren Stellen des Jahres (im Speicher) und nach dem Jahreswechsel (über eine Datei), Fehlerfälle der Spielstände, Moral.
-- Volle Prüfung (ca. 105 s): Szene `scenes/screens/debug_database_full.tscn` starten oder in `debug_database.tscn` im Inspector `Full Check` anhaken. Dazu: Plausibilität (2000 Spiele), wochenweise = am Stück, weitere Datei-Spielstände, Spielstandgröße, 10 Jahre Weltentwicklung mit den GDD-Zielen und Speichern/Laden über zwei Jahre.
+- Schnelle Prüfung (Standard, ca. 50 s): Szene `scenes/screens/debug_database.tscn` starten (im Editor F6). Alle Sollwerte, ein Welt-Jahr, Speichern/Laden an mehreren Stellen des Jahres (im Speicher) und nach dem Jahreswechsel (über eine Datei), Fehlerfälle der Spielstände, Moral.
+- Volle Prüfung (ca. 160 s): Szene `scenes/screens/debug_database_full.tscn` starten oder in `debug_database.tscn` im Inspector `Full Check` anhaken. Dazu: Plausibilität (2000 Spiele), wochenweise = am Stück, weitere Datei-Spielstände, Spielstandgröße, 10 Jahre Weltentwicklung mit den GDD-Zielen und Speichern/Laden über zwei Jahre.
 - Mehr-Seed-Messung (nur Info, V8): Szene `scenes/screens/debug_world_seeds.tscn`, 10 Jahre je Welt-Seed (`-- seeds=1,2,3`, Standard 1–5), etwa 60 s je Seed allein.
 
 **Ausführen aus Claude Code (verbindlich):** Godot-Prüfungen und Mess-Läufe nur über `tools/checks/run_godot.py` starten, nie direkt und nie ohne Timeout:

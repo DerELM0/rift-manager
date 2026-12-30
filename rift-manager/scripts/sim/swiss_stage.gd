@@ -94,35 +94,18 @@ func play_step(tournament: Tournament) -> bool:
 	var active: Array[String] = _active_sorted()
 	if active.size() < 2:
 		return false
-	var pairs: Array = []
-	if steps_played == 0 and not round_one.is_empty():
-		pairs = round_one
-		pairing_levels.append(round_one_level)
-	else:
-		pairs = _pair(active, tournament)
-	steps_played += 1
-	var best_of: int = int(config.get("best_of", 1))
-	var best_of_decider: int = int(config.get("best_of_decider", best_of))
+	if open_step < 0:
+		_start_round(active, tournament)
 	var played_round: Array[TournamentMatch] = []
-	for pair: Array in pairs:
-		var a: String = pair[0]
-		var b: String = pair[1]
-		var rec_a: Array = records[a]
-		var rec_b: Array = records[b]
-		var decider: bool = int(rec_a[0]) == _wins_needed - 1 or int(rec_a[1]) == _losses_needed - 1 \
-				or int(rec_b[0]) == _wins_needed - 1 or int(rec_b[1]) == _losses_needed - 1
-		var m := TournamentMatch.new()
-		m.id = matches.size()
-		m.bracket = "swiss"
-		m.round_number = steps_played
-		m.label = "Runde %d · %d-%d" % [steps_played, int(rec_a[0]), int(rec_a[1])]
-		m.team_a = a
-		m.team_b = b
-		m.best_of = best_of_decider if decider else best_of
-		m.elimination = int(rec_a[1]) == _losses_needed - 1 or int(rec_b[1]) == _losses_needed - 1
-		matches.append(m)
-		_play_match(tournament, m)
+	for m: TournamentMatch in matches:
+		if m.round_number != steps_played:
+			continue
+		if not m.is_decided():
+			if _pause_before(tournament, m):
+				return false
+			_play_match(tournament, m)
 		played_round.append(m)
+	open_step = -1
 	# Bilanzen erst nach der ganzen Runde fortschreiben
 	var new_in: Array[String] = []
 	var new_out: Array[String] = []
@@ -147,6 +130,37 @@ func play_step(tournament: Tournament) -> bool:
 		eliminated.append(short)
 		out_step[short] = steps_played
 	return true
+
+
+## Neue Runde: Paarungen auslosen und anlegen (gespielt werden sie in play_step).
+func _start_round(active: Array[String], tournament: Tournament) -> void:
+	var pairs: Array = []
+	if steps_played == 0 and not round_one.is_empty():
+		pairs = round_one
+		pairing_levels.append(round_one_level)
+	else:
+		pairs = _pair(active, tournament)
+	steps_played += 1
+	open_step = 0
+	var best_of: int = int(config.get("best_of", 1))
+	var best_of_decider: int = int(config.get("best_of_decider", best_of))
+	for pair: Array in pairs:
+		var a: String = pair[0]
+		var b: String = pair[1]
+		var rec_a: Array = records[a]
+		var rec_b: Array = records[b]
+		var decider: bool = int(rec_a[0]) == _wins_needed - 1 or int(rec_a[1]) == _losses_needed - 1 \
+				or int(rec_b[0]) == _wins_needed - 1 or int(rec_b[1]) == _losses_needed - 1
+		var m := TournamentMatch.new()
+		m.id = matches.size()
+		m.bracket = "swiss"
+		m.round_number = steps_played
+		m.label = "Runde %d · %d-%d" % [steps_played, int(rec_a[0]), int(rec_a[1])]
+		m.team_a = a
+		m.team_b = b
+		m.best_of = best_of_decider if decider else best_of
+		m.elimination = int(rec_a[1]) == _losses_needed - 1 or int(rec_b[1]) == _losses_needed - 1
+		matches.append(m)
 
 
 func is_done() -> bool:

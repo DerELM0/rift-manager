@@ -159,6 +159,25 @@ var manual_lineups: Dictionary = {}
 ## Rückfälle (Leitlinie 3): Vorgaben, die ungültig waren, so dass die KI aufgestellt hat.
 ## Einträge {"team", "grund"}; die Welt macht daraus Posteingang-Nachrichten und leert sie.
 var lineup_fallbacks: Array[Dictionary] = []
+## GM2, Anhalten vor eigenen Serien (siehe pause_before). pause_team, cleared, log_team,
+## own_log und training setzt die Welt vor jeder Woche neu; nicht im Spielstand.
+var pause_team: String = ""
+## Die Serie, vor der gehalten wurde, ist freigegeben („Spielen“).
+var cleared: bool = false
+## Offene eigene Serie {"a", "b", "bo", "stufe"}, leer = es wartet keine. Im Spielstand.
+var waiting: Dictionary = {}
+## Die letzte Woche in results ist angehalten (noch nicht alle Serien gespielt). Im Spielstand.
+var week_open: bool = false
+## Angehaltene Playoff-Runde der alten Top-6-Playoffs, sonst null. Im Spielstand.
+var open_round: PlayoffRound = null
+## Serien dieses Teams landen für die Wochen-Nachricht in own_log ({"stufe", "series"}).
+var log_team: String = ""
+var own_log: Array[Dictionary] = []
+## Wochenfokus im Training (GM2): Kürzel -> Wirkung (TrainingRules.effect). Teams ohne
+## Eintrag trainieren ausgewogen wie bisher.
+var training: Dictionary = {}
+## Stufe der nächsten Serie (für own_log).
+var _stage: String = ""
 
 
 # --- Saison anlegen ---------------------------------------------------------
@@ -218,7 +237,7 @@ static func create(source_teams: Array[Team], options: Dictionary) -> Season:
 # --- Öffentliche Funktionen -------------------------------------------------
 
 ## Spielt die nächste Woche (playWeek). Gibt false zurück, wenn die reguläre
-## Saison vorbei ist. Bei der LCK wird nach Phase 1 automatisch Phase 2 angesetzt.
+## Saison vorbei ist oder vor einer eigenen Serie gehalten wird (is_waiting). Bei der LCK wird nach Phase 1 automatisch Phase 2 angesetzt.
 func play_week() -> bool:
 	if week >= weeks.size():
 		if phase2_pending:
@@ -227,14 +246,27 @@ func play_week() -> bool:
 			return false
 	var best_of: int = int(opt.get("bestOf", 1))
 	var world_dev: bool = bool(opt.get("worldDev", false))
-	var result := Week.new()
-	result.number = week + 1
-	result.phase = phase
-	for round_pairs: Array in weeks[week]:
-		var day: Array[Series] = []
-		for pair: Array in round_pairs:
-			var a: String = pair[0]
-			var b: String = pair[1]
+	var result: Week = null
+	if week_open:
+		result = results[results.size() - 1]  # angehaltene Woche weiterspielen (GM2)
+	else:
+		result = Week.new()
+		result.number = week + 1
+		result.phase = phase
+		results.append(result)
+		week_open = true
+	var rounds: Array = weeks[week]
+	for d: int in rounds.size():
+		if d >= result.days.size():
+			var new_day: Array[Series] = []
+			result.days.append(new_day)
+		var day: Array[Series] = result.days[d]
+		var round_pairs: Array = rounds[d]
+		for k: int in range(day.size(), round_pairs.size()):
+			var a: String = round_pairs[k][0]
+			var b: String = round_pairs[k][1]
+			if pause_before(a, b, best_of, "Spielwoche %d" % result.number):
+				return false
 			var r: Series = _play_series(a, b, best_of, false)
 			var w_team: SeasonTeam = get_team(r.winner)
 			var l_team: SeasonTeam = get_team(b if r.winner == a else a)
@@ -249,12 +281,37 @@ func play_week() -> bool:
 			team_b.maps_won += r.wins_b
 			team_b.maps_lost += r.wins_a
 			day.append(r)
-		result.days.append(day)
 	if not world_dev:
 		_weekly_development()
-	results.append(result)
+	week_open = false
 	week += 1
 	return true
+
+
+# --- Anhalten vor eigenen Serien (GM2) --------------------------------------
+
+## Vor jeder Serie aufgerufen (Liga, Playoffs, Turnier-Bausteine). true = jetzt anhalten:
+## Es ist eine Serie von pause_team, die der Spieler noch nicht freigegeben hat. Der Aufrufer
+## bricht dann ab und macht beim nächsten Aufruf genau hier weiter. Verbraucht keinen Zufall,
+## Anhalten ändert also keine Ergebnisse.
+func pause_before(a: String, b: String, best_of: int, stage: String) -> bool:
+	_stage = stage
+	if pause_team.is_empty() or (a != pause_team and b != pause_team):
+		return false
+	if cleared:
+		cleared = false
+		return false
+	waiting = {"a": a, "b": b, "bo": best_of, "stufe": stage}
+	# Für die Anzeige: Die KI-Teams stehen schon so da, wie sie gleich spielen.
+	for short: String in [a, b]:
+		if not manual_lineups.has(short):
+			_pick_ai_lineup(get_team(short))
+	return true
+
+
+## Hält die Saison gerade vor einer eigenen Serie?
+func is_waiting() -> bool:
+	return not waiting.is_empty()
 
 
 ## Tabelle (standings): erst Gruppe (obere vor unterer), dann Siege,
@@ -293,7 +350,7 @@ func play_remaining_playoffs() -> void:
 
 ## Spielt die nächste Playoff-Runde (Viertelfinale, Halbfinale, Finale).
 ## Gibt false zurück, wenn nichts mehr zu spielen ist (reguläre Saison läuft noch
-## oder Playoffs fertig).
+## oder Playoffs fertig) oder vor einer eigenen Serie gehalten wird (is_waiting).
 ##
 ## Rundenweise oder am Stück: Die Serien werden in genau derselben Reihenfolge
 ## gespielt wie im Original (VF 3–6, VF 4–5, HF 1, HF 2, Finale), und die
@@ -313,27 +370,28 @@ func play_playoff_round() -> bool:
 		playoffs = Playoffs.new()
 		playoffs.seeds = table_seeds
 	var seeds: Array[String] = playoffs.seeds
-	match playoffs.rounds.size():
+	var index: int = playoffs.rounds.size()
+	var pairs: Array = []
+	match index:
 		0:
-			var qf: Array[Series] = [
-				_play_series(seeds[2], seeds[5], 5, true),
-				_play_series(seeds[3], seeds[4], 5, true),
-			]
-			playoffs.rounds.append(_playoff_round(PLAYOFF_ROUND_NAMES[0], qf))
+			pairs = [[seeds[2], seeds[5]], [seeds[3], seeds[4]]]
 		1:
 			var qf_winners: Array[String] = semifinal_opponents()
-			var sf: Array[Series] = [
-				_play_series(seeds[0], qf_winners[1], 5, true),
-				_play_series(seeds[1], qf_winners[0], 5, true),
-			]
-			playoffs.rounds.append(_playoff_round(PLAYOFF_ROUND_NAMES[1], sf))
+			pairs = [[seeds[0], qf_winners[1]], [seeds[1], qf_winners[0]]]
 		2:
 			var sf: Array[Series] = playoffs.rounds[1].series
-			var final_series: Series = _play_series(sf[0].winner, sf[1].winner, 5, true)
-			var finals: Array[Series] = [final_series]
-			playoffs.rounds.append(_playoff_round(PLAYOFF_ROUND_NAMES[2], finals))
-			playoffs.champion = final_series.winner
-			done = true
+			pairs = [[sf[0].winner, sf[1].winner]]
+	if open_round == null:
+		open_round = _playoff_round(PLAYOFF_ROUND_NAMES[index], [] as Array[Series])
+	for k: int in range(open_round.series.size(), pairs.size()):
+		if pause_before(pairs[k][0], pairs[k][1], 5, "Playoffs · " + PLAYOFF_ROUND_NAMES[index]):
+			return false
+		open_round.series.append(_play_series(pairs[k][0], pairs[k][1], 5, true))
+	playoffs.rounds.append(open_round)
+	open_round = null
+	if index == 2:
+		playoffs.champion = playoffs.rounds[2].series[0].winner
+		done = true
 	return true
 
 
@@ -692,6 +750,8 @@ func _play_bracket_step() -> bool:
 		bracket = Tournament.create_on(self, str(format().get("id", "")), int(opt.get("year", 0)),
 				int(opt.get("seed", 0)), entries, LeagueFormats.tournament_preset(format()))
 	var played: bool = bracket.play_step()
+	if is_waiting():
+		return false
 	if bracket.done:
 		done = true
 	return played or done
@@ -921,6 +981,8 @@ func _play_series(a: String, b: String, best_of: int, pressure: bool) -> Series:
 	s.wins_b = res.wins_b
 	s.games = res.games
 	s.winner = winner
+	if not log_team.is_empty() and (a == log_team or b == log_team):
+		own_log.append({"stufe": _stage, "series": s})
 	return s
 
 
@@ -949,30 +1011,11 @@ func _pick_lineup(t: SeasonTeam) -> void:
 ## ungültig ist (Spieler fehlt, falsche Rolle, Importregel); dann bleibt die Aufstellung
 ## unverändert und die KI springt ein.
 func _apply_manual_lineup(t: SeasonTeam, order: Dictionary) -> String:
-	var chosen: Dictionary = {}
-	for role: String in RiftSim.ROLES:
-		var nick: String = str(order.get(role, ""))
-		var found: Player = null
-		for p: Player in t.team.players:
-			if p.nickname == nick and p.role == role:
-				found = p
-				break
-		if found == null:
-			if nick.is_empty():
-				return "Für %s ist niemand aufgestellt." % role
-			return "%s steht nicht mehr als %s im Kader." % [nick, role]
-		chosen[role] = found
-	if opt.has("importMax"):
-		var region: String = str(opt.get("region", ""))
-		var imports: int = 0
-		for role: String in chosen:
-			if not MarketRules.counts_as_resident(chosen[role], region):
-				imports += 1
-		if imports > int(opt["importMax"]):
-			return "Zu viele Importspieler in der Aufstellung (%d, erlaubt %d)." % [imports, int(opt["importMax"])]
-	for role: String in chosen:
-		t.team.lineup[role] = chosen[role]
-	return ""
+	var problem: String = GmRules.lineup_problem(t.team, order, str(opt.get("region", "")),
+			int(opt.get("importMax", -1)))
+	if problem.is_empty():
+		GmRules.apply_lineup(t.team, order)
+	return problem
 
 
 ## Aufstellung der KI (siehe _pick_lineup).
@@ -1204,6 +1247,7 @@ func _weekly_development() -> void:
 	for t: SeasonTeam in teams:
 		var coach: Coach = t.team.coach if t.team.coach != null else Coach.fallback()
 		var mdev: float = 0.6 + 0.8 * coach.development / 100.0
+		var focus: Dictionary = training.get(t.short(), {})  # Wochenfokus (GM2), leer = ausgewogen
 		for sp: SeasonPlayer in t.players:
 			var p: Player = sp.player
 			var ovr: float = p.overall()
@@ -1222,6 +1266,8 @@ func _weekly_development() -> void:
 			var new_stats: Array[float] = []
 			for i: int in old.size():
 				var gain: float = d if i == FOCUS[p.role] else 0.3 * d
+				if not focus.is_empty():
+					gain *= float(focus["werte"][i])
 				new_stats.append(clampf(old[i] + gain + _rng.gauss() * _c["statNoise"], 20.0, 99.0))
 			p.mechanics = new_stats[0]
 			p.laning = new_stats[1]
@@ -1243,6 +1289,14 @@ func _weekly_development() -> void:
 				if q.has_form():
 					q.form += (_c["formCenter"] - q.form) * pull
 			t.team.morale *= 1.0 - PlayerGenerator.param("sf_moral_zug", 0.08)
+		# Pause: Formtiefs und schlechte Team-Moral erholen sich schneller
+		var recovery: float = float(focus.get("erholung", 0.0))
+		if recovery > 0.0:
+			for q: Player in t.team.players:
+				if q.has_form() and q.form < _c["formCenter"]:
+					q.form += (_c["formCenter"] - q.form) * recovery
+			if t.team.morale < 0.0:
+				t.team.morale *= 1.0 - recovery
 
 		# Chemistry wächst über alle Paare der Starter
 		var ps: Array[Player] = t.team.starters()
@@ -1265,6 +1319,8 @@ func _weekly_development() -> void:
 				total += _c["chemGrowth"] * (0.5 + (a.charisma + b.charisma) / 200.0) * l \
 						* (0.8 + 0.4 * coach.management / 100.0) * f
 				n += 1
+		if not focus.is_empty():
+			total *= float(focus["chemie"])
 		var chem: float = t.team.chemistry
 		t.team.chemistry = clampf(chem + total / maxi(1, n) * (1 - chem / 110.0), 0.0, 100.0)
 		# Trait-Baustein chemie_woche (z. B. Hot-Headed bei schwacher Form, zwei Shotcaller)

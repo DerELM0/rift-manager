@@ -326,6 +326,8 @@ func _add_points() -> void:
 		text += ", in Split 1 und 2 auch für den Tabellenplatz und die Map-Bilanz (Split 2 doppelt; ein negativer Stand wird danach auf 0 gesetzt), in Split 3 für die Bilanz in der Swiss Stage. Worlds: Platz 1 und 2 der Playoffs in Split 3, dazu der Punktbeste."
 	else:
 		text += " (Split 3 ohne den Meister, der als Seed 1 fährt). Worlds: Seed 1 der Sieger des Grand Final in Split 3, Seed 2 der Punktbeste, Seed 3 der Sieger der Regional Finals (die nächsten vier nach Punkten), ein Zusatzplatz aus dem MSI geht an den Zweiten der Regional Finals."
+	if worlds_label.is_empty():
+		text += " Die Spalte Worlds füllt sich, sobald Split 3 gespielt ist."
 	text += " Gleichstand: bessere Platzierung im letzten Split. Punktetabellen in championship_points.csv."
 	box.add_child(UiBuild.label(text, &"SmallMutedLabel", true))
 

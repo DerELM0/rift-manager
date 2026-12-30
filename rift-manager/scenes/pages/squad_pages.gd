@@ -1,12 +1,19 @@
 class_name SquadPages
 extends RefCounted
-## Kader › Aufstellung und Portal › Kalender (Plan UI4, Teil A). Nur Anzeige: die
-## Aufstellung setzt weiter die KI vor jeder Serie; Spiele planen kommt mit dem GM-Modus.
+## Kader › Aufstellung (seit GM2 bedienbar, wenn der Autopilot Aufstellung aus ist; Änderungen
+## über GameState.set_lineup_player) und Portal › Kalender (nur Anzeige).
 
 
 # --- Kader › Aufstellung ----------------------------------------------------------
 
 static func lineup(parent: Control, world: World) -> void:
+	var content := UiBuild.vbox(16)
+	parent.add_child(content)
+	_fill_lineup(content, world)
+
+
+static func _fill_lineup(parent: Control, world: World) -> void:
+	UiBuild.clear(parent)
 	var team: Team = WorldQuery.current_team(world, world.user_team)
 	if team == null:
 		parent.add_child(UiBuild.label("Kein Team gewählt.", &"MutedLabel"))
@@ -14,6 +21,8 @@ static func lineup(parent: Control, world: World) -> void:
 	var wl: World.WorldLeague = WorldQuery.league_of(world, team.short)
 	var region: String = wl.league.region if wl != null else ""
 	var import_max: int = wl.league.import_max if wl != null else 5
+	var editable: bool = world.user_controls("aufstellung")
+	var planned: Dictionary = world.planned_lineup()
 
 	# Kopf: Team-OVR, Chemistry, Importplätze
 	var info := UiBuild.hbox(16)
@@ -26,14 +35,16 @@ static func lineup(parent: Control, world: World) -> void:
 	var factor: float = TipText.chemistry_factor(team.chemistry)
 	PlayerPage.kv_tip(grid, "Chemistry", "%.0f (%s)" % [team.chemistry, TipText.chemistry(team.chemistry)], "chemistry",
 			"Wie gut die fünf Starter eingespielt sind: [[wert:TEA|Teamwork]] kommt im Fight mit × %s an. "
-			% UiFormat.decimal(factor, 2) + "Jeder neue Starter kostet Chemistry, in jeder Offseason geht sie etwas zurück.",
-			TipText.chemistry_calc(team.chemistry))
+			% UiFormat.decimal(factor, 2) + "Jeder neue Starter nach der Offseason kostet Chemistry, in jeder Offseason geht sie "
+			+ "etwas zurück.", TipText.chemistry_calc(team.chemistry))
 	var imports: Array[Player] = []
-	for p: Player in team.starters():
-		if not MarketRules.counts_as_resident(p, region):
+	for role: String in RiftSim.ROLES:
+		var p: Player = _planned_player(team, planned, role)
+		if p != null and not MarketRules.counts_as_resident(p, region):
 			imports.append(p)
 	var import_label := UiBuild.label("%d von %d belegt" % [imports.size(), import_max])
-	import_label.add_theme_color_override("font_color", UiPalette.WARN if imports.size() >= import_max else UiPalette.TEXT)
+	import_label.add_theme_color_override("font_color", UiPalette.BAD if imports.size() > import_max
+			else (UiPalette.WARN if imports.size() == import_max else UiPalette.TEXT))
 	var ik := UiBuild.label("Importplätze", &"MutedLabel")
 	grid.add_child(ik)
 	grid.add_child(import_label)
@@ -44,10 +55,21 @@ static func lineup(parent: Control, world: World) -> void:
 		Tooltips.attach_entry(c, "importregel", "In der %s dürfen höchstens %d Starter Importspieler sein (ohne "
 				% [team.league, import_max] + "[[residenz|Residenz]] in der Region). %s" % ("Importe im Line-up: "
 				+ ", ".join(names) + "." if not names.is_empty() else "Das Line-up hat keine Importe."))
-	var note: VBoxContainer = UiBuild.tile_box(info, "Hinweis", 360)
-	note.add_child(UiBuild.label("Die Aufstellung setzt vorerst die KI vor jeder Serie: je Rolle den stärksten "
-			+ "Spieler nach Form und Overall, mit Rücksicht auf die Importregel. Selbst aufstellen kommt mit dem GM-Modus.",
-			&"MutedLabel", true))
+	var note: VBoxContainer = UiBuild.tile_box(info, "Wer stellt auf?", 420)
+	if editable:
+		note.add_child(UiBuild.label("Du. Deine Aufstellung gilt, bis du sie änderst, auch mitten in der Saison. Wer weniger "
+				+ "spielt, wird mit der Zeit unzufriedener. Ist sie vor einer Serie ungültig, springt die KI für diese Serie "
+				+ "ein und meldet sich im Posteingang.", &"MutedLabel", true))
+		var problem: String = GmRules.lineup_problem(team, planned, region, import_max)
+		if not problem.is_empty():
+			var warn := UiBuild.label("⚠ " + problem, &"", true)
+			warn.add_theme_color_override("font_color", UiPalette.BAD)
+			note.add_child(warn)
+	else:
+		note.add_child(UiBuild.label("Die KI, weil der Autopilot Aufstellung an ist: vor jeder Serie je Rolle der stärkste "
+				+ "Spieler nach Form und Overall, mit Rücksicht auf die Importregel. Zum Selbst-Aufstellen den Autopiloten "
+				+ "ausschalten.", &"MutedLabel", true))
+		note.add_child(GameLink.page("→ Einstellungen", "einstellungen"))
 
 	# Je Rolle: Starter und Ersatz
 	var roles := HFlowContainer.new()
@@ -57,7 +79,7 @@ static func lineup(parent: Control, world: World) -> void:
 	for role: String in RiftSim.ROLES:
 		var box := UiBuild.vbox(6)
 		var tile: PanelContainer = UiBuild.panel(&"Tile", box)
-		tile.custom_minimum_size = Vector2(250, 0)
+		tile.custom_minimum_size = Vector2(300, 0)
 		roles.add_child(tile)
 		var title := UiBuild.hbox(8)
 		var badge := RoleBadge.new()
@@ -65,11 +87,13 @@ static func lineup(parent: Control, world: World) -> void:
 		title.add_child(badge)
 		title.add_child(UiBuild.label(WorldQuery.ROLE_NAMES.get(role, role), &"SectionLabel"))
 		box.add_child(title)
-		var starter: Player = team.get_player(role)
+		var starter: Player = _planned_player(team, planned, role)
 		if starter != null:
 			box.add_child(_player_line(starter, team, region, true))
 		else:
-			box.add_child(UiBuild.label("unbesetzt", &"MutedLabel"))
+			var empty := UiBuild.label("unbesetzt")
+			empty.add_theme_color_override("font_color", UiPalette.BAD)
+			box.add_child(empty)
 		var bench: Array[Player] = []
 		for p: Player in team.players:
 			if p.role == role and p != starter:
@@ -80,6 +104,20 @@ static func lineup(parent: Control, world: World) -> void:
 			box.add_child(UiBuild.label("–", &"MutedLabel"))
 		for p: Player in bench:
 			box.add_child(_player_line(p, team, region, false))
+			if editable:
+				var put := UiBuild.button("%s aufstellen" % p.display_name(), &"", func() -> void:
+					if App.state().set_lineup_player(role, p.nickname):
+						_fill_lineup(parent, world))
+				put.focus_mode = Control.FOCUS_NONE
+				box.add_child(put)
+
+
+## Spieler, der laut geplanter Aufstellung auf dieser Rolle startet, oder null.
+static func _planned_player(team: Team, planned: Dictionary, role: String) -> Player:
+	for p: Player in team.players:
+		if p.role == role and p.nickname == str(planned.get(role, "")):
+			return p
+	return null
 
 
 static func _player_line(p: Player, team: Team, region: String, starter: bool) -> HBoxContainer:
@@ -317,6 +355,9 @@ static func upcoming_lines(world: World, short: String, limit: int) -> Array[Con
 				var b: String = str(pair[1])
 				if a != short and b != short:
 					continue
+				# Angehaltene Woche: schon gespielte Serien nicht noch einmal zeigen
+				if i == s.week and s.week_open and _played_in_week(s.results[-1], a, b):
+					continue
 				var opponent: String = b if a == short else a
 				var line := UiBuild.hbox(10)
 				line.add_child(UiBuild.label("%s · Woche %d" % [World.PHASES[world.phase_index()]["name"], i + 1],
@@ -344,3 +385,11 @@ static func upcoming_lines(world: World, short: String, limit: int) -> Array[Con
 		out.append(UiBuild.label("Danach: Playoffs (Gegner stehen nach dem letzten Spieltag fest), dann Turniere nach "
 				+ "der Auslosung.", &"SmallMutedLabel", true))
 	return out
+
+
+static func _played_in_week(week: Season.Week, a: String, b: String) -> bool:
+	for day: Array in week.days:
+		for sr: Season.Series in day:
+			if sr.a == a and sr.b == b:
+				return true
+	return false

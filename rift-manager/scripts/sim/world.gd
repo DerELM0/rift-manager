@@ -233,6 +233,16 @@ var gm_name: String = ""
 ## Saisonziele des Vorstands für „dein Team“ (GM1, siehe GmRules.season_goals), gesetzt beim
 ## Spielstart und zu Beginn jedes Jahres. Leer = kein Team. Im Spielstand.
 var board_goals: Dictionary = {}
+## GM2: angehaltene Woche. Leer = keine; sonst {"liga": Index der Liga, in der die eigene
+## Serie wartet (−1 = Turnier), "schritte": offene Schritte dieser Liga}. Im Spielstand.
+var open_week: Dictionary = {}
+## GM2: eigene Serien der laufenden Woche für die Ergebnis-Nachricht:
+## {"wettbewerb", "stufe", "gegner", "bo", "siege", "niederlagen"}. Im Spielstand.
+var week_results: Array[Dictionary] = []
+## GM2: zuletzt gemeldete Team-Stimmung (1 gut, 0 normal, −1 schlecht). Im Spielstand.
+var reported_mood: int = 0
+## Hält advance_week gerade vor eigenen Serien (Parameter pause)? Nicht im Spielstand.
+var _pausing: bool = false
 
 
 # --- Welt anlegen -----------------------------------------------------------
@@ -438,21 +448,34 @@ func get_league(id: String) -> WorldLeague:
 ## sie bis zum Phasenende fertig wird: aufgerundet „offene Schritte / offene
 ## Wochen“. Passt alles hinein, ist das ein Schritt pro Woche; die Liga ist dann
 ## eventuell vor Phasenende fertig und wartet.
-func advance_week() -> void:
+##
+## pause (GM2): hält vor jeder Serie von „dein Team“ an und gibt false zurück; open_match()
+## sagt, welche wartet. Der nächste Aufruf spielt sie und macht genau dort weiter (mit pause =
+## false bis zum Wochenende). true = die Woche ist fertig. Anhalten ändert keine Ergebnisse.
+func advance_week(pause: bool = false) -> bool:
+	_pausing = pause and not user_team.is_empty()
+	var resume: Dictionary = open_week
+	open_week = {}
 	var phase_before: int = phase_index()
 	var year_before: int = year
 	var phase: Dictionary = current_phase()
 	var split: int = int(phase["split"])
 	if split > 0:
 		var weeks_left: int = int(phase["weeks"]) - week_in_phase()
-		if week_in_phase() == 0:
+		if week_in_phase() == 0 and resume.is_empty():
 			_comeback_recovery()
-		for wl: WorldLeague in leagues:
-			if week_in_phase() == 0:
+		for i: int in range(int(resume.get("liga", 0)), leagues.size()):
+			var wl: WorldLeague = leagues[i]
+			var resumed: bool = not resume.is_empty() and i == int(resume["liga"])
+			if week_in_phase() == 0 and not resumed:
 				_start_split(wl, split)
-			_prepare_lineups(wl.season)
-			_play_league_week(wl, weeks_left)
-			_collect_lineup_fallbacks(wl.season)
+			var s: Season = wl.season
+			_prepare_season(s)
+			var left: int = _play_league_week(wl, weeks_left, int(resume["schritte"]) if resumed else -1)
+			_collect_season(s, "%s Split %d" % [wl.id(), split])
+			if left > 0:
+				open_week = {"liga": i, "schritte": left}
+				return false
 	elif phase.has("tournament"):
 		var weeks_left: int = int(phase["weeks"]) - week_in_phase()
 		var tournament_id: String = phase["tournament"]
@@ -460,9 +483,12 @@ func advance_week() -> void:
 			_start_tournament(tournament_id)
 		var t: Tournament = get_tournament(year, tournament_id)
 		if t != null and not t.done:
-			_prepare_lineups(t.engine)
+			_prepare_season(t.engine)
 			t.advance_week(weeks_left)
-			_collect_lineup_fallbacks(t.engine)
+			_collect_season(t.engine, t.name)
+			if t.engine.is_waiting():
+				open_week = {"liga": -1, "schritte": 0}
+				return false
 			if t.done:
 				_finish_tournament(t)
 		# Kleine Transferfenster (Schritt V6) in der letzten Woche von First Stand und MSI.
@@ -477,15 +503,19 @@ func advance_week() -> void:
 			_transfer_round(w)
 		elif w == rounds + 1:
 			_close_window()
+			_sync_user_lineup()
 	# Moral v1 (V9d): Zufriedenheit etwa monatlich (alle update_wochen Wochen)
 	if MoraleRules.is_ready() and (week + 1) % maxi(1, int(MoraleRules.param("update_wochen", 4))) == 0:
 		_update_morale()
+	_weekly_messages()
 	week += 1
 	if week >= weeks_per_year():
 		_start_new_year()
+		_tidy_inbox()
 		_new_board_goals()
 	if year != year_before or phase_index() != phase_before:
 		phase_ended.emit(phase_before, year_before)
+	return true
 
 
 # --- GM-Modus: Aufträge, Autopilot, Posteingang (GM0) -----------------------
@@ -515,6 +545,98 @@ func set_order(order: Dictionary) -> void:
 ## Aufstellung vorgeben (Rolle -> Gamertag); gilt, bis sie geändert wird.
 func set_lineup_order(team_short: String, lineup_names: Dictionary) -> void:
 	set_order({"typ": "aufstellung", "team": team_short, "aufstellung": lineup_names.duplicate()})
+
+
+func clear_order(typ: String, team_short: String) -> void:
+	for i: int in range(orders.size() - 1, -1, -1):
+		if orders[i].get("typ") == typ and orders[i].get("team") == team_short:
+			orders.remove_at(i)
+
+
+## Team von „dein Team“ im aktuellen Stand (Kopie in Saison oder laufendem Turnier), oder null.
+func user_team_now() -> Team:
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			if team.short != user_team:
+				continue
+			if wl.season != null and wl.season.get_team(user_team) != null:
+				return wl.season.get_team(user_team).team
+			if current_phase().has("tournament"):
+				var t: Tournament = get_tournament(year, current_phase()["tournament"])
+				if t != null and not t.done and t.engine.get_team(user_team) != null:
+					return t.engine.get_team(user_team).team
+			return team
+	return null
+
+
+## Region der Liga von „dein Team“ ("" = kein Team).
+func region_of_user() -> String:
+	for wl: WorldLeague in leagues:
+		for team: Team in wl.teams:
+			if team.short == user_team:
+				return wl.league.region
+	return ""
+
+
+## Wartende eigene Serie (GM2): {"a", "b", "bo", "stufe", "wettbewerb", "liga" (Liga-Id oder ""
+## bei Turnieren), "import_max" (−1 = keine Importregel)}, leer = keine Serie wartet.
+func open_match() -> Dictionary:
+	if open_week.is_empty():
+		return {}
+	var s: Season = null
+	var info: Dictionary = {}
+	var i: int = int(open_week["liga"])
+	if i >= 0:
+		s = leagues[i].season
+		info = {"wettbewerb": "%s Split %d" % [leagues[i].id(), int(current_phase()["split"])], "liga": leagues[i].id()}
+	else:
+		var t: Tournament = get_tournament(year, str(current_phase().get("tournament", "")))
+		s = t.engine if t != null else null
+		info = {"wettbewerb": t.name if t != null else "", "liga": ""}
+	if s == null or not s.is_waiting():
+		return {}
+	info.merge(s.waiting)
+	info["import_max"] = int(s.opt.get("importMax", -1))
+	return info
+
+
+## Aufstellung, die für „dein Team“ als Nächstes gilt (Rolle -> Gamertag): der Auftrag, wenn
+## der Spieler aufstellt, sonst die aktuelle Aufstellung.
+func planned_lineup() -> Dictionary:
+	if user_controls("aufstellung"):
+		var order: Dictionary = get_order("aufstellung", user_team)
+		if not order.is_empty():
+			return (order["aufstellung"] as Dictionary).duplicate()
+	var team: Team = user_team_now()
+	return GmRules.lineup_names(team) if team != null else {}
+
+
+## Der Spieler ändert seine Aufstellung (GM2): Auftrag setzen und, wenn die Spieler da sind,
+## gleich im Team zeigen. Die Importregel prüft die Saison vor der Serie (Rückfallregel).
+func set_user_lineup(names: Dictionary) -> void:
+	set_lineup_order(user_team, names)
+	_sync_user_lineup()
+
+
+func _sync_user_lineup() -> void:
+	if not user_controls("aufstellung"):
+		return
+	var order: Dictionary = get_order("aufstellung", user_team)
+	var team: Team = user_team_now()
+	if team != null and not order.is_empty() and GmRules.lineup_problem(team, order["aufstellung"], "", -1).is_empty():
+		GmRules.apply_lineup(team, order["aufstellung"])
+
+
+## Wochenfokus im Training für „dein Team“ (GM2): der Auftrag, sonst (auch mit Autopilot)
+## der neutrale Fokus.
+func training_focus() -> String:
+	if user_controls("training"):
+		return str(get_order("training", user_team).get("fokus", TrainingRules.NEUTRAL))
+	return TrainingRules.NEUTRAL
+
+
+func set_training_order(focus_id: String) -> void:
+	set_order({"typ": "training", "team": user_team, "fokus": focus_id})
 
 
 ## Neue Nachricht in den Posteingang.
@@ -566,6 +688,68 @@ func should_stop_for_decisions() -> bool:
 			and not open_mandatory().is_empty()
 
 
+## Vor einer Spielwoche: Anhalten vor eigenen Serien, Wochenfokus und Aufstellung für die
+## Saison setzen (nichts davon steht im Spielstand der Saison).
+func _prepare_season(s: Season) -> void:
+	if s == null:
+		return
+	s.pause_team = user_team if _pausing else ""
+	s.cleared = _pausing and s.is_waiting()
+	s.waiting = {}
+	s.log_team = user_team
+	s.training.clear()
+	var effect: Dictionary = TrainingRules.effect(training_focus())
+	if not user_team.is_empty() and not effect.is_empty():
+		s.training[user_team] = effect
+	_prepare_lineups(s)
+
+
+## Nach einer Spielwoche oder beim Anhalten: Rückfälle melden, eigene Serien merken.
+func _collect_season(s: Season, competition: String) -> void:
+	if s == null:
+		return
+	_collect_lineup_fallbacks(s)
+	for entry: Dictionary in s.own_log:
+		var sr: Season.Series = entry["series"]
+		var own_a: bool = sr.a == user_team
+		week_results.append({"wettbewerb": competition, "stufe": entry["stufe"], "gegner": sr.b if own_a else sr.a,
+			"bo": sr.best_of, "siege": sr.wins_a if own_a else sr.wins_b, "niederlagen": sr.wins_b if own_a else sr.wins_a})
+	s.own_log.clear()
+
+
+## Nachrichten am Ende jeder Woche (GM2): Ergebnisse der eigenen Serien und Umschwünge der
+## Team-Stimmung. Wechselwünsche und Zufriedenheit meldet _update_morale.
+func _weekly_messages() -> void:
+	if user_team.is_empty():
+		return
+	if not week_results.is_empty():
+		add_message(GmRules.results_message(self, week_results))
+		week_results.clear()
+	var team: Team = user_team_now()
+	if team == null or not MoraleRules.is_ready():
+		return
+	var limit: float = MoraleRules.param("meldung_moral", 0.4)
+	var mood: int = reported_mood
+	if absf(team.morale) >= limit:
+		mood = 1 if team.morale > 0.0 else -1
+	elif absf(team.morale) < limit / 2.0:
+		mood = 0
+	if mood != reported_mood:
+		reported_mood = mood
+		if mood != 0:
+			add_message(GmRules.mood_message(self, team, mood))
+
+
+## Jahreswechsel: Nachrichten, die älter als ein Jahr sind, gehen aus dem Posteingang
+## (Pflicht-Entscheidungen ohne Antwort bleiben).
+func _tidy_inbox() -> void:
+	var keep: Array[Dictionary] = []
+	for msg: Dictionary in inbox:
+		if int(msg.get("jahr", 0)) >= year - 1 or GmRules.is_open_mandatory(msg, year, week):
+			keep.append(msg)
+	inbox = keep
+
+
 ## Vor einer Spielwoche: Steuert der Spieler die Aufstellung, bekommt die Saison seine
 ## Vorgabe. Ohne Auftrag gilt die aktuelle Aufstellung des Teams als Vorgabe.
 func _prepare_lineups(s: Season) -> void:
@@ -579,11 +763,7 @@ func _prepare_lineups(s: Season) -> void:
 		return
 	var order: Dictionary = get_order("aufstellung", user_team)
 	if order.is_empty():
-		var names: Dictionary = {}
-		for role: String in RiftSim.ROLES:
-			var p: Player = st.team.get_player(role)
-			names[role] = p.nickname if p != null else ""
-		set_lineup_order(user_team, names)
+		set_lineup_order(user_team, GmRules.lineup_names(st.team))
 		order = get_order("aufstellung", user_team)
 	s.manual_lineups[user_team] = (order["aufstellung"] as Dictionary).duplicate()
 
@@ -676,27 +856,34 @@ func _start_split(wl: WorldLeague, split: int) -> void:
 
 
 ## Spielt die Schritte einer Liga in dieser Woche (siehe advance_week).
-func _play_league_week(wl: WorldLeague, weeks_left: int) -> void:
+## resume_steps >= 0: angehaltene Woche mit so vielen offenen Schritten fortsetzen (GM2).
+## Gibt 0 zurück, wenn die Woche fertig ist, sonst die offenen Schritte (vor einer eigenen
+## Serie gehalten, Season.is_waiting).
+func _play_league_week(wl: WorldLeague, weeks_left: int, resume_steps: int = -1) -> int:
 	var s: Season = wl.season
 	if s == null:
-		return
+		return 0
 	var remaining: int = s.remaining_steps()
 	var steps: int = ceili(float(remaining) / maxi(1, weeks_left))
 	if weeks_left <= 1 and s.is_format_mode():
 		steps = 1000  # letzte Woche: alles zu Ende spielen (Schätzung kann zu niedrig sein)
-	for i: int in steps:
-		if s.done:
-			break
+	if resume_steps >= 0:
+		steps = resume_steps
+	while steps > 0 and not s.done:
 		if not s.regular_done():
 			s.play_week()
 		else:
 			s.play_playoff_round()
+		if s.is_waiting():
+			return steps
+		steps -= 1
 	if s.is_format_mode():
 		if s.bracket != null:
 			s.bracket.weeks_played += 1
 		s.develop_world_week()
 	if s.done:
 		_finish_split(wl)
+	return 0
 
 
 ## Tabelle des vorigen Splits dieses Jahres für Formate mit weiterlaufender Bilanz
@@ -1928,13 +2115,20 @@ func _ambition_factor(team: Team, wl: WorldLeague, p: Player) -> float:
 func _update_morale() -> void:
 	var games: Dictionary = _season_games()
 	var performance: Dictionary = _season_performance()
+	var limit: float = MoraleRules.param("meldung_zufriedenheit", 45.0)
 	for wl: WorldLeague in leagues:
 		for team: Team in wl.teams:
 			for p: Player in team.players:
+				var before: float = p.satisfaction
 				var parts: Dictionary = MoraleRules.target_parts(p, satisfaction_inputs(p, team, wl, games, performance))
 				var reason: String = MoraleRules.step(p, parts)
 				if not reason.is_empty():
 					_count(window_stats, "wunsch_neu|" + reason, 1)
+				if team.short == user_team:
+					if not reason.is_empty():
+						add_message(GmRules.wish_message(self, p, reason))
+					elif before >= limit and p.satisfaction < limit:
+						add_message(GmRules.unhappy_message(self, p, MoraleRules.main_reason(parts)))
 
 
 ## Eingaben für die Zufriedenheit eines Spielers (siehe MoraleRules.target_parts).

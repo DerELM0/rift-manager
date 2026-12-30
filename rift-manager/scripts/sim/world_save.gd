@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 24
+const VERSION: int = 25
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -320,6 +320,10 @@ static func from_json(text: String) -> LoadResult:
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
 ## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 24 -> 25 (Wochenablauf GM2, 30.12.2026): keine Umbauten. Die Welt hat "open_week"
+## (vor einer eigenen Serie angehaltene Woche), "week_results" und "reported_mood", Saisons
+## "waiting", "week_open" und "open_round", Turniere "open_steps", Stufen "open_step".
+## Fehlen sie, ist nichts angehalten. Aufträge kennen neu den Typ "training".
 ## Version 22 -> 23 (Welt-Standards, 19.12.2026): Ältere Welten spielen alle Ligen
 ## einheitlich und die LPL mit 16 Teams. Ihre Einstellungen werden darauf gesetzt
 ## ("formate" Einheitlich, "lpl_16_teams" an), damit sie so weiterlaufen wie bisher.
@@ -557,6 +561,9 @@ static func _enc_world(w: World) -> Dictionary:
 		"money_factor": _f(w.money_factor),
 		"gm_name": w.gm_name,
 		"board_goals": w.board_goals,
+		"open_week": w.open_week,
+		"week_results": w.week_results,
+		"reported_mood": w.reported_mood,
 	}
 
 
@@ -682,13 +689,13 @@ static func _enc_tournament(t: Tournament, with_engine: bool = true) -> Dictiona
 		"id": t.id, "name": t.name, "year": t.year, "seed": t.tournament_seed, "preset": t.preset,
 		"entries": entries, "engine": _enc_season(t.engine) if with_engine else null, "stages": stages,
 		"stage_index": t.stage_index, "weeks_played": t.weeks_played, "done": t.done,
-		"champion": t.champion,
+		"champion": t.champion, "open_steps": t.open_steps,
 	}
 
 
 static func _enc_stage(t: Tournament, st: TournamentStage) -> Dictionary:
 	var d: Dictionary = {"type": str(st.config.get("type", "")), "name": st.name, "config": st.config,
-		"seeds": st.seeds, "steps_played": st.steps_played}
+		"seeds": st.seeds, "steps_played": st.steps_played, "open_step": st.open_step}
 	if st is BracketStage:
 		var b: BracketStage = st
 		d["matches"] = _enc_matches(t, b.matches)
@@ -766,10 +773,7 @@ static func _enc_season(s: Season) -> Dictionary:
 	if s.playoffs != null:
 		var rounds: Array = []
 		for r: Season.PlayoffRound in s.playoffs.rounds:
-			var series: Array = []
-			for sr: Season.Series in r.series:
-				series.append(_enc_series(s, sr))
-			rounds.append({"name": r.name, "series": series})
+			rounds.append(_enc_round(s, r))
 		playoffs = {"seeds": s.playoffs.seeds, "rounds": rounds, "champion": s.playoffs.champion}
 	return {
 		"opt": _enc_opt(s.opt), "teams": teams, "weeks": s.weeks, "week": s.week, "results": results,
@@ -780,9 +784,29 @@ static func _enc_season(s: Season) -> Dictionary:
 		"bracket": _enc_tournament(s.bracket, false) if s.bracket != null else null,
 		"dev_count": s.dev_count,
 		"points_before": s.points_before,
+		# Anhalten vor eigenen Serien (Format 25)
+		"waiting": s.waiting, "week_open": s.week_open,
+		"open_round": _enc_round(s, s.open_round) if s.open_round != null else null,
 		# interne Felder der Saison: Serien-Zähler und Zufallsgenerator
 		"seed_ctr": s._seed_ctr, "rng_state": s._rng.get_state(),
 	}
+
+
+static func _enc_round(s: Season, r: Season.PlayoffRound) -> Dictionary:
+	var series: Array = []
+	for sr: Season.Series in r.series:
+		series.append(_enc_series(s, sr))
+	return {"name": r.name, "series": series}
+
+
+static func _dec_round(rd: Reader, s: Season, d: Dictionary, where: String) -> Season.PlayoffRound:
+	var pr := Season.PlayoffRound.new()
+	pr.name = rd.text(d, "name", where)
+	for sv: Variant in rd.arr(d, "series", where):
+		var sr: Season.Series = _dec_series(rd, s, rd.item(sv, where), where)
+		if sr != null:
+			pr.series.append(sr)
+	return pr
 
 
 static func _enc_series(s: Season, sr: Season.Series) -> Dictionary:
@@ -966,6 +990,18 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		w.board_goals = _normalize_numbers(raw_goals)
 	elif not w.user_team.is_empty():
 		w.board_goals = GmRules.season_goals(w, w.user_team)
+	# ab Version 25 (GM2): angehaltene Woche
+	var raw_open: Variant = d.get("open_week", {})
+	if raw_open is Dictionary:
+		w.open_week = _normalize_numbers(raw_open)
+	var raw_results: Variant = d.get("week_results", [])
+	for wr: Variant in (raw_results if raw_results is Array else []):
+		if wr is Dictionary:
+			w.week_results.append(_normalize_numbers(wr))
+	w.reported_mood = _as_int(d.get("reported_mood", 0))
+	if not w.open_week.is_empty() and (int(w.open_week.get("liga", 0)) >= w.leagues.size() or w.open_match().is_empty()):
+		rd.fail("Welt: Die angehaltene Woche passt zu keiner offenen Serie.")
+		w.open_week = {}
 	return w
 
 
@@ -1064,6 +1100,7 @@ static func _dec_tournament(rd: Reader, d: Dictionary, engine: Season = null) ->
 	t.weeks_played = rd.integer(d, "weeks_played", where)
 	t.done = rd.flag(d, "done", where)
 	t.champion = rd.text(d, "champion", where)
+	t.open_steps = _as_int(d.get("open_steps", -1))
 	if not t.done and (t.stage_index < 0 or t.stage_index >= t.stages.size()):
 		rd.fail("%s: laufende Stufe %d gibt es nicht." % [where, t.stage_index])
 		t.done = true
@@ -1088,6 +1125,7 @@ static func _dec_stage(rd: Reader, t: Tournament, d: Dictionary, where: String) 
 	st.config = _normalize_numbers(rd.dict(d, "config", where))
 	st.seeds = rd.strings(d, "seeds", where)
 	st.steps_played = rd.integer(d, "steps_played", where)
+	st.open_step = _as_int(d.get("open_step", -1))
 	if st is BracketStage:
 		var b: BracketStage = st
 		b.matches = _dec_matches(rd, t, rd.arr(d, "matches", where), where)
@@ -1547,17 +1585,21 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 			rd.fail("%s: Playoff-Setzliste ist ungültig." % where)
 		po.champion = rd.text(po_data, "champion", where)
 		for rv: Variant in rd.arr(po_data, "rounds", where):
-			var rdict: Dictionary = rd.item(rv, where)
-			var pr := Season.PlayoffRound.new()
-			pr.name = rd.text(rdict, "name", where)
-			for sv: Variant in rd.arr(rdict, "series", where):
-				var sr: Season.Series = _dec_series(rd, s, rd.item(sv, where), where)
-				if sr != null:
-					pr.series.append(sr)
-			po.rounds.append(pr)
+			po.rounds.append(_dec_round(rd, s, rd.item(rv, where), where))
 		s.playoffs = po
 	s.dev_count = _as_int(d.get("dev_count", 0))
 	s.points_before = _dec_points(d.get("points_before", {}))
+	var waiting: Variant = d.get("waiting", {})
+	if waiting is Dictionary and not (waiting as Dictionary).is_empty():
+		if _has_teams(s, [str(waiting.get("a", "")), str(waiting.get("b", ""))]):
+			s.waiting = {"a": str(waiting["a"]), "b": str(waiting["b"]), "bo": _as_int(waiting.get("bo", 1)),
+				"stufe": str(waiting.get("stufe", ""))}
+		else:
+			rd.fail("%s: Die angehaltene Serie hat unbekannte Teams." % where)
+	s.week_open = bool(d.get("week_open", false))
+	var open_round: Variant = rd.dict_or_null(d, "open_round", where) if d.has("open_round") else null
+	if open_round != null:
+		s.open_round = _dec_round(rd, s, open_round, where)
 	var bracket_data: Variant = d.get("bracket", null)
 	if bracket_data is Dictionary:
 		s.bracket = _dec_tournament(rd, bracket_data, s)

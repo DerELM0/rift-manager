@@ -96,10 +96,15 @@ static func _permute(k: int, open: Array[int], prefix: Array, result: Array) -> 
 
 
 func play_step(tournament: Tournament) -> bool:
-	var any: bool = false
-	for g: TournamentStage in groups:
-		if g.play_step(tournament):
+	# Angehalten (GM2): in der offenen Gruppe weiter, die Gruppen davor haben schon gespielt.
+	var any: bool = open_step > 0
+	for i: int in range(maxi(0, open_step), groups.size()):
+		if groups[i].play_step(tournament):
 			any = true
+		if tournament.engine.is_waiting():
+			open_step = i
+			return false
+	open_step = -1
 	if any:
 		steps_played += 1
 	return any

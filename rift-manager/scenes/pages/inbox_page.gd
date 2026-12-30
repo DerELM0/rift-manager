@@ -182,5 +182,5 @@ func _link(spec: String) -> Control:
 
 static func _page_name(route: String) -> String:
 	var names: Dictionary = {"verein/vorstand": "Vorstand", "portal/kalender": "Kalender",
-		"kader/aufstellung": "Aufstellung", "kader/kader": "Kader", "verein/finanzen": "Finanzen"}
+		"kader/aufstellung": "Aufstellung", "kader/kader": "Kader", "kader/training": "Training", "verein/finanzen": "Finanzen"}
 	return names.get(route, route)

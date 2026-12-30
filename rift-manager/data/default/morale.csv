@@ -37,3 +37,6 @@ stimmung_form,0.5,Stimmung: Gewicht der eigenen Form (je 15 Punkte über/unter d
 stimmung_bank,0.3,Stimmung: Abzug für Ersatzspieler
 versprechen_bruch,25,GM-Modus (F5): Abzug an Zufriedenheit bei einem gebrochenen Versprechen (Traits ändern ihn mit versprechen_bruch)
 versprechen_sperre_jahre,1,… danach so viele Jahre keine neuen Versprechen bei diesem Spieler (Trait-Baustein versprechen_sperre)
+meldung_zufriedenheit,45,"GM-Modus (GM2): Fällt ein Spieler deines Teams unter diese Zufriedenheit, kommt eine Nachricht; darunter warnt auch der Vor-Spiel-Bildschirm"
+meldung_moral,0.4,"GM-Modus (GM2): Nachricht, sobald die Team-Moral über diesen Wert steigt oder unter −Wert fällt (erst wieder nach Rückkehr unter die Hälfte)"
+warnung_form,61,GM-Modus (GM2): Vor-Spiel-Bildschirm warnt vor einem Formtief ab dieser Form abwärts (Mitte 71)
