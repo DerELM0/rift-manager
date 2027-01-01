@@ -1050,7 +1050,7 @@ func _print_gm1_checks() -> void:
 	var defs: Array[Dictionary] = GmRules.page_definitions()
 	var per_group: Dictionary = {}
 	var later: int = 0
-	var page_ok: bool = defs.size() == GmRules.definitions().size() + 9
+	var page_ok: bool = defs.size() == GmRules.definitions().size() + 10
 	var gs: GameSettings = GameSettings.defaults()
 	for def: Dictionary in defs:
 		per_group[def["gruppe"]] = int(per_group.get(def["gruppe"], 0)) + 1
@@ -1079,6 +1079,69 @@ static func _messages_of(w: World, typ: String) -> Array[Dictionary]:
 		if msg["typ"] == typ:
 			out.append(msg)
 	return out
+
+
+## Regionale Entwicklung (01.01.2027): Mechanik mit Testwerten (nicht den Werten aus regions.csv).
+## „gleich“ und „realistisch“ starten mit denselben Spielerwerten, das Start-Potential und der
+## Nachwuchs unterscheiden sich nur bei „realistisch“, und der Entwicklungsfaktor folgt der Region
+## des Teams, auch international und nach dem Laden.
+func _print_region_checks() -> void:
+	var saved: Dictionary = PlayerGenerator._regions
+	PlayerGenerator._regions = saved.duplicate(true)
+	for region: String in PlayerGenerator._regions:
+		PlayerGenerator._regions[region].merge({"start_pot_delta": 0.0, "rookie_ovr_delta": 0.0,
+				"rookie_pot_delta": 0.0, "entwicklung": 1.0}, true)
+	var neutral: World = _new_world(1)
+	PlayerGenerator._regions["Nordamerika"].merge({"start_pot_delta": -4.0, "rookie_ovr_delta": -5.0,
+			"rookie_pot_delta": -5.0, "entwicklung": 0.9}, true)
+	PlayerGenerator._regions["Korea"]["entwicklung"] = 1.1
+	var real: World = _new_world(1)
+	var gs: GameSettings = GameSettings.current().duplicate() as GameSettings
+	gs.regionale_entwicklung = GameSettings.RegionaleEntwicklung.GLEICH
+	var equal: World = World.create(Database.get_all_teams(), Database.get_all_league_defs(), gs, 1)
+	var start_ok: bool = true
+	var lower: int = 0
+	for i: int in real.leagues.size():
+		for j: int in real.leagues[i].teams.size():
+			for k: int in 5:  # die Starter aus players.csv; aufgefüllte Ersatzspieler sind schon Nachwuchs
+				var a: Player = real.leagues[i].teams[j].players[k]
+				var b: Player = equal.leagues[i].teams[j].players[k]
+				var n: Player = neutral.leagues[i].teams[j].players[k]
+				start_ok = start_ok and a.nickname == b.nickname and a.stats() == b.stats() and b.potential == n.potential
+				if real.leagues[i].league.region == "Nordamerika":
+					start_ok = start_ok and a.potential <= b.potential and a.potential >= mini(b.potential, roundi(a.overall()))
+					lower += int(a.potential < b.potential)
+				else:
+					start_ok = start_ok and a.potential == b.potential
+	var rookies: Array[Player] = []
+	for regional: bool in [true, false]:
+		rookies.append(PlayerGenerator.make_rookie("Nordamerika", RiftSim.ROLES[2], false, false, RiftSim.make_rng(5), RiftSim.make_rng(6), {}, regional))
+	var rookie_ok: bool = rookies[1].potential - rookies[0].potential == 5 and rookies[1].overall() > rookies[0].overall()
+	real.advance_week()
+	var lck: Season = real.get_league("LCK").season
+	var league_ok: bool = lck != null and is_equal_approx(lck._region_scale(lck.teams[0]), 1.1)
+	for w: World in [real, equal]:
+		while w.tournaments.is_empty():
+			w.advance_week()
+	var env: Dictionary = real.tournaments[0].engine.opt.get("regionScale", {})
+	var env_ok: bool = not equal.tournaments[0].engine.opt.has("regionScale") and not env.is_empty() and league_ok
+	for e: Tournament.Entry in real.tournaments[0].entries:
+		env_ok = env_ok and is_equal_approx(float(env.get(e.short, 1.0)),
+				{"Korea": 1.1, "Nordamerika": 0.9}.get(e.region, 1.0))
+	var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(real, WorldSave._meta_for(real, "x")))
+	var save_ok: bool = loaded.ok() and WorldSave.world_json(loaded.world) == WorldSave.world_json(real)
+	if save_ok:
+		for w: World in [real, loaded.world]:
+			for i: int in 3:
+				w.advance_week()
+		save_ok = WorldSave.world_json(loaded.world) == WorldSave.world_json(real)
+	var equal_loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(equal, WorldSave._meta_for(equal, "x")))
+	save_ok = save_ok and equal_loaded.ok() and equal_loaded.world.settings.regionale_entwicklung == GameSettings.RegionaleEntwicklung.GLEICH
+	PlayerGenerator._regions = saved
+	print("Regionale Entwicklung: gleiche Startstärke, Potential und Nachwuchs nur bei „realistisch“ je Region (%d LCS-Spieler tiefer)  [%s]" % [
+		lower, "OK" if start_ok and lower > 0 and rookie_ok else "ABWEICHUNG"])
+	print("Regionale Entwicklung: Faktor nach Region des Teams (Liga und First Stand), Speichern/Laden gleich  [%s]" % [
+		"OK" if env_ok and save_ok else "ABWEICHUNG"])
 
 
 ## GM2: Ein Jahr mit Anhalten vor jeder eigenen Serie (Autopilot überall) muss Zeichen für
@@ -1168,6 +1231,7 @@ func _swap_bench(w: World) -> Dictionary:
 
 ## GM2: Aufstellung beim Halt ändern, Reproduzierbarkeit, Rückfall, Training, Nachrichten.
 func _print_gm2_checks() -> void:
+	_print_region_checks()
 	# 0. Fokus wählen schaltet den Autopiloten Training aus (01.01.2027)
 	var fw: World = _new_world(1)
 	fw.user_team = GM_TEST_TEAM

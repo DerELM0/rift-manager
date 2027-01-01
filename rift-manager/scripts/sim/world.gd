@@ -313,6 +313,8 @@ func _bench_players(benched: Array) -> void:
 ## start_pot_abstand_jahr × (Alter − 17), mindestens start_pot_abstand_min. Nie höher
 ## als das Potential aus players.csv. Generationstalente (Chance rookie_genie_chance)
 ## behalten ihr Potential. Eigener Zufall.
+## Danach für alle Spieler der Region (jedes Alter): start_pot_delta aus regions.csv
+## (01.01.2027), nie unter den OVR. Die Startstärke ändert sich dadurch nicht.
 func _damp_start_potential() -> void:
 	if not PlayerGenerator.is_ready():
 		return
@@ -323,7 +325,10 @@ func _damp_start_potential() -> void:
 			for p: Player in team.players:
 				var genie: float = rng.next_float()
 				var spread: float = rng.next_float()
+				var delta: float = region_value(wl.league.region, "start_pot_delta")
 				if p.age > until or genie < PlayerGenerator.param("rookie_genie_chance", 0.015):
+					if delta != 0.0:
+						p.potential = clampi(roundi(p.potential + delta), mini(p.potential, roundi(p.overall())), 99)
 					continue
 				var gap: float = maxf(PlayerGenerator.param("start_pot_abstand_min", 2),
 						PlayerGenerator.param("start_pot_abstand_basis", 13)
@@ -331,6 +336,26 @@ func _damp_start_potential() -> void:
 				var s: float = PlayerGenerator.param("start_pot_streuung", 2)
 				var pot: int = roundi(p.overall() + gap - s + spread * 2.0 * s)
 				p.potential = clampi(mini(p.potential, pot), roundi(p.overall()), 99)
+				if delta != 0.0:
+					p.potential = clampi(roundi(p.potential + delta), roundi(p.overall()), 99)
+
+
+## Regionaler Unterschied nach der Einstellung Regionale Entwicklung (PlayerGenerator.region_value).
+func region_value(region: String, key: String) -> float:
+	return PlayerGenerator.region_value(region, key, settings == null
+			or settings.regionale_entwicklung == GameSettings.RegionaleEntwicklung.REALISTISCH)
+
+
+## Entwicklungsumfeld (01.01.2027): Faktor auf die Trainingsentwicklung nach der Region, in der
+## das Team spielt (regions.csv, entwicklung). Nur Faktoren ungleich 1 stehen in opt "regionScale".
+func _set_region_scale(s: Season, region_of: Dictionary) -> void:
+	var scale: Dictionary = {}
+	for short: String in region_of:
+		var factor: float = region_value(region_of[short], "entwicklung")
+		if factor != 1.0:
+			scale[short] = factor
+	if not scale.is_empty():
+		s.opt["regionScale"] = scale
 
 
 ## Spielerinnen beim Anlegen der Welt (sanfte Regel, keine Quote): Hat eine Rolle in
@@ -863,6 +888,10 @@ func _start_split(wl: WorldLeague, split: int) -> void:
 			* PlayerGenerator.param("training_faktor", 0.8)
 	_set_game_bonus(wl.season)
 	wl.season.opt["formSpan"] = PlayerGenerator.param("sf_spanne_split%d" % split, float(split))
+	var region_of: Dictionary = {}
+	for team: Team in wl.teams:
+		region_of[team.short] = wl.league.region
+	_set_region_scale(wl.season, region_of)
 
 
 ## Spielt die Schritte einer Liga in dieser Woche (siehe advance_week).
@@ -1017,6 +1046,10 @@ func _start_tournament(tournament_id: String) -> void:
 	t.engine.opt["trainScale"] = PlayerGenerator.param("training_faktor", 0.8)
 	_set_game_bonus(t.engine)
 	t.engine.opt["formSpan"] = PlayerGenerator.param("sf_spanne_" + tournament_id, 2.0)
+	var region_of: Dictionary = {}
+	for e: Tournament.Entry in entries:
+		region_of[e.short] = e.region
+	_set_region_scale(t.engine, region_of)
 	tournaments.append(t)
 
 
@@ -3675,7 +3708,8 @@ static func _add_role(map: Dictionary, region: String, role: String) -> void:
 
 func _add_rookie(rec: YearRecord, region: String, role: String, force_female: bool, allow_female: bool,
 		rng: RiftSim.Rng, name_rng: RiftSim.Rng, used: Dictionary) -> Player:
-	var p: Player = PlayerGenerator.make_rookie(region, role, force_female, allow_female, rng, name_rng, used)
+	var p: Player = PlayerGenerator.make_rookie(region, role, force_female, allow_female, rng, name_rng, used,
+			settings == null or settings.regionale_entwicklung == GameSettings.RegionaleEntwicklung.REALISTISCH)
 	p.free_since = year
 	if not free_agents.has(region):
 		free_agents[region] = []

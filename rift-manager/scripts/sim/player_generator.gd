@@ -62,6 +62,16 @@ static func rookie_limits(region: String) -> Array[int]:
 	return [roundi(float(info.get("rookie_min", -1.0))), roundi(float(info.get("rookie_max", -1.0)))]
 
 
+## Regionaler Unterschied laut regions.csv: rookie_ovr_delta, rookie_pot_delta, start_pot_delta
+## (neutral 0) oder entwicklung (neutral 1). regional = false (Einstellung Regionale
+## Entwicklung „gleich“): immer der neutrale Wert.
+static func region_value(region: String, key: String, regional: bool = true) -> float:
+	var neutral: float = 1.0 if key == "entwicklung" else 0.0
+	if not regional:
+		return neutral
+	return float((_regions.get(region, {}) as Dictionary).get(key, neutral))
+
+
 ## Sprachen einer Region laut regions.csv (Muttersprachen der Region).
 static func region_languages(region: String) -> PackedStringArray:
 	var result: PackedStringArray = []
@@ -214,9 +224,9 @@ static func retire_chance(age: int) -> float:
 
 ## Ein neues Talent einer Region auf einer Rolle. force_female: sicher eine Spielerin
 ## (Mindestzahl je Rolle); allow_female: Einstellung Spielerinnen. used: schon
-## vergebene Gamertags (kleingeschrieben), wird ergänzt.
+## vergebene Gamertags (kleingeschrieben), wird ergänzt. regional: siehe region_value.
 static func make_rookie(region: String, role: String, force_female: bool, allow_female: bool,
-		rng: RiftSim.Rng, name_rng: RiftSim.Rng, used: Dictionary) -> Player:
+		rng: RiftSim.Rng, name_rng: RiftSim.Rng, used: Dictionary, regional: bool = true) -> Player:
 	var p := Player.new()
 	p.role = role
 	var female: bool = force_female
@@ -238,9 +248,9 @@ static func make_rookie(region: String, role: String, force_female: bool, allow_
 
 	# Rookie-Stärke je Region (V8a, regions.csv): Zuschlag bzw. Abschlag auf Potential und
 	# Ziel-Overall, damit Talente zum Niveau ihrer Liga passen.
-	p.potential = clampi(_rookie_potential(rng) + roundi(float(info.get("rookie_pot_delta", 0.0))),
+	p.potential = clampi(_rookie_potential(rng) + roundi(region_value(region, "rookie_pot_delta", regional)),
 			int(param("rookie_pot_min", 60)), int(param("rookie_pot_max", 99)))
-	var target: float = clampf(param("rookie_ovr_mittel", 64) + float(info.get("rookie_ovr_delta", 0.0))
+	var target: float = clampf(param("rookie_ovr_mittel", 64) + region_value(region, "rookie_ovr_delta", regional)
 			+ rng.gauss() * param("rookie_ovr_streuung", 5),
 			param("rookie_ovr_min", 50), param("rookie_ovr_max", 76))
 	target = minf(target, p.potential - param("rookie_pot_abstand", 8))

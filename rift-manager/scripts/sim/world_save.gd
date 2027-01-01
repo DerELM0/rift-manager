@@ -570,6 +570,7 @@ static func _enc_world(w: World) -> Dictionary:
 static func _enc_settings(s: GameSettings) -> Dictionary:
 	return {
 		"tier1_modell": s.tier1_modell, "formate": s.formate, "lpl_16_teams": s.lpl_16_teams,
+		"regionale_entwicklung": s.regionale_entwicklung,
 		"burnout": s.burnout, "draft": s.draft, "spielerinnen": s.spielerinnen, "autosave": s.autosave,
 		"verletzungen": s.verletzungen,
 	}
@@ -1298,6 +1299,8 @@ static func _dec_settings(v: Variant) -> GameSettings:
 	s.formate = clampi(_as_int(d.get("formate", s.formate)), 0, GameSettings.Formate.size() - 1) as GameSettings.Formate
 	s.draft = clampi(_as_int(d.get("draft", s.draft)), 0, GameSettings.Draft.size() - 1) as GameSettings.Draft
 	s.lpl_16_teams = bool(d.get("lpl_16_teams", s.lpl_16_teams))
+	s.regionale_entwicklung = clampi(_as_int(d.get("regionale_entwicklung", s.regionale_entwicklung)), 0,
+			GameSettings.RegionaleEntwicklung.size() - 1) as GameSettings.RegionaleEntwicklung
 	s.burnout = bool(d.get("burnout", s.burnout))
 	s.spielerinnen = bool(d.get("spielerinnen", s.spielerinnen))
 	s.autosave = bool(d.get("autosave", s.autosave))
@@ -1490,6 +1493,11 @@ static func _dec_season(rd: Reader, d: Dictionary, where: String) -> Season:
 	for key: String in ["trainScale", "gameBonus", "gameBonusMult", "formSpan"]:
 		if od.has(key):
 			s.opt[key] = _to_float(od[key])
+	if od.get("regionScale") is Dictionary:
+		var scale: Dictionary = {}
+		for short: String in od["regionScale"]:
+			scale[short] = _to_float(od["regionScale"][short])
+		s.opt["regionScale"] = scale
 	if od.get("consts") is Dictionary:
 		s.opt["consts"] = od["consts"]
 	s._c = RiftSim.merge_consts(s.opt.get("consts", {}))
@@ -1691,6 +1699,11 @@ static func _enc_opt(opt: Dictionary) -> Dictionary:
 	for key: String in ["trainScale", "gameBonus", "gameBonusMult", "formSpan"]:
 		if out.has(key):
 			out[key] = _f(float(out[key]))
+	if out.has("regionScale"):
+		var scale: Dictionary = {}
+		for short: String in out["regionScale"]:
+			scale[short] = _f(float(out["regionScale"][short]))
+		out["regionScale"] = scale
 	return out
 
 

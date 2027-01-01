@@ -342,6 +342,10 @@ func load_generator() -> void:
 			# Rookie-Stärke und Rookie-Grenzen je Region (V8a, 12.12.2026); fehlen die Spalten: 0 bzw. keine Grenze
 			"rookie_ovr_delta": _optional_float(row, "rookie_ovr_delta", 0.0),
 			"rookie_pot_delta": _optional_float(row, "rookie_pot_delta", 0.0),
+			# Regionale Entwicklung (01.01.2027): Zuschlag auf das Potential der Startspieler und
+			# Faktor auf die Trainingsentwicklung; fehlen die Spalten: 0 bzw. 1 (ohne Wirkung)
+			"start_pot_delta": _optional_float(row, "start_pot_delta", 0.0),
+			"entwicklung": _optional_float(row, "entwicklung", 1.0),
 			"rookie_min": _optional_float(row, "rookie_min", -1.0), "rookie_max": _optional_float(row, "rookie_max", -1.0)}
 		# Marktfaktor (V9d, 13.12.2026): Forderung und Buyout × Faktor; fehlt die Spalte: 1
 		market_factors[region] = _optional_float(row, "marktfaktor", 1.0)

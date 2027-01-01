@@ -41,12 +41,22 @@ enum Draft {
 	SELBST,
 }
 
+## Regionale Unterschiede bei Potential, Nachwuchs und Entwicklung (GDD 9.4, 01.01.2027).
+enum RegionaleEntwicklung {
+	## Werte je Region aus regions.csv: Korea und China bleiben vorn (Standard).
+	REALISTISCH,
+	## Keine regionalen Unterschiede; nur die Startstärke 2026 bleibt echt.
+	GLEICH,
+}
+
 ## Tier-1-Modell. Standard: Wie 2026.
 @export var tier1_modell: Tier1Modell = Tier1Modell.WIE_2026
 ## Formate. Standard: Originalgetreu.
 @export var formate: Formate = Formate.ORIGINALGETREU
 ## LPL mit 16 statt 14 Teams (Ascend/Nirvana 8/8 wie im Web-Simulator). Standard: aus.
 @export var lpl_16_teams: bool = false
+## Regionale Entwicklung. Standard: Realistisch. Wirkt nur beim Anlegen der Welt und danach fest.
+@export var regionale_entwicklung: RegionaleEntwicklung = RegionaleEntwicklung.REALISTISCH
 ## Burnout-System. Standard: an.
 @export var burnout: bool = true
 ## Draft. Standard: Coach draftet.
@@ -88,9 +98,9 @@ static func set_current(settings: GameSettings) -> void:
 
 ## Kurze Beschreibung aller Einstellungen, z. B. für die Debug-Ausgabe.
 func describe() -> String:
-	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Burnout %s, Draft %s, Spielerinnen %s, Verletzungen %s, Autosave %s" % [
+	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Regionale Entwicklung %s, Burnout %s, Draft %s, Spielerinnen %s, Verletzungen %s, Autosave %s" % [
 		Tier1Modell.keys()[tier1_modell], Formate.keys()[formate], _on_off(lpl_16_teams),
-		_on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen), _on_off(verletzungen), _on_off(autosave)]
+		RegionaleEntwicklung.keys()[regionale_entwicklung], _on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen), _on_off(verletzungen), _on_off(autosave)]
 
 
 static func _on_off(value: bool) -> String:

@@ -218,6 +218,7 @@ Gesammelt aus GDD (inkl. Backlog), PLAN_GM, PLAN_UI und `GameSettings`. Die Star
 | Welt | Tier-1-Modell (Auf- und Abstieg) | Geschlossen / Wie 2026 / Offen | Wie 2026 | nur Start | kommt später (die Welt spielt heute ohne Auf- und Abstieg) | GDD 10.4, GameSettings |
 | Welt | Turnierformate | Originalgetreu / Einheitlich | Originalgetreu | nur Start | wirkt seit 20.12.2026 | GDD 10.3, GameSettings |
 | Welt | LPL mit 14 oder 16 Teams | 14 / 16 | 14 | nur Start | wirkt seit 19.12.2026 | GDD 10.3, GameSettings |
+| Welt | Regionale Entwicklung | Realistisch / Gleich | Realistisch | nur Start | wirkt seit 01.01.2027; Werte für „realistisch“ noch wie bisher, Vorschlag in GDD 18.10 | GDD 9.4, GameSettings |
 | Welt | Spielerinnen | an / aus (ohne Quote) | an | nur Start | wirkt (Generator). Aus: Es entstehen keine neuen Spielerinnen; Spielerinnen aus den Standarddaten bleiben (entschieden 19.12.2026) | GDD 13, GameSettings |
 | Welt | Burnout | an / aus | an | nur Start | kommt später | GDD 9, GameSettings |
 | Welt | Draft | Coach draftet / selbst draften | Coach draftet | laufend | kommt später | GDD 3.4, GameSettings |

@@ -1153,7 +1153,7 @@ func _game_development(t: SeasonTeam, sp: SeasonPlayer, bonus: float) -> void:
 	var mdev: float = 0.6 + 0.8 * coach.development / 100.0
 	var ovr: float = p.overall()
 	var d: float = _c["trainBase"] * _age_factor(TraitRules.training_age(p)) * mdev \
-			* maxf(0.0, (p.potential - ovr) / 20.0) * bonus
+			* maxf(0.0, (p.potential - ovr) / 20.0) * bonus * _region_scale(t)
 	if d <= 0.0:
 		return
 	var old: Array[float] = p.stats()
@@ -1166,6 +1166,12 @@ func _game_development(t: SeasonTeam, sp: SeasonPlayer, bonus: float) -> void:
 	p.teamwork = new_stats[3]
 	p.mental = new_stats[4]
 	sp.game_gain += p.overall() - ovr
+
+
+## Entwicklungsumfeld der Region, in der das Team spielt (opt "regionScale": Kürzel -> Faktor,
+## von der Welt gesetzt); ohne Angabe 1.
+func _region_scale(t: SeasonTeam) -> float:
+	return float((opt.get("regionScale", {}) as Dictionary).get(t.short(), 1.0))
 
 
 ## Moral nach einer Serie (seriesMorale): Sieg hebt die Form, Niederlage drückt sie,
@@ -1248,6 +1254,7 @@ func _weekly_development() -> void:
 		var coach: Coach = t.team.coach if t.team.coach != null else Coach.fallback()
 		var mdev: float = 0.6 + 0.8 * coach.development / 100.0
 		var focus: Dictionary = training.get(t.short(), {})  # Wochenfokus (GM2), leer = ausgewogen
+		var env: float = _region_scale(t)
 		for sp: SeasonPlayer in t.players:
 			var p: Player = sp.player
 			var ovr: float = p.overall()
@@ -1260,7 +1267,7 @@ func _weekly_development() -> void:
 			boost *= 1 + (p.form - _c["formCenter"]) / 60.0  # gute Form trainiert besser
 			var age: int = TraitRules.training_age(p)  # Trait-Baustein spaetstarter
 			var d: float = _c["trainBase"] * _age_factor(age) * mdev * boost * maxf(0.0, (p.potential - ovr) / 20.0) \
-					* float(opt.get("trainScale", 1.0))
+					* float(opt.get("trainScale", 1.0)) * env
 			# Wochenschwankung: Tagesform im Training, Selbstvertrauen, kleine Rückschläge
 			var old: Array[float] = p.stats()
 			var new_stats: Array[float] = []
