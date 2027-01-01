@@ -49,7 +49,7 @@ def headless_godots() -> list:
            "Get-CimInstance Win32_Process -Filter \"name like 'godot%'\" | "
            "ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }"]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout
+        out = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=60).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
     result = []
@@ -65,7 +65,7 @@ def kill_tree(pid: int) -> None:
 
 
 def pid_alive(pid: int) -> bool:
-    out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+    out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, errors="replace").stdout
     return str(pid) in out
 
 

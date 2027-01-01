@@ -1,7 +1,7 @@
 """Vergleich der Varianten Regionale Entwicklung (GDD 18.10, 01.01.2027).
 Aufruf: python tools/world_seeds/agg_region_ab.py <Ordner> [<Ordner> …]
 Dateien probe_<Variante × 1000 + Seed>.txt aus region_probe.gd (Variante 0 = regions.csv)."""
-import collections, glob, math, os, re, statistics as st, sys
+import collections, glob, math, re, statistics as st, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 REG = {"Korea": "KR", "China": "CN", "EMEA": "EMEA", "Nordamerika": "NA", "Brasilien und Lateinamerika": "BR", "APAC": "APAC"}
@@ -31,8 +31,10 @@ for v in sorted(V):
         if sc == "heute":
             tot[reg] += int(n); by[s][reg] += int(n)
             per["2026" if y == "2026" else "2027–2030" if int(y) < 2031 else "2031–2035"][reg] += int(n)
+    if not by:
+        by["-"]["Korea"] = tot["Korea"] = 1  # Lauf ohne Nachspiel
     shares = [(c["Korea"] + c["China"]) / sum(c.values()) for c in by.values()]
-    print(f"Nachgespielt: {pct(tot, sum(tot.values()))} (± {100*st.stdev(shares)/math.sqrt(len(shares)):.1f} Standardfehler)")
+    print(f"Nachgespielt: {pct(tot, sum(tot.values()))} (± {100*(st.stdev(shares) if len(shares) > 1 else 0)/math.sqrt(len(shares)):.1f} Standardfehler)")
     for k in sorted(per):
         print(f"  {k}: {pct(per[k], sum(per[k].values()))}")
     T = collections.defaultdict(list)
@@ -64,6 +66,18 @@ for v in sorted(V):
     for w in ("start", "worlds"):
         f = [(int(r[1]), int(r[3]), int(r[4])) for r in D["FA"] if r[2] == w and int(r[1]) > 2026]
         print(f"Vereinslose ab 80 / ab 85 OVR je Welt ({'Jahresbeginn' if w == 'start' else 'Worlds-Beginn'}, 2027–2035): {mean([x[1] for x in f]):.2f} / {mean([x[2] for x in f]):.2f}")
+    if D["UEB"]:
+        for name, a, b in (("alle Starter", 3, 4), ("Top-3-Teams", 5, 6)):
+            print(f"Starter über Potential, 2030–2035, {name}: " + " ".join(
+                f"{s} {100*sum(int(x[b]) for x in D['UEB'] if x[2]==r and int(x[1])>=2030)/sum(int(x[a]) for x in D['UEB'] if x[2]==r and int(x[1])>=2030):.0f} %" for r, s in REG.items()))
+    if D["VERT"]:
+        print("OVR aller Spieler unter Vertrag, Jahresbeginn: Mittel / P10 / P50 / P90 / Max | ab 80 / ab 85 / ab 90")
+        for y in ("2026", "2029", "2032", "2036"):
+            x = [list(map(float, r[3:])) for r in D["VERT"] if r[1] == y]
+            m = [mean([a[i] for a in x]) for i in range(8)]
+            print(f"  {y} " + " / ".join(f"{q:.1f}" for q in m[:5]) + " | " + " / ".join(f"{q:.1f}" for q in m[5:]))
+    print("Spieler ab 85 OVR je Region, 2026 / 2030 / 2035: " + " | ".join(f"{s} " + "/".join(
+        f"{mean([int(x[4]) for x in D['STAR'] if x[2]==r and x[1]==y]):.1f}" for y in ("2026", "2030", "2035")) for r, s in REG.items()))
     I = collections.defaultdict(list)
     for s, y, reg, sh, pl, cnt, *_ in D["IMP"]:
         I[reg].append(int(cnt))

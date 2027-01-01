@@ -12,6 +12,8 @@ extends SceneTree
 ##   CHAMP|seed|jahr|liga|m1|m2|m3                     Meister je Split
 ##   TOP|seed|jahr|region|import|alter|ovr|potential|rookie  Starter der drei besten Teams zu Worlds-Beginn
 ##                                                     (rookie 1 = nicht aus den Startkadern)
+##   UEB|seed|jahr|region|starter|über_pot|top3_starter|top3_über_pot   zu Worlds-Beginn
+##   VERT|seed|jahr|n|mittel|p10|p50|p90|max|ab80|ab85|ab90      OVR aller Spieler unter Vertrag, Jahresbeginn
 ##   FA|seed|jahr|zeitpunkt|ab80|ab85                  Vereinslose Spieler (start = nach dem Transferfenster)
 ##   CHECK|seed|jahr|ok                                Nachspiel mit Original-Seed = echter Sieger
 ## Ausführen: nach rift-manager/_tmp/ kopieren, dann
@@ -56,6 +58,24 @@ const VARIANTS: Dictionary = {
 	8: {"Korea": [0.0, 2.0, 1.4], "China": [0.0, 2.0, 1.4], "EMEA": [-3.5, -3.5, 0.85], "Nordamerika": [-8.0, -9.0, 0.5],
 		"Brasilien und Lateinamerika": [-2.0, -7.0, 0.5], "APAC": [-2.0, -7.0, 0.5]},
 	9: {"gleich": true},
+	# Potential als weiche Obergrenze allein ("param" überschreibt generator.csv)
+	20: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}},
+	21: {"param": {"pot_ueber_faktor": 0.5, "pot_ueber_grenze": 5.0}},
+	# Dämpfung 0,2 / +3 mit Regionswerten: 30 A mild, 31 B mild, 32–33 B in Schritten stärker, 39 gleich
+	30: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "Korea": [0.0, 1.0, 1.0], "China": [0.0, 1.0, 1.0], "EMEA": [-2.5, -2.5, 1.0],
+		"Nordamerika": [-5.0, -5.0, 1.0], "Brasilien und Lateinamerika": [0.0, -6.0, 1.0], "APAC": [0.0, -6.0, 1.0]},
+	31: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "Korea": [0.0, 1.0, 1.1], "China": [0.0, 1.0, 1.1], "EMEA": [-2.5, -2.5, 1.0],
+		"Nordamerika": [-5.0, -5.0, 0.9], "Brasilien und Lateinamerika": [0.0, -6.0, 0.9], "APAC": [0.0, -6.0, 0.9]},
+	32: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "Korea": [0.0, 2.0, 1.15], "China": [0.0, 2.0, 1.15], "EMEA": [-3.5, -3.5, 0.95],
+		"Nordamerika": [-6.5, -7.0, 0.85], "Brasilien und Lateinamerika": [-2.0, -7.0, 0.85], "APAC": [-2.0, -7.0, 0.85]},
+	33: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "Korea": [0.0, 3.0, 1.2], "China": [0.0, 3.0, 1.2], "EMEA": [-4.5, -4.5, 0.9],
+		"Nordamerika": [-8.0, -9.0, 0.8], "Brasilien und Lateinamerika": [-3.0, -8.0, 0.8], "APAC": [-3.0, -8.0, 0.8]},
+	# 34 B Mittelweg, 35 dieselbe Idee ohne Entwicklungsfaktor (A)
+	34: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "Korea": [0.0, 3.0, 1.15], "China": [0.0, 3.0, 1.15], "EMEA": [-3.5, -3.5, 0.95],
+		"Nordamerika": [-7.0, -8.0, 0.85], "Brasilien und Lateinamerika": [-2.0, -7.0, 0.85], "APAC": [-2.0, -7.0, 0.85]},
+	35: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "Korea": [0.0, 3.5, 1.0], "China": [0.0, 3.5, 1.0], "EMEA": [-3.5, -4.0, 1.0],
+		"Nordamerika": [-7.0, -8.5, 1.0], "Brasilien und Lateinamerika": [-2.0, -7.0, 1.0], "APAC": [-2.0, -7.0, 1.0]},
+	39: {"param": {"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, "gleich": true},
 }
 
 var world: World
@@ -78,11 +98,15 @@ func _run() -> void:
 	var settings: GameSettings = GameSettings.current()
 	var variant: Dictionary = VARIANTS.get(seed / 1000, {})
 	seed = seed % 1000
+	if variant.has("param"):
+		PlayerGenerator._params = PlayerGenerator._params.merged(variant["param"], true)
 	if variant.has("gleich"):
 		settings = settings.duplicate() as GameSettings
 		settings.regionale_entwicklung = GameSettings.RegionaleEntwicklung.GLEICH
 	else:
 		for region: String in variant:
+			if region == "param":
+				continue
 			var v: Array = variant[region]
 			PlayerGenerator._regions[region].merge({"start_pot_delta": v[0], "rookie_ovr_delta": v[1],
 					"rookie_pot_delta": v[1], "entwicklung": v[2]}, true)
@@ -98,6 +122,7 @@ func _run() -> void:
 		if world.week == 0:
 			_teams("start")
 			_free("start")
+			_distribution()
 		if phase.has("tournament") and world.week_in_phase() == 0:
 			snap = _snapshot()
 			if phase["tournament"] == "worlds":
@@ -115,6 +140,7 @@ func _run() -> void:
 				_series(t, snaps)
 				if t.id == "worlds":
 					_replay(t, snaps, reps)
+	_distribution()
 	print("FERTIG")
 	quit()
 
@@ -156,6 +182,25 @@ func _teams(when: String) -> void:
 				team.overall(), _form(team, 3.0), team.morale, team.chemistry, _imports(team, wl.league.region).size()])
 
 
+func _distribution() -> void:
+	var v: Array[float] = []
+	for wl: World.WorldLeague in world.leagues:
+		if wl.league.tier == 1:
+			for team: Team in wl.teams:
+				for p: Player in team.players:
+					v.append(p.overall())
+	v.sort()
+	var total: float = 0.0
+	var c: Array[int] = [0, 0, 0]
+	for x: float in v:
+		total += x
+		c[0] += int(x >= 80.0)
+		c[1] += int(x >= 85.0)
+		c[2] += int(x >= 90.0)
+	print("VERT|%d|%d|%d|%.2f|%.2f|%.2f|%.2f|%.2f|%d|%d|%d" % [seed, world.year, v.size(), total / v.size(),
+		v[v.size() / 10], v[v.size() / 2], v[v.size() * 9 / 10], v[-1], c[0], c[1], c[2]])
+
+
 func _free(when: String) -> void:
 	var c: Array[int] = [0, 0]
 	for region: String in world.regions():
@@ -188,6 +233,7 @@ func _players() -> void:
 			continue
 		var region: String = wl.league.region
 		var c: Array[int] = [0, 0, 0, 0]
+		var u: Array[int] = [0, 0, 0, 0]
 		var sorted: Array = RiftSim.stable_sort(wl.teams, func(a: Team, b: Team) -> bool: return a.overall() > b.overall())
 		for i: int in sorted.size():
 			var team: Team = sorted[i]
@@ -209,11 +255,19 @@ func _players() -> void:
 					c[3] += int(foreign)
 				var key: String = p.nickname + "|" + p.role
 				now[key] = region
+				if team.is_starter(p):
+					var above: int = int(ovr > p.potential)
+					u[0] += 1
+					u[1] += above
+					if i < 3:
+						u[2] += 1
+						u[3] += above
 				if i < 3 and team.is_starter(p):
 					print("TOP|%d|%d|%s|%d|%d|%.2f|%d|%d" % [seed, world.year, region, int(foreign), p.age, ovr, p.potential,
 							int(not start_names.has(key))])
 				if last_region.has(key) and last_region[key] != region:
 					print("MOVE|%d|%d|%s|%s|%.2f" % [seed, world.year, last_region[key], region, ovr])
+		print("UEB|%d|%d|%s|%d|%d|%d|%d" % [seed, world.year, region, u[0], u[1], u[2], u[3]])
 		print("STAR|%d|%d|%s|%d|%d|%d|%d" % [seed, world.year, region, c[0], c[1], c[2], c[3]])
 	for key: String in now:
 		last_region[key] = now[key]

@@ -1081,6 +1081,33 @@ static func _messages_of(w: World, typ: String) -> Array[Dictionary]:
 	return out
 
 
+## Potential als weiche Obergrenze (01.01.2027), Mechanik mit Testwerten 0,2 und 3: Wer zu
+## Wochenbeginn mehr als 3 über dem Potential liegt, gewinnt in keinem Wert; Verluste bleiben.
+func _print_potential_checks() -> void:
+	var saved: Dictionary = PlayerGenerator._params
+	PlayerGenerator._params = saved.merged({"pot_ueber_faktor": 0.2, "pot_ueber_grenze": 3.0}, true)
+	var ok: bool = PlayerGenerator.over_potential_factor(80.0, 80.0) == 1.0 \
+			and is_equal_approx(PlayerGenerator.over_potential_factor(82.0, 80.0), 0.2) \
+			and PlayerGenerator.over_potential_factor(83.0, 80.0) == 0.0
+	var w: World = _new_world(1)
+	var over: Array[Player] = []
+	w.advance_week()  # danach läuft die Saison mit eigenen Kopien der Teams
+	for st: SeasonTeam in w.get_league("LCK").season.teams:
+		for p: Player in st.team.starters():
+			p.potential = roundi(p.overall()) - 30
+			over.append(p)
+	var before: Array = over.map(func(p: Player) -> Array: return p.stats())
+	w.advance_week()
+	var lost: int = 0
+	for i: int in over.size():
+		for k: int in 5:
+			ok = ok and over[i].stats()[k] <= before[i][k]
+			lost += int(over[i].stats()[k] < before[i][k])
+	PlayerGenerator._params = saved
+	print("Potential als weiche Obergrenze: über dem Potential kein Gewinn, Verluste bleiben (%d von %d Werten gefallen)  [%s]" % [
+		lost, over.size() * 5, "OK" if ok and lost > over.size() else "ABWEICHUNG"])
+
+
 ## Regionale Entwicklung (01.01.2027): Mechanik mit Testwerten (nicht den Werten aus regions.csv).
 ## „gleich“ und „realistisch“ starten mit denselben Spielerwerten, das Start-Potential und der
 ## Nachwuchs unterscheiden sich nur bei „realistisch“, und der Entwicklungsfaktor folgt der Region
@@ -1232,6 +1259,7 @@ func _swap_bench(w: World) -> Dictionary:
 ## GM2: Aufstellung beim Halt ändern, Reproduzierbarkeit, Rückfall, Training, Nachrichten.
 func _print_gm2_checks() -> void:
 	_print_region_checks()
+	_print_potential_checks()
 	# 0. Fokus wählen schaltet den Autopiloten Training aus (01.01.2027)
 	var fw: World = _new_world(1)
 	fw.user_team = GM_TEST_TEAM

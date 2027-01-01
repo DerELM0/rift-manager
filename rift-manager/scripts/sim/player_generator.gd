@@ -72,6 +72,16 @@ static func region_value(region: String, key: String, regional: bool = true) -> 
 	return float((_regions.get(region, {}) as Dictionary).get(key, neutral))
 
 
+## Potential als weiche Obergrenze (01.01.2027): Faktor auf Gewinne der Wochenentwicklung, wenn
+## der OVR über dem Potential liegt: pot_ueber_faktor, ab pot_ueber_grenze darüber 0. Verluste
+## bleiben unverändert. Mit Faktor 1 ist die Dämpfung aus.
+static func over_potential_factor(ovr: float, potential: float) -> float:
+	var factor: float = param("pot_ueber_faktor", 1.0)
+	if factor >= 1.0 or ovr <= potential:
+		return 1.0
+	return factor if ovr - potential < param("pot_ueber_grenze", 3.0) else 0.0
+
+
 ## Sprachen einer Region laut regions.csv (Muttersprachen der Region).
 static func region_languages(region: String) -> PackedStringArray:
 	var result: PackedStringArray = []

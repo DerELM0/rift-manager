@@ -1270,12 +1270,19 @@ func _weekly_development() -> void:
 					* float(opt.get("trainScale", 1.0)) * env
 			# Wochenschwankung: Tagesform im Training, Selbstvertrauen, kleine Rückschläge
 			var old: Array[float] = p.stats()
+			# Weiche Obergrenze nur in der Welt (wie die Saisonform): über dem Potential zählen
+			# Gewinne weniger, auch zufällige; Verluste zählen voll
+			var damp: float = PlayerGenerator.over_potential_factor(ovr, p.potential) \
+					if float(opt.get("formSpan", 0.0)) > 0.0 else 1.0
 			var new_stats: Array[float] = []
 			for i: int in old.size():
 				var gain: float = d if i == FOCUS[p.role] else 0.3 * d
 				if not focus.is_empty():
 					gain *= float(focus["werte"][i])
-				new_stats.append(clampf(old[i] + gain + _rng.gauss() * _c["statNoise"], 20.0, 99.0))
+				var change: float = gain + _rng.gauss() * _c["statNoise"]
+				if change > 0.0 and damp != 1.0:
+					change *= damp
+				new_stats.append(clampf(old[i] + change, 20.0, 99.0))
 			p.mechanics = new_stats[0]
 			p.laning = new_stats[1]
 			p.macro = new_stats[2]
