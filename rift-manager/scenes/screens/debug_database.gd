@@ -740,14 +740,16 @@ func _print_world_check() -> World:
 		# (rookie_traits.csv) verschiebt den Zufall des Generators; ohne Loyal alles wie vorher.
 		# 20.12.2026 neu (alle): Welt-Standards LPL mit 14 Teams und originalgetreue Formate;
 		# LPL, LCP und die Turniere nach Schritt B (LPL/LCP-Formate, Championship Points)
-		# (LCK, LEC, LCS, CBLOL; LPL und LCP bis Schritt B einheitlich). Die alten Werte stehen in
-		# UNIFORM_WANT und gelten weiter für „Einheitlich“ mit 16 LPL-Teams (_print_uniform_check).
-		"LCK": "S1 DTS, S2 DTS, S3 DTS",
-		"LPL": "S1 HPT, S2 LTD, S3 LTD",
-		"LEC": "S1 HUS, S2 FJH, S3 FJH",
-		"LCS": "S1 C7, S2 COLA, S3 BAB",
-		"CBLOL": "S1 TAI, S2 CPV, S3 TAI",
-		"LCP": "S1 NMK, S2 PHO, S3 NMK",
+		# (LCK, LEC, LCS, CBLOL; LPL und LCP bis Schritt B einheitlich). „Einheitlich“ mit 16
+		# LPL-Teams hat eigene Sollwerte (UNIFORM_WANT, _print_uniform_check).
+		# 01.01.2027 neu (alle): Regionale Entwicklung „realistisch“ (A Mittelweg, regions.csv) und
+		# Potential als weiche Obergrenze (generator.csv pot_ueber_*).
+		"LCK": "S1 DTS, S2 DTS, S3 BYN",
+		"LPL": "S1 HPT, S2 LTD, S3 HPT",
+		"LEC": "S1 HUS, S2 ALB, S3 ALB",
+		"LCS": "S1 BAB, S2 COLA, S3 BAB",
+		"CBLOL": "S1 COPA, S2 SBD, S3 TAI",
+		"LCP": "S1 NMK, S2 PHO, S3 PHO",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -806,17 +808,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
 	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), HUS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), NMK (LCP 1), GSS (LCK 2), LTD (LPL 2) | Gruppe A HPT, C7, TAI, GSS -> GSS, TAI | Gruppe B DTS, HUS, NMK, LTD -> DTS, LTD | K.-o. GSS 1:3 LTD, DTS 3:1 TAI, LTD 1:3 DTS | Sieger DTS (Korea)"
+	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), HUS (LEC 1), BAB (LCS 1), COPA (CBLOL 1), NMK (LCP 1), GSS (LCK 2), LTD (LPL 2) | Gruppe A HPT, BAB, COPA, GSS -> GSS, HPT | Gruppe B DTS, HUS, NMK, LTD -> DTS, LTD | K.-o. GSS 1:3 LTD, DTS 3:0 HPT, LTD 3:1 DTS | Sieger LTD (China)"
 	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
 	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt DTS, LTD, FJH, COLA, CPV, PHO, BYN (LCK 2 (First-Stand-Bonus)) | Play-In HPT, BPS, MPL, NMK -> HPT | Sieger DTS (Korea), Finalist LTD (China)"
+	var msi_want: String = "Direkt DTS, LTD, ALB, COLA, SBD, PHO, HPT (LPL 2 (First-Stand-Bonus)) | Play-In BYN, TOR, BAB, NMK -> BYN | Sieger DTS (Korea), Finalist LTD (China)"
 	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
 			_verdict(msi_got, msi_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In COPA, LUM, GGG, PHO -> GGG | Zusatzplatz KLP (China) | Swiss weiter TAI, BYN, DTS, LTD, HPT, KCF, FJH, GSS | Viertelfinale TAI-KCF, LTD-HPT, BYN-GSS, DTS-FJH | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten TAI, GSS"
+	var worlds_want: String = "MSI-Sieger DTS | Play-In CRC, LUM, GGG, NMK -> GGG | Zusatzplatz PDL (China) | Swiss weiter DTS, ALB, BAB, LTD, COLA, BYN, KCF, PDL | Viertelfinale DTS-PDL, LTD-COLA, ALB-BYN, BAB-KCF | Sieger BYN (Korea), Finalist LTD (China), Halbfinalisten DTS, KCF"
 	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -929,18 +931,18 @@ func _print_gm_checks() -> void:
 ## Ergebnis von _format_check, festgehalten vor der Offseason des Referenz-Jahres.
 var _format_check_line: String = "Originalgetreue Formate: nicht geprüft  [ABWEICHUNG]"
 
-## Sollwerte Welt Seed 1, Jahr 2026, mit „Einheitlich“ und 16 LPL-Teams (Stand vor den
-## Welt-Standards vom 20.12.2026): Meister je Split und Sieger der Turniere.
+## Sollwerte Welt Seed 1, Jahr 2026, mit „Einheitlich“ und 16 LPL-Teams: Meister je Split und Turniere. Bis 01.01.2027 die
+## Werte von vor den Welt-Standards, seitdem neu (Regionale Entwicklung, Potential-Obergrenze).
 const UNIFORM_WANT: Dictionary = {
 	"LCK": "S1 DTS, S2 BYN, S3 DTS",
-	"LPL": "S1 TQP, S2 HPT, S3 TQP",
-	"LEC": "S1 BPS, S2 BPS, S3 BPS",
-	"LCS": "S1 C7, S2 COLA, S3 COLA",
+	"LPL": "S1 HPT, S2 HPT, S3 TQP",
+	"LEC": "S1 BPS, S2 ALB, S3 ALB",
+	"LCS": "S1 COLA, S2 COLA, S3 BAB",
 	"CBLOL": "S1 TAI, S2 ONC, S3 TAI",
-	"LCP": "S1 PHO, S2 PSS, S3 PSS",
-	"first_stand": "Teilnehmer DTS (LCK 1), TQP (LPL 1), BPS (LEC 1), C7 (LCS 1), TAI (CBLOL 1), PHO (LCP 1), HSH (LCK 2), MHG (LPL 2) | Gruppe A TQP, C7, TAI, HSH -> TQP, C7 | Gruppe B DTS, BPS, PHO, MHG -> BPS, DTS | K.-o. TQP 1:3 DTS, BPS 3:0 C7, DTS 3:2 BPS | Sieger DTS (Korea)",
-	"msi": "Direkt BYN, HPT, BPS, COLA, ONC, PSS, DTS (LCK 2 (First-Stand-Bonus)) | Play-In LTD, HUS, GGG, NMK -> LTD | Sieger BYN (Korea), Finalist HPT (China)",
-	"worlds": "MSI-Sieger BYN | Play-In CPV, FJH, BAB, ONI -> BAB | Zusatzplatz LTD (China) | Swiss weiter BYN, LTD, COLA, TAI, BMB, DTS, BPS, HPT | Viertelfinale BYN-HPT, TAI-BMB, LTD-DTS, COLA-BPS | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten BMB, BPS",
+	"LCP": "S1 PHO, S2 NMK, S3 PHO",
+	"first_stand": "Teilnehmer DTS (LCK 1), HPT (LPL 1), BPS (LEC 1), COLA (LCS 1), TAI (CBLOL 1), PHO (LCP 1), HSH (LCK 2), PTE (LPL 2) | Gruppe A HPT, COLA, TAI, HSH -> HPT, COLA | Gruppe B DTS, BPS, PHO, PTE -> BPS, DTS | K.-o. HPT 2:3 DTS, BPS 3:2 COLA, DTS 3:1 BPS | Sieger DTS (Korea)",
+	"msi": "Direkt BYN, HPT, ALB, COLA, ONC, NMK, DTS (LCK 2 (First-Stand-Bonus)) | Play-In TQP, BPS, C7, HLB -> TQP | Sieger BYN (Korea), Finalist ALB (EMEA)",
+	"worlds": "MSI-Sieger BYN | Play-In CPV, LUM, GGG, PSS -> PSS | Zusatzplatz OWL (EMEA) | Swiss weiter DTS, KCF, TAI, BPS, LTD, BYN, TQP, COLA | Viertelfinale DTS-COLA, BPS-LTD, KCF-TQP, TAI-BYN | Sieger BYN (Korea), Finalist DTS (Korea), Halbfinalisten LTD, TQP",
 }
 
 ## LPL mit 14 oder 16 Teams (19.12.2026): Standard 14, DDY und GKG spielen nicht, ihre
@@ -3244,8 +3246,8 @@ func _season_form_info(world: World) -> String:
 		", ".join(parts), peaks, crashes, best_is_champion, splits, ", ".join(top), ", ".join(bottom)]
 
 
-## Einstellung „Einheitlich“ mit 16 LPL-Teams (20.12.2026): spielt genau wie vor den
-## Welt-Standards (alte Sollwerte UNIFORM_WANT).
+## Einstellung „Einheitlich“ mit 16 LPL-Teams (20.12.2026): eigene Sollwerte
+## UNIFORM_WANT.
 func _print_uniform_check() -> void:
 	var gs: GameSettings = GameSettings.current().duplicate() as GameSettings
 	gs.formate = GameSettings.Formate.EINHEITLICH
@@ -3290,8 +3292,8 @@ func _print_uniform_check() -> void:
 	}
 	for key: String in texts:
 		if texts[key] != UNIFORM_WANT[key]:
-			bad.append(key)
-	print("Einstellung Einheitlich mit 16 LPL-Teams: Meister aller Splits, First Stand, MSI und Worlds wie vor den Welt-Standards, dabei %d-mal beim Halt mitten in einer Playoff-Runde gespeichert und geladen  [%s]" % [
+			bad.append("%s \"%s\"" % [key, texts[key]])
+	print("Einstellung Einheitlich mit 16 LPL-Teams: Meister aller Splits, First Stand, MSI und Worlds wie Sollwerte, dabei %d-mal beim Halt mitten in einer Playoff-Runde gespeichert und geladen  [%s]" % [
 		reloads,
 		"OK" if bad.is_empty() else "ABWEICHUNG: " + " | ".join(bad)])
 

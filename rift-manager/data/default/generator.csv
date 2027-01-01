@@ -49,7 +49,7 @@ soloq_mec_anteil,0.12,SoloQ: Mechanics steigen um diesen Anteil des Abstands zum
 soloq_lan_anteil,0.06,"SoloQ: Laning steigt um diesen Anteil des Abstands zum Potential (Macro, Teamwork, Mental wachsen ohne Team nicht)"
 form_offseason_rest,0,"Offseason: Anteil des Abstands der Form zur Mitte (71), der bleibt; seit der Saisonform 0 = Reset nach Worlds"
 training_faktor,0.8,Welt: Basistraining × diesen Faktor (seit dem Spielbonus; ein Starter einer mittleren Liga entwickelt sich insgesamt wie vorher)
-pot_ueber_faktor,1,"Welt: Potential als weiche Obergrenze. Gewinne der Wochenentwicklung (Training und Zufall) × diesen Faktor, solange der OVR über dem Potential liegt; 1 = aus (Werte noch offen, GDD 18.10)"
+pot_ueber_faktor,0.2,"Welt: Potential als weiche Obergrenze. Gewinne der Wochenentwicklung (Training und Zufall) × diesen Faktor, solange der OVR über dem Potential liegt; 1 = aus (GDD 9.1, seit 01.01.2027)"
 pot_ueber_grenze,3,Welt: ab so vielen Punkten über dem Potential gibt es gar keinen Gewinn mehr; wirkt nur mit pot_ueber_faktor unter 1
 spiel_bonus,0.1,Welt: Entwicklungsbonus je gespieltem Pro-Spiel (als Starter auf dem Feld) in Trainingswochen (Richtung Potential wie Training)
 spiel_bonus_druck,1.5,Spielbonus × diesen Faktor in Playoff- und internationalen Spielen

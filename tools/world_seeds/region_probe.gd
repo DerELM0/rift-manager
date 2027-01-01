@@ -20,6 +20,8 @@ extends SceneTree
 ##   python tools/checks/run_godot.py probe rift-manager/_tmp/region_probe.gd 1-20 --out <ordner>
 ## Varianten (Regionale Entwicklung, 01.01.2027): PSEED = Variante × 1000 + Seed, z. B. 1001-1020;
 ## Variante 0 = Werte aus regions.csv. Werte siehe VARIANTS; sie gelten nur im Mess-Lauf.
+## Seit 01.01.2027 stehen die Werte von Variante 35 in den CSVs: Variante 0 = 35; die Varianten
+## ohne "param" (1–9) laufen seitdem mit der Potential-Obergrenze, anders als bei der Messung.
 ## Auswerter: tools/world_seeds/agg_region.py
 
 const WEST: Array[String] = ["EMEA", "Nordamerika"]
