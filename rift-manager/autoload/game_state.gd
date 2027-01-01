@@ -219,11 +219,12 @@ func set_lineup_player(role: String, nickname: String) -> bool:
 	return true
 
 
-## Setzt den Wochenfokus im Training (id aus training.csv). Gilt bis zur Änderung.
+## Setzt den Wochenfokus im Training (id aus training.csv). Gilt bis zur Änderung und
+## schaltet den Autopiloten Training aus, falls er an ist.
 func set_training_focus(focus_id: String) -> bool:
-	if world == null or is_busy() or not world.user_controls("training"):
+	if world == null or is_busy() or world.user_team.is_empty():
 		return false
-	world.set_training_order(focus_id)
+	world.choose_training_focus(focus_id)
 	unsaved = true
 	return true
 

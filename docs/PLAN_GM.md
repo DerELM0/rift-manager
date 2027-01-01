@@ -229,7 +229,7 @@ Gesammelt aus GDD (inkl. Backlog), PLAN_GM, PLAN_UI und `GameSettings`. Die Star
 | Autopiloten | Verlängerungen | an / aus | aus | laufend | kommt später (GM3) | PLAN_GM |
 | Autopiloten | Transfers | an / aus | aus | laufend | kommt später (GM4) | PLAN_GM |
 | Autopiloten | Spielergespräche | an / aus | aus | laufend | kommt später (GM3) | PLAN_GM |
-| Autopiloten | Training | an / aus | an | laufend | wirkt seit GM2 (30.12.2026, Wochenfokus) | F7 |
+| Autopiloten | Training | an / aus | an | laufend | wirkt seit GM2 (30.12.2026, Wochenfokus); Fokus wählen schaltet ihn aus (01.01.2027) | F7 |
 | Ablauf | Weiter hält bei Pflicht-Entscheidungen | an / aus | an | laufend | wirkt ab GM1 | F3 |
 | Ablauf | Frist für Pflicht-Entscheidungen | 1 / 2 / 3 Wochen | 1 | laufend (geändert) | einstellbar ab GM1, wirkt mit den ersten Pflicht-Entscheidungen (GM3/GM4) | F11 |
 | Ablauf | Vor eigenen Spielen anhalten | an / aus | an | laufend | wirkt seit GM2 (30.12.2026) | neu 19.12.2026 |

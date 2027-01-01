@@ -1,0 +1,2930 @@
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+Database: 36 Traits geladen.
+Database: Generator geladen (108 Parameter, 4 Altersstufen, 6 Regionen, 68 Namenslisten, 35 Start-Traits).
+Database: Markt geladen (166 Parameter, 4 Vorstandsprofile, 19 Preisgeld-Zeilen, Geldfaktor 3.3).
+Database: Gehaltsregeln geladen (6 Regionen).
+Database: Moral geladen (41 Parameter).
+Database: GM-Einstellungen geladen (12).
+Database: Wochenfokus geladen (5).
+Database: Championship Points geladen (57 Zeilen, Ligen LPL, LCP).
+Database: 7 Ligen geladen.
+Database: 62 Teams, 310 Spieler geladen.
+OVR-Check: 310/310 stimmen überein
+Einstellungen: Tier-1-Modell WIE_2026, Formate ORIGINALGETREU, LPL mit 16 Teams aus, Burnout an, Draft COACH, Spielerinnen an, Verletzungen aus, Autosave an
+TEAM|18|2026|start|Korea|BYN|83.58|0.00|0.00|70.0|0
+TEAM|18|2026|start|Korea|DTS|85.32|0.00|0.00|70.0|0
+TEAM|18|2026|start|Korea|GSS|82.92|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|ALS|81.02|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|BMB|78.92|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|KCF|77.12|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|HSH|77.66|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|GFB|75.42|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|CMC|74.66|0.00|0.00|65.0|0
+TEAM|18|2026|start|Korea|BBP|72.38|0.00|0.00|65.0|0
+TEAM|18|2026|start|China|LTD|81.22|0.00|0.00|70.0|0
+TEAM|18|2026|start|China|TQP|82.92|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|HPT|84.29|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|MHG|78.00|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|PTE|79.13|0.00|0.00|60.0|0
+TEAM|18|2026|start|China|KER|81.40|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|PDL|77.52|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|SRE|78.10|0.00|0.00|60.0|0
+TEAM|18|2026|start|China|YZR|75.75|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|TCW|81.89|0.00|0.00|60.0|0
+TEAM|18|2026|start|China|KLP|78.72|0.00|0.00|60.0|0
+TEAM|18|2026|start|China|NCQ|76.26|0.00|0.00|60.0|0
+TEAM|18|2026|start|China|SZC|80.44|0.00|0.00|60.0|1
+TEAM|18|2026|start|China|MGE|76.55|0.00|0.00|60.0|1
+TEAM|18|2026|start|EMEA|NRD|79.05|0.00|0.00|60.0|1
+TEAM|18|2026|start|EMEA|LUM|79.21|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|TOR|77.55|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|HUS|77.60|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|BOS|76.31|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|OWL|74.88|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|ALB|79.90|0.00|0.00|60.0|1
+TEAM|18|2026|start|EMEA|VSV|74.10|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|FJH|76.69|0.00|0.00|60.0|0
+TEAM|18|2026|start|EMEA|BPS|80.21|0.00|0.00|60.0|0
+TEAM|18|2026|start|Nordamerika|C7|79.74|0.00|0.00|65.0|3
+TEAM|18|2026|start|Nordamerika|GGG|75.47|0.00|0.00|60.0|2
+TEAM|18|2026|start|Nordamerika|MPL|74.71|0.00|0.00|60.0|2
+TEAM|18|2026|start|Nordamerika|R66|72.00|0.00|0.00|60.0|1
+TEAM|18|2026|start|Nordamerika|BAB|78.66|0.00|0.00|60.0|2
+TEAM|18|2026|start|Nordamerika|BYK|71.83|0.00|0.00|60.0|2
+TEAM|18|2026|start|Nordamerika|PPN|71.73|0.00|0.00|60.0|1
+TEAM|18|2026|start|Nordamerika|COLA|78.22|0.00|0.00|60.0|2
+TEAM|18|2026|start|Brasilien und Lateinamerika|TAI|75.00|0.00|0.00|60.0|1
+TEAM|18|2026|start|Brasilien und Lateinamerika|CPV|74.30|0.00|0.00|60.0|2
+TEAM|18|2026|start|Brasilien und Lateinamerika|ONC|74.05|0.00|0.00|60.0|0
+TEAM|18|2026|start|Brasilien und Lateinamerika|FEI|70.38|0.00|0.00|60.0|0
+TEAM|18|2026|start|Brasilien und Lateinamerika|CRC|72.21|0.00|0.00|60.0|0
+TEAM|18|2026|start|Brasilien und Lateinamerika|COPA|73.49|0.00|0.00|60.0|1
+TEAM|18|2026|start|Brasilien und Lateinamerika|MTA|69.99|0.00|0.00|60.0|1
+TEAM|18|2026|start|Brasilien und Lateinamerika|SBD|70.93|0.00|0.00|60.0|1
+TEAM|18|2026|start|APAC|PSS|74.50|0.00|0.00|60.0|1
+TEAM|18|2026|start|APAC|NKG|71.60|0.00|0.00|60.0|0
+TEAM|18|2026|start|APAC|ONI|69.39|0.00|0.00|60.0|1
+TEAM|18|2026|start|APAC|NMK|74.65|0.00|0.00|60.0|0
+TEAM|18|2026|start|APAC|YSE|71.00|0.00|0.00|60.0|1
+TEAM|18|2026|start|APAC|PHO|72.53|0.00|0.00|60.0|0
+TEAM|18|2026|start|APAC|HLB|69.14|0.00|0.00|60.0|1
+TEAM|18|2026|start|APAC|TUK|68.63|0.00|0.00|60.0|1
+SER|18|2026|first_stand|Gruppenphase|5|0|China|Korea|82.32|83.28|0.59|0.33|3|0|LTD|GSS
+SER|18|2026|first_stand|Gruppenphase|5|0|EMEA|APAC|78.35|73.41|0.55|1.00|3|1|HUS|PHO
+SER|18|2026|first_stand|Gruppenphase|5|0|China|EMEA|82.32|78.35|0.59|0.55|2|3|LTD|HUS
+SER|18|2026|first_stand|Gruppenphase|5|1|Korea|APAC|83.28|73.41|0.33|1.00|3|1|GSS|PHO
+SER|18|2026|first_stand|Gruppenphase|5|1|Korea|China|83.28|82.32|0.33|0.59|3|0|GSS|LTD
+SER|18|2026|first_stand|Gruppenphase|5|0|Korea|China|84.15|84.99|0.73|0.37|3|1|BYN|HPT
+SER|18|2026|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|79.61|75.74|0.41|0.63|3|1|BAB|CPV
+SER|18|2026|first_stand|Gruppenphase|5|0|Korea|Nordamerika|84.15|79.61|0.73|0.41|3|1|BYN|BAB
+SER|18|2026|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|84.99|75.74|0.37|0.63|3|0|HPT|CPV
+SER|18|2026|first_stand|Gruppenphase|5|1|China|Nordamerika|84.99|79.61|0.37|0.41|3|2|HPT|BAB
+SER|18|2026|first_stand|K.-o.-Phase|5|1|EMEA|China|78.35|84.99|0.55|0.37|1|3|HUS|HPT
+SER|18|2026|first_stand|K.-o.-Phase|5|1|Korea|Korea|84.15|83.28|0.73|0.33|3|1|BYN|GSS
+SER|18|2026|first_stand|K.-o.-Phase|5|1|China|Korea|84.99|84.15|0.37|0.73|3|0|HPT|BYN
+WIN|18|2026|first_stand|China|84.99|1
+SER|18|2026|msi|Play-In|5|0|Korea|APAC|84.67|73.62|0.32|0.47|3|1|BYN|PHO
+SER|18|2026|msi|Play-In|5|0|EMEA|Nordamerika|80.89|78.73|0.31|0.59|3|2|BPS|GGG
+SER|18|2026|msi|Play-In|5|0|Korea|EMEA|84.67|80.89|0.32|0.31|3|1|BYN|BPS
+SER|18|2026|msi|Play-In|5|1|APAC|Nordamerika|73.62|78.73|0.47|0.59|0|3|PHO|GGG
+SER|18|2026|msi|Play-In|5|1|Nordamerika|EMEA|78.73|80.89|0.59|0.31|2|3|GGG|BPS
+SER|18|2026|msi|Play-In|5|1|Korea|EMEA|84.67|80.89|0.32|0.31|3|0|BYN|BPS
+SER|18|2026|msi|Bracket Stage|5|0|Korea|Korea|86.73|84.67|1.25|0.32|3|0|DTS|BYN
+SER|18|2026|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.86|76.30|0.60|0.97|2|3|BAB|TAI
+SER|18|2026|msi|Bracket Stage|5|0|China|China|82.50|86.11|0.78|0.66|2|3|LTD|HPT
+SER|18|2026|msi|Bracket Stage|5|0|EMEA|APAC|80.36|72.07|0.82|0.94|3|0|ALB|NKG
+SER|18|2026|msi|Bracket Stage|5|0|Korea|Brasilien und Lateinamerika|86.73|76.30|1.25|0.97|3|1|DTS|TAI
+SER|18|2026|msi|Bracket Stage|5|0|China|EMEA|86.11|80.36|0.66|0.82|0|3|HPT|ALB
+SER|18|2026|msi|Bracket Stage|5|0|Korea|EMEA|86.73|80.36|1.25|0.82|3|0|DTS|ALB
+SER|18|2026|msi|Bracket Stage|5|1|Korea|Nordamerika|84.67|80.86|0.32|0.60|3|1|BYN|BAB
+SER|18|2026|msi|Bracket Stage|5|1|China|APAC|82.50|72.07|0.78|0.94|3|0|LTD|NKG
+SER|18|2026|msi|Bracket Stage|5|1|Korea|China|84.67|86.11|0.32|0.66|3|1|BYN|HPT
+SER|18|2026|msi|Bracket Stage|5|1|China|Brasilien und Lateinamerika|82.50|76.30|0.78|0.97|3|0|LTD|TAI
+SER|18|2026|msi|Bracket Stage|5|1|Korea|China|84.67|82.50|0.32|0.78|3|0|BYN|LTD
+SER|18|2026|msi|Bracket Stage|5|1|Korea|EMEA|84.67|80.36|0.32|0.82|3|0|BYN|ALB
+SER|18|2026|msi|Bracket Stage|5|1|Korea|Korea|86.73|84.67|1.25|0.32|2|3|DTS|BYN
+WIN|18|2026|msi|Korea|84.67|3
+TEAM|18|2026|worlds|Korea|BYN|84.81|0.90|0.40|98.2|0
+TEAM|18|2026|worlds|Korea|DTS|87.82|1.87|0.74|100.0|0
+TEAM|18|2026|worlds|Korea|GSS|84.22|-0.02|-0.11|83.2|0
+TEAM|18|2026|worlds|Korea|ALS|81.95|0.13|0.19|60.5|0
+TEAM|18|2026|worlds|Korea|BMB|78.49|0.10|0.03|74.3|0
+TEAM|18|2026|worlds|Korea|KCF|80.37|-0.13|-0.17|61.7|0
+TEAM|18|2026|worlds|Korea|HSH|80.43|0.23|0.09|62.9|0
+TEAM|18|2026|worlds|Korea|GFB|75.78|-0.19|-0.03|59.9|0
+TEAM|18|2026|worlds|Korea|CMC|75.23|-0.17|-0.25|59.8|0
+TEAM|18|2026|worlds|Korea|BBP|76.73|-0.38|-0.13|55.3|0
+TEAM|18|2026|worlds|China|LTD|82.34|0.47|0.49|95.8|0
+TEAM|18|2026|worlds|China|TQP|86.43|1.40|0.60|70.0|1
+TEAM|18|2026|worlds|China|HPT|85.43|0.52|0.15|84.0|1
+TEAM|18|2026|worlds|China|MHG|82.05|0.64|0.23|57.4|1
+TEAM|18|2026|worlds|China|PTE|79.32|-0.51|-0.12|53.6|0
+TEAM|18|2026|worlds|China|KER|80.81|0.34|0.07|61.1|1
+TEAM|18|2026|worlds|China|PDL|79.83|-0.57|-0.22|55.7|1
+TEAM|18|2026|worlds|China|SRE|79.12|0.56|0.23|77.1|0
+TEAM|18|2026|worlds|China|YZR|78.09|0.11|-0.04|68.7|1
+TEAM|18|2026|worlds|China|TCW|83.26|-0.80|-0.34|62.2|0
+TEAM|18|2026|worlds|China|KLP|82.47|0.02|0.05|71.7|0
+TEAM|18|2026|worlds|China|NCQ|77.37|0.13|0.07|69.7|0
+TEAM|18|2026|worlds|China|SZC|81.35|-0.24|-0.22|49.1|1
+TEAM|18|2026|worlds|China|MGE|77.89|-0.06|-0.17|50.6|1
+TEAM|18|2026|worlds|EMEA|NRD|80.09|-0.70|0.01|71.6|1
+TEAM|18|2026|worlds|EMEA|LUM|80.79|-0.74|-0.19|57.2|0
+TEAM|18|2026|worlds|EMEA|TOR|77.71|-0.25|-0.09|69.1|0
+TEAM|18|2026|worlds|EMEA|HUS|80.48|0.38|-0.06|65.9|0
+TEAM|18|2026|worlds|EMEA|BOS|78.69|-0.25|-0.14|61.5|0
+TEAM|18|2026|worlds|EMEA|OWL|75.46|-0.91|-0.43|55.1|0
+TEAM|18|2026|worlds|EMEA|ALB|81.86|1.02|0.63|76.4|1
+TEAM|18|2026|worlds|EMEA|VSV|78.06|-0.44|-0.07|54.1|0
+TEAM|18|2026|worlds|EMEA|FJH|78.63|0.57|0.37|72.8|0
+TEAM|18|2026|worlds|EMEA|BPS|82.18|0.79|0.19|76.6|0
+TEAM|18|2026|worlds|Nordamerika|C7|77.64|0.98|0.25|83.5|2
+TEAM|18|2026|worlds|Nordamerika|GGG|79.37|-0.09|-0.11|64.9|2
+TEAM|18|2026|worlds|Nordamerika|MPL|73.94|0.39|0.03|62.1|2
+TEAM|18|2026|worlds|Nordamerika|R66|74.09|-0.53|-0.22|51.1|1
+TEAM|18|2026|worlds|Nordamerika|BAB|81.77|1.06|0.66|88.0|2
+TEAM|18|2026|worlds|Nordamerika|BYK|76.25|-0.35|-0.23|58.7|2
+TEAM|18|2026|worlds|Nordamerika|PPN|72.70|-0.51|-0.38|57.5|1
+TEAM|18|2026|worlds|Nordamerika|COLA|82.65|0.64|0.21|70.5|2
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|TAI|75.89|1.26|0.68|85.6|1
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|CPV|77.25|0.62|0.38|66.9|2
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|ONC|72.14|0.57|0.26|75.7|0
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|FEI|73.04|-0.45|-0.26|54.8|0
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|CRC|75.59|0.30|-0.07|62.2|1
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|COPA|75.06|0.01|-0.14|55.0|1
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|MTA|73.06|-0.34|-0.18|59.2|1
+TEAM|18|2026|worlds|Brasilien und Lateinamerika|SBD|72.11|-0.17|-0.24|52.1|1
+TEAM|18|2026|worlds|APAC|PSS|75.51|-0.04|-0.16|57.6|1
+TEAM|18|2026|worlds|APAC|NKG|72.80|-0.07|0.03|69.7|0
+TEAM|18|2026|worlds|APAC|ONI|71.72|-0.32|-0.08|62.6|1
+TEAM|18|2026|worlds|APAC|NMK|75.50|1.45|0.57|79.3|0
+TEAM|18|2026|worlds|APAC|YSE|72.56|-0.63|-0.30|58.2|1
+TEAM|18|2026|worlds|APAC|PHO|74.67|0.46|-0.09|73.9|0
+TEAM|18|2026|worlds|APAC|HLB|70.04|-0.21|-0.24|55.8|1
+TEAM|18|2026|worlds|APAC|TUK|71.67|0.32|0.39|66.2|1
+IMP|18|2026|Korea|DTS|1|0|0.00|87.82
+IMP|18|2026|Korea|BYN|2|0|0.00|84.81
+IMP|18|2026|Korea|GSS|3|0|0.00|84.22
+IMP|18|2026|Korea|ALS|4|0|0.00|81.95
+IMP|18|2026|Korea|HSH|5|0|0.00|80.43
+IMP|18|2026|Korea|KCF|6|0|0.00|80.37
+IMP|18|2026|Korea|BMB|7|0|0.00|78.49
+IMP|18|2026|Korea|BBP|8|0|0.00|76.73
+IMP|18|2026|Korea|GFB|9|0|0.00|75.78
+IMP|18|2026|Korea|CMC|10|0|0.00|75.23
+STAR|18|2026|Korea|24|8|0|0
+IMP|18|2026|China|TQP|1|1|85.89|86.56
+IMP|18|2026|China|HPT|2|1|83.83|85.83
+IMP|18|2026|China|TCW|3|0|0.00|83.26
+IMP|18|2026|China|KLP|4|0|0.00|82.47
+IMP|18|2026|China|LTD|5|0|0.00|82.34
+IMP|18|2026|China|MHG|6|1|80.68|82.39
+IMP|18|2026|China|SZC|7|1|86.30|80.11
+IMP|18|2026|China|KER|8|1|86.03|79.51
+IMP|18|2026|China|PDL|9|1|77.71|80.36
+IMP|18|2026|China|PTE|10|0|0.00|79.32
+IMP|18|2026|China|SRE|11|0|0.00|79.12
+IMP|18|2026|China|YZR|12|1|76.40|78.51
+IMP|18|2026|China|MGE|13|1|76.19|78.32
+IMP|18|2026|China|NCQ|14|0|0.00|77.37
+STAR|18|2026|China|42|13|5|3
+IMP|18|2026|EMEA|BPS|1|0|0.00|82.18
+IMP|18|2026|EMEA|ALB|2|1|80.27|82.25
+IMP|18|2026|EMEA|LUM|3|0|0.00|80.79
+IMP|18|2026|EMEA|HUS|4|0|0.00|80.48
+IMP|18|2026|EMEA|NRD|5|1|80.94|79.88
+IMP|18|2026|EMEA|BOS|6|0|0.00|78.69
+IMP|18|2026|EMEA|FJH|7|0|0.00|78.63
+IMP|18|2026|EMEA|VSV|8|0|0.00|78.06
+IMP|18|2026|EMEA|TOR|9|0|0.00|77.71
+IMP|18|2026|EMEA|OWL|10|0|0.00|75.46
+STAR|18|2026|EMEA|23|2|2|0
+IMP|18|2026|Nordamerika|COLA|1|2|79.66|84.65
+IMP|18|2026|Nordamerika|BAB|2|2|80.34|82.72
+IMP|18|2026|Nordamerika|GGG|3|2|79.06|79.58
+IMP|18|2026|Nordamerika|C7|4|2|82.31|74.52
+IMP|18|2026|Nordamerika|BYK|5|2|75.79|76.55
+IMP|18|2026|Nordamerika|R66|6|1|73.93|74.13
+IMP|18|2026|Nordamerika|MPL|7|2|73.26|74.40
+IMP|18|2026|Nordamerika|PPN|8|1|64.86|74.66
+STAR|18|2026|Nordamerika|15|1|6|0
+IMP|18|2026|Brasilien und Lateinamerika|CPV|1|2|76.80|77.56
+IMP|18|2026|Brasilien und Lateinamerika|TAI|2|1|75.48|76.00
+IMP|18|2026|Brasilien und Lateinamerika|CRC|3|1|75.64|75.57
+IMP|18|2026|Brasilien und Lateinamerika|COPA|4|1|74.64|75.17
+IMP|18|2026|Brasilien und Lateinamerika|MTA|5|1|77.94|71.84
+IMP|18|2026|Brasilien und Lateinamerika|FEI|6|0|0.00|73.04
+IMP|18|2026|Brasilien und Lateinamerika|ONC|7|0|0.00|72.14
+IMP|18|2026|Brasilien und Lateinamerika|SBD|8|1|74.47|71.52
+STAR|18|2026|Brasilien und Lateinamerika|2|0|0|0
+IMP|18|2026|APAC|PSS|1|1|68.97|77.15
+IMP|18|2026|APAC|NMK|2|0|0.00|75.50
+IMP|18|2026|APAC|PHO|3|0|0.00|74.67
+IMP|18|2026|APAC|NKG|4|0|0.00|72.80
+IMP|18|2026|APAC|YSE|5|1|75.70|71.77
+IMP|18|2026|APAC|ONI|6|1|76.55|70.51
+IMP|18|2026|APAC|TUK|7|1|72.80|71.39
+IMP|18|2026|APAC|HLB|8|1|71.78|69.60
+STAR|18|2026|APAC|3|1|0|0
+SER|18|2026|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|77.25|74.67|0.62|0.46|0|3|CPV|PHO
+SER|18|2026|worlds|Play-In|5|0|EMEA|Nordamerika|82.18|73.94|0.79|0.39|3|0|BPS|MPL
+SER|18|2026|worlds|Play-In|5|0|APAC|EMEA|74.67|82.18|0.46|0.79|0|3|PHO|BPS
+SER|18|2026|worlds|Play-In|5|1|Brasilien und Lateinamerika|Nordamerika|77.25|73.94|0.62|0.39|3|1|CPV|MPL
+SER|18|2026|worlds|Play-In|5|1|Brasilien und Lateinamerika|APAC|77.25|74.67|0.62|0.46|2|3|CPV|PHO
+SER|18|2026|worlds|Play-In|5|1|EMEA|APAC|82.18|74.67|0.79|0.46|3|0|BPS|PHO
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|EMEA|84.81|78.63|0.90|0.57|1|0|BYN|FJH
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|China|87.82|82.34|1.87|0.47|1|0|DTS|LTD
+SER|18|2026|worlds|Swiss Stage|1|0|China|Korea|86.43|80.43|1.40|0.23|1|0|TQP|HSH
+SER|18|2026|worlds|Swiss Stage|1|0|EMEA|Nordamerika|81.86|82.65|1.02|0.64|1|0|ALB|COLA
+SER|18|2026|worlds|Swiss Stage|1|0|Nordamerika|China|81.77|82.05|1.06|0.64|0|1|BAB|MHG
+SER|18|2026|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|APAC|75.89|71.67|1.26|0.32|1|0|TAI|TUK
+SER|18|2026|worlds|Swiss Stage|1|0|APAC|Korea|75.50|84.22|1.45|-0.02|0|1|NMK|GSS
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|EMEA|81.95|82.18|0.13|0.79|0|1|ALS|BPS
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|Brasilien und Lateinamerika|84.81|75.89|0.90|1.26|1|0|BYN|TAI
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|China|87.82|82.05|1.87|0.64|0|1|DTS|MHG
+SER|18|2026|worlds|Swiss Stage|1|0|China|EMEA|86.43|81.86|1.40|1.02|1|0|TQP|ALB
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|EMEA|84.22|82.18|-0.02|0.79|0|1|GSS|BPS
+SER|18|2026|worlds|Swiss Stage|1|0|Nordamerika|EMEA|81.77|78.63|1.06|0.57|1|0|BAB|FJH
+SER|18|2026|worlds|Swiss Stage|1|0|APAC|Nordamerika|75.50|82.65|1.45|0.64|0|1|NMK|COLA
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|APAC|81.95|71.67|0.13|0.32|0|1|ALS|TUK
+SER|18|2026|worlds|Swiss Stage|1|0|China|Korea|82.34|80.43|0.47|0.23|1|0|LTD|HSH
+SER|18|2026|worlds|Swiss Stage|3|0|Korea|China|84.81|82.05|0.90|0.64|2|1|BYN|MHG
+SER|18|2026|worlds|Swiss Stage|3|0|China|EMEA|86.43|82.18|1.40|0.79|2|0|TQP|BPS
+SER|18|2026|worlds|Swiss Stage|1|0|Korea|Brasilien und Lateinamerika|87.82|75.89|1.87|1.26|1|0|DTS|TAI
+SER|18|2026|worlds|Swiss Stage|1|0|EMEA|China|81.86|82.34|1.02|0.47|1|0|ALB|LTD
+SER|18|2026|worlds|Swiss Stage|1|0|Nordamerika|APAC|81.77|71.67|1.06|0.32|1|0|BAB|TUK
+SER|18|2026|worlds|Swiss Stage|1|0|Nordamerika|Korea|82.65|84.22|0.64|-0.02|1|0|COLA|GSS
+SER|18|2026|worlds|Swiss Stage|3|1|APAC|Korea|75.50|81.95|1.45|0.13|2|0|NMK|ALS
+SER|18|2026|worlds|Swiss Stage|3|1|EMEA|Korea|78.63|80.43|0.57|0.23|2|0|FJH|HSH
+SER|18|2026|worlds|Swiss Stage|3|0|Korea|Nordamerika|87.82|82.65|1.87|0.64|2|1|DTS|COLA
+SER|18|2026|worlds|Swiss Stage|3|0|EMEA|China|81.86|82.05|1.02|0.64|2|1|ALB|MHG
+SER|18|2026|worlds|Swiss Stage|3|0|Nordamerika|EMEA|81.77|82.18|1.06|0.79|1|2|BAB|BPS
+SER|18|2026|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|EMEA|75.89|78.63|1.26|0.57|2|1|TAI|FJH
+SER|18|2026|worlds|Swiss Stage|3|1|APAC|China|75.50|82.34|1.45|0.47|1|2|NMK|LTD
+SER|18|2026|worlds|Swiss Stage|3|1|APAC|Korea|71.67|84.22|0.32|-0.02|0|2|TUK|GSS
+SER|18|2026|worlds|Swiss Stage|3|1|Nordamerika|China|81.77|82.34|1.06|0.47|2|1|BAB|LTD
+SER|18|2026|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|Nordamerika|75.89|82.65|1.26|0.64|2|1|TAI|COLA
+SER|18|2026|worlds|Swiss Stage|3|1|China|Korea|82.05|84.22|0.64|-0.02|1|2|MHG|GSS
+SER|18|2026|worlds|K.-o.-Phase|5|1|Korea|Nordamerika|84.81|81.77|0.90|1.06|3|2|BYN|BAB
+SER|18|2026|worlds|K.-o.-Phase|5|1|EMEA|EMEA|81.86|82.18|1.02|0.79|3|1|ALB|BPS
+SER|18|2026|worlds|K.-o.-Phase|5|1|China|Korea|86.43|84.22|1.40|-0.02|3|0|TQP|GSS
+SER|18|2026|worlds|K.-o.-Phase|5|1|Korea|Brasilien und Lateinamerika|87.82|75.89|1.87|1.26|3|2|DTS|TAI
+SER|18|2026|worlds|K.-o.-Phase|5|1|Korea|EMEA|84.81|81.86|0.90|1.02|3|2|BYN|ALB
+SER|18|2026|worlds|K.-o.-Phase|5|1|China|Korea|86.43|87.82|1.40|1.87|3|1|TQP|DTS
+SER|18|2026|worlds|K.-o.-Phase|5|1|Korea|China|84.81|86.43|0.90|1.40|3|2|BYN|TQP
+WIN|18|2026|worlds|Korea|84.81|3
+CHECK|18|2026|1
+REP|18|2026|heute|Korea|6
+REP|18|2026|E-1 N-3|Korea|4
+REP|18|2026|E-1 N-3|China|1
+REP|18|2026|E-1 N-3|EMEA|1
+REP|18|2026|E-1,5 N-3,5|Korea|5
+REP|18|2026|E-1,5 N-3,5|China|1
+REP|18|2026|E-2 N-4|Korea|5
+REP|18|2026|E-2 N-4|China|1
+REP|18|2026|E-1 N-3 O+1|Korea|6
+TEAM|18|2027|start|Korea|BYN|84.72|0.00|0.00|87.5|0
+TEAM|18|2027|start|Korea|DTS|80.13|0.00|0.00|70.6|0
+TEAM|18|2027|start|Korea|GSS|85.39|0.00|0.00|75.6|0
+TEAM|18|2027|start|Korea|ALS|81.81|0.00|0.00|56.9|0
+TEAM|18|2027|start|Korea|BMB|78.54|0.00|0.00|68.3|0
+TEAM|18|2027|start|Korea|KCF|80.65|0.00|0.00|58.8|0
+TEAM|18|2027|start|Korea|HSH|81.57|0.00|0.00|50.5|0
+TEAM|18|2027|start|Korea|GFB|73.83|0.00|0.00|33.5|0
+TEAM|18|2027|start|Korea|CMC|75.20|0.00|0.00|57.4|0
+TEAM|18|2027|start|Korea|BBP|76.89|0.00|0.00|54.0|0
+TEAM|18|2027|start|China|LTD|81.27|0.00|0.00|75.6|0
+TEAM|18|2027|start|China|TQP|83.17|0.00|0.00|61.2|1
+TEAM|18|2027|start|China|HPT|81.92|0.00|0.00|59.5|0
+TEAM|18|2027|start|China|MHG|83.64|0.00|0.00|55.4|1
+TEAM|18|2027|start|China|PTE|79.89|0.00|0.00|44.7|0
+TEAM|18|2027|start|China|KER|77.92|0.00|0.00|50.3|1
+TEAM|18|2027|start|China|PDL|77.88|0.00|0.00|46.3|0
+TEAM|18|2027|start|China|SRE|82.13|0.00|0.00|54.3|0
+TEAM|18|2027|start|China|YZR|73.20|0.00|0.00|48.0|1
+TEAM|18|2027|start|China|TCW|83.35|0.00|0.00|59.2|0
+TEAM|18|2027|start|China|KLP|80.35|0.00|0.00|58.3|0
+TEAM|18|2027|start|China|NCQ|77.70|0.00|0.00|56.7|0
+TEAM|18|2027|start|China|SZC|83.15|0.00|0.00|41.3|2
+TEAM|18|2027|start|China|MGE|73.51|0.00|0.00|34.4|0
+TEAM|18|2027|start|EMEA|NRD|77.39|0.00|0.00|58.2|1
+TEAM|18|2027|start|EMEA|LUM|79.70|0.00|0.00|47.4|0
+TEAM|18|2027|start|EMEA|TOR|74.30|0.00|0.00|48.4|1
+TEAM|18|2027|start|EMEA|HUS|80.70|0.00|0.00|61.9|0
+TEAM|18|2027|start|EMEA|BOS|77.64|0.00|0.00|50.6|0
+TEAM|18|2027|start|EMEA|OWL|74.07|0.00|0.00|45.9|0
+TEAM|18|2027|start|EMEA|ALB|79.76|0.00|0.00|64.0|0
+TEAM|18|2027|start|EMEA|VSV|75.60|0.00|0.00|45.1|0
+TEAM|18|2027|start|EMEA|FJH|79.32|0.00|0.00|66.1|0
+TEAM|18|2027|start|EMEA|BPS|79.58|0.00|0.00|65.4|0
+TEAM|18|2027|start|Nordamerika|C7|76.72|0.00|0.00|59.2|2
+TEAM|18|2027|start|Nordamerika|GGG|77.45|0.00|0.00|53.2|2
+TEAM|18|2027|start|Nordamerika|MPL|76.50|0.00|0.00|51.2|2
+TEAM|18|2027|start|Nordamerika|R66|79.86|0.00|0.00|26.8|2
+TEAM|18|2027|start|Nordamerika|BAB|81.79|0.00|0.00|78.5|2
+TEAM|18|2027|start|Nordamerika|BYK|71.67|0.00|0.00|40.5|2
+TEAM|18|2027|start|Nordamerika|PPN|72.92|0.00|0.00|47.7|1
+TEAM|18|2027|start|Nordamerika|COLA|78.24|0.00|0.00|56.9|1
+TEAM|18|2027|start|Brasilien und Lateinamerika|TAI|76.24|0.00|0.00|76.9|1
+TEAM|18|2027|start|Brasilien und Lateinamerika|CPV|77.28|0.00|0.00|62.3|2
+TEAM|18|2027|start|Brasilien und Lateinamerika|ONC|72.37|0.00|0.00|69.3|0
+TEAM|18|2027|start|Brasilien und Lateinamerika|FEI|73.31|0.00|0.00|45.6|0
+TEAM|18|2027|start|Brasilien und Lateinamerika|CRC|75.81|0.00|0.00|59.2|1
+TEAM|18|2027|start|Brasilien und Lateinamerika|COPA|75.28|0.00|0.00|53.7|1
+TEAM|18|2027|start|Brasilien und Lateinamerika|MTA|73.26|0.00|0.00|56.9|1
+TEAM|18|2027|start|Brasilien und Lateinamerika|SBD|70.75|0.00|0.00|43.6|1
+TEAM|18|2027|start|APAC|PSS|69.45|0.00|0.00|47.7|1
+TEAM|18|2027|start|APAC|NKG|72.93|0.00|0.00|64.8|0
+TEAM|18|2027|start|APAC|ONI|70.28|0.00|0.00|43.4|2
+TEAM|18|2027|start|APAC|NMK|76.14|0.00|0.00|70.9|0
+TEAM|18|2027|start|APAC|YSE|75.38|0.00|0.00|40.1|1
+TEAM|18|2027|start|APAC|PHO|72.98|0.00|0.00|61.0|0
+TEAM|18|2027|start|APAC|HLB|71.72|0.00|0.00|46.4|1
+TEAM|18|2027|start|APAC|TUK|71.13|0.00|0.00|53.4|2
+SER|18|2027|first_stand|Gruppenphase|5|0|China|Korea|82.70|80.93|0.33|0.42|3|1|SRE|DTS
+SER|18|2027|first_stand|Gruppenphase|5|0|Nordamerika|APAC|82.05|71.20|0.49|0.69|3|1|BAB|TUK
+SER|18|2027|first_stand|Gruppenphase|5|0|China|Nordamerika|82.70|82.05|0.33|0.49|1|3|SRE|BAB
+SER|18|2027|first_stand|Gruppenphase|5|1|Korea|APAC|80.93|71.20|0.42|0.69|1|3|DTS|TUK
+SER|18|2027|first_stand|Gruppenphase|5|1|APAC|China|71.20|82.70|0.69|0.33|0|3|TUK|SRE
+SER|18|2027|first_stand|Gruppenphase|5|0|Korea|China|85.33|81.44|0.57|0.43|3|0|GSS|KLP
+SER|18|2027|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|79.81|76.70|0.51|0.75|0|3|FJH|CRC
+SER|18|2027|first_stand|Gruppenphase|5|0|Korea|Brasilien und Lateinamerika|85.33|76.70|0.57|0.75|3|1|GSS|CRC
+SER|18|2027|first_stand|Gruppenphase|5|1|China|EMEA|81.44|79.81|0.43|0.51|2|3|KLP|FJH
+SER|18|2027|first_stand|Gruppenphase|5|1|EMEA|Brasilien und Lateinamerika|79.81|76.70|0.51|0.75|3|0|FJH|CRC
+SER|18|2027|first_stand|K.-o.-Phase|5|1|Nordamerika|EMEA|82.05|79.81|0.49|0.51|1|3|BAB|FJH
+SER|18|2027|first_stand|K.-o.-Phase|5|1|Korea|China|85.33|82.70|0.57|0.33|2|3|GSS|SRE
+SER|18|2027|first_stand|K.-o.-Phase|5|1|EMEA|China|79.81|82.70|0.51|0.33|3|1|FJH|SRE
+WIN|18|2027|first_stand|EMEA|79.81|6
+SER|18|2027|msi|Play-In|5|0|Korea|APAC|85.20|72.12|0.78|-0.16|3|1|GSS|TUK
+SER|18|2027|msi|Play-In|5|0|China|Nordamerika|84.79|83.86|0.40|0.22|0|3|SZC|COLA
+SER|18|2027|msi|Play-In|5|0|Korea|Nordamerika|85.20|83.86|0.78|0.22|3|1|GSS|COLA
+SER|18|2027|msi|Play-In|5|1|APAC|China|72.12|84.79|-0.16|0.40|3|2|TUK|SZC
+SER|18|2027|msi|Play-In|5|1|APAC|Nordamerika|72.12|83.86|-0.16|0.22|1|3|TUK|COLA
+SER|18|2027|msi|Play-In|5|1|Korea|Nordamerika|85.20|83.86|0.78|0.22|3|0|GSS|COLA
+SER|18|2027|msi|Bracket Stage|5|0|Korea|Korea|82.39|85.20|0.79|0.78|3|2|KCF|GSS
+SER|18|2027|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.91|78.51|1.22|0.97|3|2|C7|CRC
+SER|18|2027|msi|Bracket Stage|5|0|China|EMEA|84.41|77.95|0.85|0.57|3|2|TQP|NRD
+SER|18|2027|msi|Bracket Stage|5|0|EMEA|APAC|80.54|72.55|0.34|0.91|3|1|BPS|PHO
+SER|18|2027|msi|Bracket Stage|5|0|Korea|Nordamerika|82.39|77.91|0.79|1.22|1|3|KCF|C7
+SER|18|2027|msi|Bracket Stage|5|0|China|EMEA|84.41|80.54|0.85|0.34|3|1|TQP|BPS
+SER|18|2027|msi|Bracket Stage|5|0|Nordamerika|China|77.91|84.41|1.22|0.85|3|1|C7|TQP
+SER|18|2027|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|85.20|78.51|0.78|0.97|1|3|GSS|CRC
+SER|18|2027|msi|Bracket Stage|5|1|EMEA|APAC|77.95|72.55|0.57|0.91|3|0|NRD|PHO
+SER|18|2027|msi|Bracket Stage|5|1|Brasilien und Lateinamerika|EMEA|78.51|80.54|0.97|0.34|3|1|CRC|BPS
+SER|18|2027|msi|Bracket Stage|5|1|EMEA|Korea|77.95|82.39|0.57|0.79|3|2|NRD|KCF
+SER|18|2027|msi|Bracket Stage|5|1|Brasilien und Lateinamerika|EMEA|78.51|77.95|0.97|0.57|3|2|CRC|NRD
+SER|18|2027|msi|Bracket Stage|5|1|Brasilien und Lateinamerika|China|78.51|84.41|0.97|0.85|0|3|CRC|TQP
+SER|18|2027|msi|Bracket Stage|5|1|Nordamerika|China|77.91|84.41|1.22|0.85|2|3|C7|TQP
+WIN|18|2027|msi|China|84.41|3
+TEAM|18|2027|worlds|Korea|BYN|84.37|0.84|0.40|98.8|0
+TEAM|18|2027|worlds|Korea|DTS|81.94|0.15|0.15|84.1|0
+TEAM|18|2027|worlds|Korea|GSS|83.31|1.21|0.63|100.0|0
+TEAM|18|2027|worlds|Korea|ALS|79.49|-0.45|-0.21|58.0|0
+TEAM|18|2027|worlds|Korea|BMB|78.16|-0.33|0.02|76.5|0
+TEAM|18|2027|worlds|Korea|KCF|84.48|0.54|0.21|76.4|0
+TEAM|18|2027|worlds|Korea|HSH|82.70|0.46|0.16|61.3|0
+TEAM|18|2027|worlds|Korea|GFB|75.35|-0.39|-0.25|38.4|0
+TEAM|18|2027|worlds|Korea|CMC|75.33|-0.50|-0.19|54.4|0
+TEAM|18|2027|worlds|Korea|BBP|77.10|-0.31|-0.14|51.2|0
+TEAM|18|2027|worlds|China|LTD|81.32|0.16|0.25|84.0|0
+TEAM|18|2027|worlds|China|TQP|86.15|1.47|0.68|88.6|1
+TEAM|18|2027|worlds|China|HPT|82.26|0.30|0.21|70.0|0
+TEAM|18|2027|worlds|China|MHG|84.99|-0.31|-0.21|40.7|1
+TEAM|18|2027|worlds|China|PTE|81.39|0.22|0.05|50.8|0
+TEAM|18|2027|worlds|China|KER|77.89|-0.28|-0.11|58.0|1
+TEAM|18|2027|worlds|China|PDL|79.55|-0.33|-0.24|52.1|0
+TEAM|18|2027|worlds|China|SRE|83.84|0.25|0.26|71.5|0
+TEAM|18|2027|worlds|China|YZR|77.66|0.31|0.16|53.2|2
+TEAM|18|2027|worlds|China|TCW|84.85|0.85|0.18|75.5|0
+TEAM|18|2027|worlds|China|KLP|81.29|-0.46|-0.11|68.5|0
+TEAM|18|2027|worlds|China|NCQ|77.72|0.35|0.15|73.7|0
+TEAM|18|2027|worlds|China|SZC|84.22|-0.82|-0.39|50.7|2
+TEAM|18|2027|worlds|China|MGE|76.19|-0.20|-0.28|35.6|0
+TEAM|18|2027|worlds|EMEA|NRD|78.49|0.35|0.33|67.3|1
+TEAM|18|2027|worlds|EMEA|LUM|80.89|-0.64|-0.28|54.0|0
+TEAM|18|2027|worlds|EMEA|TOR|77.10|-0.12|-0.14|56.2|1
+TEAM|18|2027|worlds|EMEA|HUS|82.07|1.58|0.56|82.8|0
+TEAM|18|2027|worlds|EMEA|BOS|78.66|-0.77|-0.22|52.9|0
+TEAM|18|2027|worlds|EMEA|OWL|74.40|-0.60|-0.21|51.1|0
+TEAM|18|2027|worlds|EMEA|ALB|80.82|0.01|0.10|71.3|0
+TEAM|18|2027|worlds|EMEA|VSV|77.58|-0.42|-0.22|41.0|0
+TEAM|18|2027|worlds|EMEA|FJH|80.34|0.33|0.09|80.0|0
+TEAM|18|2027|worlds|EMEA|BPS|80.63|0.61|0.20|74.0|0
+TEAM|18|2027|worlds|Nordamerika|C7|78.49|1.81|0.72|90.1|2
+TEAM|18|2027|worlds|Nordamerika|GGG|78.86|0.04|-0.19|61.7|2
+TEAM|18|2027|worlds|Nordamerika|MPL|78.53|-0.60|-0.29|57.5|2
+TEAM|18|2027|worlds|Nordamerika|R66|80.71|-0.54|-0.11|44.8|2
+TEAM|18|2027|worlds|Nordamerika|BAB|82.99|-0.18|0.16|95.8|2
+TEAM|18|2027|worlds|Nordamerika|BYK|72.98|-0.70|-0.23|43.7|2
+TEAM|18|2027|worlds|Nordamerika|PPN|74.81|-0.40|-0.23|47.4|1
+TEAM|18|2027|worlds|Nordamerika|COLA|84.12|0.61|0.44|72.5|2
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|TAI|77.10|-0.10|-0.08|84.3|1
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|CPV|77.22|0.43|0.22|70.6|2
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|ONC|74.51|0.51|0.15|74.2|0
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|FEI|74.55|-0.48|-0.41|42.6|0
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|CRC|79.50|1.03|0.45|75.0|1
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|COPA|76.32|0.76|0.62|63.0|1
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|MTA|74.78|-0.65|-0.36|58.9|1
+TEAM|18|2027|worlds|Brasilien und Lateinamerika|SBD|70.77|-0.53|-0.23|42.0|1
+TEAM|18|2027|worlds|APAC|PSS|70.20|-0.56|-0.22|47.3|1
+TEAM|18|2027|worlds|APAC|NKG|73.17|-0.01|0.20|67.8|0
+TEAM|18|2027|worlds|APAC|ONI|72.13|-0.30|-0.03|48.6|2
+TEAM|18|2027|worlds|APAC|NMK|76.96|1.38|0.42|75.0|0
+TEAM|18|2027|worlds|APAC|YSE|76.79|-0.07|-0.08|50.2|1
+TEAM|18|2027|worlds|APAC|PHO|73.14|0.12|0.16|68.0|0
+TEAM|18|2027|worlds|APAC|HLB|74.19|-0.20|0.06|59.9|1
+TEAM|18|2027|worlds|APAC|TUK|73.86|-0.36|-0.21|62.4|2
+IMP|18|2027|Korea|KCF|1|0|0.00|84.48
+IMP|18|2027|Korea|BYN|2|0|0.00|84.37
+IMP|18|2027|Korea|GSS|3|0|0.00|83.31
+IMP|18|2027|Korea|HSH|4|0|0.00|82.70
+MOVE|18|2027|China|Korea|83.70
+IMP|18|2027|Korea|DTS|5|0|0.00|81.94
+IMP|18|2027|Korea|ALS|6|0|0.00|79.49
+IMP|18|2027|Korea|BMB|7|0|0.00|78.16
+IMP|18|2027|Korea|BBP|8|0|0.00|77.10
+IMP|18|2027|Korea|GFB|9|0|0.00|75.35
+MOVE|18|2027|China|Korea|77.65
+IMP|18|2027|Korea|CMC|10|0|0.00|75.33
+STAR|18|2027|Korea|26|9|0|0
+IMP|18|2027|China|TQP|1|1|86.97|85.94
+IMP|18|2027|China|MHG|2|1|84.05|85.23
+IMP|18|2027|China|TCW|3|0|0.00|84.85
+IMP|18|2027|China|SZC|4|2|85.94|83.07
+MOVE|18|2027|APAC|China|86.96
+IMP|18|2027|China|SRE|5|0|0.00|83.84
+IMP|18|2027|China|HPT|6|0|0.00|82.26
+IMP|18|2027|China|PTE|7|0|0.00|81.39
+IMP|18|2027|China|LTD|8|0|0.00|81.32
+IMP|18|2027|China|KLP|9|0|0.00|81.29
+IMP|18|2027|China|PDL|10|0|0.00|79.55
+IMP|18|2027|China|KER|11|1|81.89|76.89
+IMP|18|2027|China|NCQ|12|0|0.00|77.72
+IMP|18|2027|China|YZR|13|2|75.01|79.43
+MOVE|18|2027|Korea|China|72.87
+IMP|18|2027|China|MGE|14|0|0.00|76.19
+STAR|18|2027|China|46|18|5|2
+IMP|18|2027|EMEA|HUS|1|0|0.00|82.07
+IMP|18|2027|EMEA|LUM|2|0|0.00|80.89
+IMP|18|2027|EMEA|ALB|3|0|0.00|80.82
+IMP|18|2027|EMEA|BPS|4|0|0.00|80.63
+MOVE|18|2027|Nordamerika|EMEA|72.44
+IMP|18|2027|EMEA|FJH|5|0|0.00|80.34
+IMP|18|2027|EMEA|BOS|6|0|0.00|78.66
+IMP|18|2027|EMEA|NRD|7|1|82.85|77.40
+IMP|18|2027|EMEA|VSV|8|0|0.00|77.58
+IMP|18|2027|EMEA|TOR|9|1|84.40|75.28
+IMP|18|2027|EMEA|OWL|10|0|0.00|74.40
+MOVE|18|2027|Nordamerika|EMEA|60.97
+STAR|18|2027|EMEA|24|9|2|0
+IMP|18|2027|Nordamerika|COLA|1|2|82.64|85.10
+IMP|18|2027|Nordamerika|BAB|2|2|81.29|84.12
+IMP|18|2027|Nordamerika|R66|3|2|80.94|80.56
+MOVE|18|2027|EMEA|Nordamerika|81.86
+MOVE|18|2027|EMEA|Nordamerika|81.27
+MOVE|18|2027|EMEA|Nordamerika|80.02
+IMP|18|2027|Nordamerika|GGG|4|2|80.27|77.93
+IMP|18|2027|Nordamerika|MPL|5|2|74.15|81.45
+IMP|18|2027|Nordamerika|C7|6|2|82.84|75.59
+IMP|18|2027|Nordamerika|PPN|7|1|64.85|77.30
+IMP|18|2027|Nordamerika|BYK|8|2|77.99|69.64
+STAR|18|2027|Nordamerika|21|5|9|1
+IMP|18|2027|Brasilien und Lateinamerika|CRC|1|1|78.06|79.86
+IMP|18|2027|Brasilien und Lateinamerika|CPV|2|2|76.86|77.46
+IMP|18|2027|Brasilien und Lateinamerika|TAI|3|1|77.69|76.95
+IMP|18|2027|Brasilien und Lateinamerika|COPA|4|1|77.29|76.08
+IMP|18|2027|Brasilien und Lateinamerika|MTA|5|1|83.08|72.71
+IMP|18|2027|Brasilien und Lateinamerika|FEI|6|0|0.00|74.55
+IMP|18|2027|Brasilien und Lateinamerika|ONC|7|0|0.00|74.51
+IMP|18|2027|Brasilien und Lateinamerika|SBD|8|1|79.08|68.69
+STAR|18|2027|Brasilien und Lateinamerika|5|0|1|0
+IMP|18|2027|APAC|NMK|1|0|0.00|76.96
+IMP|18|2027|APAC|YSE|2|1|77.60|76.59
+IMP|18|2027|APAC|HLB|3|1|71.96|74.75
+IMP|18|2027|APAC|TUK|4|2|73.19|74.30
+MOVE|18|2027|Nordamerika|APAC|67.91
+IMP|18|2027|APAC|NKG|5|0|0.00|73.17
+IMP|18|2027|APAC|PHO|6|0|0.00|73.14
+IMP|18|2027|APAC|ONI|7|2|77.15|68.79
+MOVE|18|2027|EMEA|APAC|77.02
+IMP|18|2027|APAC|PSS|8|1|73.83|69.30
+STAR|18|2027|APAC|3|0|0|0
+SER|18|2027|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|79.50|74.19|1.03|-0.20|3|2|CRC|HLB
+SER|18|2027|worlds|Play-In|5|0|EMEA|Nordamerika|80.82|82.99|0.01|-0.18|1|3|ALB|BAB
+SER|18|2027|worlds|Play-In|5|0|Brasilien und Lateinamerika|Nordamerika|79.50|82.99|1.03|-0.18|1|3|CRC|BAB
+SER|18|2027|worlds|Play-In|5|1|APAC|EMEA|74.19|80.82|-0.20|0.01|2|3|HLB|ALB
+SER|18|2027|worlds|Play-In|5|1|EMEA|Brasilien und Lateinamerika|80.82|79.50|0.01|1.03|3|2|ALB|CRC
+SER|18|2027|worlds|Play-In|5|1|Nordamerika|EMEA|82.99|80.82|-0.18|0.01|2|3|BAB|ALB
+SER|18|2027|worlds|Swiss Stage|1|0|China|Nordamerika|86.15|80.71|1.47|-0.54|1|0|TQP|R66
+SER|18|2027|worlds|Swiss Stage|1|0|Korea|China|83.31|84.85|1.21|0.85|1|0|GSS|TCW
+SER|18|2027|worlds|Swiss Stage|1|0|China|Nordamerika|83.84|84.12|0.25|0.61|1|0|SRE|COLA
+SER|18|2027|worlds|Swiss Stage|1|0|EMEA|China|82.07|81.29|1.58|-0.46|0|1|HUS|KLP
+SER|18|2027|worlds|Swiss Stage|1|0|Nordamerika|APAC|78.49|73.17|1.81|-0.01|1|0|C7|NKG
+SER|18|2027|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|EMEA|76.32|78.49|0.76|0.35|0|1|COPA|NRD
+SER|18|2027|worlds|Swiss Stage|1|0|APAC|Korea|76.96|81.94|1.38|0.15|1|0|NMK|DTS
+SER|18|2027|worlds|Swiss Stage|1|0|Korea|EMEA|84.37|80.82|0.84|0.01|1|0|BYN|ALB
+SER|18|2027|worlds|Swiss Stage|1|0|China|APAC|86.15|76.96|1.47|1.38|1|0|TQP|NMK
+SER|18|2027|worlds|Swiss Stage|1|0|Korea|Nordamerika|83.31|78.49|1.21|1.81|1|0|GSS|C7
+SER|18|2027|worlds|Swiss Stage|1|0|China|EMEA|83.84|78.49|0.25|0.35|0|1|SRE|NRD
+SER|18|2027|worlds|Swiss Stage|1|0|Korea|China|84.37|81.29|0.84|-0.46|1|0|BYN|KLP
+SER|18|2027|worlds|Swiss Stage|1|0|EMEA|APAC|82.07|73.17|1.58|-0.01|1|0|HUS|NKG
+SER|18|2027|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Korea|76.32|81.94|0.76|0.15|0|1|COPA|DTS
+SER|18|2027|worlds|Swiss Stage|1|0|China|Nordamerika|84.85|80.71|0.85|-0.54|0|1|TCW|R66
+SER|18|2027|worlds|Swiss Stage|1|0|Nordamerika|EMEA|84.12|80.82|0.61|0.01|0|1|COLA|ALB
+SER|18|2027|worlds|Swiss Stage|3|0|China|Korea|86.15|84.37|1.47|0.84|0|2|TQP|BYN
+SER|18|2027|worlds|Swiss Stage|3|0|Korea|EMEA|83.31|78.49|1.21|0.35|2|0|GSS|NRD
+SER|18|2027|worlds|Swiss Stage|1|0|China|Korea|83.84|81.94|0.25|0.15|1|0|SRE|DTS
+SER|18|2027|worlds|Swiss Stage|1|0|EMEA|APAC|82.07|76.96|1.58|1.38|1|0|HUS|NMK
+SER|18|2027|worlds|Swiss Stage|1|0|Nordamerika|China|78.49|81.29|1.81|-0.46|1|0|C7|KLP
+SER|18|2027|worlds|Swiss Stage|1|0|Nordamerika|EMEA|80.71|80.82|-0.54|0.01|0|1|R66|ALB
+SER|18|2027|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|Nordamerika|76.32|84.12|0.76|0.61|1|2|COPA|COLA
+SER|18|2027|worlds|Swiss Stage|3|1|China|APAC|84.85|73.17|0.85|-0.01|2|0|TCW|NKG
+SER|18|2027|worlds|Swiss Stage|3|0|China|EMEA|86.15|82.07|1.47|1.58|2|1|TQP|HUS
+SER|18|2027|worlds|Swiss Stage|3|0|China|EMEA|83.84|80.82|0.25|0.01|1|2|SRE|ALB
+SER|18|2027|worlds|Swiss Stage|3|0|Nordamerika|EMEA|78.49|78.49|1.81|0.35|1|2|C7|NRD
+SER|18|2027|worlds|Swiss Stage|3|1|APAC|Nordamerika|76.96|84.12|1.38|0.61|0|2|NMK|COLA
+SER|18|2027|worlds|Swiss Stage|3|1|China|Korea|84.85|81.94|0.85|0.15|0|2|TCW|DTS
+SER|18|2027|worlds|Swiss Stage|3|1|China|Nordamerika|81.29|80.71|-0.46|-0.54|2|0|KLP|R66
+SER|18|2027|worlds|Swiss Stage|3|1|China|Nordamerika|83.84|78.49|0.25|1.81|0|2|SRE|C7
+SER|18|2027|worlds|Swiss Stage|3|1|EMEA|Korea|82.07|81.94|1.58|0.15|2|1|HUS|DTS
+SER|18|2027|worlds|Swiss Stage|3|1|Nordamerika|China|84.12|81.29|0.61|-0.46|2|1|COLA|KLP
+SER|18|2027|worlds|K.-o.-Phase|5|1|Korea|Nordamerika|83.31|78.49|1.21|1.81|0|3|GSS|C7
+SER|18|2027|worlds|K.-o.-Phase|5|1|EMEA|EMEA|78.49|80.82|0.35|0.01|0|3|NRD|ALB
+SER|18|2027|worlds|K.-o.-Phase|5|1|Korea|EMEA|84.37|82.07|0.84|1.58|1|3|BYN|HUS
+SER|18|2027|worlds|K.-o.-Phase|5|1|China|Nordamerika|86.15|84.12|1.47|0.61|2|3|TQP|COLA
+SER|18|2027|worlds|K.-o.-Phase|5|1|Nordamerika|EMEA|78.49|80.82|1.81|0.01|1|3|C7|ALB
+SER|18|2027|worlds|K.-o.-Phase|5|1|EMEA|Nordamerika|82.07|84.12|1.58|0.61|2|3|HUS|COLA
+SER|18|2027|worlds|K.-o.-Phase|5|1|EMEA|Nordamerika|80.82|84.12|0.01|0.61|3|2|ALB|COLA
+WIN|18|2027|worlds|EMEA|80.82|11
+CHECK|18|2027|1
+REP|18|2027|heute|China|2
+REP|18|2027|heute|Korea|4
+REP|18|2027|E-1 N-3|China|2
+REP|18|2027|E-1 N-3|Korea|4
+REP|18|2027|E-1,5 N-3,5|Korea|6
+REP|18|2027|E-2 N-4|China|2
+REP|18|2027|E-2 N-4|Korea|4
+REP|18|2027|E-1 N-3 O+1|Korea|5
+REP|18|2027|E-1 N-3 O+1|China|1
+TEAM|18|2028|start|Korea|BYN|80.80|0.00|0.00|78.7|0
+TEAM|18|2028|start|Korea|DTS|81.09|0.00|0.00|67.2|0
+TEAM|18|2028|start|Korea|GSS|83.07|0.00|0.00|86.7|0
+TEAM|18|2028|start|Korea|ALS|77.38|0.00|0.00|48.0|0
+TEAM|18|2028|start|Korea|BMB|78.29|0.00|0.00|61.9|0
+TEAM|18|2028|start|Korea|KCF|80.72|0.00|0.00|61.8|0
+TEAM|18|2028|start|Korea|HSH|79.75|0.00|0.00|50.5|0
+TEAM|18|2028|start|Korea|GFB|76.69|0.00|0.00|33.3|0
+TEAM|18|2028|start|Korea|CMC|78.27|0.00|0.00|37.3|0
+TEAM|18|2028|start|Korea|BBP|77.77|0.00|0.00|42.9|0
+TEAM|18|2028|start|China|LTD|79.84|0.00|0.00|67.5|0
+TEAM|18|2028|start|China|TQP|84.82|0.00|0.00|71.8|1
+TEAM|18|2028|start|China|HPT|82.57|0.00|0.00|65.0|0
+TEAM|18|2028|start|China|MHG|85.07|0.00|0.00|43.0|1
+TEAM|18|2028|start|China|PTE|81.32|0.00|0.00|50.6|0
+TEAM|18|2028|start|China|KER|78.04|0.00|0.00|56.0|1
+TEAM|18|2028|start|China|PDL|79.67|0.00|0.00|51.6|0
+TEAM|18|2028|start|China|SRE|84.41|0.00|0.00|50.1|0
+TEAM|18|2028|start|China|YZR|75.49|0.00|0.00|44.4|1
+TEAM|18|2028|start|China|TCW|85.02|0.00|0.00|68.5|0
+TEAM|18|2028|start|China|KLP|78.03|0.00|0.00|56.1|0
+TEAM|18|2028|start|China|NCQ|79.11|0.00|0.00|59.8|0
+TEAM|18|2028|start|China|SZC|81.82|0.00|0.00|42.5|2
+TEAM|18|2028|start|China|MGE|78.81|0.00|0.00|23.2|0
+TEAM|18|2028|start|EMEA|NRD|79.02|0.00|0.00|64.7|1
+TEAM|18|2028|start|EMEA|LUM|75.58|0.00|0.00|37.0|0
+TEAM|18|2028|start|EMEA|TOR|76.04|0.00|0.00|46.7|2
+TEAM|18|2028|start|EMEA|HUS|82.22|0.00|0.00|75.4|0
+TEAM|18|2028|start|EMEA|BOS|78.85|0.00|0.00|52.2|0
+TEAM|18|2028|start|EMEA|OWL|74.37|0.00|0.00|42.8|0
+TEAM|18|2028|start|EMEA|ALB|77.75|0.00|0.00|64.1|0
+TEAM|18|2028|start|EMEA|VSV|77.99|0.00|0.00|27.2|0
+TEAM|18|2028|start|EMEA|FJH|80.48|0.00|0.00|72.5|0
+TEAM|18|2028|start|EMEA|BPS|78.38|0.00|0.00|60.0|0
+TEAM|18|2028|start|Nordamerika|C7|79.50|0.00|0.00|73.1|3
+TEAM|18|2028|start|Nordamerika|GGG|80.22|0.00|0.00|50.8|3
+TEAM|18|2028|start|Nordamerika|MPL|78.59|0.00|0.00|39.7|0
+TEAM|18|2028|start|Nordamerika|R66|76.89|0.00|0.00|38.6|2
+TEAM|18|2028|start|Nordamerika|BAB|77.89|0.00|0.00|69.4|1
+TEAM|18|2028|start|Nordamerika|BYK|73.20|0.00|0.00|45.3|2
+TEAM|18|2028|start|Nordamerika|PPN|64.80|0.00|0.00|24.0|1
+TEAM|18|2028|start|Nordamerika|COLA|81.14|0.00|0.00|60.6|2
+TEAM|18|2028|start|Brasilien und Lateinamerika|TAI|71.70|0.00|0.00|59.7|0
+TEAM|18|2028|start|Brasilien und Lateinamerika|CPV|73.85|0.00|0.00|49.5|1
+TEAM|18|2028|start|Brasilien und Lateinamerika|ONC|74.53|0.00|0.00|68.1|0
+TEAM|18|2028|start|Brasilien und Lateinamerika|FEI|74.65|0.00|0.00|44.5|0
+TEAM|18|2028|start|Brasilien und Lateinamerika|CRC|78.55|0.00|0.00|60.3|0
+TEAM|18|2028|start|Brasilien und Lateinamerika|COPA|76.66|0.00|0.00|57.6|1
+TEAM|18|2028|start|Brasilien und Lateinamerika|MTA|74.88|0.00|0.00|56.7|1
+TEAM|18|2028|start|Brasilien und Lateinamerika|SBD|62.98|0.00|0.00|20.0|1
+TEAM|18|2028|start|APAC|PSS|66.83|0.00|0.00|40.0|0
+TEAM|18|2028|start|APAC|NKG|73.83|0.00|0.00|53.8|0
+TEAM|18|2028|start|APAC|ONI|66.29|0.00|0.00|32.9|2
+TEAM|18|2028|start|APAC|NMK|75.37|0.00|0.00|59.5|0
+TEAM|18|2028|start|APAC|YSE|76.95|0.00|0.00|50.2|1
+TEAM|18|2028|start|APAC|PHO|73.40|0.00|0.00|55.5|0
+TEAM|18|2028|start|APAC|HLB|74.38|0.00|0.00|57.2|1
+TEAM|18|2028|start|APAC|TUK|72.25|0.00|0.00|51.3|2
+SER|18|2028|first_stand|Gruppenphase|5|0|Korea|China|81.28|84.74|0.59|0.35|2|3|BYN|TCW
+SER|18|2028|first_stand|Gruppenphase|5|0|EMEA|APAC|83.25|77.14|0.69|0.55|3|0|HUS|YSE
+SER|18|2028|first_stand|Gruppenphase|5|0|China|EMEA|84.74|83.25|0.35|0.69|2|3|TCW|HUS
+SER|18|2028|first_stand|Gruppenphase|5|1|Korea|APAC|81.28|77.14|0.59|0.55|3|0|BYN|YSE
+SER|18|2028|first_stand|Gruppenphase|5|1|Korea|China|81.28|84.74|0.59|0.35|2|3|BYN|TCW
+SER|18|2028|first_stand|Gruppenphase|5|0|China|Korea|85.05|80.54|0.67|0.52|3|1|TQP|KCF
+SER|18|2028|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|79.86|74.85|0.68|0.53|3|1|C7|FEI
+SER|18|2028|first_stand|Gruppenphase|5|0|China|Nordamerika|85.05|79.86|0.67|0.68|3|1|TQP|C7
+SER|18|2028|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|80.54|74.85|0.52|0.53|3|1|KCF|FEI
+SER|18|2028|first_stand|Gruppenphase|5|1|Korea|Nordamerika|80.54|79.86|0.52|0.68|1|3|KCF|C7
+SER|18|2028|first_stand|K.-o.-Phase|5|1|EMEA|Nordamerika|83.25|79.86|0.69|0.68|3|2|HUS|C7
+SER|18|2028|first_stand|K.-o.-Phase|5|1|China|China|85.05|84.74|0.67|0.35|1|3|TQP|TCW
+SER|18|2028|first_stand|K.-o.-Phase|5|1|EMEA|China|83.25|84.74|0.69|0.35|3|2|HUS|TCW
+WIN|18|2028|first_stand|EMEA|83.25|3
+SER|18|2028|msi|Play-In|5|0|Korea|APAC|81.25|76.86|0.52|0.53|3|0|KCF|YSE
+SER|18|2028|msi|Play-In|5|0|China|Nordamerika|83.31|84.67|0.33|0.37|2|3|HPT|COLA
+SER|18|2028|msi|Play-In|5|0|Korea|Nordamerika|81.25|84.67|0.52|0.37|3|1|KCF|COLA
+SER|18|2028|msi|Play-In|5|1|APAC|China|76.86|83.31|0.53|0.33|3|1|YSE|HPT
+SER|18|2028|msi|Play-In|5|1|APAC|Nordamerika|76.86|84.67|0.53|0.37|0|3|YSE|COLA
+SER|18|2028|msi|Play-In|5|1|Korea|Nordamerika|81.25|84.67|0.52|0.37|1|3|KCF|COLA
+SER|18|2028|msi|Bracket Stage|5|0|Korea|Nordamerika|80.55|84.67|0.90|0.37|3|2|BYN|COLA
+SER|18|2028|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|78.87|78.28|0.65|1.23|3|2|BAB|COPA
+SER|18|2028|msi|Bracket Stage|5|0|China|EMEA|85.49|80.74|1.33|0.32|3|1|TCW|FJH
+SER|18|2028|msi|Bracket Stage|5|0|EMEA|APAC|83.09|74.78|1.14|0.85|3|0|HUS|HLB
+SER|18|2028|msi|Bracket Stage|5|0|Korea|Nordamerika|80.55|78.87|0.90|0.65|3|0|BYN|BAB
+SER|18|2028|msi|Bracket Stage|5|0|China|EMEA|85.49|83.09|1.33|1.14|3|0|TCW|HUS
+SER|18|2028|msi|Bracket Stage|5|0|Korea|China|80.55|85.49|0.90|1.33|1|3|BYN|TCW
+SER|18|2028|msi|Bracket Stage|5|1|Nordamerika|Brasilien und Lateinamerika|84.67|78.28|0.37|1.23|3|2|COLA|COPA
+SER|18|2028|msi|Bracket Stage|5|1|EMEA|APAC|80.74|74.78|0.32|0.85|3|1|FJH|HLB
+SER|18|2028|msi|Bracket Stage|5|1|Nordamerika|EMEA|84.67|83.09|0.37|1.14|3|2|COLA|HUS
+SER|18|2028|msi|Bracket Stage|5|1|EMEA|Nordamerika|80.74|78.87|0.32|0.65|0|3|FJH|BAB
+SER|18|2028|msi|Bracket Stage|5|1|Nordamerika|Nordamerika|84.67|78.87|0.37|0.65|2|3|COLA|BAB
+SER|18|2028|msi|Bracket Stage|5|1|Nordamerika|Korea|78.87|80.55|0.65|0.90|1|3|BAB|BYN
+SER|18|2028|msi|Bracket Stage|5|1|China|Korea|85.49|80.55|1.33|0.90|3|1|TCW|BYN
+WIN|18|2028|msi|China|85.49|1
+TEAM|18|2028|worlds|Korea|BYN|81.24|0.85|0.35|96.6|0
+TEAM|18|2028|worlds|Korea|DTS|82.15|1.54|0.64|71.2|0
+TEAM|18|2028|worlds|Korea|GSS|82.77|0.37|0.30|98.0|0
+TEAM|18|2028|worlds|Korea|ALS|78.98|-0.09|-0.03|56.3|0
+TEAM|18|2028|worlds|Korea|BMB|77.52|-0.21|-0.05|76.7|0
+TEAM|18|2028|worlds|Korea|KCF|81.69|0.35|0.14|76.5|0
+TEAM|18|2028|worlds|Korea|HSH|82.20|-0.46|-0.22|61.3|0
+TEAM|18|2028|worlds|Korea|GFB|78.69|-0.24|-0.19|45.0|0
+TEAM|18|2028|worlds|Korea|CMC|79.57|-0.51|-0.26|48.4|0
+TEAM|18|2028|worlds|Korea|BBP|80.58|0.30|0.06|52.2|0
+TEAM|18|2028|worlds|China|LTD|79.96|0.15|0.05|71.8|0
+TEAM|18|2028|worlds|China|TQP|84.94|0.51|0.24|90.2|1
+TEAM|18|2028|worlds|China|HPT|84.51|0.19|0.14|76.1|0
+TEAM|18|2028|worlds|China|MHG|85.30|1.18|0.52|69.2|1
+TEAM|18|2028|worlds|China|PTE|82.65|-0.30|-0.08|51.2|0
+TEAM|18|2028|worlds|China|KER|78.18|-0.16|-0.09|63.8|1
+TEAM|18|2028|worlds|China|PDL|81.51|-0.56|-0.10|62.1|0
+TEAM|18|2028|worlds|China|SRE|85.84|-0.55|-0.25|53.1|0
+TEAM|18|2028|worlds|China|YZR|77.72|-0.01|0.02|51.8|1
+TEAM|18|2028|worlds|China|TCW|86.63|1.42|0.77|98.8|0
+TEAM|18|2028|worlds|China|KLP|81.38|-0.63|-0.25|52.6|1
+TEAM|18|2028|worlds|China|NCQ|79.95|-0.25|-0.28|47.0|0
+TEAM|18|2028|worlds|China|SZC|82.22|0.24|0.03|53.3|2
+TEAM|18|2028|worlds|China|MGE|80.40|-0.06|-0.13|41.8|0
+TEAM|18|2028|worlds|EMEA|NRD|79.75|0.30|-0.10|70.8|1
+TEAM|18|2028|worlds|EMEA|LUM|76.88|-0.46|-0.16|48.6|0
+TEAM|18|2028|worlds|EMEA|TOR|76.25|0.39|-0.18|48.2|2
+TEAM|18|2028|worlds|EMEA|HUS|83.01|1.32|0.68|100.0|0
+TEAM|18|2028|worlds|EMEA|BOS|79.43|-0.64|-0.19|55.0|0
+TEAM|18|2028|worlds|EMEA|OWL|75.36|-0.49|-0.26|41.0|0
+TEAM|18|2028|worlds|EMEA|ALB|79.32|0.39|0.32|79.4|0
+TEAM|18|2028|worlds|EMEA|VSV|80.09|-0.44|-0.24|34.4|0
+TEAM|18|2028|worlds|EMEA|FJH|80.30|0.47|0.25|87.9|0
+TEAM|18|2028|worlds|EMEA|BPS|79.94|0.10|0.18|68.2|0
+TEAM|18|2028|worlds|Nordamerika|C7|80.46|1.48|0.57|90.7|3
+TEAM|18|2028|worlds|Nordamerika|GGG|79.99|-0.46|-0.25|60.0|3
+TEAM|18|2028|worlds|Nordamerika|MPL|79.73|0.66|0.50|69.0|1
+TEAM|18|2028|worlds|Nordamerika|R66|78.09|-1.16|-0.42|46.6|2
+TEAM|18|2028|worlds|Nordamerika|BAB|79.28|0.31|0.22|82.2|2
+TEAM|18|2028|worlds|Nordamerika|BYK|76.70|-0.94|-0.18|52.3|3
+TEAM|18|2028|worlds|Nordamerika|PPN|67.85|-0.71|-0.28|33.7|2
+TEAM|18|2028|worlds|Nordamerika|COLA|83.92|0.42|0.18|74.2|2
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|TAI|73.39|-0.13|-0.11|61.0|0
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|CPV|75.59|-0.49|-0.12|57.3|1
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|ONC|73.17|0.12|0.08|71.9|0
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|FEI|75.56|0.16|0.38|59.5|0
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|CRC|78.90|0.67|0.19|71.9|0
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|COPA|78.24|1.79|0.65|81.1|1
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|MTA|74.45|-0.87|-0.40|54.1|1
+TEAM|18|2028|worlds|Brasilien und Lateinamerika|SBD|64.82|-1.02|-0.29|25.0|1
+TEAM|18|2028|worlds|APAC|PSS|69.49|-0.58|-0.29|41.3|0
+TEAM|18|2028|worlds|APAC|NKG|75.51|0.45|0.05|69.2|0
+TEAM|18|2028|worlds|APAC|ONI|71.15|-0.15|-0.23|32.9|2
+TEAM|18|2028|worlds|APAC|NMK|75.17|1.27|0.51|72.7|0
+TEAM|18|2028|worlds|APAC|YSE|77.05|-0.13|0.01|56.2|1
+TEAM|18|2028|worlds|APAC|PHO|74.66|-0.29|-0.16|60.8|0
+TEAM|18|2028|worlds|APAC|HLB|74.14|-0.08|0.02|71.4|1
+TEAM|18|2028|worlds|APAC|TUK|73.94|0.12|0.26|55.5|2
+IMP|18|2028|Korea|GSS|1|0|0.00|82.77
+IMP|18|2028|Korea|HSH|2|0|0.00|82.20
+IMP|18|2028|Korea|DTS|3|0|0.00|82.15
+IMP|18|2028|Korea|KCF|4|0|0.00|81.69
+IMP|18|2028|Korea|BYN|5|0|0.00|81.24
+IMP|18|2028|Korea|BBP|6|0|0.00|80.58
+MOVE|18|2028|Brasilien und Lateinamerika|Korea|75.64
+MOVE|18|2028|Brasilien und Lateinamerika|Korea|81.52
+IMP|18|2028|Korea|CMC|7|0|0.00|79.57
+IMP|18|2028|Korea|ALS|8|0|0.00|78.98
+IMP|18|2028|Korea|GFB|9|0|0.00|78.69
+MOVE|18|2028|China|Korea|77.05
+IMP|18|2028|Korea|BMB|10|0|0.00|77.52
+STAR|18|2028|Korea|29|10|0|0
+IMP|18|2028|China|TCW|1|0|0.00|86.63
+IMP|18|2028|China|SRE|2|0|0.00|85.84
+MOVE|18|2028|Nordamerika|China|69.20
+MOVE|18|2028|APAC|China|79.80
+IMP|18|2028|China|MHG|3|1|86.12|85.09
+IMP|18|2028|China|TQP|4|1|87.70|84.24
+IMP|18|2028|China|HPT|5|0|0.00|84.51
+IMP|18|2028|China|PTE|6|0|0.00|82.65
+IMP|18|2028|China|SZC|7|2|86.06|79.67
+IMP|18|2028|China|PDL|8|0|0.00|81.51
+IMP|18|2028|China|KLP|9|1|70.35|84.14
+MOVE|18|2028|Korea|China|70.35
+IMP|18|2028|China|MGE|10|0|0.00|80.40
+IMP|18|2028|China|LTD|11|0|0.00|79.96
+IMP|18|2028|China|NCQ|12|0|0.00|79.95
+IMP|18|2028|China|KER|13|1|81.77|77.29
+IMP|18|2028|China|YZR|14|1|76.44|78.04
+STAR|18|2028|China|47|23|5|4
+IMP|18|2028|EMEA|HUS|1|0|0.00|83.01
+IMP|18|2028|EMEA|FJH|2|0|0.00|80.30
+IMP|18|2028|EMEA|VSV|3|0|0.00|80.09
+IMP|18|2028|EMEA|BPS|4|0|0.00|79.94
+IMP|18|2028|EMEA|NRD|5|1|82.77|78.99
+IMP|18|2028|EMEA|BOS|6|0|0.00|79.43
+IMP|18|2028|EMEA|ALB|7|0|0.00|79.32
+MOVE|18|2028|Nordamerika|EMEA|65.80
+IMP|18|2028|EMEA|LUM|8|0|0.00|76.88
+MOVE|18|2028|Nordamerika|EMEA|74.37
+IMP|18|2028|EMEA|TOR|9|2|81.87|72.49
+MOVE|18|2028|China|EMEA|67.60
+IMP|18|2028|EMEA|OWL|10|0|0.00|75.36
+STAR|18|2028|EMEA|28|6|2|0
+IMP|18|2028|Nordamerika|COLA|1|2|84.35|83.63
+IMP|18|2028|Nordamerika|C7|2|3|79.86|81.38
+MOVE|18|2028|EMEA|Nordamerika|67.34
+IMP|18|2028|Nordamerika|GGG|3|3|78.20|82.67
+IMP|18|2028|Nordamerika|MPL|4|1|76.77|80.47
+IMP|18|2028|Nordamerika|BAB|5|2|70.31|85.27
+MOVE|18|2028|APAC|Nordamerika|73.41
+IMP|18|2028|Nordamerika|R66|6|2|82.24|75.33
+IMP|18|2028|Nordamerika|BYK|7|3|73.93|80.84
+IMP|18|2028|Nordamerika|PPN|8|2|61.72|71.94
+STAR|18|2028|Nordamerika|20|5|7|2
+IMP|18|2028|Brasilien und Lateinamerika|CRC|1|0|0.00|78.90
+IMP|18|2028|Brasilien und Lateinamerika|COPA|2|1|78.44|78.19
+IMP|18|2028|Brasilien und Lateinamerika|CPV|3|1|82.43|73.89
+MOVE|18|2028|China|Brasilien und Lateinamerika|82.43
+IMP|18|2028|Brasilien und Lateinamerika|FEI|4|0|0.00|75.56
+IMP|18|2028|Brasilien und Lateinamerika|MTA|5|1|84.79|71.87
+MOVE|18|2028|EMEA|Brasilien und Lateinamerika|62.28
+IMP|18|2028|Brasilien und Lateinamerika|TAI|6|0|0.00|73.39
+IMP|18|2028|Brasilien und Lateinamerika|ONC|7|0|0.00|73.17
+IMP|18|2028|Brasilien und Lateinamerika|SBD|8|1|61.55|65.64
+MOVE|18|2028|APAC|Brasilien und Lateinamerika|61.55
+STAR|18|2028|Brasilien und Lateinamerika|9|0|2|0
+IMP|18|2028|APAC|YSE|1|1|77.83|76.85
+IMP|18|2028|APAC|NKG|2|0|0.00|75.51
+IMP|18|2028|APAC|NMK|3|0|0.00|75.17
+MOVE|18|2028|China|APAC|74.47
+IMP|18|2028|APAC|PHO|4|0|0.00|74.66
+IMP|18|2028|APAC|HLB|5|1|72.84|74.46
+IMP|18|2028|APAC|TUK|6|2|70.29|76.38
+MOVE|18|2028|EMEA|APAC|71.08
+IMP|18|2028|APAC|ONI|7|2|78.40|66.32
+IMP|18|2028|APAC|PSS|8|0|0.00|69.49
+STAR|18|2028|APAC|4|1|0|0
+SER|18|2028|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|75.56|74.14|0.16|-0.08|2|3|FEI|HLB
+SER|18|2028|worlds|Play-In|5|0|EMEA|Nordamerika|79.94|83.92|0.10|0.42|1|3|BPS|COLA
+SER|18|2028|worlds|Play-In|5|0|APAC|Nordamerika|74.14|83.92|-0.08|0.42|0|3|HLB|COLA
+SER|18|2028|worlds|Play-In|5|1|Brasilien und Lateinamerika|EMEA|75.56|79.94|0.16|0.10|3|2|FEI|BPS
+SER|18|2028|worlds|Play-In|5|1|Brasilien und Lateinamerika|APAC|75.56|74.14|0.16|-0.08|3|1|FEI|HLB
+SER|18|2028|worlds|Play-In|5|1|Nordamerika|Brasilien und Lateinamerika|83.92|75.56|0.42|0.16|3|0|COLA|FEI
+SER|18|2028|worlds|Swiss Stage|1|0|China|Nordamerika|86.63|79.73|1.42|0.66|1|0|TCW|MPL
+SER|18|2028|worlds|Swiss Stage|1|0|Korea|China|82.15|84.51|1.54|0.19|0|1|DTS|HPT
+SER|18|2028|worlds|Swiss Stage|1|0|China|APAC|84.94|73.94|0.51|0.12|1|0|TQP|TUK
+SER|18|2028|worlds|Swiss Stage|1|0|EMEA|Korea|83.01|81.24|1.32|0.85|0|1|HUS|BYN
+SER|18|2028|worlds|Swiss Stage|1|0|Nordamerika|Korea|80.46|81.69|1.48|0.35|0|1|C7|KCF
+SER|18|2028|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Nordamerika|78.24|83.92|1.79|0.42|0|1|COPA|COLA
+SER|18|2028|worlds|Swiss Stage|1|0|APAC|EMEA|75.17|79.32|1.27|0.39|1|0|NMK|ALB
+SER|18|2028|worlds|Swiss Stage|1|0|Korea|China|82.77|85.30|0.37|1.18|1|0|GSS|MHG
+SER|18|2028|worlds|Swiss Stage|1|0|China|Korea|86.63|81.24|1.42|0.85|1|0|TCW|BYN
+SER|18|2028|worlds|Swiss Stage|1|0|China|Korea|84.94|82.77|0.51|0.37|0|1|TQP|GSS
+SER|18|2028|worlds|Swiss Stage|1|0|APAC|Korea|75.17|81.69|1.27|0.35|1|0|NMK|KCF
+SER|18|2028|worlds|Swiss Stage|1|0|China|Nordamerika|84.51|83.92|0.19|0.42|1|0|HPT|COLA
+SER|18|2028|worlds|Swiss Stage|1|0|Korea|China|82.15|85.30|1.54|1.18|1|0|DTS|MHG
+SER|18|2028|worlds|Swiss Stage|1|0|EMEA|Brasilien und Lateinamerika|83.01|78.24|1.32|1.79|1|0|HUS|COPA
+SER|18|2028|worlds|Swiss Stage|1|0|Nordamerika|EMEA|80.46|79.32|1.48|0.39|0|1|C7|ALB
+SER|18|2028|worlds|Swiss Stage|1|0|Nordamerika|APAC|79.73|73.94|0.66|0.12|1|0|MPL|TUK
+SER|18|2028|worlds|Swiss Stage|3|0|China|Korea|86.63|82.77|1.42|0.37|2|0|TCW|GSS
+SER|18|2028|worlds|Swiss Stage|3|0|APAC|China|75.17|84.51|1.27|0.19|0|2|NMK|HPT
+SER|18|2028|worlds|Swiss Stage|1|0|Korea|Nordamerika|82.15|79.73|1.54|0.66|0|1|DTS|MPL
+SER|18|2028|worlds|Swiss Stage|1|0|China|Korea|84.94|81.24|0.51|0.85|0|1|TQP|BYN
+SER|18|2028|worlds|Swiss Stage|1|0|EMEA|Korea|83.01|81.69|1.32|0.35|1|0|HUS|KCF
+SER|18|2028|worlds|Swiss Stage|1|0|EMEA|Nordamerika|79.32|83.92|0.39|0.42|1|0|ALB|COLA
+SER|18|2028|worlds|Swiss Stage|3|1|Nordamerika|China|80.46|85.30|1.48|1.18|1|2|C7|MHG
+SER|18|2028|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|APAC|78.24|73.94|1.79|0.12|2|0|COPA|TUK
+SER|18|2028|worlds|Swiss Stage|3|0|EMEA|Korea|83.01|82.77|1.32|0.37|2|1|HUS|GSS
+SER|18|2028|worlds|Swiss Stage|3|0|APAC|Nordamerika|75.17|79.73|1.27|0.66|1|2|NMK|MPL
+SER|18|2028|worlds|Swiss Stage|3|0|EMEA|Korea|79.32|81.24|0.39|0.85|0|2|ALB|BYN
+SER|18|2028|worlds|Swiss Stage|3|1|Korea|Brasilien und Lateinamerika|82.15|78.24|1.54|1.79|2|1|DTS|COPA
+SER|18|2028|worlds|Swiss Stage|3|1|China|Korea|84.94|81.69|0.51|0.35|2|0|TQP|KCF
+SER|18|2028|worlds|Swiss Stage|3|1|China|Nordamerika|85.30|83.92|1.18|0.42|2|1|MHG|COLA
+SER|18|2028|worlds|Swiss Stage|3|1|Korea|China|82.15|84.94|1.54|0.51|1|2|DTS|TQP
+SER|18|2028|worlds|Swiss Stage|3|1|APAC|China|75.17|85.30|1.27|1.18|1|2|NMK|MHG
+SER|18|2028|worlds|Swiss Stage|3|1|Korea|EMEA|82.77|79.32|0.37|0.39|2|1|GSS|ALB
+SER|18|2028|worlds|K.-o.-Phase|5|1|China|China|86.63|85.30|1.42|1.18|3|1|TCW|MHG
+SER|18|2028|worlds|K.-o.-Phase|5|1|Nordamerika|Korea|79.73|81.24|0.66|0.85|3|1|MPL|BYN
+SER|18|2028|worlds|K.-o.-Phase|5|1|China|Korea|84.51|82.77|0.19|0.37|3|1|HPT|GSS
+SER|18|2028|worlds|K.-o.-Phase|5|1|EMEA|China|83.01|84.94|1.32|0.51|3|0|HUS|TQP
+SER|18|2028|worlds|K.-o.-Phase|5|1|China|Nordamerika|86.63|79.73|1.42|0.66|1|3|TCW|MPL
+SER|18|2028|worlds|K.-o.-Phase|5|1|China|EMEA|84.51|83.01|0.19|1.32|2|3|HPT|HUS
+SER|18|2028|worlds|K.-o.-Phase|5|1|Nordamerika|EMEA|79.73|83.01|0.66|1.32|0|3|MPL|HUS
+WIN|18|2028|worlds|EMEA|83.01|6
+CHECK|18|2028|1
+REP|18|2028|heute|China|3
+REP|18|2028|heute|EMEA|2
+REP|18|2028|heute|Korea|1
+REP|18|2028|E-1 N-3|China|4
+REP|18|2028|E-1 N-3|Korea|2
+REP|18|2028|E-1,5 N-3,5|China|4
+REP|18|2028|E-1,5 N-3,5|Korea|2
+REP|18|2028|E-2 N-4|China|4
+REP|18|2028|E-2 N-4|Korea|2
+REP|18|2028|E-1 N-3 O+1|China|3
+REP|18|2028|E-1 N-3 O+1|Korea|3
+TEAM|18|2029|start|Korea|BYN|84.49|0.00|0.00|77.8|0
+TEAM|18|2029|start|Korea|DTS|82.15|0.00|0.00|65.8|0
+TEAM|18|2029|start|Korea|GSS|83.61|0.00|0.00|77.7|0
+TEAM|18|2029|start|Korea|ALS|75.98|0.00|0.00|38.7|0
+TEAM|18|2029|start|Korea|BMB|79.65|0.00|0.00|62.0|0
+TEAM|18|2029|start|Korea|KCF|79.26|0.00|0.00|52.9|1
+TEAM|18|2029|start|Korea|HSH|80.25|0.00|0.00|50.5|0
+TEAM|18|2029|start|Korea|GFB|81.95|0.00|0.00|38.3|0
+TEAM|18|2029|start|Korea|CMC|79.87|0.00|0.00|40.8|0
+TEAM|18|2029|start|Korea|BBP|75.49|0.00|0.00|35.6|0
+TEAM|18|2029|start|China|LTD|76.38|0.00|0.00|58.3|0
+TEAM|18|2029|start|China|TQP|82.65|0.00|0.00|63.9|0
+TEAM|18|2029|start|China|HPT|83.92|0.00|0.00|65.2|0
+TEAM|18|2029|start|China|MHG|81.74|0.00|0.00|56.9|1
+TEAM|18|2029|start|China|PTE|82.18|0.00|0.00|42.9|0
+TEAM|18|2029|start|China|KER|78.13|0.00|0.00|60.4|1
+TEAM|18|2029|start|China|PDL|77.93|0.00|0.00|51.1|0
+TEAM|18|2029|start|China|SRE|83.19|0.00|0.00|36.3|0
+TEAM|18|2029|start|China|YZR|77.98|0.00|0.00|51.3|1
+TEAM|18|2029|start|China|TCW|85.43|0.00|0.00|70.5|0
+TEAM|18|2029|start|China|KLP|79.82|0.00|0.00|36.0|0
+TEAM|18|2029|start|China|NCQ|80.65|0.00|0.00|39.7|0
+TEAM|18|2029|start|China|SZC|82.20|0.00|0.00|52.4|2
+TEAM|18|2029|start|China|MGE|78.76|0.00|0.00|35.8|0
+TEAM|18|2029|start|EMEA|NRD|79.81|0.00|0.00|65.6|1
+TEAM|18|2029|start|EMEA|LUM|80.79|0.00|0.00|41.0|0
+TEAM|18|2029|start|EMEA|TOR|77.94|0.00|0.00|40.6|3
+TEAM|18|2029|start|EMEA|HUS|76.59|0.00|0.00|71.5|0
+TEAM|18|2029|start|EMEA|BOS|77.23|0.00|0.00|37.7|0
+TEAM|18|2029|start|EMEA|OWL|76.23|0.00|0.00|35.3|0
+TEAM|18|2029|start|EMEA|ALB|77.52|0.00|0.00|63.5|0
+TEAM|18|2029|start|EMEA|VSV|75.63|0.00|0.00|30.3|0
+TEAM|18|2029|start|EMEA|FJH|75.87|0.00|0.00|70.4|0
+TEAM|18|2029|start|EMEA|BPS|77.30|0.00|0.00|47.1|0
+TEAM|18|2029|start|Nordamerika|C7|74.79|0.00|0.00|62.4|2
+TEAM|18|2029|start|Nordamerika|GGG|77.59|0.00|0.00|33.5|2
+TEAM|18|2029|start|Nordamerika|MPL|81.23|0.00|0.00|59.9|1
+TEAM|18|2029|start|Nordamerika|R66|74.42|0.00|0.00|39.5|2
+TEAM|18|2029|start|Nordamerika|BAB|81.83|0.00|0.00|50.1|0
+TEAM|18|2029|start|Nordamerika|BYK|74.09|0.00|0.00|43.7|3
+TEAM|18|2029|start|Nordamerika|PPN|67.16|0.00|0.00|21.8|2
+TEAM|18|2029|start|Nordamerika|COLA|78.78|0.00|0.00|61.1|2
+TEAM|18|2029|start|Brasilien und Lateinamerika|TAI|63.17|0.00|0.00|34.2|0
+TEAM|18|2029|start|Brasilien und Lateinamerika|CPV|70.96|0.00|0.00|47.4|0
+TEAM|18|2029|start|Brasilien und Lateinamerika|ONC|73.26|0.00|0.00|66.5|0
+TEAM|18|2029|start|Brasilien und Lateinamerika|FEI|78.44|0.00|0.00|50.3|0
+TEAM|18|2029|start|Brasilien und Lateinamerika|CRC|70.97|0.00|0.00|42.4|0
+TEAM|18|2029|start|Brasilien und Lateinamerika|COPA|79.18|0.00|0.00|63.7|1
+TEAM|18|2029|start|Brasilien und Lateinamerika|MTA|74.66|0.00|0.00|37.1|1
+TEAM|18|2029|start|Brasilien und Lateinamerika|SBD|65.46|0.00|0.00|15.3|0
+TEAM|18|2029|start|APAC|PSS|65.63|0.00|0.00|27.5|0
+TEAM|18|2029|start|APAC|NKG|70.93|0.00|0.00|48.4|0
+TEAM|18|2029|start|APAC|ONI|71.63|0.00|0.00|37.2|2
+TEAM|18|2029|start|APAC|NMK|76.54|0.00|0.00|50.6|0
+TEAM|18|2029|start|APAC|YSE|78.68|0.00|0.00|46.6|1
+TEAM|18|2029|start|APAC|PHO|74.93|0.00|0.00|58.1|0
+TEAM|18|2029|start|APAC|HLB|74.64|0.00|0.00|66.1|1
+TEAM|18|2029|start|APAC|TUK|72.32|0.00|0.00|44.7|2
+SER|18|2029|first_stand|Gruppenphase|5|0|Korea|China|83.11|84.74|0.74|0.33|2|3|GSS|TCW
+SER|18|2029|first_stand|Gruppenphase|5|0|Nordamerika|APAC|80.83|76.72|0.65|0.73|3|2|MPL|NMK
+SER|18|2029|first_stand|Gruppenphase|5|0|China|Nordamerika|84.74|80.83|0.33|0.65|1|3|TCW|MPL
+SER|18|2029|first_stand|Gruppenphase|5|1|Korea|APAC|83.11|76.72|0.74|0.73|3|2|GSS|NMK
+SER|18|2029|first_stand|Gruppenphase|5|1|Korea|China|83.11|84.74|0.74|0.33|0|3|GSS|TCW
+SER|18|2029|first_stand|Gruppenphase|5|0|China|Korea|83.65|82.41|0.72|0.39|2|3|HPT|DTS
+SER|18|2029|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|81.05|79.02|0.73|0.72|0|3|LUM|FEI
+SER|18|2029|first_stand|Gruppenphase|5|0|Korea|Brasilien und Lateinamerika|82.41|79.02|0.39|0.72|3|2|DTS|FEI
+SER|18|2029|first_stand|Gruppenphase|5|1|China|EMEA|83.65|81.05|0.72|0.73|3|0|HPT|LUM
+SER|18|2029|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|83.65|79.02|0.72|0.72|3|0|HPT|FEI
+SER|18|2029|first_stand|K.-o.-Phase|5|1|Nordamerika|China|80.83|83.65|0.65|0.72|3|2|MPL|HPT
+SER|18|2029|first_stand|K.-o.-Phase|5|1|Korea|China|82.41|84.74|0.39|0.33|3|0|DTS|TCW
+SER|18|2029|first_stand|K.-o.-Phase|5|1|Nordamerika|Korea|80.83|82.41|0.65|0.39|3|0|MPL|DTS
+WIN|18|2029|first_stand|Nordamerika|80.83|6
+SER|18|2029|msi|Play-In|5|0|Korea|APAC|84.94|75.03|0.50|0.18|3|0|BYN|PHO
+SER|18|2029|msi|Play-In|5|0|China|EMEA|83.73|79.06|0.26|0.65|3|0|HPT|BPS
+SER|18|2029|msi|Play-In|5|0|Korea|China|84.94|83.73|0.50|0.26|1|3|BYN|HPT
+SER|18|2029|msi|Play-In|5|1|APAC|EMEA|75.03|79.06|0.18|0.65|0|3|PHO|BPS
+SER|18|2029|msi|Play-In|5|1|EMEA|Korea|79.06|84.94|0.65|0.50|1|3|BPS|BYN
+SER|18|2029|msi|Play-In|5|1|China|Korea|83.73|84.94|0.26|0.50|3|2|HPT|BYN
+SER|18|2029|msi|Bracket Stage|5|0|Korea|China|82.41|83.73|1.02|0.26|1|3|DTS|HPT
+SER|18|2029|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|81.36|78.89|1.01|1.15|3|0|MPL|COPA
+SER|18|2029|msi|Bracket Stage|5|0|China|Nordamerika|83.44|82.97|1.13|0.41|0|3|TCW|COLA
+SER|18|2029|msi|Bracket Stage|5|0|EMEA|APAC|78.55|77.36|0.71|1.15|3|2|ALB|NMK
+SER|18|2029|msi|Bracket Stage|5|0|China|Nordamerika|83.73|81.36|0.26|1.01|3|1|HPT|MPL
+SER|18|2029|msi|Bracket Stage|5|0|Nordamerika|EMEA|82.97|78.55|0.41|0.71|2|3|COLA|ALB
+SER|18|2029|msi|Bracket Stage|5|0|China|EMEA|83.73|78.55|0.26|0.71|3|1|HPT|ALB
+SER|18|2029|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|82.41|78.89|1.02|1.15|3|2|DTS|COPA
+SER|18|2029|msi|Bracket Stage|5|1|China|APAC|83.44|77.36|1.13|1.15|3|2|TCW|NMK
+SER|18|2029|msi|Bracket Stage|5|1|Korea|Nordamerika|82.41|82.97|1.02|0.41|3|0|DTS|COLA
+SER|18|2029|msi|Bracket Stage|5|1|China|Nordamerika|83.44|81.36|1.13|1.01|2|3|TCW|MPL
+SER|18|2029|msi|Bracket Stage|5|1|Korea|Nordamerika|82.41|81.36|1.02|1.01|3|2|DTS|MPL
+SER|18|2029|msi|Bracket Stage|5|1|Korea|EMEA|82.41|78.55|1.02|0.71|3|2|DTS|ALB
+SER|18|2029|msi|Bracket Stage|5|1|China|Korea|83.73|82.41|0.26|1.02|3|1|HPT|DTS
+WIN|18|2029|msi|China|83.73|2
+TEAM|18|2029|worlds|Korea|BYN|84.79|1.38|0.40|98.8|0
+TEAM|18|2029|worlds|Korea|DTS|82.95|0.15|0.15|85.1|0
+TEAM|18|2029|worlds|Korea|GSS|82.32|0.29|0.02|87.9|0
+TEAM|18|2029|worlds|Korea|ALS|80.90|-0.43|-0.18|38.2|0
+TEAM|18|2029|worlds|Korea|BMB|80.61|-0.58|-0.33|68.0|0
+TEAM|18|2029|worlds|Korea|KCF|81.20|-0.13|-0.02|56.6|1
+TEAM|18|2029|worlds|Korea|HSH|81.72|0.89|0.69|71.6|0
+TEAM|18|2029|worlds|Korea|GFB|81.42|-0.11|-0.13|52.0|0
+TEAM|18|2029|worlds|Korea|CMC|81.29|-0.32|-0.21|53.6|0
+TEAM|18|2029|worlds|Korea|BBP|77.66|0.06|0.01|53.0|0
+TEAM|18|2029|worlds|China|LTD|77.84|-0.13|-0.01|60.4|0
+TEAM|18|2029|worlds|China|TQP|82.34|-0.22|-0.26|69.8|0
+TEAM|18|2029|worlds|China|HPT|84.46|0.95|0.54|98.8|0
+TEAM|18|2029|worlds|China|MHG|82.57|0.09|-0.05|49.6|1
+TEAM|18|2029|worlds|China|PTE|83.86|1.20|0.58|65.0|0
+TEAM|18|2029|worlds|China|KER|79.08|-0.08|-0.11|64.8|1
+TEAM|18|2029|worlds|China|PDL|79.31|-0.31|-0.01|54.9|0
+TEAM|18|2029|worlds|China|SRE|82.70|-0.47|-0.26|44.8|0
+TEAM|18|2029|worlds|China|YZR|80.79|0.08|-0.01|54.1|1
+TEAM|18|2029|worlds|China|TCW|84.83|0.80|0.33|91.5|0
+TEAM|18|2029|worlds|China|KLP|81.58|-0.65|-0.12|46.9|0
+TEAM|18|2029|worlds|China|NCQ|81.42|-0.41|-0.19|46.6|0
+TEAM|18|2029|worlds|China|SZC|83.73|0.47|0.21|59.0|2
+TEAM|18|2029|worlds|China|MGE|81.86|-0.03|-0.07|54.8|0
+TEAM|18|2029|worlds|EMEA|NRD|80.28|-0.24|-0.04|68.4|1
+TEAM|18|2029|worlds|EMEA|LUM|81.36|-0.54|-0.23|56.3|0
+TEAM|18|2029|worlds|EMEA|TOR|79.27|-0.18|0.15|58.6|3
+TEAM|18|2029|worlds|EMEA|HUS|78.72|0.88|0.63|81.0|0
+TEAM|18|2029|worlds|EMEA|BOS|78.99|-0.14|-0.13|50.9|0
+TEAM|18|2029|worlds|EMEA|OWL|77.31|-0.33|-0.20|42.4|0
+TEAM|18|2029|worlds|EMEA|ALB|80.10|1.27|0.44|78.5|0
+TEAM|18|2029|worlds|EMEA|VSV|78.02|-0.33|-0.24|34.5|0
+TEAM|18|2029|worlds|EMEA|FJH|76.85|-0.03|0.14|72.4|0
+TEAM|18|2029|worlds|EMEA|BPS|80.04|0.25|0.02|60.5|0
+TEAM|18|2029|worlds|Nordamerika|C7|76.13|0.24|-0.01|79.0|2
+TEAM|18|2029|worlds|Nordamerika|GGG|77.46|0.12|-0.22|40.4|3
+TEAM|18|2029|worlds|Nordamerika|MPL|82.42|0.57|0.44|89.0|1
+TEAM|18|2029|worlds|Nordamerika|R66|74.57|-0.55|-0.32|48.6|2
+TEAM|18|2029|worlds|Nordamerika|BAB|82.65|0.12|0.06|61.4|0
+TEAM|18|2029|worlds|Nordamerika|BYK|76.35|0.04|0.02|51.1|3
+TEAM|18|2029|worlds|Nordamerika|PPN|70.21|-0.52|-0.21|37.1|2
+TEAM|18|2029|worlds|Nordamerika|COLA|82.42|0.93|0.49|75.5|2
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|TAI|63.63|-0.87|-0.26|41.2|0
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|CPV|73.12|0.68|0.10|59.8|0
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|ONC|72.34|-0.52|-0.23|69.2|0
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|FEI|80.47|0.27|0.05|73.3|0
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|CRC|73.63|0.05|-0.05|49.8|0
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|COPA|78.83|1.28|0.67|83.2|1
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|MTA|77.14|0.05|0.04|43.3|1
+TEAM|18|2029|worlds|Brasilien und Lateinamerika|SBD|68.75|-0.48|-0.26|28.0|0
+TEAM|18|2029|worlds|APAC|PSS|66.13|-0.56|-0.29|29.9|0
+TEAM|18|2029|worlds|APAC|NKG|75.03|-0.63|-0.34|50.1|0
+TEAM|18|2029|worlds|APAC|ONI|72.95|-0.69|-0.18|38.4|2
+TEAM|18|2029|worlds|APAC|NMK|78.50|1.59|0.66|71.2|0
+TEAM|18|2029|worlds|APAC|YSE|78.88|0.04|0.24|55.8|1
+TEAM|18|2029|worlds|APAC|PHO|75.30|0.03|-0.02|65.0|0
+TEAM|18|2029|worlds|APAC|HLB|74.96|-0.12|-0.08|68.9|1
+TEAM|18|2029|worlds|APAC|TUK|74.06|0.24|0.05|56.6|2
+IMP|18|2029|Korea|BYN|1|0|0.00|84.79
+MOVE|18|2029|Nordamerika|Korea|81.19
+IMP|18|2029|Korea|DTS|2|0|0.00|82.95
+IMP|18|2029|Korea|GSS|3|0|0.00|82.32
+IMP|18|2029|Korea|HSH|4|0|0.00|81.72
+IMP|18|2029|Korea|GFB|5|0|0.00|81.42
+MOVE|18|2029|Nordamerika|Korea|75.22
+IMP|18|2029|Korea|CMC|6|0|0.00|81.29
+IMP|18|2029|Korea|KCF|7|1|78.63|81.84
+MOVE|18|2029|Brasilien und Lateinamerika|Korea|78.63
+MOVE|18|2029|Nordamerika|Korea|65.62
+IMP|18|2029|Korea|ALS|8|0|0.00|80.90
+IMP|18|2029|Korea|BMB|9|0|0.00|80.61
+MOVE|18|2029|Nordamerika|Korea|87.45
+IMP|18|2029|Korea|BBP|10|0|0.00|77.66
+STAR|18|2029|Korea|29|15|0|0
+IMP|18|2029|China|TCW|1|0|0.00|84.83
+MOVE|18|2029|Nordamerika|China|82.85
+IMP|18|2029|China|HPT|2|0|0.00|84.46
+MOVE|18|2029|APAC|China|70.44
+IMP|18|2029|China|PTE|3|0|0.00|83.86
+IMP|18|2029|China|SZC|4|2|87.61|81.15
+IMP|18|2029|China|SRE|5|0|0.00|82.70
+MOVE|18|2029|APAC|China|62.99
+IMP|18|2029|China|MHG|6|1|87.41|81.36
+IMP|18|2029|China|TQP|7|0|0.00|82.34
+IMP|18|2029|China|MGE|8|0|0.00|81.86
+IMP|18|2029|China|KLP|9|0|0.00|81.58
+IMP|18|2029|China|NCQ|10|0|0.00|81.42
+IMP|18|2029|China|YZR|11|1|79.78|81.04
+IMP|18|2029|China|PDL|12|0|0.00|79.31
+MOVE|18|2029|APAC|China|63.88
+IMP|18|2029|China|KER|13|1|84.05|77.84
+IMP|18|2029|China|LTD|14|0|0.00|77.84
+STAR|18|2029|China|45|22|4|3
+IMP|18|2029|EMEA|LUM|1|0|0.00|81.36
+MOVE|18|2029|Nordamerika|EMEA|76.44
+IMP|18|2029|EMEA|NRD|2|1|84.76|79.16
+IMP|18|2029|EMEA|ALB|3|0|0.00|80.10
+IMP|18|2029|EMEA|BPS|4|0|0.00|80.04
+MOVE|18|2029|Nordamerika|EMEA|69.40
+IMP|18|2029|EMEA|TOR|5|3|80.40|77.58
+MOVE|18|2029|Korea|EMEA|78.00
+IMP|18|2029|EMEA|BOS|6|0|0.00|78.99
+MOVE|18|2029|Brasilien und Lateinamerika|EMEA|72.64
+IMP|18|2029|EMEA|HUS|7|0|0.00|78.72
+IMP|18|2029|EMEA|VSV|8|0|0.00|78.02
+IMP|18|2029|EMEA|OWL|9|0|0.00|77.31
+IMP|18|2029|EMEA|FJH|10|0|0.00|76.85
+STAR|18|2029|EMEA|24|8|2|1
+IMP|18|2029|Nordamerika|BAB|1|0|0.00|82.65
+IMP|18|2029|Nordamerika|COLA|2|2|85.88|80.12
+IMP|18|2029|Nordamerika|MPL|3|1|79.35|83.18
+IMP|18|2029|Nordamerika|GGG|4|3|73.53|83.37
+MOVE|18|2029|EMEA|Nordamerika|71.32
+IMP|18|2029|Nordamerika|BYK|5|3|77.31|74.91
+IMP|18|2029|Nordamerika|C7|6|2|74.30|77.35
+IMP|18|2029|Nordamerika|R66|7|2|82.26|69.45
+IMP|18|2029|Nordamerika|PPN|8|2|69.92|70.41
+STAR|18|2029|Nordamerika|21|5|6|1
+IMP|18|2029|Brasilien und Lateinamerika|FEI|1|0|0.00|80.47
+IMP|18|2029|Brasilien und Lateinamerika|COPA|2|1|74.98|79.80
+IMP|18|2029|Brasilien und Lateinamerika|MTA|3|1|86.20|74.88
+IMP|18|2029|Brasilien und Lateinamerika|CRC|4|0|0.00|73.63
+IMP|18|2029|Brasilien und Lateinamerika|CPV|5|0|0.00|73.12
+IMP|18|2029|Brasilien und Lateinamerika|ONC|6|0|0.00|72.34
+IMP|18|2029|Brasilien und Lateinamerika|SBD|7|0|0.00|68.75
+IMP|18|2029|Brasilien und Lateinamerika|TAI|8|0|0.00|63.63
+STAR|18|2029|Brasilien und Lateinamerika|9|1|1|1
+IMP|18|2029|APAC|YSE|1|1|75.79|79.65
+MOVE|18|2029|China|APAC|76.87
+IMP|18|2029|APAC|NMK|2|0|0.00|78.50
+IMP|18|2029|APAC|PHO|3|0|0.00|75.30
+IMP|18|2029|APAC|NKG|4|0|0.00|75.03
+IMP|18|2029|APAC|HLB|5|1|74.81|75.00
+IMP|18|2029|APAC|TUK|6|2|70.69|76.31
+IMP|18|2029|APAC|ONI|7|2|77.54|69.88
+IMP|18|2029|APAC|PSS|8|0|0.00|66.13
+STAR|18|2029|APAC|6|1|1|0
+SER|18|2029|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|77.14|75.30|0.05|0.03|2|3|MTA|PHO
+SER|18|2029|worlds|Play-In|5|0|EMEA|Nordamerika|79.27|76.35|-0.18|0.04|3|1|TOR|BYK
+SER|18|2029|worlds|Play-In|5|0|APAC|EMEA|75.30|79.27|0.03|-0.18|1|3|PHO|TOR
+SER|18|2029|worlds|Play-In|5|1|Brasilien und Lateinamerika|Nordamerika|77.14|76.35|0.05|0.04|1|3|MTA|BYK
+SER|18|2029|worlds|Play-In|5|1|Nordamerika|APAC|76.35|75.30|0.04|0.03|3|1|BYK|PHO
+SER|18|2029|worlds|Play-In|5|1|EMEA|Nordamerika|79.27|76.35|-0.18|0.04|2|3|TOR|BYK
+SER|18|2029|worlds|Swiss Stage|1|0|China|Nordamerika|84.46|82.42|0.95|0.57|0|1|HPT|MPL
+SER|18|2029|worlds|Swiss Stage|1|0|Korea|China|81.72|83.73|0.89|0.47|0|1|HSH|SZC
+SER|18|2029|worlds|Swiss Stage|1|0|China|Nordamerika|83.86|76.35|1.20|0.04|1|0|PTE|BYK
+SER|18|2029|worlds|Swiss Stage|1|0|EMEA|Korea|78.72|81.20|0.88|-0.13|0|1|HUS|KCF
+SER|18|2029|worlds|Swiss Stage|1|0|Nordamerika|APAC|82.42|78.88|0.93|0.04|1|0|COLA|YSE
+SER|18|2029|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|China|78.83|84.83|1.28|0.80|0|1|COPA|TCW
+SER|18|2029|worlds|Swiss Stage|1|0|APAC|Korea|78.50|82.95|1.59|0.15|1|0|NMK|DTS
+SER|18|2029|worlds|Swiss Stage|1|0|Korea|EMEA|84.79|80.10|1.38|1.27|1|0|BYN|ALB
+SER|18|2029|worlds|Swiss Stage|1|0|China|Korea|83.86|84.79|1.20|1.38|0|1|PTE|BYN
+SER|18|2029|worlds|Swiss Stage|1|0|Nordamerika|China|82.42|83.73|0.93|0.47|1|0|COLA|SZC
+SER|18|2029|worlds|Swiss Stage|1|0|APAC|China|78.50|84.83|1.59|0.80|0|1|NMK|TCW
+SER|18|2029|worlds|Swiss Stage|1|0|Nordamerika|Korea|82.42|81.20|0.57|-0.13|1|0|MPL|KCF
+SER|18|2029|worlds|Swiss Stage|1|0|China|EMEA|84.46|80.10|0.95|1.27|1|0|HPT|ALB
+SER|18|2029|worlds|Swiss Stage|1|0|Korea|APAC|81.72|78.88|0.89|0.04|0|1|HSH|YSE
+SER|18|2029|worlds|Swiss Stage|1|0|EMEA|Korea|78.72|82.95|0.88|0.15|1|0|HUS|DTS
+SER|18|2029|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Nordamerika|78.83|76.35|1.28|0.04|1|0|COPA|BYK
+SER|18|2029|worlds|Swiss Stage|3|0|Nordamerika|Korea|82.42|84.79|0.93|1.38|2|1|COLA|BYN
+SER|18|2029|worlds|Swiss Stage|3|0|Nordamerika|China|82.42|84.83|0.57|0.80|1|2|MPL|TCW
+SER|18|2029|worlds|Swiss Stage|1|0|China|APAC|84.46|78.50|0.95|1.59|1|0|HPT|NMK
+SER|18|2029|worlds|Swiss Stage|1|0|China|Brasilien und Lateinamerika|83.86|78.83|1.20|1.28|1|0|PTE|COPA
+SER|18|2029|worlds|Swiss Stage|1|0|EMEA|APAC|78.72|78.88|0.88|0.04|1|0|HUS|YSE
+SER|18|2029|worlds|Swiss Stage|1|0|China|Korea|83.73|81.20|0.47|-0.13|0|1|SZC|KCF
+SER|18|2029|worlds|Swiss Stage|3|1|Korea|EMEA|81.72|80.10|0.89|1.27|2|0|HSH|ALB
+SER|18|2029|worlds|Swiss Stage|3|1|Korea|Nordamerika|82.95|76.35|0.15|0.04|2|1|DTS|BYK
+SER|18|2029|worlds|Swiss Stage|3|0|China|Korea|84.46|84.79|0.95|1.38|2|0|HPT|BYN
+SER|18|2029|worlds|Swiss Stage|3|0|China|Korea|83.86|81.20|1.20|-0.13|1|2|PTE|KCF
+SER|18|2029|worlds|Swiss Stage|3|0|EMEA|Nordamerika|78.72|82.42|0.88|0.57|2|1|HUS|MPL
+SER|18|2029|worlds|Swiss Stage|3|1|Korea|APAC|81.72|78.50|0.89|1.59|2|0|HSH|NMK
+SER|18|2029|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|APAC|78.83|78.88|1.28|0.04|2|1|COPA|YSE
+SER|18|2029|worlds|Swiss Stage|3|1|China|Korea|83.73|82.95|0.47|0.15|1|2|SZC|DTS
+SER|18|2029|worlds|Swiss Stage|3|1|Korea|Brasilien und Lateinamerika|81.72|78.83|0.89|1.28|2|0|HSH|COPA
+SER|18|2029|worlds|Swiss Stage|3|1|China|Korea|83.86|82.95|1.20|0.15|2|0|PTE|DTS
+SER|18|2029|worlds|Swiss Stage|3|1|Korea|Nordamerika|84.79|82.42|1.38|0.57|1|2|BYN|MPL
+SER|18|2029|worlds|K.-o.-Phase|5|1|Nordamerika|China|82.42|83.86|0.93|1.20|2|3|COLA|PTE
+SER|18|2029|worlds|K.-o.-Phase|5|1|EMEA|Korea|78.72|81.20|0.88|-0.13|1|3|HUS|KCF
+SER|18|2029|worlds|K.-o.-Phase|5|1|China|Korea|84.83|81.72|0.80|0.89|3|0|TCW|HSH
+SER|18|2029|worlds|K.-o.-Phase|5|1|China|Nordamerika|84.46|82.42|0.95|0.57|3|2|HPT|MPL
+SER|18|2029|worlds|K.-o.-Phase|5|1|China|Korea|83.86|81.20|1.20|-0.13|3|1|PTE|KCF
+SER|18|2029|worlds|K.-o.-Phase|5|1|China|China|84.83|84.46|0.80|0.95|2|3|TCW|HPT
+SER|18|2029|worlds|K.-o.-Phase|5|1|China|China|83.86|84.46|1.20|0.95|3|1|PTE|HPT
+WIN|18|2029|worlds|China|83.86|4
+CHECK|18|2029|1
+REP|18|2029|heute|Korea|3
+REP|18|2029|heute|China|3
+REP|18|2029|E-1 N-3|Korea|2
+REP|18|2029|E-1 N-3|China|4
+REP|18|2029|E-1,5 N-3,5|Korea|1
+REP|18|2029|E-1,5 N-3,5|China|5
+REP|18|2029|E-2 N-4|Korea|2
+REP|18|2029|E-2 N-4|China|4
+REP|18|2029|E-1 N-3 O+1|Korea|1
+REP|18|2029|E-1 N-3 O+1|China|5
+TEAM|18|2030|start|Korea|BYN|75.73|0.00|0.00|60.5|0
+TEAM|18|2030|start|Korea|DTS|80.74|0.00|0.00|59.7|0
+TEAM|18|2030|start|Korea|GSS|84.32|0.00|0.00|70.4|0
+TEAM|18|2030|start|Korea|ALS|78.17|0.00|0.00|33.1|0
+TEAM|18|2030|start|Korea|BMB|81.87|0.00|0.00|39.5|0
+TEAM|18|2030|start|Korea|KCF|82.58|0.00|0.00|41.7|1
+TEAM|18|2030|start|Korea|HSH|84.12|0.00|0.00|59.1|0
+TEAM|18|2030|start|Korea|GFB|81.92|0.00|0.00|43.5|0
+TEAM|18|2030|start|Korea|CMC|79.48|0.00|0.00|44.7|0
+TEAM|18|2030|start|Korea|BBP|79.00|0.00|0.00|44.3|0
+TEAM|18|2030|start|China|LTD|71.91|0.00|0.00|41.8|1
+TEAM|18|2030|start|China|TQP|82.40|0.00|0.00|64.9|0
+TEAM|18|2030|start|China|HPT|85.53|0.00|0.00|70.5|0
+TEAM|18|2030|start|China|MHG|80.17|0.00|0.00|41.7|1
+TEAM|18|2030|start|China|PTE|86.37|0.00|0.00|57.5|0
+TEAM|18|2030|start|China|KER|75.53|0.00|0.00|37.1|1
+TEAM|18|2030|start|China|PDL|79.42|0.00|0.00|37.7|0
+TEAM|18|2030|start|China|SRE|82.18|0.00|0.00|30.1|0
+TEAM|18|2030|start|China|YZR|80.93|0.00|0.00|53.1|1
+TEAM|18|2030|start|China|TCW|85.32|0.00|0.00|67.8|0
+TEAM|18|2030|start|China|KLP|81.64|0.00|0.00|39.7|0
+TEAM|18|2030|start|China|NCQ|82.51|0.00|0.00|39.5|0
+TEAM|18|2030|start|China|SZC|81.37|0.00|0.00|47.8|2
+TEAM|18|2030|start|China|MGE|74.29|0.00|0.00|37.6|0
+TEAM|18|2030|start|EMEA|NRD|76.73|0.00|0.00|55.8|1
+TEAM|18|2030|start|EMEA|LUM|78.39|0.00|0.00|46.8|0
+TEAM|18|2030|start|EMEA|TOR|76.64|0.00|0.00|51.2|4
+TEAM|18|2030|start|EMEA|HUS|72.30|0.00|0.00|66.3|0
+TEAM|18|2030|start|EMEA|BOS|79.17|0.00|0.00|50.6|0
+TEAM|18|2030|start|EMEA|OWL|73.55|0.00|0.00|36.3|0
+TEAM|18|2030|start|EMEA|ALB|78.32|0.00|0.00|53.1|0
+TEAM|18|2030|start|EMEA|VSV|71.86|0.00|0.00|6.4|0
+TEAM|18|2030|start|EMEA|FJH|74.33|0.00|0.00|46.8|0
+TEAM|18|2030|start|EMEA|BPS|75.45|0.00|0.00|49.8|0
+TEAM|18|2030|start|Nordamerika|C7|76.39|0.00|0.00|71.7|2
+TEAM|18|2030|start|Nordamerika|GGG|75.53|0.00|0.00|34.8|2
+TEAM|18|2030|start|Nordamerika|MPL|84.50|0.00|0.00|71.2|1
+TEAM|18|2030|start|Nordamerika|R66|71.13|0.00|0.00|33.0|1
+TEAM|18|2030|start|Nordamerika|BAB|82.77|0.00|0.00|58.5|0
+TEAM|18|2030|start|Nordamerika|BYK|77.08|0.00|0.00|42.1|4
+TEAM|18|2030|start|Nordamerika|PPN|66.84|0.00|0.00|24.3|1
+TEAM|18|2030|start|Nordamerika|COLA|80.44|0.00|0.00|55.9|2
+TEAM|18|2030|start|Brasilien und Lateinamerika|TAI|65.41|0.00|0.00|19.4|0
+TEAM|18|2030|start|Brasilien und Lateinamerika|CPV|73.44|0.00|0.00|57.4|0
+TEAM|18|2030|start|Brasilien und Lateinamerika|ONC|73.64|0.00|0.00|56.4|1
+TEAM|18|2030|start|Brasilien und Lateinamerika|FEI|78.26|0.00|0.00|51.5|2
+TEAM|18|2030|start|Brasilien und Lateinamerika|CRC|76.30|0.00|0.00|41.8|0
+TEAM|18|2030|start|Brasilien und Lateinamerika|COPA|76.09|0.00|0.00|65.9|1
+TEAM|18|2030|start|Brasilien und Lateinamerika|MTA|74.35|0.00|0.00|37.4|0
+TEAM|18|2030|start|Brasilien und Lateinamerika|SBD|68.61|0.00|0.00|25.5|0
+TEAM|18|2030|start|APAC|PSS|68.22|0.00|0.00|18.9|0
+TEAM|18|2030|start|APAC|NKG|73.27|0.00|0.00|34.1|0
+TEAM|18|2030|start|APAC|ONI|72.09|0.00|0.00|33.3|2
+TEAM|18|2030|start|APAC|NMK|79.31|0.00|0.00|56.9|0
+TEAM|18|2030|start|APAC|YSE|76.28|0.00|0.00|37.3|1
+TEAM|18|2030|start|APAC|PHO|75.93|0.00|0.00|61.7|0
+TEAM|18|2030|start|APAC|HLB|74.43|0.00|0.00|56.2|1
+TEAM|18|2030|start|APAC|TUK|74.20|0.00|0.00|54.9|2
+SER|18|2030|first_stand|Gruppenphase|5|0|China|Korea|85.70|82.24|0.77|0.19|3|0|HPT|BMB
+SER|18|2030|first_stand|Gruppenphase|5|0|EMEA|APAC|78.18|79.79|0.76|0.63|0|3|LUM|NMK
+SER|18|2030|first_stand|Gruppenphase|5|0|China|APAC|85.70|79.79|0.77|0.63|3|0|HPT|NMK
+SER|18|2030|first_stand|Gruppenphase|5|1|Korea|EMEA|82.24|78.18|0.19|0.76|3|1|BMB|LUM
+SER|18|2030|first_stand|Gruppenphase|5|1|Korea|APAC|82.24|79.79|0.19|0.63|1|3|BMB|NMK
+SER|18|2030|first_stand|Gruppenphase|5|0|Korea|China|84.09|86.59|0.88|0.25|3|2|HSH|PTE
+SER|18|2030|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|76.42|73.76|0.80|0.51|3|0|C7|CPV
+SER|18|2030|first_stand|Gruppenphase|5|0|Korea|Nordamerika|84.09|76.42|0.88|0.80|1|3|HSH|C7
+SER|18|2030|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|86.59|73.76|0.25|0.51|3|1|PTE|CPV
+SER|18|2030|first_stand|Gruppenphase|5|1|China|Korea|86.59|84.09|0.25|0.88|3|1|PTE|HSH
+SER|18|2030|first_stand|K.-o.-Phase|5|1|China|China|85.70|86.59|0.77|0.25|3|0|HPT|PTE
+SER|18|2030|first_stand|K.-o.-Phase|5|1|Nordamerika|APAC|76.42|79.79|0.80|0.63|3|1|C7|NMK
+SER|18|2030|first_stand|K.-o.-Phase|5|1|China|Nordamerika|85.70|76.42|0.77|0.80|3|1|HPT|C7
+WIN|18|2030|first_stand|China|85.70|2
+SER|18|2030|msi|Play-In|5|0|Korea|APAC|83.93|76.84|0.74|0.37|3|0|HSH|HLB
+SER|18|2030|msi|Play-In|5|0|EMEA|Nordamerika|78.56|79.49|0.15|0.10|0|3|ALB|COLA
+SER|18|2030|msi|Play-In|5|0|Korea|Nordamerika|83.93|79.49|0.74|0.10|1|3|HSH|COLA
+SER|18|2030|msi|Play-In|5|1|APAC|EMEA|76.84|78.56|0.37|0.15|0|3|HLB|ALB
+SER|18|2030|msi|Play-In|5|1|EMEA|Korea|78.56|83.93|0.15|0.74|0|3|ALB|HSH
+SER|18|2030|msi|Play-In|5|1|Nordamerika|Korea|79.49|83.93|0.10|0.74|2|3|COLA|HSH
+SER|18|2030|msi|Bracket Stage|5|0|Korea|Korea|83.90|83.93|0.81|0.74|3|1|GSS|HSH
+SER|18|2030|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|84.56|73.47|1.11|0.74|3|0|MPL|ONC
+SER|18|2030|msi|Bracket Stage|5|0|China|China|82.13|87.64|0.77|0.28|3|2|TQP|TCW
+SER|18|2030|msi|Bracket Stage|5|0|EMEA|APAC|79.99|79.48|0.81|1.30|2|3|BOS|NMK
+SER|18|2030|msi|Bracket Stage|5|0|Korea|Nordamerika|83.90|84.56|0.81|1.11|0|3|GSS|MPL
+SER|18|2030|msi|Bracket Stage|5|0|China|APAC|82.13|79.48|0.77|1.30|3|2|TQP|NMK
+SER|18|2030|msi|Bracket Stage|5|0|Nordamerika|China|84.56|82.13|1.11|0.77|3|1|MPL|TQP
+SER|18|2030|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|83.93|73.47|0.74|0.74|3|2|HSH|ONC
+SER|18|2030|msi|Bracket Stage|5|1|China|EMEA|87.64|79.99|0.28|0.81|3|2|TCW|BOS
+SER|18|2030|msi|Bracket Stage|5|1|Korea|APAC|83.93|79.48|0.74|1.30|3|2|HSH|NMK
+SER|18|2030|msi|Bracket Stage|5|1|China|Korea|87.64|83.90|0.28|0.81|3|1|TCW|GSS
+SER|18|2030|msi|Bracket Stage|5|1|Korea|China|83.93|87.64|0.74|0.28|2|3|HSH|TCW
+SER|18|2030|msi|Bracket Stage|5|1|China|China|87.64|82.13|0.28|0.77|3|1|TCW|TQP
+SER|18|2030|msi|Bracket Stage|5|1|Nordamerika|China|84.56|87.64|1.11|0.28|1|3|MPL|TCW
+WIN|18|2030|msi|China|87.64|1
+TEAM|18|2030|worlds|Korea|BYN|77.30|-0.45|-0.11|57.4|1
+TEAM|18|2030|worlds|Korea|DTS|81.23|-0.71|-0.14|71.2|0
+TEAM|18|2030|worlds|Korea|GSS|83.99|0.76|0.42|94.6|0
+TEAM|18|2030|worlds|Korea|ALS|81.40|-0.36|-0.10|39.9|0
+TEAM|18|2030|worlds|Korea|BMB|81.89|0.02|0.08|57.0|0
+TEAM|18|2030|worlds|Korea|KCF|83.58|0.42|0.20|60.4|1
+TEAM|18|2030|worlds|Korea|HSH|84.90|1.46|0.76|93.1|0
+TEAM|18|2030|worlds|Korea|GFB|80.41|-0.06|-0.16|49.9|0
+TEAM|18|2030|worlds|Korea|CMC|82.34|-0.35|-0.17|51.7|0
+TEAM|18|2030|worlds|Korea|BBP|78.94|-0.68|-0.46|45.7|0
+TEAM|18|2030|worlds|China|LTD|75.32|-0.30|-0.15|44.8|1
+TEAM|18|2030|worlds|China|TQP|82.58|0.11|0.02|66.3|0
+TEAM|18|2030|worlds|China|HPT|85.61|1.20|0.68|100.0|0
+TEAM|18|2030|worlds|China|MHG|81.95|-0.23|-0.22|42.4|2
+TEAM|18|2030|worlds|China|PTE|86.48|1.00|0.39|89.4|0
+TEAM|18|2030|worlds|China|KER|75.94|-0.27|-0.10|44.2|1
+TEAM|18|2030|worlds|China|PDL|79.44|0.11|-0.06|54.0|0
+TEAM|18|2030|worlds|China|SRE|81.55|-0.24|0.03|47.5|0
+TEAM|18|2030|worlds|China|YZR|82.54|-0.52|-0.25|56.8|1
+TEAM|18|2030|worlds|China|TCW|88.21|0.83|0.36|91.3|0
+TEAM|18|2030|worlds|China|KLP|82.29|0.62|0.37|53.1|0
+TEAM|18|2030|worlds|China|NCQ|81.95|-0.00|-0.07|61.0|0
+TEAM|18|2030|worlds|China|SZC|85.54|-0.39|-0.15|42.3|3
+TEAM|18|2030|worlds|China|MGE|76.41|-0.28|-0.22|41.3|0
+TEAM|18|2030|worlds|EMEA|NRD|76.60|-0.18|-0.31|55.5|1
+TEAM|18|2030|worlds|EMEA|LUM|78.85|-0.01|0.21|71.5|0
+TEAM|18|2030|worlds|EMEA|TOR|78.04|0.76|0.27|60.1|4
+TEAM|18|2030|worlds|EMEA|HUS|75.14|-0.29|-0.19|59.3|0
+TEAM|18|2030|worlds|EMEA|BOS|80.81|0.23|0.05|64.9|0
+TEAM|18|2030|worlds|EMEA|OWL|75.89|-0.26|-0.19|50.1|0
+TEAM|18|2030|worlds|EMEA|ALB|79.46|1.20|0.60|63.8|0
+TEAM|18|2030|worlds|EMEA|VSV|72.48|-0.63|-0.22|40.3|0
+TEAM|18|2030|worlds|EMEA|FJH|75.99|-0.52|-0.23|57.0|0
+TEAM|18|2030|worlds|EMEA|BPS|77.79|-0.08|0.10|58.1|0
+TEAM|18|2030|worlds|Nordamerika|C7|77.08|0.54|0.24|91.3|2
+TEAM|18|2030|worlds|Nordamerika|GGG|77.51|-0.56|-0.32|36.7|3
+TEAM|18|2030|worlds|Nordamerika|MPL|84.39|1.85|0.72|100.0|1
+TEAM|18|2030|worlds|Nordamerika|R66|74.30|-0.34|-0.26|45.5|1
+TEAM|18|2030|worlds|Nordamerika|BAB|83.02|0.27|0.17|73.1|0
+TEAM|18|2030|worlds|Nordamerika|BYK|77.29|-0.13|0.14|48.0|4
+TEAM|18|2030|worlds|Nordamerika|PPN|67.18|-0.32|-0.15|41.8|1
+TEAM|18|2030|worlds|Nordamerika|COLA|80.97|-0.39|-0.15|67.4|2
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|TAI|69.37|-1.10|-0.37|34.9|0
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|CPV|74.76|0.00|0.23|65.6|0
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|ONC|73.87|0.14|0.02|66.9|1
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|FEI|79.20|0.48|0.07|54.5|2
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|CRC|78.60|1.24|0.46|52.9|1
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|COPA|75.87|0.40|0.25|82.3|1
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|MTA|73.81|-0.78|-0.30|49.4|0
+TEAM|18|2030|worlds|Brasilien und Lateinamerika|SBD|70.60|-0.31|-0.12|40.1|0
+TEAM|18|2030|worlds|APAC|PSS|68.49|-0.63|-0.30|22.9|0
+TEAM|18|2030|worlds|APAC|NKG|73.36|-0.10|-0.18|47.7|0
+TEAM|18|2030|worlds|APAC|ONI|72.45|-0.62|-0.20|33.9|2
+TEAM|18|2030|worlds|APAC|NMK|79.63|1.92|0.68|85.0|0
+TEAM|18|2030|worlds|APAC|YSE|75.78|-0.49|-0.23|44.4|1
+TEAM|18|2030|worlds|APAC|PHO|76.29|0.07|0.09|70.5|0
+TEAM|18|2030|worlds|APAC|HLB|77.14|0.26|-0.00|66.4|1
+TEAM|18|2030|worlds|APAC|TUK|75.06|-0.13|0.11|59.1|2
+IMP|18|2030|Korea|HSH|1|0|0.00|84.90
+IMP|18|2030|Korea|GSS|2|0|0.00|83.99
+IMP|18|2030|Korea|KCF|3|1|78.71|84.80
+MOVE|18|2030|Brasilien und Lateinamerika|Korea|79.71
+IMP|18|2030|Korea|CMC|4|0|0.00|82.34
+MOVE|18|2030|China|Korea|84.09
+IMP|18|2030|Korea|BMB|5|0|0.00|81.89
+IMP|18|2030|Korea|ALS|6|0|0.00|81.40
+MOVE|18|2030|Nordamerika|Korea|77.83
+IMP|18|2030|Korea|DTS|7|0|0.00|81.23
+IMP|18|2030|Korea|GFB|8|0|0.00|80.41
+IMP|18|2030|Korea|BBP|9|0|0.00|78.94
+IMP|18|2030|Korea|BYN|10|1|69.66|79.21
+MOVE|18|2030|APAC|Korea|69.66
+STAR|18|2030|Korea|32|18|0|0
+IMP|18|2030|China|TCW|1|0|0.00|88.21
+IMP|18|2030|China|PTE|2|0|0.00|86.48
+IMP|18|2030|China|HPT|3|0|0.00|85.61
+IMP|18|2030|China|SZC|4|3|85.92|84.97
+MOVE|18|2030|Nordamerika|China|78.59
+IMP|18|2030|China|TQP|5|0|0.00|82.58
+IMP|18|2030|China|YZR|6|1|80.74|82.99
+IMP|18|2030|China|KLP|7|0|0.00|82.29
+IMP|18|2030|China|NCQ|8|0|0.00|81.95
+IMP|18|2030|China|MHG|9|2|83.32|81.04
+MOVE|18|2030|EMEA|China|79.70
+IMP|18|2030|China|SRE|10|0|0.00|81.55
+IMP|18|2030|China|PDL|11|0|0.00|79.44
+IMP|18|2030|China|MGE|12|0|0.00|76.41
+IMP|18|2030|China|KER|13|1|80.20|74.88
+IMP|18|2030|China|LTD|14|1|62.13|78.62
+STAR|18|2030|China|48|28|5|3
+IMP|18|2030|EMEA|BOS|1|0|0.00|80.81
+IMP|18|2030|EMEA|ALB|2|0|0.00|79.46
+MOVE|18|2030|Nordamerika|EMEA|62.40
+IMP|18|2030|EMEA|LUM|3|0|0.00|78.85
+IMP|18|2030|EMEA|TOR|4|4|78.67|75.54
+MOVE|18|2030|APAC|EMEA|65.65
+IMP|18|2030|EMEA|BPS|5|0|0.00|77.79
+IMP|18|2030|EMEA|NRD|6|1|86.57|74.11
+IMP|18|2030|EMEA|FJH|7|0|0.00|75.99
+IMP|18|2030|EMEA|OWL|8|0|0.00|75.89
+IMP|18|2030|EMEA|HUS|9|0|0.00|75.14
+MOVE|18|2030|Nordamerika|EMEA|64.77
+IMP|18|2030|EMEA|VSV|10|0|0.00|72.48
+STAR|18|2030|EMEA|19|9|2|2
+IMP|18|2030|Nordamerika|MPL|1|1|76.55|86.35
+IMP|18|2030|Nordamerika|BAB|2|0|0.00|83.02
+IMP|18|2030|Nordamerika|COLA|3|2|82.70|79.81
+MOVE|18|2030|EMEA|Nordamerika|82.55
+IMP|18|2030|Nordamerika|GGG|4|3|73.97|82.82
+IMP|18|2030|Nordamerika|BYK|5|4|77.17|77.75
+MOVE|18|2030|Korea|Nordamerika|70.28
+IMP|18|2030|Nordamerika|C7|6|2|74.62|78.72
+IMP|18|2030|Nordamerika|R66|7|1|85.09|71.60
+IMP|18|2030|Nordamerika|PPN|8|1|66.37|67.39
+STAR|18|2030|Nordamerika|20|8|7|2
+IMP|18|2030|Brasilien und Lateinamerika|FEI|1|2|74.64|82.23
+MOVE|18|2030|China|Brasilien und Lateinamerika|70.52
+IMP|18|2030|Brasilien und Lateinamerika|CRC|2|1|76.14|79.21
+MOVE|18|2030|Korea|Brasilien und Lateinamerika|76.14
+IMP|18|2030|Brasilien und Lateinamerika|COPA|3|1|77.17|75.55
+IMP|18|2030|Brasilien und Lateinamerika|CPV|4|0|0.00|74.76
+IMP|18|2030|Brasilien und Lateinamerika|ONC|5|1|81.50|71.96
+IMP|18|2030|Brasilien und Lateinamerika|MTA|6|0|0.00|73.81
+MOVE|18|2030|EMEA|Brasilien und Lateinamerika|71.06
+IMP|18|2030|Brasilien und Lateinamerika|SBD|7|0|0.00|70.60
+IMP|18|2030|Brasilien und Lateinamerika|TAI|8|0|0.00|69.37
+STAR|18|2030|Brasilien und Lateinamerika|9|1|1|0
+IMP|18|2030|APAC|NMK|1|0|0.00|79.63
+IMP|18|2030|APAC|HLB|2|1|77.86|76.96
+IMP|18|2030|APAC|PHO|3|0|0.00|76.29
+IMP|18|2030|APAC|YSE|4|1|73.29|76.40
+MOVE|18|2030|China|APAC|77.57
+IMP|18|2030|APAC|TUK|5|2|70.55|78.06
+IMP|18|2030|APAC|NKG|6|0|0.00|73.36
+MOVE|18|2030|Brasilien und Lateinamerika|APAC|66.95
+IMP|18|2030|APAC|ONI|7|2|78.27|68.57
+IMP|18|2030|APAC|PSS|8|0|0.00|68.49
+MOVE|18|2030|China|APAC|83.51
+STAR|18|2030|APAC|7|1|0|0
+SER|18|2030|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|74.76|77.14|0.00|0.26|0|3|CPV|HLB
+SER|18|2030|worlds|Play-In|5|0|EMEA|Nordamerika|77.79|83.02|-0.08|0.27|3|2|BPS|BAB
+SER|18|2030|worlds|Play-In|5|0|APAC|EMEA|77.14|77.79|0.26|-0.08|3|2|HLB|BPS
+SER|18|2030|worlds|Play-In|5|1|Brasilien und Lateinamerika|Nordamerika|74.76|83.02|0.00|0.27|2|3|CPV|BAB
+SER|18|2030|worlds|Play-In|5|1|Nordamerika|EMEA|83.02|77.79|0.27|-0.08|3|2|BAB|BPS
+SER|18|2030|worlds|Play-In|5|1|APAC|Nordamerika|77.14|83.02|0.26|0.27|0|3|HLB|BAB
+SER|18|2030|worlds|Swiss Stage|1|0|China|Nordamerika|88.21|77.29|0.83|-0.13|1|0|TCW|BYK
+SER|18|2030|worlds|Swiss Stage|1|0|Korea|APAC|84.90|75.06|1.46|-0.13|1|0|HSH|TUK
+SER|18|2030|worlds|Swiss Stage|1|0|China|EMEA|85.61|78.04|1.20|0.76|1|0|HPT|TOR
+SER|18|2030|worlds|Swiss Stage|1|0|EMEA|China|79.46|86.48|1.20|1.00|1|0|ALB|PTE
+SER|18|2030|worlds|Swiss Stage|1|0|Nordamerika|Korea|84.39|83.58|1.85|0.42|1|0|MPL|KCF
+SER|18|2030|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|China|78.60|82.29|1.24|0.62|0|1|CRC|KLP
+SER|18|2030|worlds|Swiss Stage|1|0|APAC|Nordamerika|79.63|77.08|1.92|0.54|0|1|NMK|C7
+SER|18|2030|worlds|Swiss Stage|1|0|Korea|Nordamerika|83.99|83.02|0.76|0.27|0|1|GSS|BAB
+SER|18|2030|worlds|Swiss Stage|1|0|China|Nordamerika|88.21|84.39|0.83|1.85|1|0|TCW|MPL
+SER|18|2030|worlds|Swiss Stage|1|0|Korea|China|84.90|82.29|1.46|0.62|1|0|HSH|KLP
+SER|18|2030|worlds|Swiss Stage|1|0|China|Nordamerika|85.61|77.08|1.20|0.54|1|0|HPT|C7
+SER|18|2030|worlds|Swiss Stage|1|0|EMEA|Nordamerika|79.46|83.02|1.20|0.27|0|1|ALB|BAB
+SER|18|2030|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|EMEA|78.60|78.04|1.24|0.76|1|0|CRC|TOR
+SER|18|2030|worlds|Swiss Stage|1|0|APAC|Nordamerika|79.63|77.29|1.92|-0.13|1|0|NMK|BYK
+SER|18|2030|worlds|Swiss Stage|1|0|Korea|APAC|83.99|75.06|0.76|-0.13|1|0|GSS|TUK
+SER|18|2030|worlds|Swiss Stage|1|0|China|Korea|86.48|83.58|1.00|0.42|1|0|PTE|KCF
+SER|18|2030|worlds|Swiss Stage|3|0|China|Korea|88.21|84.90|0.83|1.46|1|2|TCW|HSH
+SER|18|2030|worlds|Swiss Stage|3|0|China|Nordamerika|85.61|83.02|1.20|0.27|2|0|HPT|BAB
+SER|18|2030|worlds|Swiss Stage|1|0|EMEA|Korea|79.46|83.99|1.20|0.76|0|1|ALB|GSS
+SER|18|2030|worlds|Swiss Stage|1|0|Nordamerika|China|84.39|86.48|1.85|1.00|0|1|MPL|PTE
+SER|18|2030|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|APAC|78.60|79.63|1.24|1.92|0|1|CRC|NMK
+SER|18|2030|worlds|Swiss Stage|1|0|China|Nordamerika|82.29|77.08|0.62|0.54|1|0|KLP|C7
+SER|18|2030|worlds|Swiss Stage|3|1|EMEA|APAC|78.04|75.06|0.76|-0.13|2|1|TOR|TUK
+SER|18|2030|worlds|Swiss Stage|3|1|Nordamerika|Korea|77.29|83.58|-0.13|0.42|0|2|BYK|KCF
+SER|18|2030|worlds|Swiss Stage|3|0|China|Korea|88.21|83.99|0.83|0.76|2|0|TCW|GSS
+SER|18|2030|worlds|Swiss Stage|3|0|APAC|China|79.63|82.29|1.92|0.62|2|1|NMK|KLP
+SER|18|2030|worlds|Swiss Stage|3|0|China|Nordamerika|86.48|83.02|1.00|0.27|2|1|PTE|BAB
+SER|18|2030|worlds|Swiss Stage|3|1|EMEA|Brasilien und Lateinamerika|79.46|78.60|1.20|1.24|2|1|ALB|CRC
+SER|18|2030|worlds|Swiss Stage|3|1|Nordamerika|EMEA|84.39|78.04|1.85|0.76|2|1|MPL|TOR
+SER|18|2030|worlds|Swiss Stage|3|1|Korea|Nordamerika|83.58|77.08|0.42|0.54|1|2|KCF|C7
+SER|18|2030|worlds|Swiss Stage|3|1|EMEA|Nordamerika|79.46|77.08|1.20|0.54|2|1|ALB|C7
+SER|18|2030|worlds|Swiss Stage|3|1|Nordamerika|Korea|84.39|83.99|1.85|0.76|2|1|MPL|GSS
+SER|18|2030|worlds|Swiss Stage|3|1|China|Nordamerika|82.29|83.02|0.62|0.27|2|0|KLP|BAB
+SER|18|2030|worlds|K.-o.-Phase|5|1|Korea|China|84.90|82.29|1.46|0.62|3|1|HSH|KLP
+SER|18|2030|worlds|K.-o.-Phase|5|1|APAC|China|79.63|86.48|1.92|1.00|2|3|NMK|PTE
+SER|18|2030|worlds|K.-o.-Phase|5|1|China|Nordamerika|85.61|84.39|1.20|1.85|3|2|HPT|MPL
+SER|18|2030|worlds|K.-o.-Phase|5|1|China|EMEA|88.21|79.46|0.83|1.20|3|1|TCW|ALB
+SER|18|2030|worlds|K.-o.-Phase|5|1|Korea|China|84.90|86.48|1.46|1.00|1|3|HSH|PTE
+SER|18|2030|worlds|K.-o.-Phase|5|1|China|China|85.61|88.21|1.20|0.83|3|2|HPT|TCW
+SER|18|2030|worlds|K.-o.-Phase|5|1|China|China|86.48|85.61|1.00|1.20|3|2|PTE|HPT
+WIN|18|2030|worlds|China|86.48|2
+CHECK|18|2030|1
+REP|18|2030|heute|Korea|3
+REP|18|2030|heute|Nordamerika|1
+REP|18|2030|heute|China|2
+REP|18|2030|E-1 N-3|China|4
+REP|18|2030|E-1 N-3|Nordamerika|1
+REP|18|2030|E-1 N-3|Korea|1
+REP|18|2030|E-1,5 N-3,5|China|5
+REP|18|2030|E-1,5 N-3,5|Korea|1
+REP|18|2030|E-2 N-4|Korea|2
+REP|18|2030|E-2 N-4|China|4
+REP|18|2030|E-1 N-3 O+1|China|5
+REP|18|2030|E-1 N-3 O+1|Nordamerika|1
+TEAM|18|2031|start|Korea|BYN|75.95|0.00|0.00|47.5|1
+TEAM|18|2031|start|Korea|DTS|81.38|0.00|0.00|65.9|0
+TEAM|18|2031|start|Korea|GSS|83.24|0.00|0.00|74.8|0
+TEAM|18|2031|start|Korea|ALS|75.23|0.00|0.00|26.4|1
+TEAM|18|2031|start|Korea|BMB|81.37|0.00|0.00|39.2|0
+TEAM|18|2031|start|Korea|KCF|77.30|0.00|0.00|41.5|0
+TEAM|18|2031|start|Korea|HSH|85.02|0.00|0.00|85.0|0
+TEAM|18|2031|start|Korea|GFB|79.54|0.00|0.00|41.9|0
+TEAM|18|2031|start|Korea|CMC|78.35|0.00|0.00|43.3|0
+TEAM|18|2031|start|Korea|BBP|81.44|0.00|0.00|38.8|0
+TEAM|18|2031|start|China|LTD|78.04|0.00|0.00|30.1|0
+TEAM|18|2031|start|China|TQP|83.77|0.00|0.00|54.2|0
+TEAM|18|2031|start|China|HPT|84.06|0.00|0.00|78.5|0
+TEAM|18|2031|start|China|MHG|82.09|0.00|0.00|44.3|2
+TEAM|18|2031|start|China|PTE|86.27|0.00|0.00|83.9|0
+TEAM|18|2031|start|China|KER|76.18|0.00|0.00|45.7|1
+TEAM|18|2031|start|China|PDL|79.49|0.00|0.00|45.0|0
+TEAM|18|2031|start|China|SRE|77.36|0.00|0.00|24.1|0
+TEAM|18|2031|start|China|YZR|78.48|0.00|0.00|39.1|1
+TEAM|18|2031|start|China|TCW|87.42|0.00|0.00|66.7|0
+TEAM|18|2031|start|China|KLP|80.83|0.00|0.00|37.6|0
+TEAM|18|2031|start|China|NCQ|81.90|0.00|0.00|58.2|0
+TEAM|18|2031|start|China|SZC|82.58|0.00|0.00|20.2|3
+TEAM|18|2031|start|China|MGE|76.78|0.00|0.00|27.5|0
+TEAM|18|2031|start|EMEA|NRD|76.86|0.00|0.00|54.1|1
+TEAM|18|2031|start|EMEA|LUM|80.25|0.00|0.00|42.1|1
+TEAM|18|2031|start|EMEA|TOR|71.43|0.00|0.00|41.2|3
+TEAM|18|2031|start|EMEA|HUS|76.31|0.00|0.00|41.0|1
+TEAM|18|2031|start|EMEA|BOS|82.21|0.00|0.00|45.1|0
+TEAM|18|2031|start|EMEA|OWL|73.11|0.00|0.00|34.1|0
+TEAM|18|2031|start|EMEA|ALB|78.05|0.00|0.00|45.1|0
+TEAM|18|2031|start|EMEA|VSV|76.41|0.00|0.00|18.7|0
+TEAM|18|2031|start|EMEA|FJH|76.26|0.00|0.00|55.3|0
+TEAM|18|2031|start|EMEA|BPS|76.84|0.00|0.00|40.7|0
+TEAM|18|2031|start|Nordamerika|C7|74.72|0.00|0.00|64.5|3
+TEAM|18|2031|start|Nordamerika|GGG|73.89|0.00|0.00|24.0|1
+TEAM|18|2031|start|Nordamerika|MPL|86.54|0.00|0.00|70.2|1
+TEAM|18|2031|start|Nordamerika|R66|74.13|0.00|0.00|38.6|1
+TEAM|18|2031|start|Nordamerika|BAB|80.40|0.00|0.00|51.8|1
+TEAM|18|2031|start|Nordamerika|BYK|73.08|0.00|0.00|23.4|2
+TEAM|18|2031|start|Nordamerika|PPN|67.65|0.00|0.00|43.9|1
+TEAM|18|2031|start|Nordamerika|COLA|77.91|0.00|0.00|39.1|2
+TEAM|18|2031|start|Brasilien und Lateinamerika|TAI|69.57|0.00|0.00|38.6|0
+TEAM|18|2031|start|Brasilien und Lateinamerika|CPV|71.60|0.00|0.00|45.1|0
+TEAM|18|2031|start|Brasilien und Lateinamerika|ONC|77.14|0.00|0.00|54.7|1
+TEAM|18|2031|start|Brasilien und Lateinamerika|FEI|74.58|0.00|0.00|29.4|1
+TEAM|18|2031|start|Brasilien und Lateinamerika|CRC|77.77|0.00|0.00|27.4|1
+TEAM|18|2031|start|Brasilien und Lateinamerika|COPA|75.16|0.00|0.00|58.2|1
+TEAM|18|2031|start|Brasilien und Lateinamerika|MTA|75.14|0.00|0.00|25.5|1
+TEAM|18|2031|start|Brasilien und Lateinamerika|SBD|70.89|0.00|0.00|42.6|0
+TEAM|18|2031|start|APAC|PSS|68.87|0.00|0.00|29.6|0
+TEAM|18|2031|start|APAC|NKG|72.47|0.00|0.00|24.3|0
+TEAM|18|2031|start|APAC|ONI|69.46|0.00|0.00|21.9|2
+TEAM|18|2031|start|APAC|NMK|77.01|0.00|0.00|69.4|0
+TEAM|18|2031|start|APAC|YSE|75.31|0.00|0.00|37.8|1
+TEAM|18|2031|start|APAC|PHO|75.38|0.00|0.00|57.4|0
+TEAM|18|2031|start|APAC|HLB|75.41|0.00|0.00|56.0|1
+TEAM|18|2031|start|APAC|TUK|71.92|0.00|0.00|31.3|1
+SER|18|2031|first_stand|Gruppenphase|5|0|Korea|China|83.98|84.21|0.74|0.46|2|3|HSH|HPT
+SER|18|2031|first_stand|Gruppenphase|5|0|EMEA|APAC|77.54|76.97|0.49|0.75|3|0|HUS|NMK
+SER|18|2031|first_stand|Gruppenphase|5|0|China|EMEA|84.21|77.54|0.46|0.49|3|0|HPT|HUS
+SER|18|2031|first_stand|Gruppenphase|5|1|Korea|APAC|83.98|76.97|0.74|0.75|3|0|HSH|NMK
+SER|18|2031|first_stand|Gruppenphase|5|1|Korea|EMEA|83.98|77.54|0.74|0.49|3|0|HSH|HUS
+SER|18|2031|first_stand|Gruppenphase|5|0|China|Korea|79.57|81.24|0.50|0.17|3|1|PDL|BMB
+SER|18|2031|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|86.02|78.41|0.59|0.23|3|0|MPL|CRC
+SER|18|2031|first_stand|Gruppenphase|5|0|China|Nordamerika|79.57|86.02|0.50|0.59|0|3|PDL|MPL
+SER|18|2031|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|81.24|78.41|0.17|0.23|3|0|BMB|CRC
+SER|18|2031|first_stand|Gruppenphase|5|1|Korea|China|81.24|79.57|0.17|0.50|3|0|BMB|PDL
+SER|18|2031|first_stand|K.-o.-Phase|5|1|China|Korea|84.21|81.24|0.46|0.17|2|3|HPT|BMB
+SER|18|2031|first_stand|K.-o.-Phase|5|1|Nordamerika|Korea|86.02|83.98|0.59|0.74|0|3|MPL|HSH
+SER|18|2031|first_stand|K.-o.-Phase|5|1|Korea|Korea|81.24|83.98|0.17|0.74|3|1|BMB|HSH
+WIN|18|2031|first_stand|Korea|81.24|4
+SER|18|2031|msi|Play-In|5|0|China|APAC|89.12|77.49|0.77|0.52|3|1|PTE|NMK
+SER|18|2031|msi|Play-In|5|0|EMEA|Nordamerika|78.93|79.19|0.06|-0.08|3|2|LUM|COLA
+SER|18|2031|msi|Play-In|5|0|China|EMEA|89.12|78.93|0.77|0.06|1|3|PTE|LUM
+SER|18|2031|msi|Play-In|5|1|APAC|Nordamerika|77.49|79.19|0.52|-0.08|3|0|NMK|COLA
+SER|18|2031|msi|Play-In|5|1|APAC|China|77.49|89.12|0.52|0.77|1|3|NMK|PTE
+SER|18|2031|msi|Play-In|5|1|EMEA|China|78.93|89.12|0.06|0.77|0|3|LUM|PTE
+SER|18|2031|msi|Bracket Stage|5|0|Korea|China|83.35|89.12|1.24|0.77|3|1|HSH|PTE
+SER|18|2031|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|85.95|73.57|1.07|0.77|3|1|MPL|CPV
+SER|18|2031|msi|Bracket Stage|5|0|China|Korea|83.62|81.33|0.99|0.41|3|0|HPT|BMB
+SER|18|2031|msi|Bracket Stage|5|0|EMEA|APAC|79.20|75.74|0.97|0.83|3|1|BPS|PHO
+SER|18|2031|msi|Bracket Stage|5|0|Korea|Nordamerika|83.35|85.95|1.24|1.07|1|3|HSH|MPL
+SER|18|2031|msi|Bracket Stage|5|0|China|EMEA|83.62|79.20|0.99|0.97|3|1|HPT|BPS
+SER|18|2031|msi|Bracket Stage|5|0|Nordamerika|China|85.95|83.62|1.07|0.99|2|3|MPL|HPT
+SER|18|2031|msi|Bracket Stage|5|1|China|Brasilien und Lateinamerika|89.12|73.57|0.77|0.77|3|0|PTE|CPV
+SER|18|2031|msi|Bracket Stage|5|1|Korea|APAC|81.33|75.74|0.41|0.83|3|1|BMB|PHO
+SER|18|2031|msi|Bracket Stage|5|1|China|EMEA|89.12|79.20|0.77|0.97|3|0|PTE|BPS
+SER|18|2031|msi|Bracket Stage|5|1|Korea|Korea|81.33|83.35|0.41|1.24|2|3|BMB|HSH
+SER|18|2031|msi|Bracket Stage|5|1|China|Korea|89.12|83.35|0.77|1.24|0|3|PTE|HSH
+SER|18|2031|msi|Bracket Stage|5|1|Korea|Nordamerika|83.35|85.95|1.24|1.07|2|3|HSH|MPL
+SER|18|2031|msi|Bracket Stage|5|1|China|Nordamerika|83.62|85.95|0.99|1.07|3|1|HPT|MPL
+WIN|18|2031|msi|China|83.62|3
+TEAM|18|2031|worlds|Korea|BYN|74.60|-0.29|-0.16|49.7|0
+TEAM|18|2031|worlds|Korea|DTS|80.62|0.12|-0.04|70.0|0
+TEAM|18|2031|worlds|Korea|GSS|84.18|1.72|0.61|95.7|0
+TEAM|18|2031|worlds|Korea|ALS|80.71|-0.26|-0.01|38.1|0
+TEAM|18|2031|worlds|Korea|BMB|82.11|0.69|0.54|71.4|0
+TEAM|18|2031|worlds|Korea|KCF|81.18|-0.23|-0.16|53.2|0
+TEAM|18|2031|worlds|Korea|HSH|83.46|0.10|0.23|97.2|0
+TEAM|18|2031|worlds|Korea|GFB|78.83|0.07|-0.10|55.0|0
+TEAM|18|2031|worlds|Korea|CMC|79.31|-0.41|-0.22|44.5|0
+TEAM|18|2031|worlds|Korea|BBP|81.11|-0.46|-0.27|52.1|0
+TEAM|18|2031|worlds|China|LTD|78.54|-0.24|-0.10|48.4|0
+TEAM|18|2031|worlds|China|TQP|83.15|-0.36|0.01|59.7|0
+TEAM|18|2031|worlds|China|HPT|83.83|1.41|0.71|100.0|0
+TEAM|18|2031|worlds|China|MHG|83.66|0.12|-0.03|48.3|2
+TEAM|18|2031|worlds|China|PTE|89.06|0.91|0.55|99.0|0
+TEAM|18|2031|worlds|China|KER|75.65|0.18|-0.05|49.1|1
+TEAM|18|2031|worlds|China|PDL|79.80|-0.73|-0.38|42.5|0
+TEAM|18|2031|worlds|China|SRE|77.55|-0.61|-0.29|33.2|0
+TEAM|18|2031|worlds|China|YZR|79.54|0.42|0.11|56.9|1
+TEAM|18|2031|worlds|China|TCW|86.76|1.32|0.27|74.7|0
+TEAM|18|2031|worlds|China|KLP|83.05|0.09|0.15|60.2|0
+TEAM|18|2031|worlds|China|NCQ|81.81|-0.59|-0.18|61.3|0
+TEAM|18|2031|worlds|China|SZC|84.70|-0.91|-0.39|32.6|3
+TEAM|18|2031|worlds|China|MGE|77.10|-0.35|-0.11|43.8|0
+TEAM|18|2031|worlds|EMEA|NRD|78.62|-0.29|-0.17|58.2|1
+TEAM|18|2031|worlds|EMEA|LUM|78.64|0.11|-0.04|55.7|1
+TEAM|18|2031|worlds|EMEA|TOR|75.01|-0.49|-0.18|46.4|3
+TEAM|18|2031|worlds|EMEA|HUS|76.33|0.26|0.18|66.8|1
+TEAM|18|2031|worlds|EMEA|BOS|81.55|1.67|0.63|74.5|0
+TEAM|18|2031|worlds|EMEA|OWL|74.20|-1.11|-0.28|38.2|0
+TEAM|18|2031|worlds|EMEA|ALB|78.59|-0.26|-0.37|53.4|0
+TEAM|18|2031|worlds|EMEA|VSV|76.18|-0.40|-0.08|42.8|0
+TEAM|18|2031|worlds|EMEA|FJH|77.08|0.20|0.35|69.9|0
+TEAM|18|2031|worlds|EMEA|BPS|79.52|0.27|0.07|56.9|0
+TEAM|18|2031|worlds|Nordamerika|C7|75.04|-0.70|-0.35|65.8|3
+TEAM|18|2031|worlds|Nordamerika|GGG|75.72|-0.90|-0.32|38.7|1
+TEAM|18|2031|worlds|Nordamerika|MPL|86.11|1.44|0.74|100.0|1
+TEAM|18|2031|worlds|Nordamerika|R66|73.72|-0.25|0.04|51.2|1
+TEAM|18|2031|worlds|Nordamerika|BAB|81.70|0.65|0.34|69.8|1
+TEAM|18|2031|worlds|Nordamerika|BYK|77.00|0.21|0.03|43.6|2
+TEAM|18|2031|worlds|Nordamerika|PPN|68.48|-0.69|-0.24|47.7|1
+TEAM|18|2031|worlds|Nordamerika|COLA|79.62|-0.11|0.03|51.2|2
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|TAI|70.04|-0.53|-0.37|46.0|0
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|CPV|73.44|-0.28|0.01|56.0|0
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|ONC|78.54|1.10|0.50|74.0|1
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|FEI|75.26|-0.44|-0.18|41.2|1
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|CRC|77.25|-0.40|0.04|45.5|1
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|COPA|75.04|1.10|0.49|59.4|1
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|MTA|74.85|0.07|0.12|45.6|1
+TEAM|18|2031|worlds|Brasilien und Lateinamerika|SBD|70.76|-0.51|-0.25|42.3|0
+TEAM|18|2031|worlds|APAC|PSS|70.31|-0.29|-0.27|33.3|0
+TEAM|18|2031|worlds|APAC|NKG|73.67|-0.48|-0.33|37.9|0
+TEAM|18|2031|worlds|APAC|ONI|70.86|-0.16|-0.20|28.7|2
+TEAM|18|2031|worlds|APAC|NMK|78.62|1.28|0.58|92.3|0
+TEAM|18|2031|worlds|APAC|YSE|76.40|-0.06|0.10|46.1|1
+TEAM|18|2031|worlds|APAC|PHO|74.99|0.46|0.05|71.0|0
+TEAM|18|2031|worlds|APAC|HLB|77.29|-0.09|-0.01|58.2|1
+TEAM|18|2031|worlds|APAC|TUK|73.17|0.28|0.03|48.7|1
+IMP|18|2031|Korea|GSS|1|0|0.00|84.18
+IMP|18|2031|Korea|HSH|2|0|0.00|83.46
+IMP|18|2031|Korea|BMB|3|0|0.00|82.11
+MOVE|18|2031|Brasilien und Lateinamerika|Korea|77.90
+IMP|18|2031|Korea|KCF|4|0|0.00|81.18
+IMP|18|2031|Korea|BBP|5|0|0.00|81.11
+IMP|18|2031|Korea|ALS|6|0|0.00|80.71
+IMP|18|2031|Korea|DTS|7|0|0.00|80.62
+IMP|18|2031|Korea|CMC|8|0|0.00|79.31
+IMP|18|2031|Korea|GFB|9|0|0.00|78.83
+IMP|18|2031|Korea|BYN|10|0|0.00|74.60
+STAR|18|2031|Korea|30|14|0|0
+IMP|18|2031|China|PTE|1|0|0.00|89.06
+IMP|18|2031|China|TCW|2|0|0.00|86.76
+IMP|18|2031|China|SZC|3|3|89.95|76.82
+MOVE|18|2031|APAC|China|72.67
+MOVE|18|2031|EMEA|China|87.65
+IMP|18|2031|China|HPT|4|0|0.00|83.83
+MOVE|18|2031|Brasilien und Lateinamerika|China|77.80
+IMP|18|2031|China|MHG|5|2|85.78|82.24
+IMP|18|2031|China|TQP|6|0|0.00|83.15
+IMP|18|2031|China|KLP|7|0|0.00|83.05
+MOVE|18|2031|APAC|China|76.83
+IMP|18|2031|China|NCQ|8|0|0.00|81.81
+IMP|18|2031|China|PDL|9|0|0.00|79.80
+IMP|18|2031|China|YZR|10|1|87.62|77.51
+IMP|18|2031|China|LTD|11|0|0.00|78.54
+IMP|18|2031|China|SRE|12|0|0.00|77.55
+IMP|18|2031|China|MGE|13|0|0.00|77.10
+IMP|18|2031|China|KER|14|1|80.91|74.34
+STAR|18|2031|China|51|27|8|5
+IMP|18|2031|EMEA|BOS|1|0|0.00|81.55
+IMP|18|2031|EMEA|BPS|2|0|0.00|79.52
+MOVE|18|2031|Nordamerika|EMEA|79.52
+IMP|18|2031|EMEA|LUM|3|1|78.20|78.75
+MOVE|18|2031|APAC|EMEA|78.20
+IMP|18|2031|EMEA|NRD|4|1|87.54|76.39
+IMP|18|2031|EMEA|ALB|5|0|0.00|78.59
+MOVE|18|2031|Nordamerika|EMEA|80.26
+IMP|18|2031|EMEA|FJH|6|0|0.00|77.08
+IMP|18|2031|EMEA|HUS|7|1|76.25|76.35
+MOVE|18|2031|Nordamerika|EMEA|76.25
+IMP|18|2031|EMEA|VSV|8|0|0.00|76.18
+IMP|18|2031|EMEA|TOR|9|3|79.06|68.95
+IMP|18|2031|EMEA|OWL|10|0|0.00|74.20
+STAR|18|2031|EMEA|18|7|2|1
+IMP|18|2031|Nordamerika|MPL|1|1|85.66|86.22
+MOVE|18|2031|EMEA|Nordamerika|85.66
+IMP|18|2031|Nordamerika|BAB|2|1|79.51|82.25
+MOVE|18|2031|EMEA|Nordamerika|79.51
+IMP|18|2031|Nordamerika|COLA|3|2|79.07|79.99
+MOVE|18|2031|EMEA|Nordamerika|83.33
+IMP|18|2031|Nordamerika|BYK|4|2|85.05|71.64
+MOVE|18|2031|EMEA|Nordamerika|85.59
+MOVE|18|2031|EMEA|Nordamerika|77.17
+IMP|18|2031|Nordamerika|GGG|5|1|78.65|74.99
+IMP|18|2031|Nordamerika|C7|6|3|73.74|76.99
+MOVE|18|2031|EMEA|Nordamerika|70.43
+MOVE|18|2031|Brasilien und Lateinamerika|Nordamerika|75.33
+IMP|18|2031|Nordamerika|R66|7|1|86.00|70.65
+IMP|18|2031|Nordamerika|PPN|8|1|66.16|69.06
+MOVE|18|2031|EMEA|Nordamerika|68.48
+STAR|18|2031|Nordamerika|20|8|7|3
+IMP|18|2031|Brasilien und Lateinamerika|ONC|1|1|82.15|77.64
+IMP|18|2031|Brasilien und Lateinamerika|CRC|2|1|68.61|79.41
+MOVE|18|2031|Nordamerika|Brasilien und Lateinamerika|68.61
+MOVE|18|2031|EMEA|Brasilien und Lateinamerika|74.03
+IMP|18|2031|Brasilien und Lateinamerika|FEI|3|1|73.52|75.70
+MOVE|18|2031|Korea|Brasilien und Lateinamerika|73.52
+IMP|18|2031|Brasilien und Lateinamerika|COPA|4|1|73.31|75.48
+MOVE|18|2031|EMEA|Brasilien und Lateinamerika|73.31
+IMP|18|2031|Brasilien und Lateinamerika|MTA|5|1|74.62|74.91
+MOVE|18|2031|Korea|Brasilien und Lateinamerika|74.62
+IMP|18|2031|Brasilien und Lateinamerika|CPV|6|0|0.00|73.44
+IMP|18|2031|Brasilien und Lateinamerika|SBD|7|0|0.00|70.76
+IMP|18|2031|Brasilien und Lateinamerika|TAI|8|0|0.00|70.04
+STAR|18|2031|Brasilien und Lateinamerika|10|1|1|0
+IMP|18|2031|APAC|NMK|1|0|0.00|78.62
+IMP|18|2031|APAC|HLB|2|1|81.21|76.31
+IMP|18|2031|APAC|YSE|3|1|71.79|77.56
+MOVE|18|2031|China|APAC|76.16
+IMP|18|2031|APAC|PHO|4|0|0.00|74.99
+IMP|18|2031|APAC|NKG|5|0|0.00|73.67
+IMP|18|2031|APAC|TUK|6|1|66.83|74.75
+MOVE|18|2031|Nordamerika|APAC|66.83
+IMP|18|2031|APAC|ONI|7|2|78.40|65.83
+MOVE|18|2031|China|APAC|65.78
+IMP|18|2031|APAC|PSS|8|0|0.00|70.31
+STAR|18|2031|APAC|8|3|2|0
+SER|18|2031|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|78.54|74.99|1.10|0.46|2|3|ONC|PHO
+SER|18|2031|worlds|Play-In|5|0|EMEA|Nordamerika|76.33|79.62|0.26|-0.11|3|2|HUS|COLA
+SER|18|2031|worlds|Play-In|5|0|APAC|EMEA|74.99|76.33|0.46|0.26|2|3|PHO|HUS
+SER|18|2031|worlds|Play-In|5|1|Brasilien und Lateinamerika|Nordamerika|78.54|79.62|1.10|-0.11|3|0|ONC|COLA
+SER|18|2031|worlds|Play-In|5|1|Brasilien und Lateinamerika|APAC|78.54|74.99|1.10|0.46|2|3|ONC|PHO
+SER|18|2031|worlds|Play-In|5|1|EMEA|APAC|76.33|74.99|0.26|0.46|3|2|HUS|PHO
+SER|18|2031|worlds|Swiss Stage|1|0|China|EMEA|83.83|77.08|1.41|0.20|1|0|HPT|FJH
+SER|18|2031|worlds|Swiss Stage|1|0|Korea|China|84.18|83.15|1.72|-0.36|0|1|GSS|TQP
+SER|18|2031|worlds|Swiss Stage|1|0|China|Nordamerika|89.06|81.70|0.91|0.65|1|0|PTE|BAB
+SER|18|2031|worlds|Swiss Stage|1|0|EMEA|China|81.55|86.76|1.67|1.32|1|0|BOS|TCW
+SER|18|2031|worlds|Swiss Stage|1|0|Nordamerika|APAC|86.11|76.40|1.44|-0.06|0|1|MPL|YSE
+SER|18|2031|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Nordamerika|75.04|73.72|1.10|-0.25|0|1|COPA|R66
+SER|18|2031|worlds|Swiss Stage|1|0|APAC|Korea|78.62|83.46|1.28|0.10|0|1|NMK|HSH
+SER|18|2031|worlds|Swiss Stage|1|0|Korea|EMEA|82.11|76.33|0.69|0.26|1|0|BMB|HUS
+SER|18|2031|worlds|Swiss Stage|1|0|China|APAC|83.83|76.40|1.41|-0.06|1|0|HPT|YSE
+SER|18|2031|worlds|Swiss Stage|1|0|China|Korea|89.06|83.46|0.91|0.10|1|0|PTE|HSH
+SER|18|2031|worlds|Swiss Stage|1|0|EMEA|China|81.55|83.15|1.67|-0.36|1|0|BOS|TQP
+SER|18|2031|worlds|Swiss Stage|1|0|Korea|Nordamerika|82.11|73.72|0.69|-0.25|1|0|BMB|R66
+SER|18|2031|worlds|Swiss Stage|1|0|Korea|China|84.18|86.76|1.72|1.32|0|1|GSS|TCW
+SER|18|2031|worlds|Swiss Stage|1|0|Nordamerika|EMEA|86.11|77.08|1.44|0.20|0|1|MPL|FJH
+SER|18|2031|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Nordamerika|75.04|81.70|1.10|0.65|0|1|COPA|BAB
+SER|18|2031|worlds|Swiss Stage|1|0|APAC|EMEA|78.62|76.33|1.28|0.26|0|1|NMK|HUS
+SER|18|2031|worlds|Swiss Stage|3|0|China|EMEA|83.83|81.55|1.41|1.67|2|1|HPT|BOS
+SER|18|2031|worlds|Swiss Stage|3|0|China|Korea|89.06|82.11|0.91|0.69|2|1|PTE|BMB
+SER|18|2031|worlds|Swiss Stage|1|0|China|Korea|86.76|83.46|1.32|0.10|1|0|TCW|HSH
+SER|18|2031|worlds|Swiss Stage|1|0|EMEA|China|77.08|83.15|0.20|-0.36|0|1|FJH|TQP
+SER|18|2031|worlds|Swiss Stage|1|0|Nordamerika|APAC|81.70|76.40|0.65|-0.06|1|0|BAB|YSE
+SER|18|2031|worlds|Swiss Stage|1|0|Nordamerika|EMEA|73.72|76.33|-0.25|0.26|0|1|R66|HUS
+SER|18|2031|worlds|Swiss Stage|3|1|Korea|Brasilien und Lateinamerika|84.18|75.04|1.72|1.10|2|0|GSS|COPA
+SER|18|2031|worlds|Swiss Stage|3|1|Nordamerika|APAC|86.11|78.62|1.44|1.28|2|1|MPL|NMK
+SER|18|2031|worlds|Swiss Stage|3|0|EMEA|Nordamerika|81.55|81.70|1.67|0.65|1|2|BOS|BAB
+SER|18|2031|worlds|Swiss Stage|3|0|Korea|China|82.11|83.15|0.69|-0.36|0|2|BMB|TQP
+SER|18|2031|worlds|Swiss Stage|3|0|China|EMEA|86.76|76.33|1.32|0.26|1|2|TCW|HUS
+SER|18|2031|worlds|Swiss Stage|3|1|Korea|APAC|84.18|76.40|1.72|-0.06|2|1|GSS|YSE
+SER|18|2031|worlds|Swiss Stage|3|1|Nordamerika|Korea|86.11|83.46|1.44|0.10|2|1|MPL|HSH
+SER|18|2031|worlds|Swiss Stage|3|1|EMEA|Nordamerika|77.08|73.72|0.20|-0.25|2|0|FJH|R66
+SER|18|2031|worlds|Swiss Stage|3|1|Korea|Nordamerika|84.18|86.11|1.72|1.44|0|2|GSS|MPL
+SER|18|2031|worlds|Swiss Stage|3|1|EMEA|Korea|81.55|82.11|1.67|0.69|2|0|BOS|BMB
+SER|18|2031|worlds|Swiss Stage|3|1|China|EMEA|86.76|77.08|1.32|0.20|2|0|TCW|FJH
+SER|18|2031|worlds|K.-o.-Phase|5|1|China|Nordamerika|83.83|86.11|1.41|1.44|3|0|HPT|MPL
+SER|18|2031|worlds|K.-o.-Phase|5|1|China|EMEA|83.15|76.33|-0.36|0.26|1|3|TQP|HUS
+SER|18|2031|worlds|K.-o.-Phase|5|1|China|EMEA|89.06|81.55|0.91|1.67|3|0|PTE|BOS
+SER|18|2031|worlds|K.-o.-Phase|5|1|Nordamerika|China|81.70|86.76|0.65|1.32|3|1|BAB|TCW
+SER|18|2031|worlds|K.-o.-Phase|5|1|China|EMEA|83.83|76.33|1.41|0.26|3|1|HPT|HUS
+SER|18|2031|worlds|K.-o.-Phase|5|1|China|Nordamerika|89.06|81.70|0.91|0.65|3|2|PTE|BAB
+SER|18|2031|worlds|K.-o.-Phase|5|1|China|China|83.83|89.06|1.41|0.91|0|3|HPT|PTE
+WIN|18|2031|worlds|China|89.06|1
+CHECK|18|2031|1
+REP|18|2031|heute|China|2
+REP|18|2031|heute|Korea|1
+REP|18|2031|heute|Nordamerika|2
+REP|18|2031|heute|EMEA|1
+REP|18|2031|E-1 N-3|China|4
+REP|18|2031|E-1 N-3|APAC|1
+REP|18|2031|E-1 N-3|Korea|1
+REP|18|2031|E-1,5 N-3,5|China|4
+REP|18|2031|E-1,5 N-3,5|Korea|2
+REP|18|2031|E-2 N-4|China|5
+REP|18|2031|E-2 N-4|Korea|1
+REP|18|2031|E-1 N-3 O+1|China|3
+REP|18|2031|E-1 N-3 O+1|Korea|3
+TEAM|18|2032|start|Korea|BYN|72.75|0.00|0.00|33.8|0
+TEAM|18|2032|start|Korea|DTS|75.10|0.00|0.00|49.0|0
+TEAM|18|2032|start|Korea|GSS|83.32|0.00|0.00|59.5|0
+TEAM|18|2032|start|Korea|ALS|77.33|0.00|0.00|33.0|1
+TEAM|18|2032|start|Korea|BMB|81.59|0.00|0.00|66.1|0
+TEAM|18|2032|start|Korea|KCF|81.04|0.00|0.00|44.4|0
+TEAM|18|2032|start|Korea|HSH|83.65|0.00|0.00|83.3|0
+TEAM|18|2032|start|Korea|GFB|76.00|0.00|0.00|29.8|0
+TEAM|18|2032|start|Korea|CMC|79.71|0.00|0.00|37.9|0
+TEAM|18|2032|start|Korea|BBP|79.60|0.00|0.00|43.5|0
+TEAM|18|2032|start|China|LTD|80.57|0.00|0.00|40.8|0
+TEAM|18|2032|start|China|TQP|84.55|0.00|0.00|51.7|0
+TEAM|18|2032|start|China|HPT|84.51|0.00|0.00|70.5|1
+TEAM|18|2032|start|China|MHG|72.74|0.00|0.00|24.7|1
+TEAM|18|2032|start|China|PTE|85.35|0.00|0.00|79.5|1
+TEAM|18|2032|start|China|KER|76.95|0.00|0.00|41.3|1
+TEAM|18|2032|start|China|PDL|78.69|0.00|0.00|28.3|0
+TEAM|18|2032|start|China|SRE|79.62|0.00|0.00|29.4|0
+TEAM|18|2032|start|China|YZR|76.01|0.00|0.00|47.2|2
+TEAM|18|2032|start|China|TCW|84.78|0.00|0.00|61.1|0
+TEAM|18|2032|start|China|KLP|80.64|0.00|0.00|49.6|0
+TEAM|18|2032|start|China|NCQ|82.68|0.00|0.00|50.5|0
+TEAM|18|2032|start|China|SZC|82.98|0.00|0.00|12.9|2
+TEAM|18|2032|start|China|MGE|77.37|0.00|0.00|45.4|0
+TEAM|18|2032|start|EMEA|NRD|74.14|0.00|0.00|48.2|0
+TEAM|18|2032|start|EMEA|LUM|79.83|0.00|0.00|46.3|1
+TEAM|18|2032|start|EMEA|TOR|74.27|0.00|0.00|23.3|1
+TEAM|18|2032|start|EMEA|HUS|77.62|0.00|0.00|51.4|1
+TEAM|18|2032|start|EMEA|BOS|79.75|0.00|0.00|60.7|0
+TEAM|18|2032|start|EMEA|OWL|75.80|0.00|0.00|17.1|0
+TEAM|18|2032|start|EMEA|ALB|78.79|0.00|0.00|52.5|0
+TEAM|18|2032|start|EMEA|VSV|77.20|0.00|0.00|36.6|0
+TEAM|18|2032|start|EMEA|FJH|77.93|0.00|0.00|48.9|0
+TEAM|18|2032|start|EMEA|BPS|75.11|0.00|0.00|47.1|0
+TEAM|18|2032|start|Nordamerika|C7|75.32|0.00|0.00|61.9|3
+TEAM|18|2032|start|Nordamerika|GGG|77.20|0.00|0.00|17.5|2
+TEAM|18|2032|start|Nordamerika|MPL|82.77|0.00|0.00|78.7|1
+TEAM|18|2032|start|Nordamerika|R66|70.64|0.00|0.00|42.5|1
+TEAM|18|2032|start|Nordamerika|BAB|81.44|0.00|0.00|59.3|0
+TEAM|18|2032|start|Nordamerika|BYK|77.93|0.00|0.00|29.2|2
+TEAM|18|2032|start|Nordamerika|PPN|68.88|0.00|0.00|48.3|1
+TEAM|18|2032|start|Nordamerika|COLA|79.61|0.00|0.00|51.2|2
+TEAM|18|2032|start|Brasilien und Lateinamerika|TAI|68.77|0.00|0.00|31.0|0
+TEAM|18|2032|start|Brasilien und Lateinamerika|CPV|75.01|0.00|0.00|46.5|1
+TEAM|18|2032|start|Brasilien und Lateinamerika|ONC|78.48|0.00|0.00|59.9|1
+TEAM|18|2032|start|Brasilien und Lateinamerika|FEI|73.75|0.00|0.00|19.4|0
+TEAM|18|2032|start|Brasilien und Lateinamerika|CRC|75.81|0.00|0.00|38.6|0
+TEAM|18|2032|start|Brasilien und Lateinamerika|COPA|78.04|0.00|0.00|38.7|0
+TEAM|18|2032|start|Brasilien und Lateinamerika|MTA|78.45|0.00|0.00|22.7|1
+TEAM|18|2032|start|Brasilien und Lateinamerika|SBD|68.43|0.00|0.00|36.3|0
+TEAM|18|2032|start|APAC|PSS|65.58|0.00|0.00|21.5|0
+TEAM|18|2032|start|APAC|NKG|73.70|0.00|0.00|40.9|0
+TEAM|18|2032|start|APAC|ONI|67.49|0.00|0.00|26.1|1
+TEAM|18|2032|start|APAC|NMK|77.87|0.00|0.00|70.9|0
+TEAM|18|2032|start|APAC|YSE|79.45|0.00|0.00|30.6|0
+TEAM|18|2032|start|APAC|PHO|75.16|0.00|0.00|66.7|0
+TEAM|18|2032|start|APAC|HLB|76.42|0.00|0.00|40.1|2
+TEAM|18|2032|start|APAC|TUK|73.91|0.00|0.00|41.1|2
+SER|18|2032|first_stand|Gruppenphase|5|0|Korea|China|83.22|80.53|0.77|0.09|2|3|HSH|LTD
+SER|18|2032|first_stand|Gruppenphase|5|0|Nordamerika|APAC|83.12|72.69|0.58|0.45|3|1|MPL|NKG
+SER|18|2032|first_stand|Gruppenphase|5|0|China|Nordamerika|80.53|83.12|0.09|0.58|2|3|LTD|MPL
+SER|18|2032|first_stand|Gruppenphase|5|1|Korea|APAC|83.22|72.69|0.77|0.45|3|1|HSH|NKG
+SER|18|2032|first_stand|Gruppenphase|5|1|Korea|China|83.22|80.53|0.77|0.09|3|2|HSH|LTD
+SER|18|2032|first_stand|Gruppenphase|5|0|China|Korea|84.65|83.91|0.78|0.42|0|3|HPT|GSS
+SER|18|2032|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|76.99|78.38|0.48|0.89|3|2|HUS|ONC
+SER|18|2032|first_stand|Gruppenphase|5|0|Korea|EMEA|83.91|76.99|0.42|0.48|1|3|GSS|HUS
+SER|18|2032|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|84.65|78.38|0.78|0.89|3|0|HPT|ONC
+SER|18|2032|first_stand|Gruppenphase|5|1|China|Korea|84.65|83.91|0.78|0.42|3|1|HPT|GSS
+SER|18|2032|first_stand|K.-o.-Phase|5|1|Nordamerika|China|83.12|84.65|0.58|0.78|2|3|MPL|HPT
+SER|18|2032|first_stand|K.-o.-Phase|5|1|EMEA|Korea|76.99|83.22|0.48|0.77|1|3|HUS|HSH
+SER|18|2032|first_stand|K.-o.-Phase|5|1|China|Korea|84.65|83.22|0.78|0.77|3|1|HPT|HSH
+WIN|18|2032|first_stand|China|84.65|1
+SER|18|2032|msi|Play-In|5|0|Korea|APAC|83.51|72.86|0.44|0.06|3|0|HSH|NKG
+SER|18|2032|msi|Play-In|5|0|EMEA|Nordamerika|80.96|83.77|0.27|0.55|1|3|BOS|MPL
+SER|18|2032|msi|Play-In|5|0|Korea|Nordamerika|83.51|83.77|0.44|0.55|2|3|HSH|MPL
+SER|18|2032|msi|Play-In|5|1|APAC|EMEA|72.86|80.96|0.06|0.27|0|3|NKG|BOS
+SER|18|2032|msi|Play-In|5|1|EMEA|Korea|80.96|83.51|0.27|0.44|3|1|BOS|HSH
+SER|18|2032|msi|Play-In|5|1|Nordamerika|EMEA|83.77|80.96|0.55|0.27|3|2|MPL|BOS
+SER|18|2032|msi|Bracket Stage|5|0|Korea|Nordamerika|84.34|83.77|1.04|0.55|1|3|GSS|MPL
+SER|18|2032|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|81.34|78.78|0.75|0.98|3|2|BAB|COPA
+SER|18|2032|msi|Bracket Stage|5|0|China|China|83.64|84.81|1.10|0.50|2|3|HPT|PTE
+SER|18|2032|msi|Bracket Stage|5|0|EMEA|APAC|79.62|79.34|1.04|0.69|3|0|ALB|YSE
+SER|18|2032|msi|Bracket Stage|5|0|Nordamerika|Nordamerika|83.77|81.34|0.55|0.75|3|1|MPL|BAB
+SER|18|2032|msi|Bracket Stage|5|0|China|EMEA|84.81|79.62|0.50|1.04|3|2|PTE|ALB
+SER|18|2032|msi|Bracket Stage|5|0|Nordamerika|China|83.77|84.81|0.55|0.50|2|3|MPL|PTE
+SER|18|2032|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|84.34|78.78|1.04|0.98|3|1|GSS|COPA
+SER|18|2032|msi|Bracket Stage|5|1|China|APAC|83.64|79.34|1.10|0.69|3|0|HPT|YSE
+SER|18|2032|msi|Bracket Stage|5|1|Korea|EMEA|84.34|79.62|1.04|1.04|2|3|GSS|ALB
+SER|18|2032|msi|Bracket Stage|5|1|China|Nordamerika|83.64|81.34|1.10|0.75|3|2|HPT|BAB
+SER|18|2032|msi|Bracket Stage|5|1|EMEA|China|79.62|83.64|1.04|1.10|3|2|ALB|HPT
+SER|18|2032|msi|Bracket Stage|5|1|EMEA|Nordamerika|79.62|83.77|1.04|0.55|0|3|ALB|MPL
+SER|18|2032|msi|Bracket Stage|5|1|China|Nordamerika|84.81|83.77|0.50|0.55|2|3|PTE|MPL
+WIN|18|2032|msi|Nordamerika|83.77|3
+TEAM|18|2032|worlds|Korea|BYN|72.71|-0.40|-0.28|38.5|0
+TEAM|18|2032|worlds|Korea|DTS|78.77|-0.17|-0.06|52.5|0
+TEAM|18|2032|worlds|Korea|GSS|83.53|0.70|0.43|79.8|0
+TEAM|18|2032|worlds|Korea|ALS|77.73|-0.03|-0.19|37.0|1
+TEAM|18|2032|worlds|Korea|BMB|79.39|0.26|0.13|86.3|0
+TEAM|18|2032|worlds|Korea|KCF|81.60|-0.18|-0.10|58.6|0
+TEAM|18|2032|worlds|Korea|HSH|83.43|1.54|0.65|99.4|0
+TEAM|18|2032|worlds|Korea|GFB|77.59|0.25|0.15|56.8|0
+TEAM|18|2032|worlds|Korea|CMC|81.99|-0.20|0.02|54.4|0
+TEAM|18|2032|worlds|Korea|BBP|78.94|-0.53|-0.28|52.1|0
+TEAM|18|2032|worlds|China|LTD|80.25|0.18|-0.03|54.6|0
+TEAM|18|2032|worlds|China|TQP|83.87|-0.17|-0.06|51.1|0
+TEAM|18|2032|worlds|China|HPT|83.26|0.85|0.53|98.0|1
+TEAM|18|2032|worlds|China|MHG|74.34|-0.31|-0.23|31.8|1
+TEAM|18|2032|worlds|China|PTE|84.83|0.24|0.32|91.8|1
+TEAM|18|2032|worlds|China|KER|75.63|-0.70|-0.27|37.4|1
+TEAM|18|2032|worlds|China|PDL|80.56|0.40|0.04|53.3|0
+TEAM|18|2032|worlds|China|SRE|78.49|-0.69|-0.18|46.7|0
+TEAM|18|2032|worlds|China|YZR|78.05|-0.84|-0.34|36.2|1
+TEAM|18|2032|worlds|China|TCW|83.03|1.44|0.54|77.7|0
+TEAM|18|2032|worlds|China|KLP|80.16|0.76|0.10|60.6|0
+TEAM|18|2032|worlds|China|NCQ|82.59|-0.07|0.02|64.0|0
+TEAM|18|2032|worlds|China|SZC|81.63|0.24|0.15|43.9|2
+TEAM|18|2032|worlds|China|MGE|79.18|-0.37|-0.19|57.1|0
+TEAM|18|2032|worlds|EMEA|NRD|75.63|-0.78|-0.22|43.5|0
+TEAM|18|2032|worlds|EMEA|LUM|78.81|-0.51|-0.18|53.6|1
+TEAM|18|2032|worlds|EMEA|TOR|75.68|-0.83|-0.37|36.0|1
+TEAM|18|2032|worlds|EMEA|HUS|78.59|0.14|0.18|71.3|1
+TEAM|18|2032|worlds|EMEA|BOS|81.77|1.51|0.63|91.5|0
+TEAM|18|2032|worlds|EMEA|OWL|76.78|-0.26|-0.24|38.4|0
+TEAM|18|2032|worlds|EMEA|ALB|79.21|-0.18|0.02|76.0|0
+TEAM|18|2032|worlds|EMEA|VSV|77.07|0.22|-0.00|53.4|0
+TEAM|18|2032|worlds|EMEA|FJH|76.94|0.02|0.25|59.7|0
+TEAM|18|2032|worlds|EMEA|BPS|76.03|0.14|-0.12|52.6|0
+TEAM|18|2032|worlds|Nordamerika|C7|74.73|-0.13|-0.23|61.4|3
+TEAM|18|2032|worlds|Nordamerika|GGG|77.09|0.01|0.13|41.4|2
+TEAM|18|2032|worlds|Nordamerika|MPL|84.44|0.82|0.54|98.7|1
+TEAM|18|2032|worlds|Nordamerika|R66|71.55|-0.58|-0.41|46.4|1
+TEAM|18|2032|worlds|Nordamerika|BAB|81.49|1.34|0.65|87.3|0
+TEAM|18|2032|worlds|Nordamerika|BYK|79.35|-0.21|-0.31|39.4|2
+TEAM|18|2032|worlds|Nordamerika|PPN|71.45|-0.53|-0.27|50.5|1
+TEAM|18|2032|worlds|Nordamerika|COLA|80.46|0.03|0.08|60.0|2
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|TAI|69.46|-0.07|-0.28|42.1|0
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|CPV|75.66|1.43|0.56|64.3|1
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|ONC|76.45|0.63|0.44|83.5|1
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|FEI|73.40|-0.27|-0.18|30.3|0
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|CRC|76.07|-0.24|-0.16|49.6|0
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|COPA|78.65|0.59|0.26|53.4|0
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|MTA|78.04|-0.61|-0.19|35.0|1
+TEAM|18|2032|worlds|Brasilien und Lateinamerika|SBD|69.32|-0.26|-0.28|39.8|0
+TEAM|18|2032|worlds|APAC|PSS|66.36|-0.22|-0.18|26.2|0
+TEAM|18|2032|worlds|APAC|NKG|73.75|-0.16|-0.16|52.3|0
+TEAM|18|2032|worlds|APAC|ONI|69.13|0.07|-0.12|36.5|1
+TEAM|18|2032|worlds|APAC|NMK|81.24|0.17|-0.01|74.5|0
+TEAM|18|2032|worlds|APAC|YSE|79.18|0.52|0.18|54.2|0
+TEAM|18|2032|worlds|APAC|PHO|74.75|1.37|0.55|80.3|0
+TEAM|18|2032|worlds|APAC|HLB|77.12|-0.14|0.17|46.7|2
+TEAM|18|2032|worlds|APAC|TUK|74.53|-0.74|-0.18|49.0|2
+IMP|18|2032|Korea|GSS|1|0|0.00|83.53
+MOVE|18|2032|Nordamerika|Korea|89.68
+MOVE|18|2032|Nordamerika|Korea|81.52
+IMP|18|2032|Korea|HSH|2|0|0.00|83.43
+IMP|18|2032|Korea|CMC|3|0|0.00|81.99
+IMP|18|2032|Korea|KCF|4|0|0.00|81.60
+MOVE|18|2032|Nordamerika|Korea|76.34
+IMP|18|2032|Korea|BMB|5|0|0.00|79.39
+IMP|18|2032|Korea|BBP|6|0|0.00|78.94
+MOVE|18|2032|Brasilien und Lateinamerika|Korea|74.40
+IMP|18|2032|Korea|DTS|7|0|0.00|78.77
+IMP|18|2032|Korea|ALS|8|1|65.00|80.91
+IMP|18|2032|Korea|GFB|9|0|0.00|77.59
+MOVE|18|2032|Brasilien und Lateinamerika|Korea|68.48
+IMP|18|2032|Korea|BYN|10|0|0.00|72.71
+STAR|18|2032|Korea|26|10|0|0
+IMP|18|2032|China|PTE|1|1|73.44|87.67
+MOVE|18|2032|Brasilien und Lateinamerika|China|73.44
+IMP|18|2032|China|TQP|2|0|0.00|83.87
+IMP|18|2032|China|HPT|3|1|93.13|80.79
+IMP|18|2032|China|TCW|4|0|0.00|83.03
+IMP|18|2032|China|NCQ|5|0|0.00|82.59
+IMP|18|2032|China|SZC|6|2|85.29|79.19
+IMP|18|2032|China|PDL|7|0|0.00|80.56
+IMP|18|2032|China|LTD|8|0|0.00|80.25
+MOVE|18|2032|APAC|China|84.16
+IMP|18|2032|China|KLP|9|0|0.00|80.16
+IMP|18|2032|China|MGE|10|0|0.00|79.18
+IMP|18|2032|China|SRE|11|0|0.00|78.49
+IMP|18|2032|China|YZR|12|1|85.70|76.14
+MOVE|18|2032|APAC|China|62.44
+IMP|18|2032|China|KER|13|1|79.71|74.61
+IMP|18|2032|China|MHG|14|1|88.41|70.82
+STAR|18|2032|China|44|20|6|4
+IMP|18|2032|EMEA|BOS|1|0|0.00|81.77
+IMP|18|2032|EMEA|ALB|2|0|0.00|79.21
+IMP|18|2032|EMEA|LUM|3|1|84.77|77.32
+MOVE|18|2032|Nordamerika|EMEA|84.77
+IMP|18|2032|EMEA|HUS|4|1|75.97|79.24
+IMP|18|2032|EMEA|VSV|5|0|0.00|77.07
+IMP|18|2032|EMEA|FJH|6|0|0.00|76.94
+MOVE|18|2032|Nordamerika|EMEA|78.49
+IMP|18|2032|EMEA|OWL|7|0|0.00|76.78
+MOVE|18|2032|APAC|EMEA|74.09
+IMP|18|2032|EMEA|BPS|8|0|0.00|76.03
+MOVE|18|2032|Nordamerika|EMEA|61.28
+IMP|18|2032|EMEA|TOR|9|1|83.28|73.78
+MOVE|18|2032|Nordamerika|EMEA|82.49
+IMP|18|2032|EMEA|NRD|10|0|0.00|75.63
+STAR|18|2032|EMEA|17|5|3|0
+IMP|18|2032|Nordamerika|MPL|1|1|88.60|83.40
+IMP|18|2032|Nordamerika|BAB|2|0|0.00|81.49
+MOVE|18|2032|EMEA|Nordamerika|77.75
+IMP|18|2032|Nordamerika|COLA|3|2|80.37|80.52
+MOVE|18|2032|EMEA|Nordamerika|74.91
+IMP|18|2032|Nordamerika|BYK|4|2|81.13|78.17
+IMP|18|2032|Nordamerika|GGG|5|2|77.15|77.05
+MOVE|18|2032|Brasilien und Lateinamerika|Nordamerika|75.14
+MOVE|18|2032|Korea|Nordamerika|79.17
+IMP|18|2032|Nordamerika|C7|6|3|73.06|77.22
+IMP|18|2032|Nordamerika|R66|7|1|86.56|67.80
+IMP|18|2032|Nordamerika|PPN|8|1|68.61|72.16
+STAR|18|2032|Nordamerika|17|10|6|3
+IMP|18|2032|Brasilien und Lateinamerika|COPA|1|0|0.00|78.65
+MOVE|18|2032|Korea|Brasilien und Lateinamerika|76.65
+IMP|18|2032|Brasilien und Lateinamerika|MTA|2|1|83.52|76.67
+IMP|18|2032|Brasilien und Lateinamerika|ONC|3|1|78.31|75.99
+IMP|18|2032|Brasilien und Lateinamerika|CRC|4|0|0.00|76.07
+IMP|18|2032|Brasilien und Lateinamerika|CPV|5|1|77.54|75.19
+IMP|18|2032|Brasilien und Lateinamerika|FEI|6|0|0.00|73.40
+IMP|18|2032|Brasilien und Lateinamerika|TAI|7|0|0.00|69.46
+IMP|18|2032|Brasilien und Lateinamerika|SBD|8|0|0.00|69.32
+STAR|18|2032|Brasilien und Lateinamerika|6|1|1|0
+IMP|18|2032|APAC|NMK|1|0|0.00|81.24
+IMP|18|2032|APAC|YSE|2|0|0.00|79.18
+MOVE|18|2032|China|APAC|83.72
+MOVE|18|2032|China|APAC|82.64
+IMP|18|2032|APAC|HLB|3|2|76.87|77.28
+IMP|18|2032|APAC|PHO|4|0|0.00|74.75
+IMP|18|2032|APAC|TUK|5|2|72.64|75.80
+IMP|18|2032|APAC|NKG|6|0|0.00|73.75
+IMP|18|2032|APAC|ONI|7|1|82.00|65.92
+MOVE|18|2032|Korea|APAC|63.89
+IMP|18|2032|APAC|PSS|8|0|0.00|66.36
+STAR|18|2032|APAC|10|1|2|0
+SER|18|2032|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|76.45|73.75|0.63|-0.16|3|1|ONC|NKG
+SER|18|2032|worlds|Play-In|5|0|EMEA|Nordamerika|78.59|77.09|0.14|0.01|1|3|HUS|GGG
+SER|18|2032|worlds|Play-In|5|0|Brasilien und Lateinamerika|Nordamerika|76.45|77.09|0.63|0.01|1|3|ONC|GGG
+SER|18|2032|worlds|Play-In|5|1|APAC|EMEA|73.75|78.59|-0.16|0.14|3|2|NKG|HUS
+SER|18|2032|worlds|Play-In|5|1|APAC|Brasilien und Lateinamerika|73.75|76.45|-0.16|0.63|2|3|NKG|ONC
+SER|18|2032|worlds|Play-In|5|1|Nordamerika|Brasilien und Lateinamerika|77.09|76.45|0.01|0.63|1|3|GGG|ONC
+SER|18|2032|worlds|Swiss Stage|1|0|Nordamerika|China|84.44|83.26|0.82|0.85|1|0|MPL|HPT
+SER|18|2032|worlds|Swiss Stage|1|0|Korea|China|83.43|84.83|1.54|0.24|1|0|HSH|PTE
+SER|18|2032|worlds|Swiss Stage|1|0|China|EMEA|83.03|76.94|1.44|0.02|1|0|TCW|FJH
+SER|18|2032|worlds|Swiss Stage|1|0|EMEA|APAC|81.77|77.12|1.51|-0.14|1|0|BOS|HLB
+SER|18|2032|worlds|Swiss Stage|1|0|Nordamerika|Brasilien und Lateinamerika|81.49|76.45|1.34|0.63|1|0|BAB|ONC
+SER|18|2032|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|China|75.66|80.16|1.43|0.76|1|0|CPV|KLP
+SER|18|2032|worlds|Swiss Stage|1|0|APAC|Korea|74.75|79.39|1.37|0.26|1|0|PHO|BMB
+SER|18|2032|worlds|Swiss Stage|1|0|Korea|Nordamerika|83.53|80.46|0.70|0.03|1|0|GSS|COLA
+SER|18|2032|worlds|Swiss Stage|1|0|Nordamerika|EMEA|84.44|81.77|0.82|1.51|0|1|MPL|BOS
+SER|18|2032|worlds|Swiss Stage|1|0|Korea|Brasilien und Lateinamerika|83.43|75.66|1.54|1.43|1|0|HSH|CPV
+SER|18|2032|worlds|Swiss Stage|1|0|China|APAC|83.03|74.75|1.44|1.37|0|1|TCW|PHO
+SER|18|2032|worlds|Swiss Stage|1|0|Nordamerika|Korea|81.49|83.53|1.34|0.70|1|0|BAB|GSS
+SER|18|2032|worlds|Swiss Stage|1|0|China|Korea|83.26|79.39|0.85|0.26|1|0|HPT|BMB
+SER|18|2032|worlds|Swiss Stage|1|0|EMEA|China|76.94|80.16|0.02|0.76|1|0|FJH|KLP
+SER|18|2032|worlds|Swiss Stage|1|0|Nordamerika|China|80.46|84.83|0.03|0.24|0|1|COLA|PTE
+SER|18|2032|worlds|Swiss Stage|1|0|APAC|Brasilien und Lateinamerika|77.12|76.45|-0.14|0.63|0|1|HLB|ONC
+SER|18|2032|worlds|Swiss Stage|3|0|Korea|Nordamerika|83.43|81.49|1.54|1.34|1|2|HSH|BAB
+SER|18|2032|worlds|Swiss Stage|3|0|EMEA|APAC|81.77|74.75|1.51|1.37|2|0|BOS|PHO
+SER|18|2032|worlds|Swiss Stage|1|0|Nordamerika|Korea|84.44|83.53|0.82|0.70|1|0|MPL|GSS
+SER|18|2032|worlds|Swiss Stage|1|0|China|Brasilien und Lateinamerika|83.03|75.66|1.44|1.43|1|0|TCW|CPV
+SER|18|2032|worlds|Swiss Stage|1|0|China|EMEA|83.26|76.94|0.85|0.02|1|0|HPT|FJH
+SER|18|2032|worlds|Swiss Stage|1|0|China|Brasilien und Lateinamerika|84.83|76.45|0.24|0.63|1|0|PTE|ONC
+SER|18|2032|worlds|Swiss Stage|3|1|Nordamerika|Korea|80.46|79.39|0.03|0.26|2|0|COLA|BMB
+SER|18|2032|worlds|Swiss Stage|3|1|APAC|China|77.12|80.16|-0.14|0.76|0|2|HLB|KLP
+SER|18|2032|worlds|Swiss Stage|3|0|Nordamerika|China|84.44|83.03|0.82|1.44|2|0|MPL|TCW
+SER|18|2032|worlds|Swiss Stage|3|0|Korea|China|83.43|83.26|1.54|0.85|0|2|HSH|HPT
+SER|18|2032|worlds|Swiss Stage|3|0|APAC|China|74.75|84.83|1.37|0.24|0|2|PHO|PTE
+SER|18|2032|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|Nordamerika|75.66|80.46|1.43|0.03|1|2|CPV|COLA
+SER|18|2032|worlds|Swiss Stage|3|1|Korea|China|83.53|80.16|0.70|0.76|2|0|GSS|KLP
+SER|18|2032|worlds|Swiss Stage|3|1|EMEA|Brasilien und Lateinamerika|76.94|76.45|0.02|0.63|0|2|FJH|ONC
+SER|18|2032|worlds|Swiss Stage|3|1|Korea|APAC|83.43|74.75|1.54|1.37|2|0|HSH|PHO
+SER|18|2032|worlds|Swiss Stage|3|1|China|Nordamerika|83.03|80.46|1.44|0.03|2|0|TCW|COLA
+SER|18|2032|worlds|Swiss Stage|3|1|Korea|Brasilien und Lateinamerika|83.53|76.45|0.70|0.63|2|1|GSS|ONC
+SER|18|2032|worlds|K.-o.-Phase|5|1|EMEA|China|81.77|83.03|1.51|1.44|3|2|BOS|TCW
+SER|18|2032|worlds|K.-o.-Phase|5|1|China|China|83.26|84.83|0.85|0.24|3|2|HPT|PTE
+SER|18|2032|worlds|K.-o.-Phase|5|1|Nordamerika|Korea|81.49|83.53|1.34|0.70|0|3|BAB|GSS
+SER|18|2032|worlds|K.-o.-Phase|5|1|Nordamerika|Korea|84.44|83.43|0.82|1.54|2|3|MPL|HSH
+SER|18|2032|worlds|K.-o.-Phase|5|1|EMEA|China|81.77|83.26|1.51|0.85|1|3|BOS|HPT
+SER|18|2032|worlds|K.-o.-Phase|5|1|Korea|Korea|83.53|83.43|0.70|1.54|0|3|GSS|HSH
+SER|18|2032|worlds|K.-o.-Phase|5|1|China|Korea|83.26|83.43|0.85|1.54|3|1|HPT|HSH
+WIN|18|2032|worlds|China|83.26|5
+CHECK|18|2032|1
+REP|18|2032|heute|China|2
+REP|18|2032|heute|Nordamerika|3
+REP|18|2032|heute|Korea|1
+REP|18|2032|E-1 N-3|EMEA|1
+REP|18|2032|E-1 N-3|Nordamerika|1
+REP|18|2032|E-1 N-3|Korea|1
+REP|18|2032|E-1 N-3|China|3
+REP|18|2032|E-1,5 N-3,5|EMEA|1
+REP|18|2032|E-1,5 N-3,5|Korea|2
+REP|18|2032|E-1,5 N-3,5|China|3
+REP|18|2032|E-2 N-4|EMEA|1
+REP|18|2032|E-2 N-4|China|5
+REP|18|2032|E-1 N-3 O+1|EMEA|1
+REP|18|2032|E-1 N-3 O+1|Korea|1
+REP|18|2032|E-1 N-3 O+1|China|4
+TEAM|18|2033|start|Korea|BYN|72.89|0.00|0.00|41.4|0
+TEAM|18|2033|start|Korea|DTS|80.55|0.00|0.00|43.9|0
+TEAM|18|2033|start|Korea|GSS|84.63|0.00|0.00|53.5|0
+TEAM|18|2033|start|Korea|ALS|75.80|0.00|0.00|32.2|1
+TEAM|18|2033|start|Korea|BMB|77.42|0.00|0.00|59.2|0
+TEAM|18|2033|start|Korea|KCF|78.37|0.00|0.00|40.5|0
+TEAM|18|2033|start|Korea|HSH|83.04|0.00|0.00|86.5|0
+TEAM|18|2033|start|Korea|GFB|77.52|0.00|0.00|55.1|0
+TEAM|18|2033|start|Korea|CMC|82.05|0.00|0.00|45.3|0
+TEAM|18|2033|start|Korea|BBP|78.96|0.00|0.00|51.6|0
+TEAM|18|2033|start|China|LTD|80.25|0.00|0.00|53.5|0
+TEAM|18|2033|start|China|TQP|83.74|0.00|0.00|50.8|0
+TEAM|18|2033|start|China|HPT|83.36|0.00|0.00|79.5|1
+TEAM|18|2033|start|China|MHG|74.59|0.00|0.00|36.4|1
+TEAM|18|2033|start|China|PTE|87.72|0.00|0.00|74.0|0
+TEAM|18|2033|start|China|KER|76.09|0.00|0.00|24.5|0
+TEAM|18|2033|start|China|PDL|74.95|0.00|0.00|36.5|0
+TEAM|18|2033|start|China|SRE|81.54|0.00|0.00|31.5|1
+TEAM|18|2033|start|China|YZR|74.65|0.00|0.00|31.7|1
+TEAM|18|2033|start|China|TCW|83.36|0.00|0.00|71.1|0
+TEAM|18|2033|start|China|KLP|80.89|0.00|0.00|57.5|0
+TEAM|18|2033|start|China|NCQ|82.87|0.00|0.00|44.5|0
+TEAM|18|2033|start|China|SZC|81.58|0.00|0.00|45.4|2
+TEAM|18|2033|start|China|MGE|78.42|0.00|0.00|39.4|0
+TEAM|18|2033|start|EMEA|NRD|70.28|0.00|0.00|29.1|0
+TEAM|18|2033|start|EMEA|LUM|80.92|0.00|0.00|40.7|1
+TEAM|18|2033|start|EMEA|TOR|70.98|0.00|0.00|31.5|1
+TEAM|18|2033|start|EMEA|HUS|79.69|0.00|0.00|57.6|2
+TEAM|18|2033|start|EMEA|BOS|78.34|0.00|0.00|75.8|0
+TEAM|18|2033|start|EMEA|OWL|75.78|0.00|0.00|25.3|0
+TEAM|18|2033|start|EMEA|ALB|78.72|0.00|0.00|61.5|0
+TEAM|18|2033|start|EMEA|VSV|77.08|0.00|0.00|52.6|0
+TEAM|18|2033|start|EMEA|FJH|80.01|0.00|0.00|48.6|0
+TEAM|18|2033|start|EMEA|BPS|76.78|0.00|0.00|44.0|0
+TEAM|18|2033|start|Nordamerika|C7|71.24|0.00|0.00|42.6|4
+TEAM|18|2033|start|Nordamerika|GGG|79.52|0.00|0.00|38.3|2
+TEAM|18|2033|start|Nordamerika|MPL|87.41|0.00|0.00|78.6|1
+TEAM|18|2033|start|Nordamerika|R66|71.25|0.00|0.00|39.3|1
+TEAM|18|2033|start|Nordamerika|BAB|83.13|0.00|0.00|72.0|1
+TEAM|18|2033|start|Nordamerika|BYK|76.24|0.00|0.00|34.0|2
+TEAM|18|2033|start|Nordamerika|PPN|70.42|0.00|0.00|34.4|1
+TEAM|18|2033|start|Nordamerika|COLA|80.71|0.00|0.00|41.8|2
+TEAM|18|2033|start|Brasilien und Lateinamerika|TAI|59.12|0.00|0.00|20.1|0
+TEAM|18|2033|start|Brasilien und Lateinamerika|CPV|76.37|0.00|0.00|59.3|1
+TEAM|18|2033|start|Brasilien und Lateinamerika|ONC|76.93|0.00|0.00|43.1|2
+TEAM|18|2033|start|Brasilien und Lateinamerika|FEI|72.85|0.00|0.00|27.2|0
+TEAM|18|2033|start|Brasilien und Lateinamerika|CRC|78.46|0.00|0.00|41.7|1
+TEAM|18|2033|start|Brasilien und Lateinamerika|COPA|78.64|0.00|0.00|52.5|0
+TEAM|18|2033|start|Brasilien und Lateinamerika|MTA|78.37|0.00|0.00|30.8|2
+TEAM|18|2033|start|Brasilien und Lateinamerika|SBD|67.46|0.00|0.00|34.3|0
+TEAM|18|2033|start|APAC|PSS|66.69|0.00|0.00|32.2|0
+TEAM|18|2033|start|APAC|NKG|77.50|0.00|0.00|36.6|0
+TEAM|18|2033|start|APAC|ONI|68.08|0.00|0.00|31.9|1
+TEAM|18|2033|start|APAC|NMK|77.57|0.00|0.00|60.4|0
+TEAM|18|2033|start|APAC|YSE|78.45|0.00|0.00|45.2|0
+TEAM|18|2033|start|APAC|PHO|74.81|0.00|0.00|71.7|0
+TEAM|18|2033|start|APAC|HLB|75.87|0.00|0.00|45.9|2
+TEAM|18|2033|start|APAC|TUK|74.17|0.00|0.00|41.3|2
+SER|18|2033|first_stand|Gruppenphase|5|0|Korea|China|82.32|83.58|0.60|0.23|1|3|HSH|HPT
+SER|18|2033|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|80.05|76.80|0.74|0.77|3|0|HUS|CPV
+SER|18|2033|first_stand|Gruppenphase|5|0|China|EMEA|83.58|80.05|0.23|0.74|1|3|HPT|HUS
+SER|18|2033|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|82.32|76.80|0.60|0.77|3|1|HSH|CPV
+SER|18|2033|first_stand|Gruppenphase|5|1|Korea|China|82.32|83.58|0.60|0.23|3|1|HSH|HPT
+SER|18|2033|first_stand|Gruppenphase|5|0|China|Korea|88.04|84.74|0.71|0.34|0|3|PTE|GSS
+SER|18|2033|first_stand|Gruppenphase|5|0|Nordamerika|APAC|87.50|75.89|0.44|0.43|3|0|MPL|HLB
+SER|18|2033|first_stand|Gruppenphase|5|0|Korea|Nordamerika|84.74|87.50|0.34|0.44|2|3|GSS|MPL
+SER|18|2033|first_stand|Gruppenphase|5|1|China|APAC|88.04|75.89|0.71|0.43|3|0|PTE|HLB
+SER|18|2033|first_stand|Gruppenphase|5|1|China|Korea|88.04|84.74|0.71|0.34|2|3|PTE|GSS
+SER|18|2033|first_stand|K.-o.-Phase|5|1|EMEA|Korea|80.05|84.74|0.74|0.34|2|3|HUS|GSS
+SER|18|2033|first_stand|K.-o.-Phase|5|1|Nordamerika|Korea|87.50|82.32|0.44|0.60|2|3|MPL|HSH
+SER|18|2033|first_stand|K.-o.-Phase|5|1|Korea|Korea|84.74|82.32|0.34|0.60|3|2|GSS|HSH
+WIN|18|2033|first_stand|Korea|84.74|3
+SER|18|2033|msi|Play-In|5|0|China|APAC|87.71|74.57|0.41|0.02|0|3|PTE|TUK
+SER|18|2033|msi|Play-In|5|0|EMEA|Nordamerika|79.03|88.06|0.42|1.01|0|3|BOS|MPL
+SER|18|2033|msi|Play-In|5|0|APAC|Nordamerika|74.57|88.06|0.02|1.01|0|3|TUK|MPL
+SER|18|2033|msi|Play-In|5|1|China|EMEA|87.71|79.03|0.41|0.42|3|2|PTE|BOS
+SER|18|2033|msi|Play-In|5|1|China|APAC|87.71|74.57|0.41|0.02|3|1|PTE|TUK
+SER|18|2033|msi|Play-In|5|1|Nordamerika|China|88.06|87.71|1.01|0.41|3|1|MPL|PTE
+SER|18|2033|msi|Bracket Stage|5|0|Korea|Nordamerika|85.04|88.06|1.14|1.01|1|3|GSS|MPL
+SER|18|2033|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|83.84|76.56|0.60|1.00|3|1|BAB|CPV
+SER|18|2033|msi|Bracket Stage|5|0|China|Korea|84.25|80.39|1.05|0.32|0|3|TQP|BBP
+SER|18|2033|msi|Bracket Stage|5|0|EMEA|APAC|78.64|77.20|0.76|0.80|3|1|ALB|NKG
+SER|18|2033|msi|Bracket Stage|5|0|Nordamerika|Nordamerika|88.06|83.84|1.01|0.60|3|0|MPL|BAB
+SER|18|2033|msi|Bracket Stage|5|0|Korea|EMEA|80.39|78.64|0.32|0.76|2|3|BBP|ALB
+SER|18|2033|msi|Bracket Stage|5|0|Nordamerika|EMEA|88.06|78.64|1.01|0.76|3|0|MPL|ALB
+SER|18|2033|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|85.04|76.56|1.14|1.00|3|1|GSS|CPV
+SER|18|2033|msi|Bracket Stage|5|1|China|APAC|84.25|77.20|1.05|0.80|3|1|TQP|NKG
+SER|18|2033|msi|Bracket Stage|5|1|Korea|Korea|85.04|80.39|1.14|0.32|3|2|GSS|BBP
+SER|18|2033|msi|Bracket Stage|5|1|China|Nordamerika|84.25|83.84|1.05|0.60|3|2|TQP|BAB
+SER|18|2033|msi|Bracket Stage|5|1|Korea|China|85.04|84.25|1.14|1.05|3|2|GSS|TQP
+SER|18|2033|msi|Bracket Stage|5|1|Korea|EMEA|85.04|78.64|1.14|0.76|3|1|GSS|ALB
+SER|18|2033|msi|Bracket Stage|5|1|Nordamerika|Korea|88.06|85.04|1.01|1.14|3|0|MPL|GSS
+WIN|18|2033|msi|Nordamerika|88.06|1
+TEAM|18|2033|worlds|Korea|BYN|73.54|-0.46|-0.24|44.9|0
+TEAM|18|2033|worlds|Korea|DTS|80.95|-0.06|0.01|53.8|0
+TEAM|18|2033|worlds|Korea|GSS|84.69|1.28|0.66|91.1|0
+TEAM|18|2033|worlds|Korea|ALS|78.52|-0.63|-0.40|43.9|1
+TEAM|18|2033|worlds|Korea|BMB|81.03|-0.38|0.00|58.6|0
+TEAM|18|2033|worlds|Korea|KCF|77.60|-0.26|-0.20|45.3|0
+TEAM|18|2033|worlds|Korea|HSH|81.80|0.59|0.37|98.7|0
+TEAM|18|2033|worlds|Korea|GFB|79.97|0.14|-0.00|74.8|0
+TEAM|18|2033|worlds|Korea|CMC|82.35|-0.32|-0.20|47.2|0
+TEAM|18|2033|worlds|Korea|BBP|80.36|0.51|0.19|70.7|0
+TEAM|18|2033|worlds|China|LTD|78.96|-0.51|-0.25|71.2|0
+TEAM|18|2033|worlds|China|TQP|83.20|0.33|0.14|58.3|0
+TEAM|18|2033|worlds|China|HPT|83.15|1.38|0.68|100.0|1
+TEAM|18|2033|worlds|China|MHG|76.17|-0.60|-0.29|29.3|1
+TEAM|18|2033|worlds|China|PTE|86.60|0.46|0.21|81.4|0
+TEAM|18|2033|worlds|China|KER|77.05|-0.32|-0.15|47.8|0
+TEAM|18|2033|worlds|China|PDL|76.12|0.35|0.03|57.7|0
+TEAM|18|2033|worlds|China|SRE|81.85|0.88|0.34|52.0|1
+TEAM|18|2033|worlds|China|YZR|77.02|-0.61|-0.32|35.1|1
+TEAM|18|2033|worlds|China|TCW|83.67|0.16|-0.07|75.2|0
+TEAM|18|2033|worlds|China|KLP|82.46|0.75|0.17|70.4|0
+TEAM|18|2033|worlds|China|NCQ|83.25|0.15|-0.05|61.9|0
+TEAM|18|2033|worlds|China|SZC|80.72|-0.24|-0.16|41.9|2
+TEAM|18|2033|worlds|China|MGE|79.04|-0.26|-0.07|46.1|0
+TEAM|18|2033|worlds|EMEA|NRD|73.32|-0.79|-0.22|39.8|0
+TEAM|18|2033|worlds|EMEA|LUM|81.61|1.27|0.51|64.2|1
+TEAM|18|2033|worlds|EMEA|TOR|73.51|-0.31|-0.15|39.1|1
+TEAM|18|2033|worlds|EMEA|HUS|80.64|0.53|0.34|75.8|2
+TEAM|18|2033|worlds|EMEA|BOS|79.07|0.31|0.26|94.2|0
+TEAM|18|2033|worlds|EMEA|OWL|76.78|-0.42|-0.22|40.6|0
+TEAM|18|2033|worlds|EMEA|ALB|79.97|-0.12|0.09|78.8|0
+TEAM|18|2033|worlds|EMEA|VSV|76.37|-0.55|-0.26|59.9|0
+TEAM|18|2033|worlds|EMEA|FJH|80.45|0.01|0.00|60.7|0
+TEAM|18|2033|worlds|EMEA|BPS|75.57|-0.32|-0.14|49.2|0
+TEAM|18|2033|worlds|Nordamerika|C7|70.01|-0.40|-0.17|51.0|4
+TEAM|18|2033|worlds|Nordamerika|GGG|79.93|-0.27|-0.14|48.7|2
+TEAM|18|2033|worlds|Nordamerika|MPL|88.93|1.13|0.75|100.0|1
+TEAM|18|2033|worlds|Nordamerika|R66|71.41|-0.85|-0.42|47.3|1
+TEAM|18|2033|worlds|Nordamerika|BAB|84.56|1.10|0.44|87.9|1
+TEAM|18|2033|worlds|Nordamerika|BYK|77.95|-0.29|-0.27|41.0|2
+TEAM|18|2033|worlds|Nordamerika|PPN|72.16|-0.09|-0.25|41.5|1
+TEAM|18|2033|worlds|Nordamerika|COLA|79.95|-0.39|0.12|55.2|2
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|TAI|62.45|-0.96|-0.30|37.2|0
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|CPV|75.70|1.20|0.73|79.9|1
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|ONC|76.20|0.37|0.09|51.6|2
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|FEI|71.47|-1.04|-0.49|35.9|0
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|CRC|78.53|-0.31|-0.12|56.9|1
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|COPA|79.14|0.90|0.36|66.8|0
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|MTA|78.93|-0.18|0.02|44.1|2
+TEAM|18|2033|worlds|Brasilien und Lateinamerika|SBD|69.20|-0.05|-0.14|44.2|0
+TEAM|18|2033|worlds|APAC|PSS|67.23|-1.01|-0.28|36.1|0
+TEAM|18|2033|worlds|APAC|NKG|77.77|-0.02|0.04|50.9|0
+TEAM|18|2033|worlds|APAC|ONI|70.17|-0.22|-0.19|36.4|1
+TEAM|18|2033|worlds|APAC|NMK|79.39|1.63|0.65|69.8|0
+TEAM|18|2033|worlds|APAC|YSE|79.16|-0.51|-0.15|54.4|0
+TEAM|18|2033|worlds|APAC|PHO|75.89|-0.53|-0.18|73.4|0
+TEAM|18|2033|worlds|APAC|HLB|75.48|-0.43|-0.05|49.9|2
+TEAM|18|2033|worlds|APAC|TUK|74.95|0.52|0.31|57.4|2
+IMP|18|2033|Korea|GSS|1|0|0.00|84.69
+IMP|18|2033|Korea|CMC|2|0|0.00|82.35
+IMP|18|2033|Korea|HSH|3|0|0.00|81.80
+IMP|18|2033|Korea|BMB|4|0|0.00|81.03
+IMP|18|2033|Korea|DTS|5|0|0.00|80.95
+IMP|18|2033|Korea|BBP|6|0|0.00|80.36
+MOVE|18|2033|China|Korea|77.79
+IMP|18|2033|Korea|GFB|7|0|0.00|79.97
+IMP|18|2033|Korea|ALS|8|1|68.71|80.97
+MOVE|18|2033|Nordamerika|Korea|83.75
+IMP|18|2033|Korea|KCF|9|0|0.00|77.60
+IMP|18|2033|Korea|BYN|10|0|0.00|73.54
+STAR|18|2033|Korea|27|10|0|0
+IMP|18|2033|China|PTE|1|0|0.00|86.60
+MOVE|18|2033|Brasilien und Lateinamerika|China|79.97
+IMP|18|2033|China|TCW|2|0|0.00|83.67
+IMP|18|2033|China|NCQ|3|0|0.00|83.25
+IMP|18|2033|China|TQP|4|0|0.00|83.20
+IMP|18|2033|China|HPT|5|1|91.96|80.95
+IMP|18|2033|China|KLP|6|0|0.00|82.46
+IMP|18|2033|China|SRE|7|1|82.28|81.74
+MOVE|18|2033|Korea|China|82.28
+IMP|18|2033|China|SZC|8|2|83.56|78.83
+IMP|18|2033|China|MGE|9|0|0.00|79.04
+IMP|18|2033|China|LTD|10|0|0.00|78.96
+IMP|18|2033|China|KER|11|0|0.00|77.05
+IMP|18|2033|China|YZR|12|1|85.57|74.88
+IMP|18|2033|China|MHG|13|1|88.09|73.19
+IMP|18|2033|China|PDL|14|0|0.00|76.12
+STAR|18|2033|China|47|18|6|3
+IMP|18|2033|EMEA|LUM|1|1|82.55|81.37
+IMP|18|2033|EMEA|HUS|2|2|80.21|80.94
+IMP|18|2033|EMEA|FJH|3|0|0.00|80.45
+IMP|18|2033|EMEA|ALB|4|0|0.00|79.97
+IMP|18|2033|EMEA|BOS|5|0|0.00|79.07
+MOVE|18|2033|Korea|EMEA|69.36
+IMP|18|2033|EMEA|OWL|6|0|0.00|76.78
+IMP|18|2033|EMEA|VSV|7|0|0.00|76.37
+IMP|18|2033|EMEA|BPS|8|0|0.00|75.57
+MOVE|18|2033|Brasilien und Lateinamerika|EMEA|62.99
+IMP|18|2033|EMEA|TOR|9|1|62.34|76.30
+IMP|18|2033|EMEA|NRD|10|0|0.00|73.32
+STAR|18|2033|EMEA|21|8|2|0
+IMP|18|2033|Nordamerika|MPL|1|1|89.51|88.79
+IMP|18|2033|Nordamerika|BAB|2|1|79.56|85.81
+IMP|18|2033|Nordamerika|COLA|3|2|78.44|80.97
+MOVE|18|2033|China|Nordamerika|82.26
+MOVE|18|2033|APAC|Nordamerika|72.01
+IMP|18|2033|Nordamerika|GGG|4|2|78.27|81.03
+MOVE|18|2033|China|Nordamerika|76.06
+IMP|18|2033|Nordamerika|BYK|5|2|81.96|75.29
+IMP|18|2033|Nordamerika|PPN|6|1|74.72|71.52
+MOVE|18|2033|EMEA|Nordamerika|69.32
+IMP|18|2033|Nordamerika|R66|7|1|81.76|68.82
+IMP|18|2033|Nordamerika|C7|8|4|69.31|72.83
+MOVE|18|2033|EMEA|Nordamerika|56.95
+STAR|18|2033|Nordamerika|16|11|4|2
+IMP|18|2033|Brasilien und Lateinamerika|COPA|1|0|0.00|79.14
+IMP|18|2033|Brasilien und Lateinamerika|MTA|2|2|82.62|76.48
+MOVE|18|2033|Korea|Brasilien und Lateinamerika|63.01
+MOVE|18|2033|APAC|Brasilien und Lateinamerika|79.41
+IMP|18|2033|Brasilien und Lateinamerika|CRC|3|1|77.25|78.85
+MOVE|18|2033|Korea|Brasilien und Lateinamerika|77.25
+IMP|18|2033|Brasilien und Lateinamerika|ONC|4|2|76.14|76.24
+MOVE|18|2033|Korea|Brasilien und Lateinamerika|71.00
+MOVE|18|2033|APAC|Brasilien und Lateinamerika|81.28
+IMP|18|2033|Brasilien und Lateinamerika|CPV|5|1|76.79|75.42
+IMP|18|2033|Brasilien und Lateinamerika|FEI|6|0|0.00|71.47
+IMP|18|2033|Brasilien und Lateinamerika|SBD|7|0|0.00|69.20
+IMP|18|2033|Brasilien und Lateinamerika|TAI|8|0|0.00|62.45
+STAR|18|2033|Brasilien und Lateinamerika|7|2|2|1
+IMP|18|2033|APAC|NMK|1|0|0.00|79.39
+IMP|18|2033|APAC|YSE|2|0|0.00|79.16
+MOVE|18|2033|China|APAC|76.38
+MOVE|18|2033|China|APAC|73.28
+IMP|18|2033|APAC|NKG|3|0|0.00|77.77
+IMP|18|2033|APAC|PHO|4|0|0.00|75.89
+IMP|18|2033|APAC|HLB|5|2|77.11|74.39
+IMP|18|2033|APAC|TUK|6|2|70.54|77.89
+MOVE|18|2033|Nordamerika|APAC|71.47
+IMP|18|2033|APAC|ONI|7|1|82.27|67.15
+IMP|18|2033|APAC|PSS|8|0|0.00|67.23
+STAR|18|2033|APAC|12|1|2|0
+SER|18|2033|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|79.14|77.77|0.90|-0.02|3|1|COPA|NKG
+SER|18|2033|worlds|Play-In|5|0|EMEA|Nordamerika|79.07|72.16|0.31|-0.09|3|0|BOS|PPN
+SER|18|2033|worlds|Play-In|5|0|Brasilien und Lateinamerika|EMEA|79.14|79.07|0.90|0.31|1|3|COPA|BOS
+SER|18|2033|worlds|Play-In|5|1|APAC|Nordamerika|77.77|72.16|-0.02|-0.09|3|1|NKG|PPN
+SER|18|2033|worlds|Play-In|5|1|APAC|Brasilien und Lateinamerika|77.77|79.14|-0.02|0.90|3|2|NKG|COPA
+SER|18|2033|worlds|Play-In|5|1|EMEA|APAC|79.07|77.77|0.31|-0.02|3|1|BOS|NKG
+SER|18|2033|worlds|Swiss Stage|1|0|Nordamerika|Korea|88.93|80.36|1.13|0.51|1|0|MPL|BBP
+SER|18|2033|worlds|Swiss Stage|1|0|Korea|APAC|84.69|74.95|1.28|0.52|1|0|GSS|TUK
+SER|18|2033|worlds|Swiss Stage|1|0|China|Korea|83.15|81.03|1.38|-0.38|1|0|HPT|BMB
+SER|18|2033|worlds|Swiss Stage|1|0|EMEA|Nordamerika|81.61|79.95|1.27|-0.39|0|1|LUM|COLA
+SER|18|2033|worlds|Swiss Stage|1|0|Nordamerika|EMEA|84.56|79.07|1.10|0.31|1|0|BAB|BOS
+SER|18|2033|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|China|75.70|83.20|1.20|0.33|1|0|CPV|TQP
+SER|18|2033|worlds|Swiss Stage|1|0|APAC|EMEA|79.39|80.64|1.63|0.53|1|0|NMK|HUS
+SER|18|2033|worlds|Swiss Stage|1|0|Korea|China|81.80|86.60|0.59|0.46|1|0|HSH|PTE
+SER|18|2033|worlds|Swiss Stage|1|0|Nordamerika|Brasilien und Lateinamerika|88.93|75.70|1.13|1.20|1|0|MPL|CPV
+SER|18|2033|worlds|Swiss Stage|1|0|Korea|APAC|84.69|79.39|1.28|1.63|1|0|GSS|NMK
+SER|18|2033|worlds|Swiss Stage|1|0|China|Nordamerika|83.15|84.56|1.38|1.10|0|1|HPT|BAB
+SER|18|2033|worlds|Swiss Stage|1|0|Korea|Nordamerika|81.80|79.95|0.59|-0.39|1|0|HSH|COLA
+SER|18|2033|worlds|Swiss Stage|1|0|EMEA|Korea|81.61|80.36|1.27|0.51|0|1|LUM|BBP
+SER|18|2033|worlds|Swiss Stage|1|0|China|APAC|86.60|74.95|0.46|0.52|1|0|PTE|TUK
+SER|18|2033|worlds|Swiss Stage|1|0|EMEA|Korea|80.64|81.03|0.53|-0.38|1|0|HUS|BMB
+SER|18|2033|worlds|Swiss Stage|1|0|China|EMEA|83.20|79.07|0.33|0.31|0|1|TQP|BOS
+SER|18|2033|worlds|Swiss Stage|3|0|Nordamerika|Korea|88.93|84.69|1.13|1.28|2|0|MPL|GSS
+SER|18|2033|worlds|Swiss Stage|3|0|Nordamerika|Korea|84.56|81.80|1.10|0.59|2|0|BAB|HSH
+SER|18|2033|worlds|Swiss Stage|1|0|China|EMEA|83.15|80.64|1.38|0.53|1|0|HPT|HUS
+SER|18|2033|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Nordamerika|75.70|79.95|1.20|-0.39|1|0|CPV|COLA
+SER|18|2033|worlds|Swiss Stage|1|0|APAC|Korea|79.39|80.36|1.63|0.51|1|0|NMK|BBP
+SER|18|2033|worlds|Swiss Stage|1|0|China|EMEA|86.60|79.07|0.46|0.31|0|1|PTE|BOS
+SER|18|2033|worlds|Swiss Stage|3|1|EMEA|China|81.61|83.20|1.27|0.33|1|2|LUM|TQP
+SER|18|2033|worlds|Swiss Stage|3|1|APAC|Korea|74.95|81.03|0.52|-0.38|2|0|TUK|BMB
+SER|18|2033|worlds|Swiss Stage|3|0|Korea|Brasilien und Lateinamerika|84.69|75.70|1.28|1.20|1|2|GSS|CPV
+SER|18|2033|worlds|Swiss Stage|3|0|China|Korea|83.15|81.80|1.38|0.59|2|0|HPT|HSH
+SER|18|2033|worlds|Swiss Stage|3|0|APAC|EMEA|79.39|79.07|1.63|0.31|0|2|NMK|BOS
+SER|18|2033|worlds|Swiss Stage|3|1|China|Nordamerika|86.60|79.95|0.46|-0.39|0|2|PTE|COLA
+SER|18|2033|worlds|Swiss Stage|3|1|EMEA|Korea|80.64|80.36|0.53|0.51|2|1|HUS|BBP
+SER|18|2033|worlds|Swiss Stage|3|1|APAC|China|74.95|83.20|0.52|0.33|2|0|TUK|TQP
+SER|18|2033|worlds|Swiss Stage|3|1|Korea|EMEA|84.69|80.64|1.28|0.53|2|0|GSS|HUS
+SER|18|2033|worlds|Swiss Stage|3|1|APAC|Nordamerika|79.39|79.95|1.63|-0.39|2|0|NMK|COLA
+SER|18|2033|worlds|Swiss Stage|3|1|Korea|APAC|81.80|74.95|0.59|0.52|2|0|HSH|TUK
+SER|18|2033|worlds|K.-o.-Phase|5|1|Nordamerika|Korea|88.93|84.69|1.13|1.28|3|0|MPL|GSS
+SER|18|2033|worlds|K.-o.-Phase|5|1|Brasilien und Lateinamerika|EMEA|75.70|79.07|1.20|0.31|0|3|CPV|BOS
+SER|18|2033|worlds|K.-o.-Phase|5|1|Nordamerika|Korea|84.56|81.80|1.10|0.59|3|0|BAB|HSH
+SER|18|2033|worlds|K.-o.-Phase|5|1|China|APAC|83.15|79.39|1.38|1.63|3|0|HPT|NMK
+SER|18|2033|worlds|K.-o.-Phase|5|1|Nordamerika|EMEA|88.93|79.07|1.13|0.31|3|1|MPL|BOS
+SER|18|2033|worlds|K.-o.-Phase|5|1|Nordamerika|China|84.56|83.15|1.10|1.38|3|1|BAB|HPT
+SER|18|2033|worlds|K.-o.-Phase|5|1|Nordamerika|Nordamerika|88.93|84.56|1.13|1.10|1|3|MPL|BAB
+WIN|18|2033|worlds|Nordamerika|84.56|4
+CHECK|18|2033|1
+REP|18|2033|heute|China|2
+REP|18|2033|heute|Korea|1
+REP|18|2033|heute|Nordamerika|3
+REP|18|2033|E-1 N-3|China|3
+REP|18|2033|E-1 N-3|Korea|1
+REP|18|2033|E-1 N-3|Nordamerika|1
+REP|18|2033|E-1 N-3|APAC|1
+REP|18|2033|E-1,5 N-3,5|Korea|3
+REP|18|2033|E-1,5 N-3,5|China|2
+REP|18|2033|E-1,5 N-3,5|Nordamerika|1
+REP|18|2033|E-2 N-4|Korea|2
+REP|18|2033|E-2 N-4|China|4
+REP|18|2033|E-1 N-3 O+1|Korea|4
+REP|18|2033|E-1 N-3 O+1|China|2
+TEAM|18|2034|start|Korea|BYN|72.90|0.00|0.00|10.2|1
+TEAM|18|2034|start|Korea|DTS|78.97|0.00|0.00|44.9|0
+TEAM|18|2034|start|Korea|GSS|84.99|0.00|0.00|69.0|0
+TEAM|18|2034|start|Korea|ALS|72.71|0.00|0.00|37.4|1
+TEAM|18|2034|start|Korea|BMB|78.77|0.00|0.00|47.6|0
+TEAM|18|2034|start|Korea|KCF|75.61|0.00|0.00|38.4|0
+TEAM|18|2034|start|Korea|HSH|84.56|0.00|0.00|69.4|0
+TEAM|18|2034|start|Korea|GFB|75.04|0.00|0.00|52.6|0
+TEAM|18|2034|start|Korea|CMC|82.01|0.00|0.00|47.9|0
+TEAM|18|2034|start|Korea|BBP|78.73|0.00|0.00|48.9|0
+TEAM|18|2034|start|China|LTD|78.70|0.00|0.00|65.9|0
+TEAM|18|2034|start|China|TQP|82.81|0.00|0.00|48.1|0
+TEAM|18|2034|start|China|HPT|84.98|0.00|0.00|78.4|1
+TEAM|18|2034|start|China|MHG|70.10|0.00|0.00|10.4|0
+TEAM|18|2034|start|China|PTE|85.39|0.00|0.00|72.4|0
+TEAM|18|2034|start|China|KER|77.28|0.00|0.00|48.4|0
+TEAM|18|2034|start|China|PDL|77.02|0.00|0.00|47.8|0
+TEAM|18|2034|start|China|SRE|81.96|0.00|0.00|51.5|1
+TEAM|18|2034|start|China|YZR|72.83|0.00|0.00|22.8|1
+TEAM|18|2034|start|China|TCW|83.66|0.00|0.00|68.9|0
+TEAM|18|2034|start|China|KLP|78.55|0.00|0.00|49.3|0
+TEAM|18|2034|start|China|NCQ|81.93|0.00|0.00|51.0|0
+TEAM|18|2034|start|China|SZC|81.08|0.00|0.00|35.9|3
+TEAM|18|2034|start|China|MGE|77.40|0.00|0.00|31.0|0
+TEAM|18|2034|start|EMEA|NRD|73.55|0.00|0.00|42.4|0
+TEAM|18|2034|start|EMEA|LUM|80.24|0.00|0.00|51.0|1
+TEAM|18|2034|start|EMEA|TOR|75.57|0.00|0.00|25.8|1
+TEAM|18|2034|start|EMEA|HUS|79.29|0.00|0.00|61.1|2
+TEAM|18|2034|start|EMEA|BOS|78.91|0.00|0.00|78.5|0
+TEAM|18|2034|start|EMEA|OWL|76.94|0.00|0.00|42.9|0
+TEAM|18|2034|start|EMEA|ALB|75.78|0.00|0.00|63.6|1
+TEAM|18|2034|start|EMEA|VSV|78.24|0.00|0.00|49.4|0
+TEAM|18|2034|start|EMEA|FJH|81.45|0.00|0.00|50.0|0
+TEAM|18|2034|start|EMEA|BPS|75.88|0.00|0.00|49.4|0
+TEAM|18|2034|start|Nordamerika|C7|72.06|0.00|0.00|42.8|3
+TEAM|18|2034|start|Nordamerika|GGG|74.66|0.00|0.00|25.1|0
+TEAM|18|2034|start|Nordamerika|MPL|88.79|0.00|0.00|86.5|1
+TEAM|18|2034|start|Nordamerika|R66|75.04|0.00|0.00|32.0|3
+TEAM|18|2034|start|Nordamerika|BAB|85.06|0.00|0.00|75.7|1
+TEAM|18|2034|start|Nordamerika|BYK|78.17|0.00|0.00|43.3|2
+TEAM|18|2034|start|Nordamerika|PPN|69.82|0.00|0.00|36.6|1
+TEAM|18|2034|start|Nordamerika|COLA|79.06|0.00|0.00|38.1|3
+TEAM|18|2034|start|Brasilien und Lateinamerika|TAI|63.39|0.00|0.00|24.4|0
+TEAM|18|2034|start|Brasilien und Lateinamerika|CPV|76.58|0.00|0.00|73.4|1
+TEAM|18|2034|start|Brasilien und Lateinamerika|ONC|73.40|0.00|0.00|35.2|1
+TEAM|18|2034|start|Brasilien und Lateinamerika|FEI|74.17|0.00|0.00|15.4|0
+TEAM|18|2034|start|Brasilien und Lateinamerika|CRC|76.53|0.00|0.00|39.2|1
+TEAM|18|2034|start|Brasilien und Lateinamerika|COPA|79.67|0.00|0.00|54.6|0
+TEAM|18|2034|start|Brasilien und Lateinamerika|MTA|77.92|0.00|0.00|37.6|2
+TEAM|18|2034|start|Brasilien und Lateinamerika|SBD|65.39|0.00|0.00|13.7|1
+TEAM|18|2034|start|APAC|PSS|67.47|0.00|0.00|31.6|0
+TEAM|18|2034|start|APAC|NKG|72.69|0.00|0.00|35.9|0
+TEAM|18|2034|start|APAC|ONI|67.59|0.00|0.00|15.8|2
+TEAM|18|2034|start|APAC|NMK|72.45|0.00|0.00|57.3|0
+TEAM|18|2034|start|APAC|YSE|72.80|0.00|0.00|37.3|0
+TEAM|18|2034|start|APAC|PHO|75.84|0.00|0.00|67.5|0
+TEAM|18|2034|start|APAC|HLB|77.56|0.00|0.00|41.9|2
+TEAM|18|2034|start|APAC|TUK|71.34|0.00|0.00|47.9|2
+SER|18|2034|first_stand|Gruppenphase|5|0|Korea|China|84.10|82.36|0.44|0.16|3|1|HSH|TQP
+SER|18|2034|first_stand|Gruppenphase|5|0|EMEA|APAC|81.57|73.85|0.32|0.71|2|3|LUM|NMK
+SER|18|2034|first_stand|Gruppenphase|5|0|Korea|APAC|84.10|73.85|0.44|0.71|3|2|HSH|NMK
+SER|18|2034|first_stand|Gruppenphase|5|1|China|EMEA|82.36|81.57|0.16|0.32|0|3|TQP|LUM
+SER|18|2034|first_stand|Gruppenphase|5|1|EMEA|APAC|81.57|73.85|0.32|0.71|3|0|LUM|NMK
+SER|18|2034|first_stand|Gruppenphase|5|0|China|Korea|82.11|78.48|0.71|0.51|3|2|SRE|BBP
+SER|18|2034|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|85.70|77.04|0.68|0.59|3|0|BAB|CPV
+SER|18|2034|first_stand|Gruppenphase|5|0|China|Nordamerika|82.11|85.70|0.71|0.68|1|3|SRE|BAB
+SER|18|2034|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|78.48|77.04|0.51|0.59|3|1|BBP|CPV
+SER|18|2034|first_stand|Gruppenphase|5|1|Korea|China|78.48|82.11|0.51|0.71|0|3|BBP|SRE
+SER|18|2034|first_stand|K.-o.-Phase|5|1|Korea|China|84.10|82.11|0.44|0.71|1|3|HSH|SRE
+SER|18|2034|first_stand|K.-o.-Phase|5|1|Nordamerika|EMEA|85.70|81.57|0.68|0.32|3|1|BAB|LUM
+SER|18|2034|first_stand|K.-o.-Phase|5|1|China|Nordamerika|82.11|85.70|0.71|0.68|1|3|SRE|BAB
+WIN|18|2034|first_stand|Nordamerika|85.70|1
+SER|18|2034|msi|Play-In|5|0|Korea|APAC|83.81|76.36|0.17|0.09|3|1|HSH|YSE
+SER|18|2034|msi|Play-In|5|0|China|EMEA|81.73|75.30|0.22|-0.01|3|1|NCQ|TOR
+SER|18|2034|msi|Play-In|5|0|Korea|China|83.81|81.73|0.17|0.22|3|0|HSH|NCQ
+SER|18|2034|msi|Play-In|5|1|APAC|EMEA|76.36|75.30|0.09|-0.01|1|3|YSE|TOR
+SER|18|2034|msi|Play-In|5|1|EMEA|China|75.30|81.73|-0.01|0.22|3|2|TOR|NCQ
+SER|18|2034|msi|Play-In|5|1|Korea|EMEA|83.81|75.30|0.17|-0.01|3|2|HSH|TOR
+SER|18|2034|msi|Bracket Stage|5|0|Korea|Korea|84.74|83.81|1.17|0.17|1|3|GSS|HSH
+SER|18|2034|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|85.07|75.69|0.86|0.80|2|3|BAB|FEI
+SER|18|2034|msi|Bracket Stage|5|0|China|Nordamerika|85.18|87.87|1.08|0.46|3|0|HPT|MPL
+SER|18|2034|msi|Bracket Stage|5|0|EMEA|APAC|82.00|76.12|1.04|0.84|3|0|FJH|PHO
+SER|18|2034|msi|Bracket Stage|5|0|Korea|Brasilien und Lateinamerika|83.81|75.69|0.17|0.80|1|3|HSH|FEI
+SER|18|2034|msi|Bracket Stage|5|0|China|EMEA|85.18|82.00|1.08|1.04|0|3|HPT|FJH
+SER|18|2034|msi|Bracket Stage|5|0|Brasilien und Lateinamerika|EMEA|75.69|82.00|0.80|1.04|0|3|FEI|FJH
+SER|18|2034|msi|Bracket Stage|5|1|Korea|Nordamerika|84.74|85.07|1.17|0.86|0|3|GSS|BAB
+SER|18|2034|msi|Bracket Stage|5|1|Nordamerika|APAC|87.87|76.12|0.46|0.84|3|2|MPL|PHO
+SER|18|2034|msi|Bracket Stage|5|1|Nordamerika|China|85.07|85.18|0.86|1.08|3|2|BAB|HPT
+SER|18|2034|msi|Bracket Stage|5|1|Nordamerika|Korea|87.87|83.81|0.46|0.17|2|3|MPL|HSH
+SER|18|2034|msi|Bracket Stage|5|1|Nordamerika|Korea|85.07|83.81|0.86|0.17|3|0|BAB|HSH
+SER|18|2034|msi|Bracket Stage|5|1|Nordamerika|Brasilien und Lateinamerika|85.07|75.69|0.86|0.80|1|3|BAB|FEI
+SER|18|2034|msi|Bracket Stage|5|1|EMEA|Brasilien und Lateinamerika|82.00|75.69|1.04|0.80|1|3|FJH|FEI
+WIN|18|2034|msi|Brasilien und Lateinamerika|75.69|10
+TEAM|18|2034|worlds|Korea|BYN|74.34|-0.49|-0.26|30.5|1
+TEAM|18|2034|worlds|Korea|DTS|81.26|0.61|0.30|71.1|0
+TEAM|18|2034|worlds|Korea|GSS|85.90|0.50|0.20|89.2|0
+TEAM|18|2034|worlds|Korea|ALS|75.13|-0.70|-0.14|43.8|1
+TEAM|18|2034|worlds|Korea|BMB|78.76|0.12|-0.07|61.5|0
+TEAM|18|2034|worlds|Korea|KCF|77.10|-0.51|-0.22|46.6|0
+TEAM|18|2034|worlds|Korea|HSH|83.72|1.06|0.62|98.7|0
+TEAM|18|2034|worlds|Korea|GFB|76.38|-0.24|-0.15|63.9|0
+TEAM|18|2034|worlds|Korea|CMC|82.07|0.26|0.08|51.6|0
+TEAM|18|2034|worlds|Korea|BBP|78.46|-0.01|0.02|63.0|0
+TEAM|18|2034|worlds|China|LTD|78.36|-0.29|-0.18|73.8|0
+TEAM|18|2034|worlds|China|TQP|82.97|-0.16|0.05|55.6|0
+TEAM|18|2034|worlds|China|HPT|84.62|0.87|0.36|97.8|1
+TEAM|18|2034|worlds|China|MHG|73.27|-0.55|-0.27|27.7|0
+TEAM|18|2034|worlds|China|PTE|87.13|0.24|0.13|76.6|0
+TEAM|18|2034|worlds|China|KER|77.48|-0.40|-0.22|44.9|0
+TEAM|18|2034|worlds|China|PDL|77.84|0.41|0.11|66.7|0
+TEAM|18|2034|worlds|China|SRE|83.30|1.04|0.54|64.2|1
+TEAM|18|2034|worlds|China|YZR|74.18|0.22|-0.03|41.6|1
+TEAM|18|2034|worlds|China|TCW|84.15|0.26|0.11|82.1|0
+TEAM|18|2034|worlds|China|KLP|78.95|-0.59|-0.20|42.8|0
+TEAM|18|2034|worlds|China|NCQ|80.69|1.00|0.50|74.2|0
+TEAM|18|2034|worlds|China|SZC|82.71|-0.35|-0.29|41.9|3
+TEAM|18|2034|worlds|China|MGE|78.09|-0.31|-0.20|37.8|0
+TEAM|18|2034|worlds|EMEA|NRD|73.76|0.12|-0.11|54.5|0
+TEAM|18|2034|worlds|EMEA|LUM|81.41|0.52|0.32|69.3|1
+TEAM|18|2034|worlds|EMEA|TOR|75.84|0.97|0.50|49.3|1
+TEAM|18|2034|worlds|EMEA|HUS|79.47|-0.53|-0.13|70.8|2
+TEAM|18|2034|worlds|EMEA|BOS|79.33|-0.51|-0.25|82.6|0
+TEAM|18|2034|worlds|EMEA|OWL|76.78|-0.17|-0.22|47.4|0
+TEAM|18|2034|worlds|EMEA|ALB|76.50|-0.29|-0.20|53.2|1
+TEAM|18|2034|worlds|EMEA|VSV|80.65|-0.49|-0.16|56.6|0
+TEAM|18|2034|worlds|EMEA|FJH|81.66|0.74|0.34|76.1|0
+TEAM|18|2034|worlds|EMEA|BPS|77.40|-0.12|-0.09|55.9|0
+TEAM|18|2034|worlds|Nordamerika|C7|72.35|-0.51|-0.22|54.5|3
+TEAM|18|2034|worlds|Nordamerika|GGG|74.15|-0.54|-0.25|34.6|0
+TEAM|18|2034|worlds|Nordamerika|MPL|87.08|0.45|0.39|98.7|1
+TEAM|18|2034|worlds|Nordamerika|R66|74.02|0.33|-0.08|46.0|3
+TEAM|18|2034|worlds|Nordamerika|BAB|84.43|1.80|0.71|100.0|1
+TEAM|18|2034|worlds|Nordamerika|BYK|77.44|-0.35|-0.07|49.9|2
+TEAM|18|2034|worlds|Nordamerika|PPN|73.00|-1.01|-0.42|41.4|1
+TEAM|18|2034|worlds|Nordamerika|COLA|79.53|-0.15|0.10|53.0|3
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|TAI|65.83|-0.19|-0.21|42.1|0
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|CPV|77.23|0.50|0.29|89.5|1
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|ONC|74.79|-0.29|-0.24|48.8|1
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|FEI|75.80|0.48|0.28|51.4|0
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|CRC|77.72|0.21|0.22|53.1|1
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|COPA|81.00|1.32|0.55|59.2|0
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|MTA|80.41|-0.45|-0.11|46.1|3
+TEAM|18|2034|worlds|Brasilien und Lateinamerika|SBD|66.85|-1.10|-0.41|23.2|1
+TEAM|18|2034|worlds|APAC|PSS|69.16|-0.33|-0.21|38.3|0
+TEAM|18|2034|worlds|APAC|NKG|77.40|-0.29|-0.10|42.5|0
+TEAM|18|2034|worlds|APAC|ONI|70.69|-0.68|-0.28|25.1|2
+TEAM|18|2034|worlds|APAC|NMK|73.43|-0.01|0.01|60.7|0
+TEAM|18|2034|worlds|APAC|YSE|76.18|0.30|0.18|55.1|0
+TEAM|18|2034|worlds|APAC|PHO|77.36|1.39|0.71|85.1|0
+TEAM|18|2034|worlds|APAC|HLB|77.07|-0.41|-0.21|49.9|2
+TEAM|18|2034|worlds|APAC|TUK|71.87|0.06|-0.12|51.4|2
+IMP|18|2034|Korea|GSS|1|0|0.00|85.90
+IMP|18|2034|Korea|HSH|2|0|0.00|83.72
+MOVE|18|2034|EMEA|Korea|78.32
+IMP|18|2034|Korea|CMC|3|0|0.00|82.07
+IMP|18|2034|Korea|DTS|4|0|0.00|81.26
+IMP|18|2034|Korea|BMB|5|0|0.00|78.76
+IMP|18|2034|Korea|BBP|6|0|0.00|78.46
+IMP|18|2034|Korea|KCF|7|0|0.00|77.10
+IMP|18|2034|Korea|GFB|8|0|0.00|76.38
+IMP|18|2034|Korea|ALS|9|1|74.19|75.37
+IMP|18|2034|Korea|BYN|10|1|77.43|73.57
+MOVE|18|2034|APAC|Korea|69.22
+MOVE|18|2034|China|Korea|77.43
+STAR|18|2034|Korea|26|12|0|0
+IMP|18|2034|China|PTE|1|0|0.00|87.13
+IMP|18|2034|China|HPT|2|1|90.50|83.15
+IMP|18|2034|China|TCW|3|0|0.00|84.15
+IMP|18|2034|China|SRE|4|1|84.91|82.90
+IMP|18|2034|China|TQP|5|0|0.00|82.97
+IMP|18|2034|China|SZC|6|3|84.21|80.45
+IMP|18|2034|China|NCQ|7|0|0.00|80.69
+IMP|18|2034|China|KLP|8|0|0.00|78.95
+IMP|18|2034|China|LTD|9|0|0.00|78.36
+MOVE|18|2034|APAC|China|74.30
+IMP|18|2034|China|MGE|10|0|0.00|78.09
+IMP|18|2034|China|PDL|11|0|0.00|77.84
+IMP|18|2034|China|KER|12|0|0.00|77.48
+IMP|18|2034|China|YZR|13|1|86.51|71.10
+IMP|18|2034|China|MHG|14|0|0.00|73.27
+STAR|18|2034|China|42|19|6|3
+IMP|18|2034|EMEA|FJH|1|0|0.00|81.66
+IMP|18|2034|EMEA|LUM|2|1|83.04|81.00
+IMP|18|2034|EMEA|VSV|3|0|0.00|80.65
+MOVE|18|2034|Nordamerika|EMEA|74.36
+IMP|18|2034|EMEA|HUS|4|2|80.52|78.76
+IMP|18|2034|EMEA|BOS|5|0|0.00|79.33
+MOVE|18|2034|Nordamerika|EMEA|67.71
+IMP|18|2034|EMEA|BPS|6|0|0.00|77.40
+IMP|18|2034|EMEA|OWL|7|0|0.00|76.78
+IMP|18|2034|EMEA|ALB|8|1|63.16|79.84
+IMP|18|2034|EMEA|TOR|9|1|73.81|76.34
+MOVE|18|2034|Nordamerika|EMEA|74.11
+MOVE|18|2034|Korea|EMEA|73.81
+IMP|18|2034|EMEA|NRD|10|0|0.00|73.76
+STAR|18|2034|EMEA|23|5|3|0
+IMP|18|2034|Nordamerika|MPL|1|1|85.92|87.37
+IMP|18|2034|Nordamerika|BAB|2|1|86.76|83.85
+MOVE|18|2034|EMEA|Nordamerika|86.76
+IMP|18|2034|Nordamerika|COLA|3|3|78.81|80.62
+IMP|18|2034|Nordamerika|BYK|4|2|80.61|75.32
+IMP|18|2034|Nordamerika|GGG|5|0|0.00|74.15
+IMP|18|2034|Nordamerika|R66|6|3|78.64|67.10
+MOVE|18|2034|EMEA|Nordamerika|75.48
+IMP|18|2034|Nordamerika|PPN|7|1|77.11|71.97
+MOVE|18|2034|EMEA|Nordamerika|65.30
+IMP|18|2034|Nordamerika|C7|8|3|74.25|69.50
+STAR|18|2034|Nordamerika|16|11|5|4
+IMP|18|2034|Brasilien und Lateinamerika|COPA|1|0|0.00|81.00
+IMP|18|2034|Brasilien und Lateinamerika|MTA|2|3|79.44|81.86
+MOVE|18|2034|China|Brasilien und Lateinamerika|71.98
+IMP|18|2034|Brasilien und Lateinamerika|CRC|3|1|77.55|77.77
+MOVE|18|2034|China|Brasilien und Lateinamerika|77.55
+IMP|18|2034|Brasilien und Lateinamerika|CPV|4|1|80.50|76.42
+IMP|18|2034|Brasilien und Lateinamerika|FEI|5|0|0.00|75.80
+MOVE|18|2034|Nordamerika|Brasilien und Lateinamerika|79.49
+IMP|18|2034|Brasilien und Lateinamerika|ONC|6|1|84.49|72.36
+IMP|18|2034|Brasilien und Lateinamerika|SBD|7|1|69.41|66.21
+IMP|18|2034|Brasilien und Lateinamerika|TAI|8|0|0.00|65.83
+STAR|18|2034|Brasilien und Lateinamerika|13|3|4|1
+IMP|18|2034|APAC|NKG|1|0|0.00|77.40
+IMP|18|2034|APAC|PHO|2|0|0.00|77.36
+IMP|18|2034|APAC|HLB|3|2|76.90|77.18
+IMP|18|2034|APAC|YSE|4|0|0.00|76.18
+IMP|18|2034|APAC|NMK|5|0|0.00|73.43
+IMP|18|2034|APAC|TUK|6|2|71.63|72.03
+IMP|18|2034|APAC|ONI|7|2|75.21|67.68
+IMP|18|2034|APAC|PSS|8|0|0.00|69.16
+STAR|18|2034|APAC|6|2|1|1
+SER|18|2034|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|77.72|77.07|0.21|-0.41|3|0|CRC|HLB
+SER|18|2034|worlds|Play-In|5|0|EMEA|Nordamerika|81.66|79.53|0.74|-0.15|2|3|FJH|COLA
+SER|18|2034|worlds|Play-In|5|0|Brasilien und Lateinamerika|Nordamerika|77.72|79.53|0.21|-0.15|0|3|CRC|COLA
+SER|18|2034|worlds|Play-In|5|1|APAC|EMEA|77.07|81.66|-0.41|0.74|0|3|HLB|FJH
+SER|18|2034|worlds|Play-In|5|1|EMEA|Brasilien und Lateinamerika|81.66|77.72|0.74|0.21|3|0|FJH|CRC
+SER|18|2034|worlds|Play-In|5|1|Nordamerika|EMEA|79.53|81.66|-0.15|0.74|2|3|COLA|FJH
+SER|18|2034|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Nordamerika|75.80|87.08|0.48|0.45|0|1|FEI|MPL
+SER|18|2034|worlds|Swiss Stage|1|0|Korea|China|83.72|83.30|1.06|1.04|1|0|HSH|SRE
+SER|18|2034|worlds|Swiss Stage|1|0|China|EMEA|80.69|81.66|1.00|0.74|0|1|NCQ|FJH
+SER|18|2034|worlds|Swiss Stage|1|0|EMEA|Korea|75.84|85.90|0.97|0.50|0|1|TOR|GSS
+SER|18|2034|worlds|Swiss Stage|1|0|Nordamerika|EMEA|84.43|81.41|1.80|0.52|1|0|BAB|LUM
+SER|18|2034|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|EMEA|81.00|77.40|1.32|-0.12|1|0|COPA|BPS
+SER|18|2034|worlds|Swiss Stage|1|0|APAC|China|77.36|84.62|1.39|0.87|0|1|PHO|HPT
+SER|18|2034|worlds|Swiss Stage|1|0|Korea|APAC|81.26|76.18|0.61|0.30|0|1|DTS|YSE
+SER|18|2034|worlds|Swiss Stage|1|0|Korea|Nordamerika|83.72|87.08|1.06|0.45|0|1|HSH|MPL
+SER|18|2034|worlds|Swiss Stage|1|0|Nordamerika|APAC|84.43|76.18|1.80|0.30|0|1|BAB|YSE
+SER|18|2034|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Korea|81.00|85.90|1.32|0.50|0|1|COPA|GSS
+SER|18|2034|worlds|Swiss Stage|1|0|China|EMEA|84.62|81.66|0.87|0.74|1|0|HPT|FJH
+SER|18|2034|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|Korea|75.80|81.26|0.48|0.61|0|1|FEI|DTS
+SER|18|2034|worlds|Swiss Stage|1|0|China|EMEA|80.69|81.41|1.00|0.52|0|1|NCQ|LUM
+SER|18|2034|worlds|Swiss Stage|1|0|EMEA|China|75.84|83.30|0.97|1.04|0|1|TOR|SRE
+SER|18|2034|worlds|Swiss Stage|1|0|APAC|EMEA|77.36|77.40|1.39|-0.12|0|1|PHO|BPS
+SER|18|2034|worlds|Swiss Stage|3|0|China|APAC|84.62|76.18|0.87|0.30|1|2|HPT|YSE
+SER|18|2034|worlds|Swiss Stage|3|0|Nordamerika|Korea|87.08|85.90|0.45|0.50|2|0|MPL|GSS
+SER|18|2034|worlds|Swiss Stage|1|0|Korea|EMEA|83.72|81.41|1.06|0.52|1|0|HSH|LUM
+SER|18|2034|worlds|Swiss Stage|1|0|Nordamerika|China|84.43|83.30|1.80|1.04|0|1|BAB|SRE
+SER|18|2034|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|EMEA|81.00|81.66|1.32|0.74|1|0|COPA|FJH
+SER|18|2034|worlds|Swiss Stage|1|0|Korea|EMEA|81.26|77.40|0.61|-0.12|1|0|DTS|BPS
+SER|18|2034|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|EMEA|75.80|75.84|0.48|0.97|2|1|FEI|TOR
+SER|18|2034|worlds|Swiss Stage|3|1|China|APAC|80.69|77.36|1.00|1.39|2|0|NCQ|PHO
+SER|18|2034|worlds|Swiss Stage|3|0|Korea|China|83.72|84.62|1.06|0.87|0|2|HSH|HPT
+SER|18|2034|worlds|Swiss Stage|3|0|Brasilien und Lateinamerika|Korea|81.00|81.26|1.32|0.61|2|1|COPA|DTS
+SER|18|2034|worlds|Swiss Stage|3|0|Korea|China|85.90|83.30|0.50|1.04|2|1|GSS|SRE
+SER|18|2034|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|EMEA|75.80|81.41|0.48|0.52|2|1|FEI|LUM
+SER|18|2034|worlds|Swiss Stage|3|1|China|EMEA|80.69|77.40|1.00|-0.12|2|0|NCQ|BPS
+SER|18|2034|worlds|Swiss Stage|3|1|Nordamerika|EMEA|84.43|81.66|1.80|0.74|1|2|BAB|FJH
+SER|18|2034|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|China|75.80|80.69|0.48|1.00|2|1|FEI|NCQ
+SER|18|2034|worlds|Swiss Stage|3|1|Korea|EMEA|83.72|81.66|1.06|0.74|0|2|HSH|FJH
+SER|18|2034|worlds|Swiss Stage|3|1|Korea|China|81.26|83.30|0.61|1.04|0|2|DTS|SRE
+SER|18|2034|worlds|K.-o.-Phase|5|1|Nordamerika|China|87.08|83.30|0.45|1.04|3|0|MPL|SRE
+SER|18|2034|worlds|K.-o.-Phase|5|1|China|Korea|84.62|85.90|0.87|0.50|3|1|HPT|GSS
+SER|18|2034|worlds|K.-o.-Phase|5|1|APAC|Brasilien und Lateinamerika|76.18|75.80|0.30|0.48|1|3|YSE|FEI
+SER|18|2034|worlds|K.-o.-Phase|5|1|Brasilien und Lateinamerika|EMEA|81.00|81.66|1.32|0.74|1|3|COPA|FJH
+SER|18|2034|worlds|K.-o.-Phase|5|1|Nordamerika|China|87.08|84.62|0.45|0.87|3|1|MPL|HPT
+SER|18|2034|worlds|K.-o.-Phase|5|1|Brasilien und Lateinamerika|EMEA|75.80|81.66|0.48|0.74|0|3|FEI|FJH
+SER|18|2034|worlds|K.-o.-Phase|5|1|Nordamerika|EMEA|87.08|81.66|0.45|0.74|3|2|MPL|FJH
+WIN|18|2034|worlds|Nordamerika|87.08|1
+CHECK|18|2034|1
+REP|18|2034|heute|China|2
+REP|18|2034|heute|Nordamerika|3
+REP|18|2034|heute|Korea|1
+REP|18|2034|E-1 N-3|Nordamerika|2
+REP|18|2034|E-1 N-3|China|1
+REP|18|2034|E-1 N-3|Korea|2
+REP|18|2034|E-1 N-3|EMEA|1
+REP|18|2034|E-1,5 N-3,5|Korea|2
+REP|18|2034|E-1,5 N-3,5|Nordamerika|2
+REP|18|2034|E-1,5 N-3,5|China|2
+REP|18|2034|E-2 N-4|China|3
+REP|18|2034|E-2 N-4|Korea|3
+REP|18|2034|E-1 N-3 O+1|Korea|2
+REP|18|2034|E-1 N-3 O+1|China|3
+REP|18|2034|E-1 N-3 O+1|Nordamerika|1
+TEAM|18|2035|start|Korea|BYN|76.58|0.00|0.00|11.3|0
+TEAM|18|2035|start|Korea|DTS|76.60|0.00|0.00|50.1|0
+TEAM|18|2035|start|Korea|GSS|82.40|0.00|0.00|64.6|0
+TEAM|18|2035|start|Korea|ALS|71.18|0.00|0.00|29.3|0
+TEAM|18|2035|start|Korea|BMB|80.34|0.00|0.00|42.6|1
+TEAM|18|2035|start|Korea|KCF|73.67|0.00|0.00|11.5|0
+TEAM|18|2035|start|Korea|HSH|80.68|0.00|0.00|53.3|0
+TEAM|18|2035|start|Korea|GFB|74.30|0.00|0.00|52.4|0
+TEAM|18|2035|start|Korea|CMC|80.06|0.00|0.00|43.2|0
+TEAM|18|2035|start|Korea|BBP|78.41|0.00|0.00|59.7|0
+TEAM|18|2035|start|China|LTD|72.81|0.00|0.00|43.9|0
+TEAM|18|2035|start|China|TQP|83.33|0.00|0.00|42.2|0
+TEAM|18|2035|start|China|HPT|84.69|0.00|0.00|78.5|1
+TEAM|18|2035|start|China|MHG|74.24|0.00|0.00|17.3|0
+TEAM|18|2035|start|China|PTE|84.87|0.00|0.00|61.9|0
+TEAM|18|2035|start|China|KER|76.91|0.00|0.00|38.1|0
+TEAM|18|2035|start|China|PDL|72.80|0.00|0.00|30.5|0
+TEAM|18|2035|start|China|SRE|81.06|0.00|0.00|37.2|0
+TEAM|18|2035|start|China|YZR|76.21|0.00|0.00|35.7|2
+TEAM|18|2035|start|China|TCW|81.90|0.00|0.00|66.1|0
+TEAM|18|2035|start|China|KLP|76.67|0.00|0.00|36.6|0
+TEAM|18|2035|start|China|NCQ|82.44|0.00|0.00|52.6|1
+TEAM|18|2035|start|China|SZC|77.02|0.00|0.00|20.0|1
+TEAM|18|2035|start|China|MGE|78.32|0.00|0.00|40.8|0
+TEAM|18|2035|start|EMEA|NRD|73.88|0.00|0.00|53.3|0
+TEAM|18|2035|start|EMEA|LUM|78.91|0.00|0.00|47.6|0
+TEAM|18|2035|start|EMEA|TOR|74.26|0.00|0.00|40.4|1
+TEAM|18|2035|start|EMEA|HUS|79.49|0.00|0.00|57.6|2
+TEAM|18|2035|start|EMEA|BOS|76.63|0.00|0.00|50.5|0
+TEAM|18|2035|start|EMEA|OWL|76.90|0.00|0.00|48.0|0
+TEAM|18|2035|start|EMEA|ALB|76.67|0.00|0.00|52.4|1
+TEAM|18|2035|start|EMEA|VSV|80.49|0.00|0.00|55.0|0
+TEAM|18|2035|start|EMEA|FJH|79.38|0.00|0.00|56.3|0
+TEAM|18|2035|start|EMEA|BPS|77.67|0.00|0.00|54.1|0
+TEAM|18|2035|start|Nordamerika|C7|68.14|0.00|0.00|45.4|2
+TEAM|18|2035|start|Nordamerika|GGG|72.48|0.00|0.00|22.4|1
+TEAM|18|2035|start|Nordamerika|MPL|85.90|0.00|0.00|75.5|2
+TEAM|18|2035|start|Nordamerika|R66|75.99|0.00|0.00|39.0|4
+TEAM|18|2035|start|Nordamerika|BAB|76.62|0.00|0.00|68.2|1
+TEAM|18|2035|start|Nordamerika|BYK|70.43|0.00|0.00|33.9|1
+TEAM|18|2035|start|Nordamerika|PPN|73.90|0.00|0.00|35.5|2
+TEAM|18|2035|start|Nordamerika|COLA|71.63|0.00|0.00|30.8|2
+TEAM|18|2035|start|Brasilien und Lateinamerika|TAI|66.04|0.00|0.00|44.1|0
+TEAM|18|2035|start|Brasilien und Lateinamerika|CPV|72.91|0.00|0.00|71.6|0
+TEAM|18|2035|start|Brasilien und Lateinamerika|ONC|70.71|0.00|0.00|41.1|0
+TEAM|18|2035|start|Brasilien und Lateinamerika|FEI|78.58|0.00|0.00|45.0|0
+TEAM|18|2035|start|Brasilien und Lateinamerika|CRC|78.50|0.00|0.00|44.8|1
+TEAM|18|2035|start|Brasilien und Lateinamerika|COPA|81.58|0.00|0.00|58.7|0
+TEAM|18|2035|start|Brasilien und Lateinamerika|MTA|73.87|0.00|0.00|31.1|2
+TEAM|18|2035|start|Brasilien und Lateinamerika|SBD|67.15|0.00|0.00|29.9|1
+TEAM|18|2035|start|APAC|PSS|65.32|0.00|0.00|9.2|0
+TEAM|18|2035|start|APAC|NKG|70.69|0.00|0.00|28.4|0
+TEAM|18|2035|start|APAC|ONI|69.51|0.00|0.00|23.3|3
+TEAM|18|2035|start|APAC|NMK|70.72|0.00|0.00|50.0|0
+TEAM|18|2035|start|APAC|YSE|79.26|0.00|0.00|33.7|0
+TEAM|18|2035|start|APAC|PHO|73.18|0.00|0.00|57.8|0
+TEAM|18|2035|start|APAC|HLB|73.62|0.00|0.00|33.3|0
+TEAM|18|2035|start|APAC|TUK|72.07|0.00|0.00|51.0|2
+SER|18|2035|first_stand|Gruppenphase|5|0|China|Korea|84.58|76.97|0.71|0.08|3|2|HPT|DTS
+SER|18|2035|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|79.88|78.74|0.69|0.66|3|1|HUS|FEI
+SER|18|2035|first_stand|Gruppenphase|5|0|China|EMEA|84.58|79.88|0.71|0.69|2|3|HPT|HUS
+SER|18|2035|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|76.97|78.74|0.08|0.66|3|2|DTS|FEI
+SER|18|2035|first_stand|Gruppenphase|5|1|Korea|China|76.97|84.58|0.08|0.71|0|3|DTS|HPT
+SER|18|2035|first_stand|Gruppenphase|5|0|Korea|China|82.69|82.34|1.05|0.25|1|3|GSS|NCQ
+SER|18|2035|first_stand|Gruppenphase|5|0|Nordamerika|APAC|76.89|79.68|0.52|0.70|3|1|BAB|YSE
+SER|18|2035|first_stand|Gruppenphase|5|0|China|Nordamerika|82.34|76.89|0.25|0.52|0|3|NCQ|BAB
+SER|18|2035|first_stand|Gruppenphase|5|1|Korea|APAC|82.69|79.68|1.05|0.70|3|2|GSS|YSE
+SER|18|2035|first_stand|Gruppenphase|5|1|Korea|China|82.69|82.34|1.05|0.25|3|1|GSS|NCQ
+SER|18|2035|first_stand|K.-o.-Phase|5|1|EMEA|Korea|79.88|82.69|0.69|1.05|1|3|HUS|GSS
+SER|18|2035|first_stand|K.-o.-Phase|5|1|Nordamerika|China|76.89|84.58|0.52|0.71|1|3|BAB|HPT
+SER|18|2035|first_stand|K.-o.-Phase|5|1|Korea|China|82.69|84.58|1.05|0.71|0|3|GSS|HPT
+WIN|18|2035|first_stand|China|84.58|1
+SER|18|2035|msi|Play-In|5|0|Korea|APAC|80.42|72.13|0.19|0.55|3|1|HSH|NMK
+SER|18|2035|msi|Play-In|5|0|EMEA|Nordamerika|82.54|77.29|0.75|0.23|3|0|VSV|BAB
+SER|18|2035|msi|Play-In|5|0|Korea|EMEA|80.42|82.54|0.19|0.75|1|3|HSH|VSV
+SER|18|2035|msi|Play-In|5|1|APAC|Nordamerika|72.13|77.29|0.55|0.23|3|2|NMK|BAB
+SER|18|2035|msi|Play-In|5|1|APAC|Korea|72.13|80.42|0.55|0.19|0|3|NMK|HSH
+SER|18|2035|msi|Play-In|5|1|EMEA|Korea|82.54|80.42|0.75|0.19|3|2|VSV|HSH
+SER|18|2035|msi|Bracket Stage|5|0|Korea|EMEA|83.13|82.54|1.33|0.75|3|0|GSS|VSV
+SER|18|2035|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|86.05|78.55|1.11|0.82|3|1|MPL|FEI
+SER|18|2035|msi|Bracket Stage|5|0|China|China|84.39|81.07|0.85|0.57|3|0|HPT|NCQ
+SER|18|2035|msi|Bracket Stage|5|0|EMEA|APAC|78.13|80.07|0.29|1.14|1|3|ALB|YSE
+SER|18|2035|msi|Bracket Stage|5|0|Korea|Nordamerika|83.13|86.05|1.33|1.11|1|3|GSS|MPL
+SER|18|2035|msi|Bracket Stage|5|0|China|APAC|84.39|80.07|0.85|1.14|3|0|HPT|YSE
+SER|18|2035|msi|Bracket Stage|5|0|Nordamerika|China|86.05|84.39|1.11|0.85|1|3|MPL|HPT
+SER|18|2035|msi|Bracket Stage|5|1|EMEA|Brasilien und Lateinamerika|82.54|78.55|0.75|0.82|3|1|VSV|FEI
+SER|18|2035|msi|Bracket Stage|5|1|China|EMEA|81.07|78.13|0.57|0.29|3|2|NCQ|ALB
+SER|18|2035|msi|Bracket Stage|5|1|EMEA|APAC|82.54|80.07|0.75|1.14|1|3|VSV|YSE
+SER|18|2035|msi|Bracket Stage|5|1|China|Korea|81.07|83.13|0.57|1.33|0|3|NCQ|GSS
+SER|18|2035|msi|Bracket Stage|5|1|APAC|Korea|80.07|83.13|1.14|1.33|0|3|YSE|GSS
+SER|18|2035|msi|Bracket Stage|5|1|Korea|Nordamerika|83.13|86.05|1.33|1.11|2|3|GSS|MPL
+SER|18|2035|msi|Bracket Stage|5|1|China|Nordamerika|84.39|86.05|0.85|1.11|3|1|HPT|MPL
+WIN|18|2035|msi|China|84.39|2
+TEAM|18|2035|worlds|Korea|BYN|77.23|-0.04|-0.00|46.5|0
+TEAM|18|2035|worlds|Korea|DTS|78.77|0.47|0.50|71.5|0
+TEAM|18|2035|worlds|Korea|GSS|82.01|1.98|0.69|100.0|0
+TEAM|18|2035|worlds|Korea|ALS|73.83|-0.04|-0.05|46.6|0
+TEAM|18|2035|worlds|Korea|BMB|81.35|0.55|0.04|56.5|1
+TEAM|18|2035|worlds|Korea|KCF|73.87|-0.21|-0.25|27.2|0
+TEAM|18|2035|worlds|Korea|HSH|80.56|-0.89|-0.38|63.4|0
+TEAM|18|2035|worlds|Korea|GFB|74.79|-0.03|-0.10|50.1|0
+TEAM|18|2035|worlds|Korea|CMC|79.93|-0.21|0.01|54.2|0
+TEAM|18|2035|worlds|Korea|BBP|79.00|-0.11|-0.11|68.7|0
+TEAM|18|2035|worlds|China|LTD|76.25|0.13|-0.05|57.9|0
+TEAM|18|2035|worlds|China|TQP|83.17|-0.16|-0.10|53.7|0
+TEAM|18|2035|worlds|China|HPT|83.42|1.48|0.80|100.0|1
+TEAM|18|2035|worlds|China|MHG|77.30|-0.41|-0.21|34.1|0
+TEAM|18|2035|worlds|China|PTE|84.47|-0.17|0.06|60.9|0
+TEAM|18|2035|worlds|China|KER|78.27|-0.01|0.02|51.8|0
+TEAM|18|2035|worlds|China|PDL|75.43|-0.30|-0.19|44.4|0
+TEAM|18|2035|worlds|China|SRE|79.62|0.34|0.15|56.3|0
+TEAM|18|2035|worlds|China|YZR|78.20|-0.47|-0.17|43.8|2
+TEAM|18|2035|worlds|China|TCW|84.08|0.58|0.12|61.7|0
+TEAM|18|2035|worlds|China|KLP|76.55|-0.27|-0.22|45.6|0
+TEAM|18|2035|worlds|China|NCQ|81.79|-0.10|-0.18|49.3|1
+TEAM|18|2035|worlds|China|SZC|79.57|0.59|0.20|44.9|1
+TEAM|18|2035|worlds|China|MGE|78.35|-0.14|0.01|62.0|0
+TEAM|18|2035|worlds|EMEA|NRD|76.22|-0.35|-0.25|44.0|0
+TEAM|18|2035|worlds|EMEA|LUM|77.39|-0.26|-0.21|50.0|0
+TEAM|18|2035|worlds|EMEA|TOR|75.77|0.74|0.41|53.2|1
+TEAM|18|2035|worlds|EMEA|HUS|80.72|0.92|0.37|79.4|2
+TEAM|18|2035|worlds|EMEA|BOS|79.81|0.42|0.21|64.1|1
+TEAM|18|2035|worlds|EMEA|OWL|76.46|-0.19|-0.03|58.2|0
+TEAM|18|2035|worlds|EMEA|ALB|78.84|0.44|0.20|65.0|1
+TEAM|18|2035|worlds|EMEA|VSV|82.23|0.09|-0.04|80.9|0
+TEAM|18|2035|worlds|EMEA|FJH|79.82|0.08|-0.01|68.2|0
+TEAM|18|2035|worlds|EMEA|BPS|77.27|-0.36|-0.21|51.1|0
+TEAM|18|2035|worlds|Nordamerika|C7|69.01|-0.63|-0.26|44.9|2
+TEAM|18|2035|worlds|Nordamerika|GGG|73.40|0.83|0.12|40.2|1
+TEAM|18|2035|worlds|Nordamerika|MPL|85.30|1.41|0.72|100.0|2
+TEAM|18|2035|worlds|Nordamerika|R66|76.66|0.47|0.26|55.9|4
+TEAM|18|2035|worlds|Nordamerika|BAB|78.26|0.18|0.23|89.6|1
+TEAM|18|2035|worlds|Nordamerika|BYK|73.76|-0.81|-0.33|40.7|1
+TEAM|18|2035|worlds|Nordamerika|PPN|73.94|-0.83|-0.42|46.3|2
+TEAM|18|2035|worlds|Nordamerika|COLA|70.84|-0.23|-0.17|41.7|2
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|TAI|65.77|-0.39|-0.31|50.0|0
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|CPV|73.29|-0.44|-0.01|82.5|0
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|ONC|71.25|-0.73|-0.31|39.0|0
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|FEI|79.21|1.16|0.64|78.1|0
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|CRC|78.94|-0.22|0.04|51.7|1
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|COPA|81.56|0.84|0.39|72.9|0
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|MTA|76.10|0.07|0.04|40.6|2
+TEAM|18|2035|worlds|Brasilien und Lateinamerika|SBD|69.75|-0.58|-0.41|33.2|1
+TEAM|18|2035|worlds|APAC|PSS|67.77|-0.79|-0.33|24.9|0
+TEAM|18|2035|worlds|APAC|NKG|72.14|-0.52|-0.10|39.6|0
+TEAM|18|2035|worlds|APAC|ONI|71.25|-0.38|-0.10|37.8|2
+TEAM|18|2035|worlds|APAC|NMK|73.55|0.57|0.10|61.1|0
+TEAM|18|2035|worlds|APAC|YSE|80.76|2.12|0.67|65.7|0
+TEAM|18|2035|worlds|APAC|PHO|74.28|-0.44|0.21|61.4|0
+TEAM|18|2035|worlds|APAC|HLB|74.24|-0.42|-0.20|33.2|1
+TEAM|18|2035|worlds|APAC|TUK|72.24|-0.24|-0.17|57.7|2
+IMP|18|2035|Korea|GSS|1|0|0.00|82.01
+IMP|18|2035|Korea|BMB|2|1|78.47|82.07
+MOVE|18|2035|Brasilien und Lateinamerika|Korea|66.20
+MOVE|18|2035|APAC|Korea|78.47
+IMP|18|2035|Korea|HSH|3|0|0.00|80.56
+MOVE|18|2035|China|Korea|72.36
+MOVE|18|2035|Nordamerika|Korea|79.97
+IMP|18|2035|Korea|CMC|4|0|0.00|79.93
+IMP|18|2035|Korea|BBP|5|0|0.00|79.00
+IMP|18|2035|Korea|DTS|6|0|0.00|78.77
+IMP|18|2035|Korea|BYN|7|0|0.00|77.23
+IMP|18|2035|Korea|GFB|8|0|0.00|74.79
+IMP|18|2035|Korea|KCF|9|0|0.00|73.87
+MOVE|18|2035|EMEA|Korea|84.87
+IMP|18|2035|Korea|ALS|10|0|0.00|73.83
+STAR|18|2035|Korea|22|7|0|0
+IMP|18|2035|China|PTE|1|0|0.00|84.47
+IMP|18|2035|China|TCW|2|0|0.00|84.08
+MOVE|18|2035|APAC|China|81.59
+IMP|18|2035|China|HPT|3|1|90.32|81.69
+MOVE|18|2035|APAC|China|80.00
+IMP|18|2035|China|TQP|4|0|0.00|83.17
+IMP|18|2035|China|NCQ|5|1|85.08|80.97
+MOVE|18|2035|Brasilien und Lateinamerika|China|84.43
+IMP|18|2035|China|SRE|6|0|0.00|79.62
+IMP|18|2035|China|SZC|7|1|83.42|78.61
+MOVE|18|2035|Nordamerika|China|87.40
+IMP|18|2035|China|MGE|8|0|0.00|78.35
+IMP|18|2035|China|KER|9|0|0.00|78.27
+IMP|18|2035|China|YZR|10|2|86.37|72.75
+IMP|18|2035|China|MHG|11|0|0.00|77.30
+IMP|18|2035|China|KLP|12|0|0.00|76.55
+IMP|18|2035|China|LTD|13|0|0.00|76.25
+IMP|18|2035|China|PDL|14|0|0.00|75.43
+STAR|18|2035|China|34|15|5|4
+IMP|18|2035|EMEA|VSV|1|0|0.00|82.23
+IMP|18|2035|EMEA|HUS|2|2|82.62|79.45
+IMP|18|2035|EMEA|FJH|3|0|0.00|79.82
+MOVE|18|2035|Nordamerika|EMEA|72.21
+MOVE|18|2035|Korea|EMEA|74.19
+IMP|18|2035|EMEA|BOS|4|1|77.81|80.31
+MOVE|18|2035|Nordamerika|EMEA|78.51
+MOVE|18|2035|Nordamerika|EMEA|77.81
+IMP|18|2035|EMEA|ALB|5|1|70.69|80.88
+IMP|18|2035|EMEA|LUM|6|0|0.00|77.39
+MOVE|18|2035|Nordamerika|EMEA|78.09
+IMP|18|2035|EMEA|BPS|7|0|0.00|77.27
+IMP|18|2035|EMEA|OWL|8|0|0.00|76.46
+IMP|18|2035|EMEA|NRD|9|0|0.00|76.22
+IMP|18|2035|EMEA|TOR|10|1|72.28|76.65
+STAR|18|2035|EMEA|21|7|2|0
+IMP|18|2035|Nordamerika|MPL|1|2|83.23|86.68
+MOVE|18|2035|EMEA|Nordamerika|83.48
+IMP|18|2035|Nordamerika|BAB|2|1|88.29|75.75
+IMP|18|2035|Nordamerika|R66|3|4|76.86|75.88
+MOVE|18|2035|EMEA|Nordamerika|70.36
+IMP|18|2035|Nordamerika|PPN|4|2|77.14|71.81
+MOVE|18|2035|China|Nordamerika|77.93
+IMP|18|2035|Nordamerika|BYK|5|1|72.58|74.06
+MOVE|18|2035|Brasilien und Lateinamerika|Nordamerika|72.58
+IMP|18|2035|Nordamerika|GGG|6|1|76.80|72.55
+IMP|18|2035|Nordamerika|COLA|7|2|70.88|70.82
+MOVE|18|2035|APAC|Nordamerika|58.40
+IMP|18|2035|Nordamerika|C7|8|2|72.24|66.85
+STAR|18|2035|Nordamerika|13|5|5|1
+IMP|18|2035|Brasilien und Lateinamerika|COPA|1|0|0.00|81.56
+IMP|18|2035|Brasilien und Lateinamerika|FEI|2|0|0.00|79.21
+IMP|18|2035|Brasilien und Lateinamerika|CRC|3|1|82.04|78.17
+MOVE|18|2035|China|Brasilien und Lateinamerika|82.04
+IMP|18|2035|Brasilien und Lateinamerika|MTA|4|2|79.97|73.52
+IMP|18|2035|Brasilien und Lateinamerika|CPV|5|0|0.00|73.29
+IMP|18|2035|Brasilien und Lateinamerika|ONC|6|0|0.00|71.25
+IMP|18|2035|Brasilien und Lateinamerika|SBD|7|1|73.96|68.70
+IMP|18|2035|Brasilien und Lateinamerika|TAI|8|0|0.00|65.77
+STAR|18|2035|Brasilien und Lateinamerika|11|3|2|0
+IMP|18|2035|APAC|YSE|1|0|0.00|80.76
+MOVE|18|2035|China|APAC|79.90
+MOVE|18|2035|Brasilien und Lateinamerika|APAC|85.43
+IMP|18|2035|APAC|PHO|2|0|0.00|74.28
+IMP|18|2035|APAC|HLB|3|1|75.87|73.83
+IMP|18|2035|APAC|NMK|4|0|0.00|73.55
+IMP|18|2035|APAC|TUK|5|2|72.22|72.26
+IMP|18|2035|APAC|NKG|6|0|0.00|72.14
+MOVE|18|2035|EMEA|APAC|67.74
+IMP|18|2035|APAC|ONI|7|2|75.82|68.21
+MOVE|18|2035|Brasilien und Lateinamerika|APAC|67.36
+IMP|18|2035|APAC|PSS|8|0|0.00|67.77
+MOVE|18|2035|China|APAC|67.88
+STAR|18|2035|APAC|7|3|1|1
+SER|18|2035|worlds|Play-In|5|0|Brasilien und Lateinamerika|APAC|81.56|73.55|0.84|0.57|2|3|COPA|NMK
+SER|18|2035|worlds|Play-In|5|0|EMEA|Nordamerika|79.81|78.26|0.42|0.18|1|3|BOS|BAB
+SER|18|2035|worlds|Play-In|5|0|APAC|Nordamerika|73.55|78.26|0.57|0.18|1|3|NMK|BAB
+SER|18|2035|worlds|Play-In|5|1|Brasilien und Lateinamerika|EMEA|81.56|79.81|0.84|0.42|3|1|COPA|BOS
+SER|18|2035|worlds|Play-In|5|1|Brasilien und Lateinamerika|APAC|81.56|73.55|0.84|0.57|1|3|COPA|NMK
+SER|18|2035|worlds|Play-In|5|1|Nordamerika|APAC|78.26|73.55|0.18|0.57|3|1|BAB|NMK
+SER|18|2035|worlds|Swiss Stage|1|0|China|Nordamerika|83.42|78.26|1.48|0.18|0|1|HPT|BAB
+SER|18|2035|worlds|Swiss Stage|1|0|Korea|Nordamerika|82.01|73.40|1.98|0.83|1|0|GSS|GGG
+SER|18|2035|worlds|Swiss Stage|1|0|China|Korea|78.35|79.93|-0.14|-0.21|0|1|MGE|CMC
+SER|18|2035|worlds|Swiss Stage|1|0|EMEA|Nordamerika|75.77|76.66|0.74|0.47|1|0|TOR|R66
+SER|18|2035|worlds|Swiss Stage|1|0|Nordamerika|EMEA|85.30|80.72|1.41|0.92|0|1|MPL|HUS
+SER|18|2035|worlds|Swiss Stage|1|0|Brasilien und Lateinamerika|China|79.21|79.62|1.16|0.34|0|1|FEI|SRE
+SER|18|2035|worlds|Swiss Stage|1|0|APAC|China|80.76|79.57|2.12|0.59|1|0|YSE|SZC
+SER|18|2035|worlds|Swiss Stage|1|0|Korea|APAC|78.77|74.28|0.47|-0.44|1|0|DTS|PHO
+SER|18|2035|worlds|Swiss Stage|1|0|Korea|EMEA|82.01|80.72|1.98|0.92|0|1|GSS|HUS
+SER|18|2035|worlds|Swiss Stage|1|0|EMEA|Korea|75.77|79.93|0.74|-0.21|0|1|TOR|CMC
+SER|18|2035|worlds|Swiss Stage|1|0|APAC|China|80.76|79.62|2.12|0.34|1|0|YSE|SRE
+SER|18|2035|worlds|Swiss Stage|1|0|Korea|Nordamerika|78.77|78.26|0.47|0.18|1|0|DTS|BAB
+SER|18|2035|worlds|Swiss Stage|1|0|China|Brasilien und Lateinamerika|83.42|79.21|1.48|1.16|1|0|HPT|FEI
+SER|18|2035|worlds|Swiss Stage|1|0|China|Nordamerika|78.35|76.66|-0.14|0.47|1|0|MGE|R66
+SER|18|2035|worlds|Swiss Stage|1|0|Nordamerika|APAC|85.30|74.28|1.41|-0.44|1|0|MPL|PHO
+SER|18|2035|worlds|Swiss Stage|1|0|China|Nordamerika|79.57|73.40|0.59|0.83|1|0|SZC|GGG
+SER|18|2035|worlds|Swiss Stage|3|0|APAC|Korea|80.76|78.77|2.12|0.47|2|0|YSE|DTS
+SER|18|2035|worlds|Swiss Stage|3|0|EMEA|Korea|80.72|79.93|0.92|-0.21|2|1|HUS|CMC
+SER|18|2035|worlds|Swiss Stage|1|0|China|Nordamerika|83.42|85.30|1.48|1.41|1|0|HPT|MPL
+SER|18|2035|worlds|Swiss Stage|1|0|Korea|China|82.01|79.57|1.98|0.59|1|0|GSS|SZC
+SER|18|2035|worlds|Swiss Stage|1|0|China|EMEA|78.35|75.77|-0.14|0.74|0|1|MGE|TOR
+SER|18|2035|worlds|Swiss Stage|1|0|China|Nordamerika|79.62|78.26|0.34|0.18|0|1|SRE|BAB
+SER|18|2035|worlds|Swiss Stage|3|1|Brasilien und Lateinamerika|Nordamerika|79.21|76.66|1.16|0.47|2|0|FEI|R66
+SER|18|2035|worlds|Swiss Stage|3|1|APAC|Nordamerika|74.28|73.40|-0.44|0.83|0|2|PHO|GGG
+SER|18|2035|worlds|Swiss Stage|3|0|China|Korea|83.42|78.77|1.48|0.47|2|1|HPT|DTS
+SER|18|2035|worlds|Swiss Stage|3|0|Korea|EMEA|82.01|75.77|1.98|0.74|2|0|GSS|TOR
+SER|18|2035|worlds|Swiss Stage|3|0|Korea|Nordamerika|79.93|78.26|-0.21|0.18|0|2|CMC|BAB
+SER|18|2035|worlds|Swiss Stage|3|1|China|Brasilien und Lateinamerika|78.35|79.21|-0.14|1.16|1|2|MGE|FEI
+SER|18|2035|worlds|Swiss Stage|3|1|Nordamerika|China|85.30|79.57|1.41|0.59|2|0|MPL|SZC
+SER|18|2035|worlds|Swiss Stage|3|1|China|Nordamerika|79.62|73.40|0.34|0.83|2|0|SRE|GGG
+SER|18|2035|worlds|Swiss Stage|3|1|EMEA|Korea|75.77|78.77|0.74|0.47|0|2|TOR|DTS
+SER|18|2035|worlds|Swiss Stage|3|1|Nordamerika|Brasilien und Lateinamerika|85.30|79.21|1.41|1.16|0|2|MPL|FEI
+SER|18|2035|worlds|Swiss Stage|3|1|Korea|China|79.93|79.62|-0.21|0.34|0|2|CMC|SRE
+SER|18|2035|worlds|K.-o.-Phase|5|1|APAC|China|80.76|79.62|2.12|0.34|1|3|YSE|SRE
+SER|18|2035|worlds|K.-o.-Phase|5|1|Korea|Nordamerika|82.01|78.26|1.98|0.18|0|3|GSS|BAB
+SER|18|2035|worlds|K.-o.-Phase|5|1|EMEA|Brasilien und Lateinamerika|80.72|79.21|0.92|1.16|2|3|HUS|FEI
+SER|18|2035|worlds|K.-o.-Phase|5|1|China|Korea|83.42|78.77|1.48|0.47|0|3|HPT|DTS
+SER|18|2035|worlds|K.-o.-Phase|5|1|China|Nordamerika|79.62|78.26|0.34|0.18|3|1|SRE|BAB
+SER|18|2035|worlds|K.-o.-Phase|5|1|Brasilien und Lateinamerika|Korea|79.21|78.77|1.16|0.47|2|3|FEI|DTS
+SER|18|2035|worlds|K.-o.-Phase|5|1|China|Korea|79.62|78.77|0.34|0.47|3|2|SRE|DTS
+WIN|18|2035|worlds|China|79.62|9
+CHECK|18|2035|1
+REP|18|2035|heute|China|3
+REP|18|2035|heute|Korea|3
+REP|18|2035|E-1 N-3|APAC|1
+REP|18|2035|E-1 N-3|Nordamerika|1
+REP|18|2035|E-1 N-3|Korea|2
+REP|18|2035|E-1 N-3|China|2
+REP|18|2035|E-1,5 N-3,5|APAC|1
+REP|18|2035|E-1,5 N-3,5|Nordamerika|1
+REP|18|2035|E-1,5 N-3,5|China|2
+REP|18|2035|E-1,5 N-3,5|Korea|2
+REP|18|2035|E-2 N-4|China|4
+REP|18|2035|E-2 N-4|Korea|2
+REP|18|2035|E-1 N-3 O+1|China|4
+REP|18|2035|E-1 N-3 O+1|Korea|2
+FERTIG

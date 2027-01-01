@@ -15,7 +15,8 @@ static func training(parent: Control, world: World) -> void:
 	_fill_training(content, world)
 
 
-static func _fill_training(parent: Control, world: World) -> void:
+## autopilot_off: Der Autopilot wurde gerade durch die Wahl ausgeschaltet (Hinweis zeigen).
+static func _fill_training(parent: Control, world: World, autopilot_off: bool = false) -> void:
 	UiBuild.clear(parent)
 	var team: Team = WorldQuery.current_team(world, world.user_team)
 	if team == null:
@@ -23,14 +24,21 @@ static func _fill_training(parent: Control, world: World) -> void:
 		return
 	var editable: bool = world.user_controls("training")
 	var current: String = world.training_focus()
+	if autopilot_off:
+		var notice := UiBuild.hbox(10)
+		var notice_text := UiBuild.label("Autopilot Training ist jetzt aus. Dein Fokus gilt, bis du ihn änderst.")
+		notice_text.add_theme_color_override("font_color", UiPalette.GOOD)
+		notice.add_child(notice_text)
+		notice.add_child(GameLink.page("→ Einstellungen", "einstellungen"))
+		parent.add_child(notice)
 	if editable:
 		parent.add_child(UiBuild.label("Wähle, womit dein Team seine Trainingswochen verbringt. Der Wochenfokus gilt, bis du ihn "
 				+ "änderst, und wirkt in jeder Woche, in der dein Team in einem Wettbewerb steht. Die Wirkung ist bewusst klein.",
 				&"MutedLabel", true))
 	else:
 		var hint := UiBuild.hbox(10)
-		hint.add_child(UiBuild.label("Autopilot Training ist an: Dein Team trainiert ausgewogen wie die KI-Teams. Zum Selbst-"
-				+ "Wählen den Autopiloten ausschalten.", &"MutedLabel"))
+		hint.add_child(UiBuild.label("Autopilot Training ist an: Dein Team trainiert ausgewogen wie die KI-Teams. Wählst du "
+				+ "einen Fokus, geht er automatisch aus.", &"MutedLabel"))
 		hint.add_child(GameLink.page("→ Einstellungen", "einstellungen"))
 		parent.add_child(hint)
 	var cards := HFlowContainer.new()
@@ -56,8 +64,8 @@ static func _fill_training(parent: Control, world: World) -> void:
 		box.add_child(UiBuild.spacer())
 		var pick := UiBuild.button("Aktueller Fokus" if chosen else "Wählen", &"", func() -> void:
 			if App.state().set_training_focus(def["id"]):
-				_fill_training(parent, world))
-		pick.disabled = chosen or not editable
+				_fill_training(parent, world, not editable))
+		pick.disabled = chosen
 		pick.focus_mode = Control.FOCUS_NONE
 		box.add_child(pick)
 	_add_progress(parent, world, team)

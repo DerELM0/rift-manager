@@ -635,6 +635,16 @@ func training_focus() -> String:
 	return TrainingRules.NEUTRAL
 
 
+## Der Spieler wählt selbst einen Wochenfokus (01.01.2027): Der Autopilot Training geht damit
+## aus. Gibt true zurück, wenn er dafür ausgeschaltet wurde (Hinweis in der Oberfläche).
+func choose_training_focus(focus_id: String) -> bool:
+	var was_auto: bool = GmRules.autopilot(gm_settings, "training")
+	if was_auto:
+		gm_settings["autopilot_training"] = false
+	set_training_order(focus_id)
+	return was_auto
+
+
 func set_training_order(focus_id: String) -> void:
 	set_order({"typ": "training", "team": user_team, "fokus": focus_id})
 

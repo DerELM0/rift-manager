@@ -1,0 +1,153 @@
+Seeds 20, Nachspiel = echter Sieger: 200/200
+
+Ø OVR der Top-3-Teams, Zeitpunkt start (und Abstand zum Mittel KR/CN)
+  2026 KR 83.9 CN 83.0 EMEA 79.8 (-3.7) NA 78.9 (-4.6) BR 74.5 (-9.0) APAC 73.9 (-9.6)
+  2027 KR 83.5 CN 83.4 EMEA 80.5 (-2.9) NA 79.9 (-3.6) BR 75.8 (-7.6) APAC 75.5 (-8.0)
+  2028 KR 83.2 CN 83.5 EMEA 80.8 (-2.6) NA 80.5 (-2.9) BR 76.7 (-6.6) APAC 76.4 (-7.0)
+  2029 KR 83.3 CN 83.3 EMEA 80.9 (-2.4) NA 79.9 (-3.4) BR 76.7 (-6.6) APAC 76.4 (-6.9)
+  2030 KR 83.6 CN 83.3 EMEA 80.5 (-3.0) NA 80.4 (-3.1) BR 77.4 (-6.1) APAC 77.1 (-6.4)
+  2031 KR 83.8 CN 83.6 EMEA 81.0 (-2.7) NA 80.1 (-3.6) BR 76.8 (-6.8) APAC 77.0 (-6.7)
+  2032 KR 83.4 CN 83.7 EMEA 81.0 (-2.6) NA 80.3 (-3.3) BR 77.7 (-5.8) APAC 76.8 (-6.7)
+  2033 KR 83.5 CN 83.5 EMEA 80.8 (-2.7) NA 80.6 (-2.9) BR 77.4 (-6.1) APAC 77.1 (-6.4)
+  2034 KR 83.4 CN 83.8 EMEA 81.3 (-2.3) NA 79.5 (-4.1) BR 77.0 (-6.6) APAC 77.4 (-6.1)
+  2035 KR 83.0 CN 83.5 EMEA 80.9 (-2.3) NA 79.8 (-3.4) BR 77.0 (-6.2) APAC 77.1 (-6.1)
+
+Ø OVR der Top-3-Teams, Zeitpunkt worlds (und Abstand zum Mittel KR/CN)
+  2026 KR 85.2 CN 85.2 EMEA 81.9 (-3.3) NA 80.2 (-5.0) BR 76.1 (-9.1) APAC 75.6 (-9.6)
+  2027 KR 84.3 CN 84.5 EMEA 81.9 (-2.5) NA 81.4 (-3.0) BR 77.1 (-7.3) APAC 76.7 (-7.7)
+  2028 KR 83.8 CN 84.4 EMEA 82.0 (-2.2) NA 81.5 (-2.6) BR 77.8 (-6.3) APAC 77.3 (-6.8)
+  2029 KR 83.7 CN 84.0 EMEA 81.5 (-2.4) NA 80.8 (-3.1) BR 77.7 (-6.2) APAC 77.6 (-6.3)
+  2030 KR 84.0 CN 83.8 EMEA 81.4 (-2.5) NA 80.9 (-2.9) BR 77.9 (-6.0) APAC 77.9 (-6.0)
+  2031 KR 84.0 CN 84.1 EMEA 81.8 (-2.3) NA 80.7 (-3.3) BR 77.7 (-6.4) APAC 77.8 (-6.3)
+  2032 KR 83.8 CN 83.9 EMEA 81.4 (-2.4) NA 80.9 (-2.9) BR 78.0 (-5.8) APAC 77.3 (-6.5)
+  2033 KR 83.7 CN 83.7 EMEA 81.4 (-2.3) NA 81.0 (-2.7) BR 78.0 (-5.7) APAC 77.6 (-6.0)
+  2034 KR 83.3 CN 83.9 EMEA 81.6 (-2.0) NA 80.2 (-3.4) BR 77.6 (-6.1) APAC 77.9 (-5.7)
+  2035 KR 83.3 CN 83.4 EMEA 81.2 (-2.1) NA 80.1 (-3.2) BR 77.5 (-5.8) APAC 77.6 (-5.8)
+
+Bestes Team je Region zu Worlds-Beginn, Ø und Abstand zum Mittel KR/CN
+  2026 KR 87.0 CN 86.5 EMEA 82.6 (-4.1) NA 81.8 (-5.0) BR 76.9 (-9.9) APAC 76.6 (-10.1)
+  2027 KR 86.2 CN 85.6 EMEA 82.7 (-3.2) NA 83.5 (-2.3) BR 78.2 (-7.7) APAC 78.1 (-7.8)
+  2028 KR 85.1 CN 85.1 EMEA 83.0 (-2.1) NA 83.9 (-1.2) BR 79.1 (-6.1) APAC 79.0 (-6.2)
+  2029 KR 85.1 CN 84.9 EMEA 82.4 (-2.6) NA 82.7 (-2.2) BR 78.9 (-6.0) APAC 79.0 (-6.0)
+  2030 KR 85.1 CN 84.5 EMEA 82.7 (-2.1) NA 82.9 (-1.9) BR 79.5 (-5.3) APAC 79.9 (-4.9)
+  2031 KR 85.3 CN 85.1 EMEA 83.3 (-1.9) NA 82.7 (-2.5) BR 79.2 (-5.9) APAC 79.6 (-5.5)
+  2032 KR 84.8 CN 84.8 EMEA 82.5 (-2.3) NA 82.9 (-1.9) BR 79.8 (-5.0) APAC 79.2 (-5.6)
+  2033 KR 85.2 CN 84.8 EMEA 82.5 (-2.5) NA 82.9 (-2.1) BR 79.6 (-5.4) APAC 79.3 (-5.7)
+  2034 KR 84.6 CN 85.2 EMEA 82.9 (-2.0) NA 81.9 (-3.0) BR 79.5 (-5.4) APAC 80.0 (-4.9)
+  2035 KR 84.2 CN 84.4 EMEA 82.5 (-1.8) NA 82.5 (-1.8) BR 79.4 (-4.9) APAC 80.1 (-4.2)
+Jahre, in denen das OVR-stärkste Team der Welt (Worlds-Beginn) aus dem Westen kommt: 29/200
+
+Siegquote Ost (KR+CN) gegen … je Format, MSI und Worlds: Quote (Serien), Ø OVR-Vorsprung, Ø Formvorsprung
+  EMEA     Bo1: 56 % (809)  OVR +2.1  Form -0.10
+  EMEA     Bo3: 59 % (525)  OVR +1.5  Form -0.07
+  EMEA     Bo5: 61 % (1032)  OVR +2.2  Form -0.01
+  NA       Bo1: 57 % (699)  OVR +2.7  Form -0.04
+  NA       Bo3: 61 % (546)  OVR +2.5  Form -0.11
+  NA       Bo5: 63 % (902)  OVR +2.3  Form -0.02
+  BR/APAC  Bo1: 70 % (943)  OVR +5.5  Form -0.31
+  BR/APAC  Bo3: 73 % (529)  OVR +5.2  Form -0.32
+  BR/APAC  Bo5: 80 % (891)  OVR +5.5  Form -0.15
+
+Matrix Siegquote Zeile gegen Spalte, MSI+Worlds, alle Formate (Serien)
+  KR   KR – | CN 52 % (1777) | EMEA 58 % (1177) | NA 61 % (1141) | BR 75 % (461) | APAC 75 % (788)
+  CN   KR 48 % (1777) | CN – | EMEA 59 % (1189) | NA 60 % (1006) | BR 70 % (360) | APAC 76 % (754)
+  EMEA KR 42 % (1177) | CN 41 % (1189) | EMEA – | NA 52 % (1110) | BR 63 % (424) | APAC 71 % (814)
+  NA   KR 39 % (1141) | CN 40 % (1006) | EMEA 48 % (1110) | NA – | BR 61 % (572) | APAC 64 % (633)
+  BR   KR 25 % (461) | CN 30 % (360) | EMEA 37 % (424) | NA 39 % (572) | BR – | APAC 56 % (420)
+  APAC KR 25 % (788) | CN 24 % (754) | EMEA 29 % (814) | NA 36 % (633) | BR 44 % (420) | APAC –
+
+Siegquote des nach OVR stärkeren Teams nach Abstand (alle Turniere)
+  Bo1: 0–2: 55 % (1238) | 2–4: 59 % (1078) | 4–6: 66 % (820) | 6–9: 73 % (634) | 9–…: 84 % (230)
+  Bo3: 0–2: 55 % (932) | 2–4: 64 % (703) | 4–6: 70 % (519) | 6–9: 78 % (341) | 9–…: 90 % (105)
+  Bo5: 0–2: 55 % (3266) | 2–4: 66 % (2664) | 4–6: 75 % (1696) | 6–9: 83 % (1165) | 9–…: 91 % (409)
+
+Logit Bo5: Wirkung je Punkt (Siegchance ~ OVR + Form; Zusatz Westteam = Vorteil, den OVR und Form nicht erklären)
+  OVR 0.217 | Form 0.316 | Westteam +0.023 (± 0.03)
+
+Titel je Region und Turnier, mit OVR und OVR-Rang des Siegers im Feld
+  msi    KR     86 (43.0 %)  Ø OVR 84.9  Rang 1: 38, 2–3: 39, 4–5: 8, 6+: 1
+  msi    CN     58 (29.0 %)  Ø OVR 84.0  Rang 1: 20, 2–3: 22, 4–5: 15, 6+: 1
+  msi    EMEA   22 (11.0 %)  Ø OVR 82.2  Rang 1: 2, 2–3: 6, 4–5: 7, 6+: 7
+  msi    NA     28 (14.0 %)  Ø OVR 84.1  Rang 1: 10, 2–3: 11, 4–5: 4, 6+: 3
+  msi    BR      1 (0.5 %)  Ø OVR 75.7  Rang 1: 0, 2–3: 0, 4–5: 0, 6+: 1
+  msi    APAC    5 (2.5 %)  Ø OVR 81.8  Rang 1: 0, 2–3: 2, 4–5: 1, 6+: 2
+  worlds KR     84 (42.0 %)  Ø OVR 84.8  Rang 1: 36, 2–3: 25, 4–5: 13, 6+: 10
+  worlds CN     62 (31.0 %)  Ø OVR 84.1  Rang 1: 12, 2–3: 18, 4–5: 17, 6+: 15
+  worlds EMEA   32 (16.0 %)  Ø OVR 81.9  Rang 1: 1, 2–3: 6, 4–5: 2, 6+: 23
+  worlds NA     20 (10.0 %)  Ø OVR 84.3  Rang 1: 9, 2–3: 2, 4–5: 3, 6+: 6
+  worlds APAC    2 (1.0 %)  Ø OVR 81.6  Rang 1: 0, 2–3: 0, 4–5: 0, 6+: 2
+  K.-o.-Siege der Worlds-Sieger aus EMEA: 96 Serien, 3:2 in 40 %, als Außenseiter nach OVR 45 %, Ø OVR-Vorsprung +0.2, Ø Form +0.08
+  K.-o.-Siege der Worlds-Sieger aus NA: 60 Serien, 3:2 in 32 %, als Außenseiter nach OVR 28 %, Ø OVR-Vorsprung +2.1, Ø Form +0.32
+  K.-o.-Siege der Worlds-Sieger aus KR: 252 Serien, 3:2 in 34 %, als Außenseiter nach OVR 21 %, Ø OVR-Vorsprung +2.4, Ø Form +0.16
+  K.-o.-Siege der Worlds-Sieger aus CN: 186 Serien, 3:2 in 40 %, als Außenseiter nach OVR 33 %, Ø OVR-Vorsprung +1.6, Ø Form +0.12
+  Worlds-Titel 2026–2028: KR 48 % CN 33 % EMEA 13 % NA 5 % BR 0 % APAC 0 %
+  Worlds-Titel 2029–2031: KR 35 % CN 37 % EMEA 13 % NA 15 % BR 0 % APAC 0 %
+  Worlds-Titel 2032–2035: KR 42 % CN 25 % EMEA 20 % NA 10 % BR 0 % APAC 2 %
+
+Form (Spanne 3,0, OVR-Punkte), Moral und Chemistry der Top-3-Teams zu Worlds-Beginn, alle Jahre
+  KR    Form +0.66  Moral +0.31  Chem 85.0
+  CN    Form +0.55  Moral +0.27  Chem 74.2
+  EMEA  Form +0.50  Moral +0.24  Chem 75.0
+  NA    Form +0.57  Moral +0.29  Chem 75.9
+  BR    Form +0.51  Moral +0.24  Chem 66.8
+  APAC  Form +0.48  Moral +0.22  Chem 66.1
+
+Importe unter den Startern je Team: Top 3 / Liga; OVR Importe gegen Eigene (Top 3)
+  KR   2026: 0.00 / 0.01; Importe nan gegen Eigene 85.2
+  KR   2031: 0.18 / 0.16; Importe 89.1 gegen Eigene 83.8
+  KR   2035: 0.38 / 0.28; Importe 87.1 gegen Eigene 82.9
+  CN   2026: 0.75 / 0.54; Importe 85.4 gegen Eigene 85.3
+  CN   2031: 0.52 / 0.36; Importe 84.5 gegen Eigene 83.9
+  CN   2035: 0.52 / 0.36; Importe 85.6 gegen Eigene 83.2
+  EMEA 2026: 0.52 / 0.21; Importe 81.2 gegen Eigene 82.0
+  EMEA 2031: 0.47 / 0.49; Importe 80.6 gegen Eigene 82.0
+  EMEA 2035: 0.35 / 0.42; Importe 81.9 gegen Eigene 81.2
+  NA   2026: 1.98 / 1.77; Importe 79.7 gegen Eigene 80.6
+  NA   2031: 2.30 / 1.94; Importe 80.8 gegen Eigene 81.1
+  NA   2035: 2.02 / 1.82; Importe 80.6 gegen Eigene 79.9
+
+Spieler unter Vertrag ab 80 / ab 85 OVR je Region (davon Importe), Ø je Welt
+  2026 KR 25.1/8.1 (0.0/0.0) | CN 41.0/13.7 (4.5/1.9) | EMEA 22.0/4.0 (1.5/0.1) | NA 13.1/2.0 (5.3/0.9) | BR 1.6/0.0 (0.5/0.0) | APAC 1.7/0.6 (0.0/0.0)
+  2027 KR 29.9/9.4 (0.1/0.0) | CN 43.9/18.7 (4.9/2.5) | EMEA 26.4/7.6 (1.3/0.2) | NA 16.3/5.4 (6.0/2.1) | BR 6.2/0.2 (1.6/0.0) | APAC 4.8/0.9 (0.5/0.0)
+  2028 KR 31.2/11.1 (0.3/0.1) | CN 44.5/20.3 (5.2/2.9) | EMEA 26.4/8.8 (1.1/0.3) | NA 17.3/6.3 (7.0/2.9) | BR 8.9/0.8 (2.4/0.1) | APAC 7.2/1.4 (1.4/0.1)
+  2029 KR 30.2/12.3 (0.6/0.3) | CN 42.0/20.1 (4.0/2.4) | EMEA 25.2/9.8 (1.4/0.6) | NA 16.6/6.9 (6.8/3.0) | BR 8.9/1.4 (2.1/0.3) | APAC 8.4/1.9 (1.4/0.2)
+  2030 KR 30.9/12.5 (0.9/0.6) | CN 41.6/20.6 (3.9/2.0) | EMEA 24.1/9.8 (1.6/0.6) | NA 16.6/7.0 (7.0/3.0) | BR 9.6/1.4 (2.2/0.6) | APAC 9.5/2.2 (1.8/0.4)
+  2031 KR 31.4/13.0 (1.4/1.1) | CN 41.3/19.4 (3.8/2.1) | EMEA 23.1/9.8 (1.6/0.7) | NA 16.4/6.5 (7.0/3.0) | BR 8.8/1.4 (2.0/0.3) | APAC 10.2/2.6 (1.9/0.6)
+  2032 KR 30.8/11.9 (1.9/1.4) | CN 39.8/18.4 (3.5/2.1) | EMEA 22.8/9.8 (1.8/0.5) | NA 16.0/6.7 (7.1/3.0) | BR 9.3/2.2 (2.4/0.8) | APAC 8.9/1.9 (1.4/0.3)
+  2033 KR 29.4/12.2 (1.9/1.4) | CN 38.8/17.9 (3.4/2.0) | EMEA 22.1/8.9 (1.4/0.5) | NA 15.7/6.5 (6.7/2.5) | BR 9.4/2.1 (2.5/0.7) | APAC 9.2/2.3 (1.4/0.5)
+  2034 KR 27.7/11.3 (1.8/1.4) | CN 38.0/17.8 (3.6/2.2) | EMEA 22.3/8.4 (1.4/0.5) | NA 13.8/5.6 (6.1/2.4) | BR 8.9/1.9 (2.1/0.7) | APAC 9.1/2.6 (1.4/0.7)
+  2035 KR 26.2/10.4 (2.0/1.4) | CN 34.4/15.8 (3.4/1.9) | EMEA 20.9/7.9 (1.5/0.5) | NA 12.4/5.3 (5.5/1.8) | BR 8.2/2.2 (1.9/0.6) | APAC 8.9/2.6 (1.5/0.5)
+
+Regionswechsel von Spielern ab 80 OVR je Jahr und Welt (ab 0,05)
+  EMEA -> NA: 0.82
+  NA -> EMEA: 0.68
+  NA -> KR: 0.56
+  CN -> KR: 0.46
+  APAC -> CN: 0.38
+  CN -> APAC: 0.36
+  EMEA -> KR: 0.30
+  APAC -> KR: 0.18
+  BR -> KR: 0.17
+  KR -> CN: 0.17
+  EMEA -> APAC: 0.14
+  BR -> CN: 0.14
+  EMEA -> BR: 0.13
+  EMEA -> CN: 0.13
+  NA -> CN: 0.12
+  CN -> NA: 0.10
+  CN -> BR: 0.10
+  APAC -> EMEA: 0.09
+  BR -> NA: 0.08
+  BR -> EMEA: 0.08
+  APAC -> NA: 0.07
+  NA -> BR: 0.06
+  NA -> APAC: 0.06
+  KR -> EMEA: 0.06
+  Summe: West->West 1.50, West->Ost 1.11, Rest->Ost 0.87, Ost->Ost 0.63, Ost->Rest 0.53, West->Rest 0.39, Rest->West 0.32, Ost->West 0.24, Rest->Rest 0.08
+
+Worlds nachgespielt mit denselben Teams (Titelanteil je Szenario)
+  heute         n=1200 KR 43.1 % CN 32.1 % EMEA 12.0 % NA 10.5 % BR 0.7 % APAC 1.7 %  | KR+CN 75.2 %
+  E-1 N-3       n=1200 KR 45.8 % CN 37.1 % EMEA 9.3 % NA 3.9 % BR 0.9 % APAC 3.0 %  | KR+CN 82.8 %
+  E-1,5 N-3,5   n=1200 KR 47.3 % CN 35.8 % EMEA 8.2 % NA 4.3 % BR 1.2 % APAC 3.2 %  | KR+CN 83.1 %
+  E-2 N-4       n=1200 KR 49.8 % CN 39.4 % EMEA 3.9 % NA 3.0 % BR 1.5 % APAC 2.4 %  | KR+CN 89.2 %
+  E-1 N-3 O+1   n=1200 KR 50.3 % CN 38.4 % EMEA 5.8 % NA 2.7 % BR 0.8 % APAC 1.9 %  | KR+CN 88.8 %

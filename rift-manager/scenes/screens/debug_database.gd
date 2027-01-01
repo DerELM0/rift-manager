@@ -1168,6 +1168,15 @@ func _swap_bench(w: World) -> Dictionary:
 
 ## GM2: Aufstellung beim Halt ändern, Reproduzierbarkeit, Rückfall, Training, Nachrichten.
 func _print_gm2_checks() -> void:
+	# 0. Fokus wählen schaltet den Autopiloten Training aus (01.01.2027)
+	var fw: World = _new_world(1)
+	fw.user_team = GM_TEST_TEAM
+	fw.gm_settings = GmRules.defaults_all_autopilot()
+	var first: bool = fw.choose_training_focus("scrims")
+	var second: bool = fw.choose_training_focus("vod_review")
+	print("GM2-Training: Fokus wählen schaltet den Autopiloten aus, andere bleiben an  [%s]" % [
+		"OK" if first and not second and fw.user_controls("training") and not fw.user_controls("aufstellung")
+		and fw.training_focus() == "vod_review" else "ABWEICHUNG"])
 	# 1. Beim Halt geänderte Aufstellung gilt in genau dieser Serie, nur im eigenen Team
 	var w: World = _new_world(1)
 	w.user_team = GM_TEST_TEAM
