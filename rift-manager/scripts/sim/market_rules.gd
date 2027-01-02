@@ -63,8 +63,8 @@ static func board_name(id: String) -> String:
 	return id
 
 
-## Preisgeld für einen Platz in einem Wettbewerb ("liga_split", "first_stand",
-## "msi", "worlds"), 0 wenn nicht in der Tabelle.
+## Preisgeld für einen Platz in einem Wettbewerb ("liga_split", "opener",
+## "mym", "worlds"), 0 wenn nicht in der Tabelle.
 static func prize(competition: String, place: int) -> int:
 	for row: Dictionary in _prizes:
 		if row["wettbewerb"] == competition and place >= int(row["von"]) and place <= int(row["bis"]):
@@ -98,13 +98,13 @@ static func salary_demand(p: Player, region: String = "") -> float:
 
 
 ## Gehaltsanstieg nach Erfolgen (V9, 13.12.2026): 1 + Aufschläge für die Erfolge der letzten
-## Saison (Liga-Titel, First Stand, MSI, Worlds, MVP, All-Pro, je Stück) + REP-Zuwachs je
+## Saison (Liga-Titel, Season Opener, Mid-Year Masters, World Championship, MVP, All-Pro, je Stück) + REP-Zuwachs je
 ## Punkt (ab erfolg_rep_ab Punkten), höchstens 1 + erfolg_max. Ohne Werte in market.csv 1 (wie vor V9).
 static func success_factor(p: Player) -> float:
 	if p.season_honors.is_empty() and p.rep_change <= 0:
 		return 1.0
 	var extra: float = 0.0
-	for key: String in ["liga_titel", "first_stand", "msi", "worlds", "mvp", "all_pro"]:
+	for key: String in ["liga_titel", "opener", "mym", "worlds", "mvp", "all_pro"]:
 		extra += int(p.season_honors.get(key, 0)) * param("erfolg_" + key, 0.0)
 	# REP-Zuwachs zählt erst ab erfolg_rep_ab Punkten, dann voll (V9b, 13.12.2026)
 	if p.rep_change >= int(param("erfolg_rep_ab", 0)):
@@ -393,10 +393,10 @@ static func base_reputation(p: Player, tier: int) -> float:
 	return param("rep_basis", 20) + (p.overall() - param("rep_ovr_null", 60)) * param("rep_je_ovr", 2) + tier_bonus + experience
 
 
-## Legendenstatus (Vorschlag): genug große Titel (Worlds zählt doppelt).
+## Legendenstatus (Vorschlag): genug große Titel (World Championship zählt doppelt).
 static func is_legend(p: Player) -> bool:
-	var titles: int = int(p.honors.get("liga_titel", 0)) + int(p.honors.get("first_stand", 0)) \
-			+ int(p.honors.get("msi", 0)) + 2 * int(p.honors.get("worlds", 0))
+	var titles: int = int(p.honors.get("liga_titel", 0)) + int(p.honors.get("opener", 0)) \
+			+ int(p.honors.get("mym", 0)) + 2 * int(p.honors.get("worlds", 0))
 	return titles >= int(param("rep_legende_titel", 3))
 
 

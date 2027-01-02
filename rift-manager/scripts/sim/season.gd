@@ -4,8 +4,8 @@ extends RefCounted
 ## Kennt keine Szenen oder Nodes.
 ##
 ## Ablauf:
-##   var season: Season = Season.create(Database.get_teams_in_league("LCK"),
-##           {"seed": 1, "preset": "lck", "bestOf": 3})
+##   var season: Season = Season.create(Database.get_teams_in_league("KEL"),
+##           {"seed": 1, "preset": "kel", "bestOf": 3})
 ##   while season.play_week():
 ##       pass
 ##   var table: Array[SeasonTeam] = season.standings()
@@ -21,7 +21,7 @@ extends RefCounted
 ##
 ## Optionen (opt), wie im Original:
 ##   "seed": int        Startwert für alle Zufallszahlen der Saison.
-##   "preset": String   Format: "lck", "lpl", "single3", "single1" oder "double1"
+##   "preset": String   Format: "kel", "cel", "single3", "single1" oder "double1"
 ##                      (siehe PRESETS). Unbekannt = einfache Runde.
 ##   "bestOf": int      Spiele pro Serie in der regulären Saison (1, 3, 5).
 ##   "consts": Dictionary  Überschreibt einzelne Werte aus RiftSim.DEFAULTS.
@@ -40,24 +40,24 @@ const TOURNAMENT_PRESET: String = "tournament"
 
 ## Formate nach den echten Ligen 2026 (vereinfacht: Playoffs als Top-6-Bracket).
 ## Je Liga eine Liste möglicher Formate. bestOf ist nur ein Vorschlag für opt["bestOf"].
-const PRESETS: Dictionary = {
-	"LCK": [{"id": "lck", "name": "Saison, Runden 1–4 (Bo3)",
+static var PRESETS: Dictionary = Terms.fill_all({
+	"KEL": [{"id": "kel", "name": "Saison, Runden 1–4 (Bo3)",
 		"note": "Runden 1–2: doppelte Runde aller 10 Teams. Runden 3–4: Legend Group (Platz 1–5) und Rise Group (Platz 6–10) spielen getrennt eine doppelte Runde, die Bilanz läuft weiter. Alles Bo3.",
 		"bestOf": 3}],  # im Original erst 1, direkt danach auf 3 gesetzt
-	"LPL": [{"id": "lpl", "name": "Split mit Ascend und Nirvana (Bo3)",
+	"CEL": [{"id": "cel", "name": "Split mit Ascend und Nirvana (Bo3)",
 		"note": "Die 8 stärksten Teams bilden die Ascend Group, die übrigen die Nirvana Group. Beide spielen eine doppelte Runde im Bo3. Die Top 6 der Ascend Group erreichen die Playoffs.",
 		"bestOf": 3}],
-	"LEC": [
+	"EPL": [
 		{"id": "single3", "name": "Spring/Summer: einfache Runde, Bo3", "note": "Einfache Runde im Bo3, die Top 6 erreichen die Playoffs.", "bestOf": 3},
 		{"id": "single1", "name": "Versus: einfache Runde, Bo1", "note": "Einfache Runde im Bo1, die Top 6 erreichen die Playoffs.", "bestOf": 1},
 	],
-	"LCS": [{"id": "single3", "name": "Spring/Summer: einfache Runde, Bo3", "note": "Einfache Runde im Bo3, die Top 6 erreichen die Playoffs.", "bestOf": 3}],
-	"CBLOL": [
+	"NAPL": [{"id": "single3", "name": "Spring/Summer: einfache Runde, Bo3", "note": "Einfache Runde im Bo3, die Top 6 erreichen die Playoffs.", "bestOf": 3}],
+	"LBR": [
 		{"id": "single3", "name": "Split 1/2: einfache Runde, Bo3", "note": "Einfache Runde im Bo3, die Top 6 erreichen die Playoffs.", "bestOf": 3},
-		{"id": "single1", "name": "CBLOL Cup: einfache Runde, Bo1", "note": "Einfache Runde im Bo1, die Top 6 erreichen die Playoffs.", "bestOf": 1},
+		{"id": "single1", "name": "{LBR} Cup: einfache Runde, Bo1", "note": "Einfache Runde im Bo1, die Top 6 erreichen die Playoffs.", "bestOf": 1},
 	],
-	"LCP": [{"id": "single3", "name": "Split 1/2: einfache Runde, Bo3", "note": "Einfache Runde im Bo3, die Top 6 erreichen die Playoffs.", "bestOf": 3}],
-}
+	"PPC": [{"id": "single3", "name": "Split 1/2: einfache Runde, Bo3", "note": "Einfache Runde im Bo3, die Top 6 erreichen die Playoffs.", "bestOf": 3}],
+})
 
 
 ## Eine gespielte Serie (Rückgabe von playSeries im Original).
@@ -80,7 +80,7 @@ class Week extends RefCounted:
 	var number: int = 0
 	## Spieltage der Woche, jeder mit seinen Serien.
 	var days: Array[Array] = []
-	## 1 = reguläre Saison, 2 = LCK Runden 3–4.
+	## 1 = reguläre Saison, 2 = KEL Runden 3–4.
 	var phase: int = 1
 
 
@@ -134,9 +134,9 @@ var playoffs: Playoffs = null
 var form_leader: String = ""
 ## true, sobald die Playoffs gespielt sind.
 var done: bool = false
-## 1 = reguläre Saison, 2 = LCK Runden 3–4.
+## 1 = reguläre Saison, 2 = KEL Runden 3–4.
 var phase: int = 1
-## LCK: Phase 2 (Legend/Rise Group) wird nach Phase 1 noch angesetzt.
+## KEL: Phase 2 (Legend/Rise Group) wird nach Phase 1 noch angesetzt.
 var phase2_pending: bool = false
 ## Originalgetreue Formate (opt "format", siehe LeagueFormats): Stufen nach der regulären
 ## Saison (Play-In, Playoffs, Swiss) als Turnier auf dieser Saison als Serien-Engine.
@@ -145,7 +145,7 @@ var bracket: Tournament = null
 ## Wochenentwicklungen, die die Welt angestoßen hat (opt "worldDev", siehe develop_world_week).
 var dev_count: int = 0
 ## Championship Points der vorigen Splits dieses Jahres (Kürzel -> Punkte), von der Welt
-## beim Start des Splits gesetzt (LPL, LCP).
+## beim Start des Splits gesetzt (CEL, PPC).
 var points_before: Dictionary = {}
 
 var _c: Dictionary = {}
@@ -209,10 +209,10 @@ static func create(source_teams: Array[Team], options: Dictionary) -> Season:
 	if not fmt.is_empty():
 		st._schedule_format(ids, fmt, options.get("carry", []))
 		return st
-	if preset == "lck":
+	if preset == "kel":
 		st.weeks = _to_weeks(_double(_round_robin(ids)))
 		st.phase2_pending = true
-	elif preset == "lpl":
+	elif preset == "cel":
 		var by_ovr: Array = RiftSim.stable_sort(st.teams, func(x: SeasonTeam, y: SeasonTeam) -> bool:
 			return x.team.overall() > y.team.overall())
 		var ascend: Array[String] = []
@@ -237,7 +237,7 @@ static func create(source_teams: Array[Team], options: Dictionary) -> Season:
 # --- Öffentliche Funktionen -------------------------------------------------
 
 ## Spielt die nächste Woche (playWeek). Gibt false zurück, wenn die reguläre
-## Saison vorbei ist oder vor einer eigenen Serie gehalten wird (is_waiting). Bei der LCK wird nach Phase 1 automatisch Phase 2 angesetzt.
+## Saison vorbei ist oder vor einer eigenen Serie gehalten wird (is_waiting). Bei der KEL wird nach Phase 1 automatisch Phase 2 angesetzt.
 func play_week() -> bool:
 	if week >= weeks.size():
 		if phase2_pending:
@@ -681,7 +681,7 @@ func points_totals() -> Dictionary:
 
 
 ## Die n Besten nach Championship Points ohne den Meister (Sieger der Titel-Stufe) und
-## ohne den Punktbesten danach (LPL: Seed 2). Gleichstand nach Platz im Split.
+## ohne den Punktbesten danach (CEL: Seed 2). Gleichstand nach Platz im Split.
 func points_seeds(n: int) -> Array[String]:
 	var totals: Dictionary = points_totals()
 	var order: Array[String] = ChampionshipPoints.sorted_by_points(totals, bracket_ranking())
@@ -696,7 +696,7 @@ func points_seeds(n: int) -> Array[String]:
 	return result
 
 
-## Reihenfolge für First Stand, MSI und Worlds aus diesem Split (Format "qualification",
+## Reihenfolge für Season Opener, Mid-Year Masters und World Championship aus diesem Split (Format "qualification",
 ## siehe LeagueFormats); ohne Angabe die Platzierung (bracket_ranking).
 func qualification_order() -> Array[String]:
 	var ranking: Array[String] = bracket_ranking()
@@ -854,7 +854,7 @@ func team_of(season_player: SeasonPlayer) -> SeasonTeam:
 	return null
 
 
-## Gesamtzahl der Wochen; bei der LCK vor Phase 2 inklusive der 4 noch kommenden.
+## Gesamtzahl der Wochen; bei der KEL vor Phase 2 inklusive der 4 noch kommenden.
 ## Bei den originalgetreuen Formaten nur die reguläre Saison (ohne Stufen).
 func total_weeks() -> int:
 	return weeks.size() + (4 if phase2_pending else 0)
@@ -933,7 +933,7 @@ static func _to_weeks(rounds: Array, per_week: int = 2) -> Array:
 	return result
 
 
-## LCK Runden 3–4: Platz 1–5 bilden die Legend Group, der Rest die Rise Group.
+## KEL Runden 3–4: Platz 1–5 bilden die Legend Group, der Rest die Rise Group.
 func _start_phase2() -> void:
 	var table: Array[SeasonTeam] = standings()
 	var legend: Array[String] = []

@@ -7,11 +7,11 @@ Database: Gehaltsregeln geladen (6 Regionen).
 Database: Moral geladen (41 Parameter).
 Database: GM-Einstellungen geladen (12).
 Database: Wochenfokus geladen (5).
-Database: Championship Points geladen (57 Zeilen, Ligen LPL, LCP).
+Database: Championship Points geladen (57 Zeilen, Ligen CEL, PPC).
 Database: 7 Ligen geladen.
 Database: 62 Teams, 310 Spieler geladen.
 OVR-Check: 310/310 stimmen überein
-Einstellungen: Tier-1-Modell WIE_2026, Formate ORIGINALGETREU, LPL mit 16 Teams aus, Burnout an, Draft COACH, Spielerinnen an, Verletzungen aus, Autosave an
+Einstellungen: Tier-1-Modell WIE_2026, Formate ORIGINALGETREU, CEL mit 16 Teams aus, Burnout an, Draft COACH, Spielerinnen an, Verletzungen aus, Autosave an
 TEAM|13|2026|start|Korea|BYN|83.58|0.00|0.00|70.0|0
 TEAM|13|2026|start|Korea|DTS|85.32|0.00|0.00|70.0|0
 TEAM|13|2026|start|Korea|GSS|82.92|0.00|0.00|65.0|0
@@ -70,41 +70,41 @@ TEAM|13|2026|start|APAC|YSE|71.00|0.00|0.00|60.0|1
 TEAM|13|2026|start|APAC|PHO|72.53|0.00|0.00|60.0|0
 TEAM|13|2026|start|APAC|HLB|69.14|0.00|0.00|60.0|1
 TEAM|13|2026|start|APAC|TUK|68.63|0.00|0.00|60.0|1
-SER|13|2026|first_stand|Gruppenphase|5|0|Korea|China|78.49|81.85|0.54|0.39|3|2|BMB|KER
-SER|13|2026|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|75.61|70.13|0.71|0.42|3|0|GGG|SBD
-SER|13|2026|first_stand|Gruppenphase|5|0|Korea|Nordamerika|78.49|75.61|0.54|0.71|3|0|BMB|GGG
-SER|13|2026|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|81.85|70.13|0.39|0.42|3|0|KER|SBD
-SER|13|2026|first_stand|Gruppenphase|5|1|China|Nordamerika|81.85|75.61|0.39|0.71|3|0|KER|GGG
-SER|13|2026|first_stand|Gruppenphase|5|0|China|Korea|85.47|83.66|0.55|0.48|3|1|HPT|GSS
-SER|13|2026|first_stand|Gruppenphase|5|0|EMEA|APAC|81.08|75.67|0.45|0.63|3|1|BPS|PSS
-SER|13|2026|first_stand|Gruppenphase|5|0|China|EMEA|85.47|81.08|0.55|0.45|3|0|HPT|BPS
-SER|13|2026|first_stand|Gruppenphase|5|1|Korea|APAC|83.66|75.67|0.48|0.63|3|0|GSS|PSS
-SER|13|2026|first_stand|Gruppenphase|5|1|Korea|EMEA|83.66|81.08|0.48|0.45|3|0|GSS|BPS
-SER|13|2026|first_stand|K.-o.-Phase|5|1|Korea|Korea|78.49|83.66|0.54|0.48|3|2|BMB|GSS
-SER|13|2026|first_stand|K.-o.-Phase|5|1|China|China|85.47|81.85|0.55|0.39|3|1|HPT|KER
-SER|13|2026|first_stand|K.-o.-Phase|5|1|Korea|China|78.49|85.47|0.54|0.55|3|0|BMB|HPT
-WIN|13|2026|first_stand|Korea|78.49|5
-SER|13|2026|msi|Play-In|5|0|China|APAC|82.32|72.88|0.08|0.28|3|1|KER|PHO
-SER|13|2026|msi|Play-In|5|0|EMEA|Nordamerika|82.00|81.64|0.51|0.49|3|0|ALB|COLA
-SER|13|2026|msi|Play-In|5|0|China|EMEA|82.32|82.00|0.08|0.51|1|3|KER|ALB
-SER|13|2026|msi|Play-In|5|1|APAC|Nordamerika|72.88|81.64|0.28|0.49|0|3|PHO|COLA
-SER|13|2026|msi|Play-In|5|1|Nordamerika|China|81.64|82.32|0.49|0.08|2|3|COLA|KER
-SER|13|2026|msi|Play-In|5|1|EMEA|China|82.00|82.32|0.51|0.08|1|3|ALB|KER
-SER|13|2026|msi|Bracket Stage|5|0|Korea|China|84.61|82.32|1.39|0.08|3|1|DTS|KER
-SER|13|2026|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.37|75.12|0.79|0.89|3|1|C7|TAI
-SER|13|2026|msi|Bracket Stage|5|0|China|Korea|81.95|79.27|1.19|0.62|3|1|LTD|BMB
-SER|13|2026|msi|Bracket Stage|5|0|EMEA|APAC|80.85|75.91|0.80|1.09|3|2|BPS|PSS
-SER|13|2026|msi|Bracket Stage|5|0|Korea|Nordamerika|84.61|77.37|1.39|0.79|3|1|DTS|C7
-SER|13|2026|msi|Bracket Stage|5|0|China|EMEA|81.95|80.85|1.19|0.80|3|2|LTD|BPS
-SER|13|2026|msi|Bracket Stage|5|0|Korea|China|84.61|81.95|1.39|1.19|1|3|DTS|LTD
-SER|13|2026|msi|Bracket Stage|5|1|China|Brasilien und Lateinamerika|82.32|75.12|0.08|0.89|3|1|KER|TAI
-SER|13|2026|msi|Bracket Stage|5|1|Korea|APAC|79.27|75.91|0.62|1.09|3|0|BMB|PSS
-SER|13|2026|msi|Bracket Stage|5|1|China|EMEA|82.32|80.85|0.08|0.80|1|3|KER|BPS
-SER|13|2026|msi|Bracket Stage|5|1|Korea|Nordamerika|79.27|77.37|0.62|0.79|1|3|BMB|C7
-SER|13|2026|msi|Bracket Stage|5|1|EMEA|Nordamerika|80.85|77.37|0.80|0.79|1|3|BPS|C7
-SER|13|2026|msi|Bracket Stage|5|1|Nordamerika|Korea|77.37|84.61|0.79|1.39|0|3|C7|DTS
-SER|13|2026|msi|Bracket Stage|5|1|China|Korea|81.95|84.61|1.19|1.39|1|3|LTD|DTS
-WIN|13|2026|msi|Korea|84.61|1
+SER|13|2026|opener|Gruppenphase|5|0|Korea|China|78.49|81.85|0.54|0.39|3|2|BMB|KER
+SER|13|2026|opener|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|75.61|70.13|0.71|0.42|3|0|GGG|SBD
+SER|13|2026|opener|Gruppenphase|5|0|Korea|Nordamerika|78.49|75.61|0.54|0.71|3|0|BMB|GGG
+SER|13|2026|opener|Gruppenphase|5|1|China|Brasilien und Lateinamerika|81.85|70.13|0.39|0.42|3|0|KER|SBD
+SER|13|2026|opener|Gruppenphase|5|1|China|Nordamerika|81.85|75.61|0.39|0.71|3|0|KER|GGG
+SER|13|2026|opener|Gruppenphase|5|0|China|Korea|85.47|83.66|0.55|0.48|3|1|HPT|GSS
+SER|13|2026|opener|Gruppenphase|5|0|EMEA|APAC|81.08|75.67|0.45|0.63|3|1|BPS|PSS
+SER|13|2026|opener|Gruppenphase|5|0|China|EMEA|85.47|81.08|0.55|0.45|3|0|HPT|BPS
+SER|13|2026|opener|Gruppenphase|5|1|Korea|APAC|83.66|75.67|0.48|0.63|3|0|GSS|PSS
+SER|13|2026|opener|Gruppenphase|5|1|Korea|EMEA|83.66|81.08|0.48|0.45|3|0|GSS|BPS
+SER|13|2026|opener|K.-o.-Phase|5|1|Korea|Korea|78.49|83.66|0.54|0.48|3|2|BMB|GSS
+SER|13|2026|opener|K.-o.-Phase|5|1|China|China|85.47|81.85|0.55|0.39|3|1|HPT|KER
+SER|13|2026|opener|K.-o.-Phase|5|1|Korea|China|78.49|85.47|0.54|0.55|3|0|BMB|HPT
+WIN|13|2026|opener|Korea|78.49|5
+SER|13|2026|mym|Play-In|5|0|China|APAC|82.32|72.88|0.08|0.28|3|1|KER|PHO
+SER|13|2026|mym|Play-In|5|0|EMEA|Nordamerika|82.00|81.64|0.51|0.49|3|0|ALB|COLA
+SER|13|2026|mym|Play-In|5|0|China|EMEA|82.32|82.00|0.08|0.51|1|3|KER|ALB
+SER|13|2026|mym|Play-In|5|1|APAC|Nordamerika|72.88|81.64|0.28|0.49|0|3|PHO|COLA
+SER|13|2026|mym|Play-In|5|1|Nordamerika|China|81.64|82.32|0.49|0.08|2|3|COLA|KER
+SER|13|2026|mym|Play-In|5|1|EMEA|China|82.00|82.32|0.51|0.08|1|3|ALB|KER
+SER|13|2026|mym|Bracket Stage|5|0|Korea|China|84.61|82.32|1.39|0.08|3|1|DTS|KER
+SER|13|2026|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.37|75.12|0.79|0.89|3|1|C7|TAI
+SER|13|2026|mym|Bracket Stage|5|0|China|Korea|81.95|79.27|1.19|0.62|3|1|LTD|BMB
+SER|13|2026|mym|Bracket Stage|5|0|EMEA|APAC|80.85|75.91|0.80|1.09|3|2|BPS|PSS
+SER|13|2026|mym|Bracket Stage|5|0|Korea|Nordamerika|84.61|77.37|1.39|0.79|3|1|DTS|C7
+SER|13|2026|mym|Bracket Stage|5|0|China|EMEA|81.95|80.85|1.19|0.80|3|2|LTD|BPS
+SER|13|2026|mym|Bracket Stage|5|0|Korea|China|84.61|81.95|1.39|1.19|1|3|DTS|LTD
+SER|13|2026|mym|Bracket Stage|5|1|China|Brasilien und Lateinamerika|82.32|75.12|0.08|0.89|3|1|KER|TAI
+SER|13|2026|mym|Bracket Stage|5|1|Korea|APAC|79.27|75.91|0.62|1.09|3|0|BMB|PSS
+SER|13|2026|mym|Bracket Stage|5|1|China|EMEA|82.32|80.85|0.08|0.80|1|3|KER|BPS
+SER|13|2026|mym|Bracket Stage|5|1|Korea|Nordamerika|79.27|77.37|0.62|0.79|1|3|BMB|C7
+SER|13|2026|mym|Bracket Stage|5|1|EMEA|Nordamerika|80.85|77.37|0.80|0.79|1|3|BPS|C7
+SER|13|2026|mym|Bracket Stage|5|1|Nordamerika|Korea|77.37|84.61|0.79|1.39|0|3|C7|DTS
+SER|13|2026|mym|Bracket Stage|5|1|China|Korea|81.95|84.61|1.19|1.39|1|3|LTD|DTS
+WIN|13|2026|mym|Korea|84.61|1
 TEAM|13|2026|worlds|Korea|BYN|86.17|1.10|0.65|98.2|0
 TEAM|13|2026|worlds|Korea|DTS|85.13|1.38|0.42|99.0|0
 TEAM|13|2026|worlds|Korea|GSS|84.30|0.92|0.37|97.1|0
@@ -343,41 +343,41 @@ TEAM|13|2027|start|APAC|YSE|71.01|0.00|0.00|40.5|1
 TEAM|13|2027|start|APAC|PHO|74.23|0.00|0.00|70.2|0
 TEAM|13|2027|start|APAC|HLB|70.15|0.00|0.00|53.0|1
 TEAM|13|2027|start|APAC|TUK|65.24|0.00|0.00|38.5|0
-SER|13|2027|first_stand|Gruppenphase|5|0|Korea|China|79.31|79.58|0.69|0.09|3|1|BMB|TQP
-SER|13|2027|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|80.20|75.45|0.62|0.73|1|3|TOR|TAI
-SER|13|2027|first_stand|Gruppenphase|5|0|Korea|Brasilien und Lateinamerika|79.31|75.45|0.69|0.73|3|1|BMB|TAI
-SER|13|2027|first_stand|Gruppenphase|5|1|China|EMEA|79.58|80.20|0.09|0.62|1|3|TQP|TOR
-SER|13|2027|first_stand|Gruppenphase|5|1|EMEA|Brasilien und Lateinamerika|80.20|75.45|0.62|0.73|3|0|TOR|TAI
-SER|13|2027|first_stand|Gruppenphase|5|0|China|Korea|84.18|78.99|0.78|0.37|1|3|KER|GFB
-SER|13|2027|first_stand|Gruppenphase|5|0|Nordamerika|APAC|79.37|70.88|0.69|0.61|3|0|C7|HLB
-SER|13|2027|first_stand|Gruppenphase|5|0|Korea|Nordamerika|78.99|79.37|0.37|0.69|3|2|GFB|C7
-SER|13|2027|first_stand|Gruppenphase|5|1|China|APAC|84.18|70.88|0.78|0.61|3|0|KER|HLB
-SER|13|2027|first_stand|Gruppenphase|5|1|China|Nordamerika|84.18|79.37|0.78|0.69|3|0|KER|C7
-SER|13|2027|first_stand|K.-o.-Phase|5|1|Korea|China|79.31|84.18|0.69|0.78|0|3|BMB|KER
-SER|13|2027|first_stand|K.-o.-Phase|5|1|Korea|EMEA|78.99|80.20|0.37|0.62|1|3|GFB|TOR
-SER|13|2027|first_stand|K.-o.-Phase|5|1|China|EMEA|84.18|80.20|0.78|0.62|3|2|KER|TOR
-WIN|13|2027|first_stand|China|84.18|1
-SER|13|2027|msi|Play-In|5|0|Korea|APAC|81.79|75.56|0.34|0.57|3|0|ALS|PHO
-SER|13|2027|msi|Play-In|5|0|EMEA|Nordamerika|80.72|80.32|0.29|0.28|2|3|ALB|BAB
-SER|13|2027|msi|Play-In|5|0|Korea|Nordamerika|81.79|80.32|0.34|0.28|3|0|ALS|BAB
-SER|13|2027|msi|Play-In|5|1|APAC|EMEA|75.56|80.72|0.57|0.29|1|3|PHO|ALB
-SER|13|2027|msi|Play-In|5|1|EMEA|Nordamerika|80.72|80.32|0.29|0.28|3|1|ALB|BAB
-SER|13|2027|msi|Play-In|5|1|Korea|EMEA|81.79|80.72|0.34|0.29|3|2|ALS|ALB
-SER|13|2027|msi|Bracket Stage|5|0|Korea|Korea|85.73|81.79|1.01|0.34|3|2|DTS|ALS
-SER|13|2027|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.37|76.16|0.96|0.82|3|2|C7|TAI
-SER|13|2027|msi|Bracket Stage|5|0|China|China|84.20|83.54|0.89|0.76|1|3|KER|HPT
-SER|13|2027|msi|Bracket Stage|5|0|EMEA|APAC|82.11|74.49|1.14|0.77|3|2|NRD|PSS
-SER|13|2027|msi|Bracket Stage|5|0|Korea|Nordamerika|85.73|80.37|1.01|0.96|3|1|DTS|C7
-SER|13|2027|msi|Bracket Stage|5|0|China|EMEA|83.54|82.11|0.76|1.14|3|1|HPT|NRD
-SER|13|2027|msi|Bracket Stage|5|0|Korea|China|85.73|83.54|1.01|0.76|3|1|DTS|HPT
-SER|13|2027|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|81.79|76.16|0.34|0.82|3|2|ALS|TAI
-SER|13|2027|msi|Bracket Stage|5|1|China|APAC|84.20|74.49|0.89|0.77|3|0|KER|PSS
-SER|13|2027|msi|Bracket Stage|5|1|Korea|EMEA|81.79|82.11|0.34|1.14|3|2|ALS|NRD
-SER|13|2027|msi|Bracket Stage|5|1|China|Nordamerika|84.20|80.37|0.89|0.96|2|3|KER|C7
-SER|13|2027|msi|Bracket Stage|5|1|Korea|Nordamerika|81.79|80.37|0.34|0.96|3|1|ALS|C7
-SER|13|2027|msi|Bracket Stage|5|1|Korea|China|81.79|83.54|0.34|0.76|2|3|ALS|HPT
-SER|13|2027|msi|Bracket Stage|5|1|Korea|China|85.73|83.54|1.01|0.76|0|3|DTS|HPT
-WIN|13|2027|msi|China|83.54|3
+SER|13|2027|opener|Gruppenphase|5|0|Korea|China|79.31|79.58|0.69|0.09|3|1|BMB|TQP
+SER|13|2027|opener|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|80.20|75.45|0.62|0.73|1|3|TOR|TAI
+SER|13|2027|opener|Gruppenphase|5|0|Korea|Brasilien und Lateinamerika|79.31|75.45|0.69|0.73|3|1|BMB|TAI
+SER|13|2027|opener|Gruppenphase|5|1|China|EMEA|79.58|80.20|0.09|0.62|1|3|TQP|TOR
+SER|13|2027|opener|Gruppenphase|5|1|EMEA|Brasilien und Lateinamerika|80.20|75.45|0.62|0.73|3|0|TOR|TAI
+SER|13|2027|opener|Gruppenphase|5|0|China|Korea|84.18|78.99|0.78|0.37|1|3|KER|GFB
+SER|13|2027|opener|Gruppenphase|5|0|Nordamerika|APAC|79.37|70.88|0.69|0.61|3|0|C7|HLB
+SER|13|2027|opener|Gruppenphase|5|0|Korea|Nordamerika|78.99|79.37|0.37|0.69|3|2|GFB|C7
+SER|13|2027|opener|Gruppenphase|5|1|China|APAC|84.18|70.88|0.78|0.61|3|0|KER|HLB
+SER|13|2027|opener|Gruppenphase|5|1|China|Nordamerika|84.18|79.37|0.78|0.69|3|0|KER|C7
+SER|13|2027|opener|K.-o.-Phase|5|1|Korea|China|79.31|84.18|0.69|0.78|0|3|BMB|KER
+SER|13|2027|opener|K.-o.-Phase|5|1|Korea|EMEA|78.99|80.20|0.37|0.62|1|3|GFB|TOR
+SER|13|2027|opener|K.-o.-Phase|5|1|China|EMEA|84.18|80.20|0.78|0.62|3|2|KER|TOR
+WIN|13|2027|opener|China|84.18|1
+SER|13|2027|mym|Play-In|5|0|Korea|APAC|81.79|75.56|0.34|0.57|3|0|ALS|PHO
+SER|13|2027|mym|Play-In|5|0|EMEA|Nordamerika|80.72|80.32|0.29|0.28|2|3|ALB|BAB
+SER|13|2027|mym|Play-In|5|0|Korea|Nordamerika|81.79|80.32|0.34|0.28|3|0|ALS|BAB
+SER|13|2027|mym|Play-In|5|1|APAC|EMEA|75.56|80.72|0.57|0.29|1|3|PHO|ALB
+SER|13|2027|mym|Play-In|5|1|EMEA|Nordamerika|80.72|80.32|0.29|0.28|3|1|ALB|BAB
+SER|13|2027|mym|Play-In|5|1|Korea|EMEA|81.79|80.72|0.34|0.29|3|2|ALS|ALB
+SER|13|2027|mym|Bracket Stage|5|0|Korea|Korea|85.73|81.79|1.01|0.34|3|2|DTS|ALS
+SER|13|2027|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.37|76.16|0.96|0.82|3|2|C7|TAI
+SER|13|2027|mym|Bracket Stage|5|0|China|China|84.20|83.54|0.89|0.76|1|3|KER|HPT
+SER|13|2027|mym|Bracket Stage|5|0|EMEA|APAC|82.11|74.49|1.14|0.77|3|2|NRD|PSS
+SER|13|2027|mym|Bracket Stage|5|0|Korea|Nordamerika|85.73|80.37|1.01|0.96|3|1|DTS|C7
+SER|13|2027|mym|Bracket Stage|5|0|China|EMEA|83.54|82.11|0.76|1.14|3|1|HPT|NRD
+SER|13|2027|mym|Bracket Stage|5|0|Korea|China|85.73|83.54|1.01|0.76|3|1|DTS|HPT
+SER|13|2027|mym|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|81.79|76.16|0.34|0.82|3|2|ALS|TAI
+SER|13|2027|mym|Bracket Stage|5|1|China|APAC|84.20|74.49|0.89|0.77|3|0|KER|PSS
+SER|13|2027|mym|Bracket Stage|5|1|Korea|EMEA|81.79|82.11|0.34|1.14|3|2|ALS|NRD
+SER|13|2027|mym|Bracket Stage|5|1|China|Nordamerika|84.20|80.37|0.89|0.96|2|3|KER|C7
+SER|13|2027|mym|Bracket Stage|5|1|Korea|Nordamerika|81.79|80.37|0.34|0.96|3|1|ALS|C7
+SER|13|2027|mym|Bracket Stage|5|1|Korea|China|81.79|83.54|0.34|0.76|2|3|ALS|HPT
+SER|13|2027|mym|Bracket Stage|5|1|Korea|China|85.73|83.54|1.01|0.76|0|3|DTS|HPT
+WIN|13|2027|mym|China|83.54|3
 TEAM|13|2027|worlds|Korea|BYN|81.35|-0.02|0.07|87.1|0
 TEAM|13|2027|worlds|Korea|DTS|86.37|2.02|0.71|100.0|0
 TEAM|13|2027|worlds|Korea|GSS|83.05|0.13|-0.07|95.0|0
@@ -633,41 +633,41 @@ TEAM|13|2028|start|APAC|YSE|75.84|0.00|0.00|45.4|1
 TEAM|13|2028|start|APAC|PHO|76.61|0.00|0.00|74.7|0
 TEAM|13|2028|start|APAC|HLB|73.44|0.00|0.00|51.4|1
 TEAM|13|2028|start|APAC|TUK|67.96|0.00|0.00|35.5|2
-SER|13|2028|first_stand|Gruppenphase|5|0|Korea|China|86.52|82.61|0.68|0.30|3|0|DTS|KER
-SER|13|2028|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|78.02|78.09|0.66|0.68|1|3|NRD|TAI
-SER|13|2028|first_stand|Gruppenphase|5|0|Korea|Brasilien und Lateinamerika|86.52|78.09|0.68|0.68|3|1|DTS|TAI
-SER|13|2028|first_stand|Gruppenphase|5|1|China|EMEA|82.61|78.02|0.30|0.66|3|0|KER|NRD
-SER|13|2028|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|82.61|78.09|0.30|0.68|3|0|KER|TAI
-SER|13|2028|first_stand|Gruppenphase|5|0|China|Korea|79.23|83.19|0.78|0.44|0|3|LTD|GFB
-SER|13|2028|first_stand|Gruppenphase|5|0|Nordamerika|APAC|80.44|79.23|0.23|0.80|3|1|BAB|NMK
-SER|13|2028|first_stand|Gruppenphase|5|0|Korea|Nordamerika|83.19|80.44|0.44|0.23|3|1|GFB|BAB
-SER|13|2028|first_stand|Gruppenphase|5|1|China|APAC|79.23|79.23|0.78|0.80|3|1|LTD|NMK
-SER|13|2028|first_stand|Gruppenphase|5|1|China|Nordamerika|79.23|80.44|0.78|0.23|3|0|LTD|BAB
-SER|13|2028|first_stand|K.-o.-Phase|5|1|Korea|China|86.52|79.23|0.68|0.78|1|3|DTS|LTD
-SER|13|2028|first_stand|K.-o.-Phase|5|1|Korea|China|83.19|82.61|0.44|0.30|1|3|GFB|KER
-SER|13|2028|first_stand|K.-o.-Phase|5|1|China|China|79.23|82.61|0.78|0.30|1|3|LTD|KER
-WIN|13|2028|first_stand|China|82.61|3
-SER|13|2028|msi|Play-In|5|0|Korea|APAC|82.24|80.32|0.73|0.61|3|0|BMB|NMK
-SER|13|2028|msi|Play-In|5|0|EMEA|Nordamerika|78.25|79.74|0.54|0.17|1|3|FJH|MPL
-SER|13|2028|msi|Play-In|5|0|Korea|Nordamerika|82.24|79.74|0.73|0.17|3|1|BMB|MPL
-SER|13|2028|msi|Play-In|5|1|APAC|EMEA|80.32|78.25|0.61|0.54|3|2|NMK|FJH
-SER|13|2028|msi|Play-In|5|1|APAC|Nordamerika|80.32|79.74|0.61|0.17|3|2|NMK|MPL
-SER|13|2028|msi|Play-In|5|1|Korea|APAC|82.24|80.32|0.73|0.61|1|3|BMB|NMK
-SER|13|2028|msi|Bracket Stage|5|0|Korea|APAC|87.23|80.32|0.99|0.61|3|1|DTS|NMK
-SER|13|2028|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.64|79.83|1.05|0.91|3|1|GGG|TAI
-SER|13|2028|msi|Bracket Stage|5|0|China|China|79.71|79.78|1.31|-0.13|3|1|LTD|MGE
-SER|13|2028|msi|Bracket Stage|5|0|EMEA|APAC|79.20|74.94|0.68|0.88|3|0|BPS|PSS
-SER|13|2028|msi|Bracket Stage|5|0|Korea|Nordamerika|87.23|80.64|0.99|1.05|3|0|DTS|GGG
-SER|13|2028|msi|Bracket Stage|5|0|China|EMEA|79.71|79.20|1.31|0.68|3|0|LTD|BPS
-SER|13|2028|msi|Bracket Stage|5|0|Korea|China|87.23|79.71|0.99|1.31|3|1|DTS|LTD
-SER|13|2028|msi|Bracket Stage|5|1|APAC|Brasilien und Lateinamerika|80.32|79.83|0.61|0.91|3|0|NMK|TAI
-SER|13|2028|msi|Bracket Stage|5|1|China|APAC|79.78|74.94|-0.13|0.88|3|0|MGE|PSS
-SER|13|2028|msi|Bracket Stage|5|1|APAC|EMEA|80.32|79.20|0.61|0.68|1|3|NMK|BPS
-SER|13|2028|msi|Bracket Stage|5|1|China|Nordamerika|79.78|80.64|-0.13|1.05|3|0|MGE|GGG
-SER|13|2028|msi|Bracket Stage|5|1|EMEA|China|79.20|79.78|0.68|-0.13|3|1|BPS|MGE
-SER|13|2028|msi|Bracket Stage|5|1|EMEA|China|79.20|79.71|0.68|1.31|2|3|BPS|LTD
-SER|13|2028|msi|Bracket Stage|5|1|Korea|China|87.23|79.71|0.99|1.31|3|0|DTS|LTD
-WIN|13|2028|msi|Korea|87.23|1
+SER|13|2028|opener|Gruppenphase|5|0|Korea|China|86.52|82.61|0.68|0.30|3|0|DTS|KER
+SER|13|2028|opener|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|78.02|78.09|0.66|0.68|1|3|NRD|TAI
+SER|13|2028|opener|Gruppenphase|5|0|Korea|Brasilien und Lateinamerika|86.52|78.09|0.68|0.68|3|1|DTS|TAI
+SER|13|2028|opener|Gruppenphase|5|1|China|EMEA|82.61|78.02|0.30|0.66|3|0|KER|NRD
+SER|13|2028|opener|Gruppenphase|5|1|China|Brasilien und Lateinamerika|82.61|78.09|0.30|0.68|3|0|KER|TAI
+SER|13|2028|opener|Gruppenphase|5|0|China|Korea|79.23|83.19|0.78|0.44|0|3|LTD|GFB
+SER|13|2028|opener|Gruppenphase|5|0|Nordamerika|APAC|80.44|79.23|0.23|0.80|3|1|BAB|NMK
+SER|13|2028|opener|Gruppenphase|5|0|Korea|Nordamerika|83.19|80.44|0.44|0.23|3|1|GFB|BAB
+SER|13|2028|opener|Gruppenphase|5|1|China|APAC|79.23|79.23|0.78|0.80|3|1|LTD|NMK
+SER|13|2028|opener|Gruppenphase|5|1|China|Nordamerika|79.23|80.44|0.78|0.23|3|0|LTD|BAB
+SER|13|2028|opener|K.-o.-Phase|5|1|Korea|China|86.52|79.23|0.68|0.78|1|3|DTS|LTD
+SER|13|2028|opener|K.-o.-Phase|5|1|Korea|China|83.19|82.61|0.44|0.30|1|3|GFB|KER
+SER|13|2028|opener|K.-o.-Phase|5|1|China|China|79.23|82.61|0.78|0.30|1|3|LTD|KER
+WIN|13|2028|opener|China|82.61|3
+SER|13|2028|mym|Play-In|5|0|Korea|APAC|82.24|80.32|0.73|0.61|3|0|BMB|NMK
+SER|13|2028|mym|Play-In|5|0|EMEA|Nordamerika|78.25|79.74|0.54|0.17|1|3|FJH|MPL
+SER|13|2028|mym|Play-In|5|0|Korea|Nordamerika|82.24|79.74|0.73|0.17|3|1|BMB|MPL
+SER|13|2028|mym|Play-In|5|1|APAC|EMEA|80.32|78.25|0.61|0.54|3|2|NMK|FJH
+SER|13|2028|mym|Play-In|5|1|APAC|Nordamerika|80.32|79.74|0.61|0.17|3|2|NMK|MPL
+SER|13|2028|mym|Play-In|5|1|Korea|APAC|82.24|80.32|0.73|0.61|1|3|BMB|NMK
+SER|13|2028|mym|Bracket Stage|5|0|Korea|APAC|87.23|80.32|0.99|0.61|3|1|DTS|NMK
+SER|13|2028|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.64|79.83|1.05|0.91|3|1|GGG|TAI
+SER|13|2028|mym|Bracket Stage|5|0|China|China|79.71|79.78|1.31|-0.13|3|1|LTD|MGE
+SER|13|2028|mym|Bracket Stage|5|0|EMEA|APAC|79.20|74.94|0.68|0.88|3|0|BPS|PSS
+SER|13|2028|mym|Bracket Stage|5|0|Korea|Nordamerika|87.23|80.64|0.99|1.05|3|0|DTS|GGG
+SER|13|2028|mym|Bracket Stage|5|0|China|EMEA|79.71|79.20|1.31|0.68|3|0|LTD|BPS
+SER|13|2028|mym|Bracket Stage|5|0|Korea|China|87.23|79.71|0.99|1.31|3|1|DTS|LTD
+SER|13|2028|mym|Bracket Stage|5|1|APAC|Brasilien und Lateinamerika|80.32|79.83|0.61|0.91|3|0|NMK|TAI
+SER|13|2028|mym|Bracket Stage|5|1|China|APAC|79.78|74.94|-0.13|0.88|3|0|MGE|PSS
+SER|13|2028|mym|Bracket Stage|5|1|APAC|EMEA|80.32|79.20|0.61|0.68|1|3|NMK|BPS
+SER|13|2028|mym|Bracket Stage|5|1|China|Nordamerika|79.78|80.64|-0.13|1.05|3|0|MGE|GGG
+SER|13|2028|mym|Bracket Stage|5|1|EMEA|China|79.20|79.78|0.68|-0.13|3|1|BPS|MGE
+SER|13|2028|mym|Bracket Stage|5|1|EMEA|China|79.20|79.71|0.68|1.31|2|3|BPS|LTD
+SER|13|2028|mym|Bracket Stage|5|1|Korea|China|87.23|79.71|0.99|1.31|3|0|DTS|LTD
+WIN|13|2028|mym|Korea|87.23|1
 TEAM|13|2028|worlds|Korea|BYN|77.92|-0.30|-0.36|71.0|0
 TEAM|13|2028|worlds|Korea|DTS|87.26|1.88|0.82|100.0|0
 TEAM|13|2028|worlds|Korea|GSS|81.90|-0.34|-0.18|68.7|0
@@ -924,41 +924,41 @@ TEAM|13|2029|start|APAC|YSE|75.28|0.00|0.00|45.5|1
 TEAM|13|2029|start|APAC|PHO|76.53|0.00|0.00|72.3|0
 TEAM|13|2029|start|APAC|HLB|72.78|0.00|0.00|48.2|1
 TEAM|13|2029|start|APAC|TUK|68.64|0.00|0.00|36.5|2
-SER|13|2029|first_stand|Gruppenphase|5|0|Korea|China|86.07|80.92|0.72|0.15|3|2|DTS|TQP
-SER|13|2029|first_stand|Gruppenphase|5|0|Nordamerika|APAC|81.92|77.92|0.51|0.66|3|2|MPL|PSS
-SER|13|2029|first_stand|Gruppenphase|5|0|Korea|Nordamerika|86.07|81.92|0.72|0.51|3|0|DTS|MPL
-SER|13|2029|first_stand|Gruppenphase|5|1|China|APAC|80.92|77.92|0.15|0.66|2|3|TQP|PSS
-SER|13|2029|first_stand|Gruppenphase|5|1|APAC|Nordamerika|77.92|81.92|0.66|0.51|0|3|PSS|MPL
-SER|13|2029|first_stand|Gruppenphase|5|0|China|Korea|80.74|80.99|0.88|0.49|0|3|LTD|GFB
-SER|13|2029|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|82.09|78.10|0.45|0.60|3|0|BOS|TAI
-SER|13|2029|first_stand|Gruppenphase|5|0|Korea|EMEA|80.99|82.09|0.49|0.45|0|3|GFB|BOS
-SER|13|2029|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|80.74|78.10|0.88|0.60|3|0|LTD|TAI
-SER|13|2029|first_stand|Gruppenphase|5|1|China|Korea|80.74|80.99|0.88|0.49|3|2|LTD|GFB
-SER|13|2029|first_stand|K.-o.-Phase|5|1|Korea|China|86.07|80.74|0.72|0.88|2|3|DTS|LTD
-SER|13|2029|first_stand|K.-o.-Phase|5|1|EMEA|Nordamerika|82.09|81.92|0.45|0.51|3|2|BOS|MPL
-SER|13|2029|first_stand|K.-o.-Phase|5|1|China|EMEA|80.74|82.09|0.88|0.45|3|1|LTD|BOS
-WIN|13|2029|first_stand|China|80.74|6
-SER|13|2029|msi|Play-In|5|0|Korea|APAC|79.96|79.20|0.45|0.59|3|2|BYN|NMK
-SER|13|2029|msi|Play-In|5|0|EMEA|Nordamerika|83.08|81.72|0.47|0.22|1|3|BOS|GGG
-SER|13|2029|msi|Play-In|5|0|Korea|Nordamerika|79.96|81.72|0.45|0.22|0|3|BYN|GGG
-SER|13|2029|msi|Play-In|5|1|APAC|EMEA|79.20|83.08|0.59|0.47|1|3|NMK|BOS
-SER|13|2029|msi|Play-In|5|1|EMEA|Korea|83.08|79.96|0.47|0.45|0|3|BOS|BYN
-SER|13|2029|msi|Play-In|5|1|Nordamerika|Korea|81.72|79.96|0.22|0.45|2|3|GGG|BYN
-SER|13|2029|msi|Bracket Stage|5|0|Korea|Korea|81.00|79.96|0.98|0.45|0|3|GFB|BYN
-SER|13|2029|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|76.60|79.77|0.90|1.09|2|3|BAB|MTA
-SER|13|2029|msi|Bracket Stage|5|0|China|China|80.36|80.39|1.07|0.40|3|1|LTD|HPT
-SER|13|2029|msi|Bracket Stage|5|0|EMEA|APAC|77.64|77.67|0.75|0.69|3|0|TOR|PSS
-SER|13|2029|msi|Bracket Stage|5|0|Korea|Brasilien und Lateinamerika|79.96|79.77|0.45|1.09|3|0|BYN|MTA
-SER|13|2029|msi|Bracket Stage|5|0|China|EMEA|80.36|77.64|1.07|0.75|3|1|LTD|TOR
-SER|13|2029|msi|Bracket Stage|5|0|Korea|China|79.96|80.36|0.45|1.07|0|3|BYN|LTD
-SER|13|2029|msi|Bracket Stage|5|1|Korea|Nordamerika|81.00|76.60|0.98|0.90|3|1|GFB|BAB
-SER|13|2029|msi|Bracket Stage|5|1|China|APAC|80.39|77.67|0.40|0.69|1|3|HPT|PSS
-SER|13|2029|msi|Bracket Stage|5|1|Korea|EMEA|81.00|77.64|0.98|0.75|3|2|GFB|TOR
-SER|13|2029|msi|Bracket Stage|5|1|APAC|Brasilien und Lateinamerika|77.67|79.77|0.69|1.09|2|3|PSS|MTA
-SER|13|2029|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|81.00|79.77|0.98|1.09|3|1|GFB|MTA
-SER|13|2029|msi|Bracket Stage|5|1|Korea|Korea|81.00|79.96|0.98|0.45|0|3|GFB|BYN
-SER|13|2029|msi|Bracket Stage|5|1|China|Korea|80.36|79.96|1.07|0.45|3|1|LTD|BYN
-WIN|13|2029|msi|China|80.36|5
+SER|13|2029|opener|Gruppenphase|5|0|Korea|China|86.07|80.92|0.72|0.15|3|2|DTS|TQP
+SER|13|2029|opener|Gruppenphase|5|0|Nordamerika|APAC|81.92|77.92|0.51|0.66|3|2|MPL|PSS
+SER|13|2029|opener|Gruppenphase|5|0|Korea|Nordamerika|86.07|81.92|0.72|0.51|3|0|DTS|MPL
+SER|13|2029|opener|Gruppenphase|5|1|China|APAC|80.92|77.92|0.15|0.66|2|3|TQP|PSS
+SER|13|2029|opener|Gruppenphase|5|1|APAC|Nordamerika|77.92|81.92|0.66|0.51|0|3|PSS|MPL
+SER|13|2029|opener|Gruppenphase|5|0|China|Korea|80.74|80.99|0.88|0.49|0|3|LTD|GFB
+SER|13|2029|opener|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|82.09|78.10|0.45|0.60|3|0|BOS|TAI
+SER|13|2029|opener|Gruppenphase|5|0|Korea|EMEA|80.99|82.09|0.49|0.45|0|3|GFB|BOS
+SER|13|2029|opener|Gruppenphase|5|1|China|Brasilien und Lateinamerika|80.74|78.10|0.88|0.60|3|0|LTD|TAI
+SER|13|2029|opener|Gruppenphase|5|1|China|Korea|80.74|80.99|0.88|0.49|3|2|LTD|GFB
+SER|13|2029|opener|K.-o.-Phase|5|1|Korea|China|86.07|80.74|0.72|0.88|2|3|DTS|LTD
+SER|13|2029|opener|K.-o.-Phase|5|1|EMEA|Nordamerika|82.09|81.92|0.45|0.51|3|2|BOS|MPL
+SER|13|2029|opener|K.-o.-Phase|5|1|China|EMEA|80.74|82.09|0.88|0.45|3|1|LTD|BOS
+WIN|13|2029|opener|China|80.74|6
+SER|13|2029|mym|Play-In|5|0|Korea|APAC|79.96|79.20|0.45|0.59|3|2|BYN|NMK
+SER|13|2029|mym|Play-In|5|0|EMEA|Nordamerika|83.08|81.72|0.47|0.22|1|3|BOS|GGG
+SER|13|2029|mym|Play-In|5|0|Korea|Nordamerika|79.96|81.72|0.45|0.22|0|3|BYN|GGG
+SER|13|2029|mym|Play-In|5|1|APAC|EMEA|79.20|83.08|0.59|0.47|1|3|NMK|BOS
+SER|13|2029|mym|Play-In|5|1|EMEA|Korea|83.08|79.96|0.47|0.45|0|3|BOS|BYN
+SER|13|2029|mym|Play-In|5|1|Nordamerika|Korea|81.72|79.96|0.22|0.45|2|3|GGG|BYN
+SER|13|2029|mym|Bracket Stage|5|0|Korea|Korea|81.00|79.96|0.98|0.45|0|3|GFB|BYN
+SER|13|2029|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|76.60|79.77|0.90|1.09|2|3|BAB|MTA
+SER|13|2029|mym|Bracket Stage|5|0|China|China|80.36|80.39|1.07|0.40|3|1|LTD|HPT
+SER|13|2029|mym|Bracket Stage|5|0|EMEA|APAC|77.64|77.67|0.75|0.69|3|0|TOR|PSS
+SER|13|2029|mym|Bracket Stage|5|0|Korea|Brasilien und Lateinamerika|79.96|79.77|0.45|1.09|3|0|BYN|MTA
+SER|13|2029|mym|Bracket Stage|5|0|China|EMEA|80.36|77.64|1.07|0.75|3|1|LTD|TOR
+SER|13|2029|mym|Bracket Stage|5|0|Korea|China|79.96|80.36|0.45|1.07|0|3|BYN|LTD
+SER|13|2029|mym|Bracket Stage|5|1|Korea|Nordamerika|81.00|76.60|0.98|0.90|3|1|GFB|BAB
+SER|13|2029|mym|Bracket Stage|5|1|China|APAC|80.39|77.67|0.40|0.69|1|3|HPT|PSS
+SER|13|2029|mym|Bracket Stage|5|1|Korea|EMEA|81.00|77.64|0.98|0.75|3|2|GFB|TOR
+SER|13|2029|mym|Bracket Stage|5|1|APAC|Brasilien und Lateinamerika|77.67|79.77|0.69|1.09|2|3|PSS|MTA
+SER|13|2029|mym|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|81.00|79.77|0.98|1.09|3|1|GFB|MTA
+SER|13|2029|mym|Bracket Stage|5|1|Korea|Korea|81.00|79.96|0.98|0.45|0|3|GFB|BYN
+SER|13|2029|mym|Bracket Stage|5|1|China|Korea|80.36|79.96|1.07|0.45|3|1|LTD|BYN
+WIN|13|2029|mym|China|80.36|5
 TEAM|13|2029|worlds|Korea|BYN|81.71|1.27|0.67|93.2|0
 TEAM|13|2029|worlds|Korea|DTS|84.30|0.46|0.18|96.9|0
 TEAM|13|2029|worlds|Korea|GSS|81.88|-0.52|-0.34|51.7|0
@@ -1213,41 +1213,41 @@ TEAM|13|2030|start|APAC|YSE|73.90|0.00|0.00|51.1|1
 TEAM|13|2030|start|APAC|PHO|76.57|0.00|0.00|66.2|0
 TEAM|13|2030|start|APAC|HLB|72.02|0.00|0.00|41.3|1
 TEAM|13|2030|start|APAC|TUK|67.11|0.00|0.00|35.2|1
-SER|13|2030|first_stand|Gruppenphase|5|0|Korea|China|84.22|81.18|0.57|0.38|3|2|BYN|LTD
-SER|13|2030|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|78.76|80.83|0.50|0.75|3|1|BOS|MTA
-SER|13|2030|first_stand|Gruppenphase|5|0|Korea|EMEA|84.22|78.76|0.57|0.50|3|2|BYN|BOS
-SER|13|2030|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|81.18|80.83|0.38|0.75|3|2|LTD|MTA
-SER|13|2030|first_stand|Gruppenphase|5|1|China|EMEA|81.18|78.76|0.38|0.50|3|0|LTD|BOS
-SER|13|2030|first_stand|Gruppenphase|5|0|China|Korea|84.79|83.64|0.63|0.54|2|3|PDL|DTS
-SER|13|2030|first_stand|Gruppenphase|5|0|Nordamerika|APAC|78.24|76.68|0.64|0.67|1|3|MPL|NMK
-SER|13|2030|first_stand|Gruppenphase|5|0|Korea|APAC|83.64|76.68|0.54|0.67|3|0|DTS|NMK
-SER|13|2030|first_stand|Gruppenphase|5|1|China|Nordamerika|84.79|78.24|0.63|0.64|3|0|PDL|MPL
-SER|13|2030|first_stand|Gruppenphase|5|1|China|APAC|84.79|76.68|0.63|0.67|3|2|PDL|NMK
-SER|13|2030|first_stand|K.-o.-Phase|5|1|Korea|China|84.22|84.79|0.57|0.63|3|1|BYN|PDL
-SER|13|2030|first_stand|K.-o.-Phase|5|1|Korea|China|83.64|81.18|0.54|0.38|2|3|DTS|LTD
-SER|13|2030|first_stand|K.-o.-Phase|5|1|Korea|China|84.22|81.18|0.57|0.38|2|3|BYN|LTD
-WIN|13|2030|first_stand|China|81.18|4
-SER|13|2030|msi|Play-In|5|0|Korea|APAC|79.29|76.63|0.23|0.44|3|0|BMB|PHO
-SER|13|2030|msi|Play-In|5|0|EMEA|Nordamerika|79.79|81.20|0.26|0.16|1|3|OWL|GGG
-SER|13|2030|msi|Play-In|5|0|Korea|Nordamerika|79.29|81.20|0.23|0.16|3|1|BMB|GGG
-SER|13|2030|msi|Play-In|5|1|APAC|EMEA|76.63|79.79|0.44|0.26|0|3|PHO|OWL
-SER|13|2030|msi|Play-In|5|1|EMEA|Nordamerika|79.79|81.20|0.26|0.16|1|3|OWL|GGG
-SER|13|2030|msi|Play-In|5|1|Korea|Nordamerika|79.29|81.20|0.23|0.16|3|2|BMB|GGG
-SER|13|2030|msi|Bracket Stage|5|0|Korea|Korea|83.92|79.29|1.20|0.23|3|0|BYN|BMB
-SER|13|2030|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.54|81.32|1.00|0.84|3|1|BAB|MTA
-SER|13|2030|msi|Bracket Stage|5|0|China|China|81.61|82.03|1.21|0.08|3|2|LTD|HPT
-SER|13|2030|msi|Bracket Stage|5|0|EMEA|APAC|82.85|76.34|0.97|1.15|2|3|NRD|NMK
-SER|13|2030|msi|Bracket Stage|5|0|Korea|Nordamerika|83.92|80.54|1.20|1.00|3|0|BYN|BAB
-SER|13|2030|msi|Bracket Stage|5|0|China|APAC|81.61|76.34|1.21|1.15|3|0|LTD|NMK
-SER|13|2030|msi|Bracket Stage|5|0|Korea|China|83.92|81.61|1.20|1.21|2|3|BYN|LTD
-SER|13|2030|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|79.29|81.32|0.23|0.84|3|2|BMB|MTA
-SER|13|2030|msi|Bracket Stage|5|1|China|EMEA|82.03|82.85|0.08|0.97|3|0|HPT|NRD
-SER|13|2030|msi|Bracket Stage|5|1|Korea|APAC|79.29|76.34|0.23|1.15|2|3|BMB|NMK
-SER|13|2030|msi|Bracket Stage|5|1|China|Nordamerika|82.03|80.54|0.08|1.00|0|3|HPT|BAB
-SER|13|2030|msi|Bracket Stage|5|1|APAC|Nordamerika|76.34|80.54|1.15|1.00|0|3|NMK|BAB
-SER|13|2030|msi|Bracket Stage|5|1|Nordamerika|Korea|80.54|83.92|1.00|1.20|0|3|BAB|BYN
-SER|13|2030|msi|Bracket Stage|5|1|China|Korea|81.61|83.92|1.21|1.20|3|1|LTD|BYN
-WIN|13|2030|msi|China|81.61|4
+SER|13|2030|opener|Gruppenphase|5|0|Korea|China|84.22|81.18|0.57|0.38|3|2|BYN|LTD
+SER|13|2030|opener|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|78.76|80.83|0.50|0.75|3|1|BOS|MTA
+SER|13|2030|opener|Gruppenphase|5|0|Korea|EMEA|84.22|78.76|0.57|0.50|3|2|BYN|BOS
+SER|13|2030|opener|Gruppenphase|5|1|China|Brasilien und Lateinamerika|81.18|80.83|0.38|0.75|3|2|LTD|MTA
+SER|13|2030|opener|Gruppenphase|5|1|China|EMEA|81.18|78.76|0.38|0.50|3|0|LTD|BOS
+SER|13|2030|opener|Gruppenphase|5|0|China|Korea|84.79|83.64|0.63|0.54|2|3|PDL|DTS
+SER|13|2030|opener|Gruppenphase|5|0|Nordamerika|APAC|78.24|76.68|0.64|0.67|1|3|MPL|NMK
+SER|13|2030|opener|Gruppenphase|5|0|Korea|APAC|83.64|76.68|0.54|0.67|3|0|DTS|NMK
+SER|13|2030|opener|Gruppenphase|5|1|China|Nordamerika|84.79|78.24|0.63|0.64|3|0|PDL|MPL
+SER|13|2030|opener|Gruppenphase|5|1|China|APAC|84.79|76.68|0.63|0.67|3|2|PDL|NMK
+SER|13|2030|opener|K.-o.-Phase|5|1|Korea|China|84.22|84.79|0.57|0.63|3|1|BYN|PDL
+SER|13|2030|opener|K.-o.-Phase|5|1|Korea|China|83.64|81.18|0.54|0.38|2|3|DTS|LTD
+SER|13|2030|opener|K.-o.-Phase|5|1|Korea|China|84.22|81.18|0.57|0.38|2|3|BYN|LTD
+WIN|13|2030|opener|China|81.18|4
+SER|13|2030|mym|Play-In|5|0|Korea|APAC|79.29|76.63|0.23|0.44|3|0|BMB|PHO
+SER|13|2030|mym|Play-In|5|0|EMEA|Nordamerika|79.79|81.20|0.26|0.16|1|3|OWL|GGG
+SER|13|2030|mym|Play-In|5|0|Korea|Nordamerika|79.29|81.20|0.23|0.16|3|1|BMB|GGG
+SER|13|2030|mym|Play-In|5|1|APAC|EMEA|76.63|79.79|0.44|0.26|0|3|PHO|OWL
+SER|13|2030|mym|Play-In|5|1|EMEA|Nordamerika|79.79|81.20|0.26|0.16|1|3|OWL|GGG
+SER|13|2030|mym|Play-In|5|1|Korea|Nordamerika|79.29|81.20|0.23|0.16|3|2|BMB|GGG
+SER|13|2030|mym|Bracket Stage|5|0|Korea|Korea|83.92|79.29|1.20|0.23|3|0|BYN|BMB
+SER|13|2030|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|80.54|81.32|1.00|0.84|3|1|BAB|MTA
+SER|13|2030|mym|Bracket Stage|5|0|China|China|81.61|82.03|1.21|0.08|3|2|LTD|HPT
+SER|13|2030|mym|Bracket Stage|5|0|EMEA|APAC|82.85|76.34|0.97|1.15|2|3|NRD|NMK
+SER|13|2030|mym|Bracket Stage|5|0|Korea|Nordamerika|83.92|80.54|1.20|1.00|3|0|BYN|BAB
+SER|13|2030|mym|Bracket Stage|5|0|China|APAC|81.61|76.34|1.21|1.15|3|0|LTD|NMK
+SER|13|2030|mym|Bracket Stage|5|0|Korea|China|83.92|81.61|1.20|1.21|2|3|BYN|LTD
+SER|13|2030|mym|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|79.29|81.32|0.23|0.84|3|2|BMB|MTA
+SER|13|2030|mym|Bracket Stage|5|1|China|EMEA|82.03|82.85|0.08|0.97|3|0|HPT|NRD
+SER|13|2030|mym|Bracket Stage|5|1|Korea|APAC|79.29|76.34|0.23|1.15|2|3|BMB|NMK
+SER|13|2030|mym|Bracket Stage|5|1|China|Nordamerika|82.03|80.54|0.08|1.00|0|3|HPT|BAB
+SER|13|2030|mym|Bracket Stage|5|1|APAC|Nordamerika|76.34|80.54|1.15|1.00|0|3|NMK|BAB
+SER|13|2030|mym|Bracket Stage|5|1|Nordamerika|Korea|80.54|83.92|1.00|1.20|0|3|BAB|BYN
+SER|13|2030|mym|Bracket Stage|5|1|China|Korea|81.61|83.92|1.21|1.20|3|1|LTD|BYN
+WIN|13|2030|mym|China|81.61|4
 TEAM|13|2030|worlds|Korea|BYN|84.29|0.87|0.36|99.2|0
 TEAM|13|2030|worlds|Korea|DTS|83.65|0.34|0.20|89.9|0
 TEAM|13|2030|worlds|Korea|GSS|82.19|-0.21|-0.18|57.9|0
@@ -1512,41 +1512,41 @@ TEAM|13|2031|start|APAC|YSE|72.91|0.00|0.00|39.3|1
 TEAM|13|2031|start|APAC|PHO|75.88|0.00|0.00|69.1|0
 TEAM|13|2031|start|APAC|HLB|75.17|0.00|0.00|31.1|1
 TEAM|13|2031|start|APAC|TUK|70.33|0.00|0.00|42.2|1
-SER|13|2031|first_stand|Gruppenphase|5|0|China|Korea|84.32|83.89|0.64|0.48|3|1|PDL|BYN
-SER|13|2031|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|86.30|75.00|0.82|0.68|3|1|NRD|SBD
-SER|13|2031|first_stand|Gruppenphase|5|0|China|EMEA|84.32|86.30|0.64|0.82|2|3|PDL|NRD
-SER|13|2031|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|83.89|75.00|0.48|0.68|3|0|BYN|SBD
-SER|13|2031|first_stand|Gruppenphase|5|1|Korea|China|83.89|84.32|0.48|0.64|1|3|BYN|PDL
-SER|13|2031|first_stand|Gruppenphase|5|0|Korea|China|81.92|81.35|0.64|0.53|0|3|GSS|LTD
-SER|13|2031|first_stand|Gruppenphase|5|0|Nordamerika|APAC|84.12|81.84|0.58|0.75|3|0|BAB|NMK
-SER|13|2031|first_stand|Gruppenphase|5|0|China|Nordamerika|81.35|84.12|0.53|0.58|0|3|LTD|BAB
-SER|13|2031|first_stand|Gruppenphase|5|1|Korea|APAC|81.92|81.84|0.64|0.75|3|1|GSS|NMK
-SER|13|2031|first_stand|Gruppenphase|5|1|Korea|China|81.92|81.35|0.64|0.53|3|2|GSS|LTD
-SER|13|2031|first_stand|K.-o.-Phase|5|1|EMEA|Korea|86.30|81.92|0.82|0.64|3|1|NRD|GSS
-SER|13|2031|first_stand|K.-o.-Phase|5|1|Nordamerika|China|84.12|84.32|0.58|0.64|3|2|BAB|PDL
-SER|13|2031|first_stand|K.-o.-Phase|5|1|EMEA|Nordamerika|86.30|84.12|0.82|0.58|3|1|NRD|BAB
-WIN|13|2031|first_stand|EMEA|86.30|1
-SER|13|2031|msi|Play-In|5|0|Korea|APAC|82.69|72.86|0.40|-0.08|3|0|BMB|NKG
-SER|13|2031|msi|Play-In|5|0|China|Nordamerika|82.54|83.03|0.31|0.55|3|1|HPT|MPL
-SER|13|2031|msi|Play-In|5|0|Korea|China|82.69|82.54|0.40|0.31|0|3|BMB|HPT
-SER|13|2031|msi|Play-In|5|1|APAC|Nordamerika|72.86|83.03|-0.08|0.55|0|3|NKG|MPL
-SER|13|2031|msi|Play-In|5|1|Nordamerika|Korea|83.03|82.69|0.55|0.40|1|3|MPL|BMB
-SER|13|2031|msi|Play-In|5|1|China|Korea|82.54|82.69|0.31|0.40|3|0|HPT|BMB
-SER|13|2031|msi|Bracket Stage|5|0|Korea|China|83.29|82.54|1.24|0.31|3|2|GSS|HPT
-SER|13|2031|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|83.82|80.95|0.86|0.52|3|1|BAB|MTA
-SER|13|2031|msi|Bracket Stage|5|0|China|EMEA|81.62|77.48|1.13|-0.10|3|0|LTD|ALB
-SER|13|2031|msi|Bracket Stage|5|0|EMEA|APAC|86.19|81.89|1.16|1.16|3|2|NRD|NMK
-SER|13|2031|msi|Bracket Stage|5|0|Korea|Nordamerika|83.29|83.82|1.24|0.86|3|1|GSS|BAB
-SER|13|2031|msi|Bracket Stage|5|0|China|EMEA|81.62|86.19|1.13|1.16|2|3|LTD|NRD
-SER|13|2031|msi|Bracket Stage|5|0|Korea|EMEA|83.29|86.19|1.24|1.16|3|1|GSS|NRD
-SER|13|2031|msi|Bracket Stage|5|1|China|Brasilien und Lateinamerika|82.54|80.95|0.31|0.52|2|3|HPT|MTA
-SER|13|2031|msi|Bracket Stage|5|1|EMEA|APAC|77.48|81.89|-0.10|1.16|1|3|ALB|NMK
-SER|13|2031|msi|Bracket Stage|5|1|Brasilien und Lateinamerika|China|80.95|81.62|0.52|1.13|3|1|MTA|LTD
-SER|13|2031|msi|Bracket Stage|5|1|APAC|Nordamerika|81.89|83.82|1.16|0.86|2|3|NMK|BAB
-SER|13|2031|msi|Bracket Stage|5|1|Brasilien und Lateinamerika|Nordamerika|80.95|83.82|0.52|0.86|2|3|MTA|BAB
-SER|13|2031|msi|Bracket Stage|5|1|Nordamerika|EMEA|83.82|86.19|0.86|1.16|1|3|BAB|NRD
-SER|13|2031|msi|Bracket Stage|5|1|Korea|EMEA|83.29|86.19|1.24|1.16|2|3|GSS|NRD
-WIN|13|2031|msi|EMEA|86.19|1
+SER|13|2031|opener|Gruppenphase|5|0|China|Korea|84.32|83.89|0.64|0.48|3|1|PDL|BYN
+SER|13|2031|opener|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|86.30|75.00|0.82|0.68|3|1|NRD|SBD
+SER|13|2031|opener|Gruppenphase|5|0|China|EMEA|84.32|86.30|0.64|0.82|2|3|PDL|NRD
+SER|13|2031|opener|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|83.89|75.00|0.48|0.68|3|0|BYN|SBD
+SER|13|2031|opener|Gruppenphase|5|1|Korea|China|83.89|84.32|0.48|0.64|1|3|BYN|PDL
+SER|13|2031|opener|Gruppenphase|5|0|Korea|China|81.92|81.35|0.64|0.53|0|3|GSS|LTD
+SER|13|2031|opener|Gruppenphase|5|0|Nordamerika|APAC|84.12|81.84|0.58|0.75|3|0|BAB|NMK
+SER|13|2031|opener|Gruppenphase|5|0|China|Nordamerika|81.35|84.12|0.53|0.58|0|3|LTD|BAB
+SER|13|2031|opener|Gruppenphase|5|1|Korea|APAC|81.92|81.84|0.64|0.75|3|1|GSS|NMK
+SER|13|2031|opener|Gruppenphase|5|1|Korea|China|81.92|81.35|0.64|0.53|3|2|GSS|LTD
+SER|13|2031|opener|K.-o.-Phase|5|1|EMEA|Korea|86.30|81.92|0.82|0.64|3|1|NRD|GSS
+SER|13|2031|opener|K.-o.-Phase|5|1|Nordamerika|China|84.12|84.32|0.58|0.64|3|2|BAB|PDL
+SER|13|2031|opener|K.-o.-Phase|5|1|EMEA|Nordamerika|86.30|84.12|0.82|0.58|3|1|NRD|BAB
+WIN|13|2031|opener|EMEA|86.30|1
+SER|13|2031|mym|Play-In|5|0|Korea|APAC|82.69|72.86|0.40|-0.08|3|0|BMB|NKG
+SER|13|2031|mym|Play-In|5|0|China|Nordamerika|82.54|83.03|0.31|0.55|3|1|HPT|MPL
+SER|13|2031|mym|Play-In|5|0|Korea|China|82.69|82.54|0.40|0.31|0|3|BMB|HPT
+SER|13|2031|mym|Play-In|5|1|APAC|Nordamerika|72.86|83.03|-0.08|0.55|0|3|NKG|MPL
+SER|13|2031|mym|Play-In|5|1|Nordamerika|Korea|83.03|82.69|0.55|0.40|1|3|MPL|BMB
+SER|13|2031|mym|Play-In|5|1|China|Korea|82.54|82.69|0.31|0.40|3|0|HPT|BMB
+SER|13|2031|mym|Bracket Stage|5|0|Korea|China|83.29|82.54|1.24|0.31|3|2|GSS|HPT
+SER|13|2031|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|83.82|80.95|0.86|0.52|3|1|BAB|MTA
+SER|13|2031|mym|Bracket Stage|5|0|China|EMEA|81.62|77.48|1.13|-0.10|3|0|LTD|ALB
+SER|13|2031|mym|Bracket Stage|5|0|EMEA|APAC|86.19|81.89|1.16|1.16|3|2|NRD|NMK
+SER|13|2031|mym|Bracket Stage|5|0|Korea|Nordamerika|83.29|83.82|1.24|0.86|3|1|GSS|BAB
+SER|13|2031|mym|Bracket Stage|5|0|China|EMEA|81.62|86.19|1.13|1.16|2|3|LTD|NRD
+SER|13|2031|mym|Bracket Stage|5|0|Korea|EMEA|83.29|86.19|1.24|1.16|3|1|GSS|NRD
+SER|13|2031|mym|Bracket Stage|5|1|China|Brasilien und Lateinamerika|82.54|80.95|0.31|0.52|2|3|HPT|MTA
+SER|13|2031|mym|Bracket Stage|5|1|EMEA|APAC|77.48|81.89|-0.10|1.16|1|3|ALB|NMK
+SER|13|2031|mym|Bracket Stage|5|1|Brasilien und Lateinamerika|China|80.95|81.62|0.52|1.13|3|1|MTA|LTD
+SER|13|2031|mym|Bracket Stage|5|1|APAC|Nordamerika|81.89|83.82|1.16|0.86|2|3|NMK|BAB
+SER|13|2031|mym|Bracket Stage|5|1|Brasilien und Lateinamerika|Nordamerika|80.95|83.82|0.52|0.86|2|3|MTA|BAB
+SER|13|2031|mym|Bracket Stage|5|1|Nordamerika|EMEA|83.82|86.19|0.86|1.16|1|3|BAB|NRD
+SER|13|2031|mym|Bracket Stage|5|1|Korea|EMEA|83.29|86.19|1.24|1.16|2|3|GSS|NRD
+WIN|13|2031|mym|EMEA|86.19|1
 TEAM|13|2031|worlds|Korea|BYN|83.02|-0.14|0.06|98.3|0
 TEAM|13|2031|worlds|Korea|DTS|81.88|0.36|0.28|75.7|0
 TEAM|13|2031|worlds|Korea|GSS|83.68|0.30|0.28|84.2|0
@@ -1812,41 +1812,41 @@ TEAM|13|2032|start|APAC|YSE|72.64|0.00|0.00|25.1|0
 TEAM|13|2032|start|APAC|PHO|71.90|0.00|0.00|51.7|0
 TEAM|13|2032|start|APAC|HLB|75.85|0.00|0.00|43.3|1
 TEAM|13|2032|start|APAC|TUK|71.31|0.00|0.00|25.9|0
-SER|13|2032|first_stand|Gruppenphase|5|0|Korea|China|82.10|81.08|0.65|0.60|1|3|DTS|LTD
-SER|13|2032|first_stand|Gruppenphase|5|0|EMEA|APAC|79.89|76.03|0.67|0.41|1|3|NRD|HLB
-SER|13|2032|first_stand|Gruppenphase|5|0|China|APAC|81.08|76.03|0.60|0.41|3|2|LTD|HLB
-SER|13|2032|first_stand|Gruppenphase|5|1|Korea|EMEA|82.10|79.89|0.65|0.67|0|3|DTS|NRD
-SER|13|2032|first_stand|Gruppenphase|5|1|EMEA|APAC|79.89|76.03|0.67|0.41|3|2|NRD|HLB
-SER|13|2032|first_stand|Gruppenphase|5|0|China|Korea|83.57|80.71|0.41|0.35|3|2|HPT|BYN
-SER|13|2032|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|82.19|78.55|0.53|0.40|1|3|BAB|MTA
-SER|13|2032|first_stand|Gruppenphase|5|0|China|Brasilien und Lateinamerika|83.57|78.55|0.41|0.40|3|0|HPT|MTA
-SER|13|2032|first_stand|Gruppenphase|5|1|Korea|Nordamerika|80.71|82.19|0.35|0.53|3|1|BYN|BAB
-SER|13|2032|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|80.71|78.55|0.35|0.40|3|0|BYN|MTA
-SER|13|2032|first_stand|K.-o.-Phase|5|1|China|Korea|81.08|80.71|0.60|0.35|1|3|LTD|BYN
-SER|13|2032|first_stand|K.-o.-Phase|5|1|China|EMEA|83.57|79.89|0.41|0.67|0|3|HPT|NRD
-SER|13|2032|first_stand|K.-o.-Phase|5|1|Korea|EMEA|80.71|79.89|0.35|0.67|3|1|BYN|NRD
-WIN|13|2032|first_stand|Korea|80.71|5
-SER|13|2032|msi|Play-In|5|0|China|APAC|81.40|75.82|0.89|0.11|3|1|LTD|HLB
-SER|13|2032|msi|Play-In|5|0|EMEA|Nordamerika|80.20|75.19|0.19|0.07|2|3|NRD|C7
-SER|13|2032|msi|Play-In|5|0|China|Nordamerika|81.40|75.19|0.89|0.07|3|0|LTD|C7
-SER|13|2032|msi|Play-In|5|1|APAC|EMEA|75.82|80.20|0.11|0.19|1|3|HLB|NRD
-SER|13|2032|msi|Play-In|5|1|EMEA|Nordamerika|80.20|75.19|0.19|0.07|0|3|NRD|C7
-SER|13|2032|msi|Play-In|5|1|China|Nordamerika|81.40|75.19|0.89|0.07|3|0|LTD|C7
-SER|13|2032|msi|Bracket Stage|5|0|Korea|China|79.36|81.40|1.08|0.89|2|3|GSS|LTD
-SER|13|2032|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|82.70|78.67|1.24|0.72|3|0|BAB|CRC
-SER|13|2032|msi|Bracket Stage|5|0|China|Korea|83.38|80.43|0.59|0.44|3|0|HPT|BMB
-SER|13|2032|msi|Bracket Stage|5|0|EMEA|APAC|79.84|79.76|1.09|0.85|3|1|TOR|NMK
-SER|13|2032|msi|Bracket Stage|5|0|China|Nordamerika|81.40|82.70|0.89|1.24|2|3|LTD|BAB
-SER|13|2032|msi|Bracket Stage|5|0|China|EMEA|83.38|79.84|0.59|1.09|2|3|HPT|TOR
-SER|13|2032|msi|Bracket Stage|5|0|Nordamerika|EMEA|82.70|79.84|1.24|1.09|2|3|BAB|TOR
-SER|13|2032|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|79.36|78.67|1.08|0.72|3|1|GSS|CRC
-SER|13|2032|msi|Bracket Stage|5|1|Korea|APAC|80.43|79.76|0.44|0.85|3|2|BMB|NMK
-SER|13|2032|msi|Bracket Stage|5|1|Korea|China|79.36|83.38|1.08|0.59|3|1|GSS|HPT
-SER|13|2032|msi|Bracket Stage|5|1|Korea|China|80.43|81.40|0.44|0.89|3|2|BMB|LTD
-SER|13|2032|msi|Bracket Stage|5|1|Korea|Korea|79.36|80.43|1.08|0.44|2|3|GSS|BMB
-SER|13|2032|msi|Bracket Stage|5|1|Korea|Nordamerika|80.43|82.70|0.44|1.24|3|0|BMB|BAB
-SER|13|2032|msi|Bracket Stage|5|1|EMEA|Korea|79.84|80.43|1.09|0.44|3|1|TOR|BMB
-WIN|13|2032|msi|EMEA|79.84|6
+SER|13|2032|opener|Gruppenphase|5|0|Korea|China|82.10|81.08|0.65|0.60|1|3|DTS|LTD
+SER|13|2032|opener|Gruppenphase|5|0|EMEA|APAC|79.89|76.03|0.67|0.41|1|3|NRD|HLB
+SER|13|2032|opener|Gruppenphase|5|0|China|APAC|81.08|76.03|0.60|0.41|3|2|LTD|HLB
+SER|13|2032|opener|Gruppenphase|5|1|Korea|EMEA|82.10|79.89|0.65|0.67|0|3|DTS|NRD
+SER|13|2032|opener|Gruppenphase|5|1|EMEA|APAC|79.89|76.03|0.67|0.41|3|2|NRD|HLB
+SER|13|2032|opener|Gruppenphase|5|0|China|Korea|83.57|80.71|0.41|0.35|3|2|HPT|BYN
+SER|13|2032|opener|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|82.19|78.55|0.53|0.40|1|3|BAB|MTA
+SER|13|2032|opener|Gruppenphase|5|0|China|Brasilien und Lateinamerika|83.57|78.55|0.41|0.40|3|0|HPT|MTA
+SER|13|2032|opener|Gruppenphase|5|1|Korea|Nordamerika|80.71|82.19|0.35|0.53|3|1|BYN|BAB
+SER|13|2032|opener|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|80.71|78.55|0.35|0.40|3|0|BYN|MTA
+SER|13|2032|opener|K.-o.-Phase|5|1|China|Korea|81.08|80.71|0.60|0.35|1|3|LTD|BYN
+SER|13|2032|opener|K.-o.-Phase|5|1|China|EMEA|83.57|79.89|0.41|0.67|0|3|HPT|NRD
+SER|13|2032|opener|K.-o.-Phase|5|1|Korea|EMEA|80.71|79.89|0.35|0.67|3|1|BYN|NRD
+WIN|13|2032|opener|Korea|80.71|5
+SER|13|2032|mym|Play-In|5|0|China|APAC|81.40|75.82|0.89|0.11|3|1|LTD|HLB
+SER|13|2032|mym|Play-In|5|0|EMEA|Nordamerika|80.20|75.19|0.19|0.07|2|3|NRD|C7
+SER|13|2032|mym|Play-In|5|0|China|Nordamerika|81.40|75.19|0.89|0.07|3|0|LTD|C7
+SER|13|2032|mym|Play-In|5|1|APAC|EMEA|75.82|80.20|0.11|0.19|1|3|HLB|NRD
+SER|13|2032|mym|Play-In|5|1|EMEA|Nordamerika|80.20|75.19|0.19|0.07|0|3|NRD|C7
+SER|13|2032|mym|Play-In|5|1|China|Nordamerika|81.40|75.19|0.89|0.07|3|0|LTD|C7
+SER|13|2032|mym|Bracket Stage|5|0|Korea|China|79.36|81.40|1.08|0.89|2|3|GSS|LTD
+SER|13|2032|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|82.70|78.67|1.24|0.72|3|0|BAB|CRC
+SER|13|2032|mym|Bracket Stage|5|0|China|Korea|83.38|80.43|0.59|0.44|3|0|HPT|BMB
+SER|13|2032|mym|Bracket Stage|5|0|EMEA|APAC|79.84|79.76|1.09|0.85|3|1|TOR|NMK
+SER|13|2032|mym|Bracket Stage|5|0|China|Nordamerika|81.40|82.70|0.89|1.24|2|3|LTD|BAB
+SER|13|2032|mym|Bracket Stage|5|0|China|EMEA|83.38|79.84|0.59|1.09|2|3|HPT|TOR
+SER|13|2032|mym|Bracket Stage|5|0|Nordamerika|EMEA|82.70|79.84|1.24|1.09|2|3|BAB|TOR
+SER|13|2032|mym|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|79.36|78.67|1.08|0.72|3|1|GSS|CRC
+SER|13|2032|mym|Bracket Stage|5|1|Korea|APAC|80.43|79.76|0.44|0.85|3|2|BMB|NMK
+SER|13|2032|mym|Bracket Stage|5|1|Korea|China|79.36|83.38|1.08|0.59|3|1|GSS|HPT
+SER|13|2032|mym|Bracket Stage|5|1|Korea|China|80.43|81.40|0.44|0.89|3|2|BMB|LTD
+SER|13|2032|mym|Bracket Stage|5|1|Korea|Korea|79.36|80.43|1.08|0.44|2|3|GSS|BMB
+SER|13|2032|mym|Bracket Stage|5|1|Korea|Nordamerika|80.43|82.70|0.44|1.24|3|0|BMB|BAB
+SER|13|2032|mym|Bracket Stage|5|1|EMEA|Korea|79.84|80.43|1.09|0.44|3|1|TOR|BMB
+WIN|13|2032|mym|EMEA|79.84|6
 TEAM|13|2032|worlds|Korea|BYN|83.14|1.43|0.70|97.8|0
 TEAM|13|2032|worlds|Korea|DTS|82.59|0.73|0.37|76.8|0
 TEAM|13|2032|worlds|Korea|GSS|79.90|0.36|0.08|78.2|0
@@ -2112,41 +2112,41 @@ TEAM|13|2033|start|APAC|YSE|74.36|0.00|0.00|30.7|0
 TEAM|13|2033|start|APAC|PHO|74.47|0.00|0.00|58.9|0
 TEAM|13|2033|start|APAC|HLB|77.12|0.00|0.00|44.5|1
 TEAM|13|2033|start|APAC|TUK|74.61|0.00|0.00|34.4|1
-SER|13|2033|first_stand|Gruppenphase|5|0|China|Korea|84.14|79.37|0.77|0.28|0|3|HPT|BMB
-SER|13|2033|first_stand|Gruppenphase|5|0|EMEA|APAC|82.24|79.39|0.66|0.75|3|1|TOR|NMK
-SER|13|2033|first_stand|Gruppenphase|5|0|Korea|EMEA|79.37|82.24|0.28|0.66|1|3|BMB|TOR
-SER|13|2033|first_stand|Gruppenphase|5|1|China|APAC|84.14|79.39|0.77|0.75|2|3|HPT|NMK
-SER|13|2033|first_stand|Gruppenphase|5|1|APAC|Korea|79.39|79.37|0.75|0.28|0|3|NMK|BMB
-SER|13|2033|first_stand|Gruppenphase|5|0|Korea|China|82.07|81.27|0.74|0.35|3|0|DTS|SRE
-SER|13|2033|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|80.34|77.31|0.51|0.56|3|0|BAB|CRC
-SER|13|2033|first_stand|Gruppenphase|5|0|Korea|Nordamerika|82.07|80.34|0.74|0.51|1|3|DTS|BAB
-SER|13|2033|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|81.27|77.31|0.35|0.56|2|3|SRE|CRC
-SER|13|2033|first_stand|Gruppenphase|5|1|Brasilien und Lateinamerika|Korea|77.31|82.07|0.56|0.74|3|2|CRC|DTS
-SER|13|2033|first_stand|K.-o.-Phase|5|1|EMEA|Brasilien und Lateinamerika|82.24|77.31|0.66|0.56|3|2|TOR|CRC
-SER|13|2033|first_stand|K.-o.-Phase|5|1|Nordamerika|Korea|80.34|79.37|0.51|0.28|3|1|BAB|BMB
-SER|13|2033|first_stand|K.-o.-Phase|5|1|EMEA|Nordamerika|82.24|80.34|0.66|0.51|3|1|TOR|BAB
-WIN|13|2033|first_stand|EMEA|82.24|2
-SER|13|2033|msi|Play-In|5|0|Korea|APAC|76.73|77.11|0.63|0.32|2|3|GSS|HLB
-SER|13|2033|msi|Play-In|5|0|China|Nordamerika|78.42|76.37|0.45|0.61|2|3|YZR|COLA
-SER|13|2033|msi|Play-In|5|0|APAC|Nordamerika|77.11|76.37|0.32|0.61|1|3|HLB|COLA
-SER|13|2033|msi|Play-In|5|1|Korea|China|76.73|78.42|0.63|0.45|3|1|GSS|YZR
-SER|13|2033|msi|Play-In|5|1|Korea|APAC|76.73|77.11|0.63|0.32|3|1|GSS|HLB
-SER|13|2033|msi|Play-In|5|1|Nordamerika|Korea|76.37|76.73|0.61|0.63|1|3|COLA|GSS
-SER|13|2033|msi|Bracket Stage|5|0|Korea|Korea|83.31|76.73|1.23|0.63|3|0|BYN|GSS
-SER|13|2033|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.62|76.44|0.71|0.98|3|0|MPL|SBD
-SER|13|2033|msi|Bracket Stage|5|0|China|EMEA|83.52|80.55|1.11|0.24|3|2|LTD|NRD
-SER|13|2033|msi|Bracket Stage|5|0|EMEA|APAC|82.92|79.53|0.91|1.08|3|1|TOR|NMK
-SER|13|2033|msi|Bracket Stage|5|0|Korea|Nordamerika|83.31|77.62|1.23|0.71|0|3|BYN|MPL
-SER|13|2033|msi|Bracket Stage|5|0|China|EMEA|83.52|82.92|1.11|0.91|3|2|LTD|TOR
-SER|13|2033|msi|Bracket Stage|5|0|Nordamerika|China|77.62|83.52|0.71|1.11|2|3|MPL|LTD
-SER|13|2033|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|76.73|76.44|0.63|0.98|0|3|GSS|SBD
-SER|13|2033|msi|Bracket Stage|5|1|EMEA|APAC|80.55|79.53|0.24|1.08|2|3|NRD|NMK
-SER|13|2033|msi|Bracket Stage|5|1|Brasilien und Lateinamerika|EMEA|76.44|82.92|0.98|0.91|0|3|SBD|TOR
-SER|13|2033|msi|Bracket Stage|5|1|APAC|Korea|79.53|83.31|1.08|1.23|1|3|NMK|BYN
-SER|13|2033|msi|Bracket Stage|5|1|EMEA|Korea|82.92|83.31|0.91|1.23|0|3|TOR|BYN
-SER|13|2033|msi|Bracket Stage|5|1|Korea|Nordamerika|83.31|77.62|1.23|0.71|2|3|BYN|MPL
-SER|13|2033|msi|Bracket Stage|5|1|China|Nordamerika|83.52|77.62|1.11|0.71|3|0|LTD|MPL
-WIN|13|2033|msi|China|83.52|1
+SER|13|2033|opener|Gruppenphase|5|0|China|Korea|84.14|79.37|0.77|0.28|0|3|HPT|BMB
+SER|13|2033|opener|Gruppenphase|5|0|EMEA|APAC|82.24|79.39|0.66|0.75|3|1|TOR|NMK
+SER|13|2033|opener|Gruppenphase|5|0|Korea|EMEA|79.37|82.24|0.28|0.66|1|3|BMB|TOR
+SER|13|2033|opener|Gruppenphase|5|1|China|APAC|84.14|79.39|0.77|0.75|2|3|HPT|NMK
+SER|13|2033|opener|Gruppenphase|5|1|APAC|Korea|79.39|79.37|0.75|0.28|0|3|NMK|BMB
+SER|13|2033|opener|Gruppenphase|5|0|Korea|China|82.07|81.27|0.74|0.35|3|0|DTS|SRE
+SER|13|2033|opener|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|80.34|77.31|0.51|0.56|3|0|BAB|CRC
+SER|13|2033|opener|Gruppenphase|5|0|Korea|Nordamerika|82.07|80.34|0.74|0.51|1|3|DTS|BAB
+SER|13|2033|opener|Gruppenphase|5|1|China|Brasilien und Lateinamerika|81.27|77.31|0.35|0.56|2|3|SRE|CRC
+SER|13|2033|opener|Gruppenphase|5|1|Brasilien und Lateinamerika|Korea|77.31|82.07|0.56|0.74|3|2|CRC|DTS
+SER|13|2033|opener|K.-o.-Phase|5|1|EMEA|Brasilien und Lateinamerika|82.24|77.31|0.66|0.56|3|2|TOR|CRC
+SER|13|2033|opener|K.-o.-Phase|5|1|Nordamerika|Korea|80.34|79.37|0.51|0.28|3|1|BAB|BMB
+SER|13|2033|opener|K.-o.-Phase|5|1|EMEA|Nordamerika|82.24|80.34|0.66|0.51|3|1|TOR|BAB
+WIN|13|2033|opener|EMEA|82.24|2
+SER|13|2033|mym|Play-In|5|0|Korea|APAC|76.73|77.11|0.63|0.32|2|3|GSS|HLB
+SER|13|2033|mym|Play-In|5|0|China|Nordamerika|78.42|76.37|0.45|0.61|2|3|YZR|COLA
+SER|13|2033|mym|Play-In|5|0|APAC|Nordamerika|77.11|76.37|0.32|0.61|1|3|HLB|COLA
+SER|13|2033|mym|Play-In|5|1|Korea|China|76.73|78.42|0.63|0.45|3|1|GSS|YZR
+SER|13|2033|mym|Play-In|5|1|Korea|APAC|76.73|77.11|0.63|0.32|3|1|GSS|HLB
+SER|13|2033|mym|Play-In|5|1|Nordamerika|Korea|76.37|76.73|0.61|0.63|1|3|COLA|GSS
+SER|13|2033|mym|Bracket Stage|5|0|Korea|Korea|83.31|76.73|1.23|0.63|3|0|BYN|GSS
+SER|13|2033|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.62|76.44|0.71|0.98|3|0|MPL|SBD
+SER|13|2033|mym|Bracket Stage|5|0|China|EMEA|83.52|80.55|1.11|0.24|3|2|LTD|NRD
+SER|13|2033|mym|Bracket Stage|5|0|EMEA|APAC|82.92|79.53|0.91|1.08|3|1|TOR|NMK
+SER|13|2033|mym|Bracket Stage|5|0|Korea|Nordamerika|83.31|77.62|1.23|0.71|0|3|BYN|MPL
+SER|13|2033|mym|Bracket Stage|5|0|China|EMEA|83.52|82.92|1.11|0.91|3|2|LTD|TOR
+SER|13|2033|mym|Bracket Stage|5|0|Nordamerika|China|77.62|83.52|0.71|1.11|2|3|MPL|LTD
+SER|13|2033|mym|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|76.73|76.44|0.63|0.98|0|3|GSS|SBD
+SER|13|2033|mym|Bracket Stage|5|1|EMEA|APAC|80.55|79.53|0.24|1.08|2|3|NRD|NMK
+SER|13|2033|mym|Bracket Stage|5|1|Brasilien und Lateinamerika|EMEA|76.44|82.92|0.98|0.91|0|3|SBD|TOR
+SER|13|2033|mym|Bracket Stage|5|1|APAC|Korea|79.53|83.31|1.08|1.23|1|3|NMK|BYN
+SER|13|2033|mym|Bracket Stage|5|1|EMEA|Korea|82.92|83.31|0.91|1.23|0|3|TOR|BYN
+SER|13|2033|mym|Bracket Stage|5|1|Korea|Nordamerika|83.31|77.62|1.23|0.71|2|3|BYN|MPL
+SER|13|2033|mym|Bracket Stage|5|1|China|Nordamerika|83.52|77.62|1.11|0.71|3|0|LTD|MPL
+WIN|13|2033|mym|China|83.52|1
 TEAM|13|2033|worlds|Korea|BYN|83.71|1.05|0.46|98.8|0
 TEAM|13|2033|worlds|Korea|DTS|81.98|-0.19|-0.26|77.4|0
 TEAM|13|2033|worlds|Korea|GSS|77.53|-0.01|-0.06|77.4|0
@@ -2411,41 +2411,41 @@ TEAM|13|2034|start|APAC|YSE|75.67|0.00|0.00|45.9|0
 TEAM|13|2034|start|APAC|PHO|74.20|0.00|0.00|64.3|0
 TEAM|13|2034|start|APAC|HLB|75.91|0.00|0.00|43.6|1
 TEAM|13|2034|start|APAC|TUK|76.58|0.00|0.00|48.1|1
-SER|13|2034|first_stand|Gruppenphase|5|0|Korea|China|81.27|81.77|0.55|0.25|2|3|DTS|HPT
-SER|13|2034|first_stand|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|79.24|77.20|0.50|0.68|3|2|TOR|CRC
-SER|13|2034|first_stand|Gruppenphase|5|0|China|EMEA|81.77|79.24|0.25|0.50|2|3|HPT|TOR
-SER|13|2034|first_stand|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|81.27|77.20|0.55|0.68|3|0|DTS|CRC
-SER|13|2034|first_stand|Gruppenphase|5|1|Korea|China|81.27|81.77|0.55|0.25|3|2|DTS|HPT
-SER|13|2034|first_stand|Gruppenphase|5|0|China|Korea|82.85|80.13|0.83|0.53|3|1|LTD|BMB
-SER|13|2034|first_stand|Gruppenphase|5|0|Nordamerika|APAC|76.31|75.33|0.50|0.72|3|0|MPL|PHO
-SER|13|2034|first_stand|Gruppenphase|5|0|China|Nordamerika|82.85|76.31|0.83|0.50|3|2|LTD|MPL
-SER|13|2034|first_stand|Gruppenphase|5|1|Korea|APAC|80.13|75.33|0.53|0.72|3|0|BMB|PHO
-SER|13|2034|first_stand|Gruppenphase|5|1|Korea|Nordamerika|80.13|76.31|0.53|0.50|2|3|BMB|MPL
-SER|13|2034|first_stand|K.-o.-Phase|5|1|EMEA|Nordamerika|79.24|76.31|0.50|0.50|2|3|TOR|MPL
-SER|13|2034|first_stand|K.-o.-Phase|5|1|China|Korea|82.85|81.27|0.83|0.55|3|0|LTD|DTS
-SER|13|2034|first_stand|K.-o.-Phase|5|1|Nordamerika|China|76.31|82.85|0.50|0.83|2|3|MPL|LTD
-WIN|13|2034|first_stand|China|82.85|1
-SER|13|2034|msi|Play-In|5|0|Korea|APAC|80.00|75.93|0.29|0.05|3|0|BMB|YSE
-SER|13|2034|msi|Play-In|5|0|EMEA|Nordamerika|79.23|78.44|0.28|0.23|3|0|BPS|GGG
-SER|13|2034|msi|Play-In|5|0|Korea|EMEA|80.00|79.23|0.29|0.28|2|3|BMB|BPS
-SER|13|2034|msi|Play-In|5|1|APAC|Nordamerika|75.93|78.44|0.05|0.23|0|3|YSE|GGG
-SER|13|2034|msi|Play-In|5|1|Nordamerika|Korea|78.44|80.00|0.23|0.29|0|3|GGG|BMB
-SER|13|2034|msi|Play-In|5|1|EMEA|Korea|79.23|80.00|0.28|0.29|3|0|BPS|BMB
-SER|13|2034|msi|Bracket Stage|5|0|Korea|EMEA|81.78|79.23|1.13|0.28|3|1|BYN|BPS
-SER|13|2034|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.38|77.05|0.89|0.92|3|1|MPL|SBD
-SER|13|2034|msi|Bracket Stage|5|0|China|China|83.70|82.10|0.99|0.50|1|3|LTD|HPT
-SER|13|2034|msi|Bracket Stage|5|0|EMEA|APAC|83.88|76.01|1.03|0.97|3|1|NRD|PHO
-SER|13|2034|msi|Bracket Stage|5|0|Korea|Nordamerika|81.78|77.38|1.13|0.89|3|2|BYN|MPL
-SER|13|2034|msi|Bracket Stage|5|0|China|EMEA|82.10|83.88|0.50|1.03|0|3|HPT|NRD
-SER|13|2034|msi|Bracket Stage|5|0|Korea|EMEA|81.78|83.88|1.13|1.03|0|3|BYN|NRD
-SER|13|2034|msi|Bracket Stage|5|1|EMEA|Brasilien und Lateinamerika|79.23|77.05|0.28|0.92|3|0|BPS|SBD
-SER|13|2034|msi|Bracket Stage|5|1|China|APAC|83.70|76.01|0.99|0.97|3|0|LTD|PHO
-SER|13|2034|msi|Bracket Stage|5|1|EMEA|China|79.23|82.10|0.28|0.50|0|3|BPS|HPT
-SER|13|2034|msi|Bracket Stage|5|1|China|Nordamerika|83.70|77.38|0.99|0.89|3|0|LTD|MPL
-SER|13|2034|msi|Bracket Stage|5|1|China|China|82.10|83.70|0.50|0.99|2|3|HPT|LTD
-SER|13|2034|msi|Bracket Stage|5|1|China|Korea|83.70|81.78|0.99|1.13|3|2|LTD|BYN
-SER|13|2034|msi|Bracket Stage|5|1|EMEA|China|83.88|83.70|1.03|0.99|2|3|NRD|LTD
-WIN|13|2034|msi|China|83.70|2
+SER|13|2034|opener|Gruppenphase|5|0|Korea|China|81.27|81.77|0.55|0.25|2|3|DTS|HPT
+SER|13|2034|opener|Gruppenphase|5|0|EMEA|Brasilien und Lateinamerika|79.24|77.20|0.50|0.68|3|2|TOR|CRC
+SER|13|2034|opener|Gruppenphase|5|0|China|EMEA|81.77|79.24|0.25|0.50|2|3|HPT|TOR
+SER|13|2034|opener|Gruppenphase|5|1|Korea|Brasilien und Lateinamerika|81.27|77.20|0.55|0.68|3|0|DTS|CRC
+SER|13|2034|opener|Gruppenphase|5|1|Korea|China|81.27|81.77|0.55|0.25|3|2|DTS|HPT
+SER|13|2034|opener|Gruppenphase|5|0|China|Korea|82.85|80.13|0.83|0.53|3|1|LTD|BMB
+SER|13|2034|opener|Gruppenphase|5|0|Nordamerika|APAC|76.31|75.33|0.50|0.72|3|0|MPL|PHO
+SER|13|2034|opener|Gruppenphase|5|0|China|Nordamerika|82.85|76.31|0.83|0.50|3|2|LTD|MPL
+SER|13|2034|opener|Gruppenphase|5|1|Korea|APAC|80.13|75.33|0.53|0.72|3|0|BMB|PHO
+SER|13|2034|opener|Gruppenphase|5|1|Korea|Nordamerika|80.13|76.31|0.53|0.50|2|3|BMB|MPL
+SER|13|2034|opener|K.-o.-Phase|5|1|EMEA|Nordamerika|79.24|76.31|0.50|0.50|2|3|TOR|MPL
+SER|13|2034|opener|K.-o.-Phase|5|1|China|Korea|82.85|81.27|0.83|0.55|3|0|LTD|DTS
+SER|13|2034|opener|K.-o.-Phase|5|1|Nordamerika|China|76.31|82.85|0.50|0.83|2|3|MPL|LTD
+WIN|13|2034|opener|China|82.85|1
+SER|13|2034|mym|Play-In|5|0|Korea|APAC|80.00|75.93|0.29|0.05|3|0|BMB|YSE
+SER|13|2034|mym|Play-In|5|0|EMEA|Nordamerika|79.23|78.44|0.28|0.23|3|0|BPS|GGG
+SER|13|2034|mym|Play-In|5|0|Korea|EMEA|80.00|79.23|0.29|0.28|2|3|BMB|BPS
+SER|13|2034|mym|Play-In|5|1|APAC|Nordamerika|75.93|78.44|0.05|0.23|0|3|YSE|GGG
+SER|13|2034|mym|Play-In|5|1|Nordamerika|Korea|78.44|80.00|0.23|0.29|0|3|GGG|BMB
+SER|13|2034|mym|Play-In|5|1|EMEA|Korea|79.23|80.00|0.28|0.29|3|0|BPS|BMB
+SER|13|2034|mym|Bracket Stage|5|0|Korea|EMEA|81.78|79.23|1.13|0.28|3|1|BYN|BPS
+SER|13|2034|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|77.38|77.05|0.89|0.92|3|1|MPL|SBD
+SER|13|2034|mym|Bracket Stage|5|0|China|China|83.70|82.10|0.99|0.50|1|3|LTD|HPT
+SER|13|2034|mym|Bracket Stage|5|0|EMEA|APAC|83.88|76.01|1.03|0.97|3|1|NRD|PHO
+SER|13|2034|mym|Bracket Stage|5|0|Korea|Nordamerika|81.78|77.38|1.13|0.89|3|2|BYN|MPL
+SER|13|2034|mym|Bracket Stage|5|0|China|EMEA|82.10|83.88|0.50|1.03|0|3|HPT|NRD
+SER|13|2034|mym|Bracket Stage|5|0|Korea|EMEA|81.78|83.88|1.13|1.03|0|3|BYN|NRD
+SER|13|2034|mym|Bracket Stage|5|1|EMEA|Brasilien und Lateinamerika|79.23|77.05|0.28|0.92|3|0|BPS|SBD
+SER|13|2034|mym|Bracket Stage|5|1|China|APAC|83.70|76.01|0.99|0.97|3|0|LTD|PHO
+SER|13|2034|mym|Bracket Stage|5|1|EMEA|China|79.23|82.10|0.28|0.50|0|3|BPS|HPT
+SER|13|2034|mym|Bracket Stage|5|1|China|Nordamerika|83.70|77.38|0.99|0.89|3|0|LTD|MPL
+SER|13|2034|mym|Bracket Stage|5|1|China|China|82.10|83.70|0.50|0.99|2|3|HPT|LTD
+SER|13|2034|mym|Bracket Stage|5|1|China|Korea|83.70|81.78|0.99|1.13|3|2|LTD|BYN
+SER|13|2034|mym|Bracket Stage|5|1|EMEA|China|83.88|83.70|1.03|0.99|2|3|NRD|LTD
+WIN|13|2034|mym|China|83.70|2
 TEAM|13|2034|worlds|Korea|BYN|81.80|1.03|0.40|98.8|0
 TEAM|13|2034|worlds|Korea|DTS|79.97|-0.72|-0.31|81.5|0
 TEAM|13|2034|worlds|Korea|GSS|78.76|-0.22|-0.13|72.3|0
@@ -2709,41 +2709,41 @@ TEAM|13|2035|start|APAC|YSE|75.65|0.00|0.00|49.5|0
 TEAM|13|2035|start|APAC|PHO|68.68|0.00|0.00|45.0|0
 TEAM|13|2035|start|APAC|HLB|75.27|0.00|0.00|53.2|1
 TEAM|13|2035|start|APAC|TUK|72.41|0.00|0.00|43.9|1
-SER|13|2035|first_stand|Gruppenphase|5|0|China|Korea|83.18|81.41|0.54|0.33|2|3|HPT|KCF
-SER|13|2035|first_stand|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|77.24|77.84|0.52|0.60|3|0|MPL|CRC
-SER|13|2035|first_stand|Gruppenphase|5|0|Korea|Nordamerika|81.41|77.24|0.33|0.52|3|1|KCF|MPL
-SER|13|2035|first_stand|Gruppenphase|5|1|China|Brasilien und Lateinamerika|83.18|77.84|0.54|0.60|3|0|HPT|CRC
-SER|13|2035|first_stand|Gruppenphase|5|1|China|Nordamerika|83.18|77.24|0.54|0.52|3|1|HPT|MPL
-SER|13|2035|first_stand|Gruppenphase|5|0|Korea|China|81.26|82.84|0.72|0.50|3|2|DTS|LTD
-SER|13|2035|first_stand|Gruppenphase|5|0|EMEA|APAC|79.00|78.32|0.48|0.67|3|1|BPS|NMK
-SER|13|2035|first_stand|Gruppenphase|5|0|Korea|EMEA|81.26|79.00|0.72|0.48|3|0|DTS|BPS
-SER|13|2035|first_stand|Gruppenphase|5|1|China|APAC|82.84|78.32|0.50|0.67|3|1|LTD|NMK
-SER|13|2035|first_stand|Gruppenphase|5|1|China|EMEA|82.84|79.00|0.50|0.48|0|3|LTD|BPS
-SER|13|2035|first_stand|K.-o.-Phase|5|1|Korea|EMEA|81.41|79.00|0.33|0.48|3|2|KCF|BPS
-SER|13|2035|first_stand|K.-o.-Phase|5|1|Korea|China|81.26|83.18|0.72|0.54|1|3|DTS|HPT
-SER|13|2035|first_stand|K.-o.-Phase|5|1|Korea|China|81.41|83.18|0.33|0.54|3|2|KCF|HPT
-WIN|13|2035|first_stand|Korea|81.41|3
-SER|13|2035|msi|Play-In|5|0|China|APAC|76.09|71.47|0.25|0.43|3|0|PTE|ONI
-SER|13|2035|msi|Play-In|5|0|EMEA|Nordamerika|81.61|77.71|0.58|0.40|3|1|NRD|PPN
-SER|13|2035|msi|Play-In|5|0|China|EMEA|76.09|81.61|0.25|0.58|3|2|PTE|NRD
-SER|13|2035|msi|Play-In|5|1|APAC|Nordamerika|71.47|77.71|0.43|0.40|2|3|ONI|PPN
-SER|13|2035|msi|Play-In|5|1|Nordamerika|EMEA|77.71|81.61|0.40|0.58|3|1|PPN|NRD
-SER|13|2035|msi|Play-In|5|1|China|Nordamerika|76.09|77.71|0.25|0.40|0|3|PTE|PPN
-SER|13|2035|msi|Bracket Stage|5|0|Korea|Nordamerika|81.24|77.71|0.79|0.40|3|0|BYN|PPN
-SER|13|2035|msi|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|79.78|78.95|0.90|0.82|0|3|COLA|CRC
-SER|13|2035|msi|Bracket Stage|5|0|China|Korea|79.43|82.31|0.94|0.65|1|3|SRE|DTS
-SER|13|2035|msi|Bracket Stage|5|0|EMEA|APAC|77.49|77.83|1.09|0.76|3|1|BPS|NMK
-SER|13|2035|msi|Bracket Stage|5|0|Korea|Brasilien und Lateinamerika|81.24|78.95|0.79|0.82|2|3|BYN|CRC
-SER|13|2035|msi|Bracket Stage|5|0|Korea|EMEA|82.31|77.49|0.65|1.09|3|2|DTS|BPS
-SER|13|2035|msi|Bracket Stage|5|0|Brasilien und Lateinamerika|Korea|78.95|82.31|0.82|0.65|1|3|CRC|DTS
-SER|13|2035|msi|Bracket Stage|5|1|Nordamerika|Nordamerika|77.71|79.78|0.40|0.90|3|2|PPN|COLA
-SER|13|2035|msi|Bracket Stage|5|1|China|APAC|79.43|77.83|0.94|0.76|3|2|SRE|NMK
-SER|13|2035|msi|Bracket Stage|5|1|Nordamerika|EMEA|77.71|77.49|0.40|1.09|3|2|PPN|BPS
-SER|13|2035|msi|Bracket Stage|5|1|China|Korea|79.43|81.24|0.94|0.79|2|3|SRE|BYN
-SER|13|2035|msi|Bracket Stage|5|1|Nordamerika|Korea|77.71|81.24|0.40|0.79|0|3|PPN|BYN
-SER|13|2035|msi|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|81.24|78.95|0.79|0.82|3|0|BYN|CRC
-SER|13|2035|msi|Bracket Stage|5|1|Korea|Korea|82.31|81.24|0.65|0.79|2|3|DTS|BYN
-WIN|13|2035|msi|Korea|81.24|3
+SER|13|2035|opener|Gruppenphase|5|0|China|Korea|83.18|81.41|0.54|0.33|2|3|HPT|KCF
+SER|13|2035|opener|Gruppenphase|5|0|Nordamerika|Brasilien und Lateinamerika|77.24|77.84|0.52|0.60|3|0|MPL|CRC
+SER|13|2035|opener|Gruppenphase|5|0|Korea|Nordamerika|81.41|77.24|0.33|0.52|3|1|KCF|MPL
+SER|13|2035|opener|Gruppenphase|5|1|China|Brasilien und Lateinamerika|83.18|77.84|0.54|0.60|3|0|HPT|CRC
+SER|13|2035|opener|Gruppenphase|5|1|China|Nordamerika|83.18|77.24|0.54|0.52|3|1|HPT|MPL
+SER|13|2035|opener|Gruppenphase|5|0|Korea|China|81.26|82.84|0.72|0.50|3|2|DTS|LTD
+SER|13|2035|opener|Gruppenphase|5|0|EMEA|APAC|79.00|78.32|0.48|0.67|3|1|BPS|NMK
+SER|13|2035|opener|Gruppenphase|5|0|Korea|EMEA|81.26|79.00|0.72|0.48|3|0|DTS|BPS
+SER|13|2035|opener|Gruppenphase|5|1|China|APAC|82.84|78.32|0.50|0.67|3|1|LTD|NMK
+SER|13|2035|opener|Gruppenphase|5|1|China|EMEA|82.84|79.00|0.50|0.48|0|3|LTD|BPS
+SER|13|2035|opener|K.-o.-Phase|5|1|Korea|EMEA|81.41|79.00|0.33|0.48|3|2|KCF|BPS
+SER|13|2035|opener|K.-o.-Phase|5|1|Korea|China|81.26|83.18|0.72|0.54|1|3|DTS|HPT
+SER|13|2035|opener|K.-o.-Phase|5|1|Korea|China|81.41|83.18|0.33|0.54|3|2|KCF|HPT
+WIN|13|2035|opener|Korea|81.41|3
+SER|13|2035|mym|Play-In|5|0|China|APAC|76.09|71.47|0.25|0.43|3|0|PTE|ONI
+SER|13|2035|mym|Play-In|5|0|EMEA|Nordamerika|81.61|77.71|0.58|0.40|3|1|NRD|PPN
+SER|13|2035|mym|Play-In|5|0|China|EMEA|76.09|81.61|0.25|0.58|3|2|PTE|NRD
+SER|13|2035|mym|Play-In|5|1|APAC|Nordamerika|71.47|77.71|0.43|0.40|2|3|ONI|PPN
+SER|13|2035|mym|Play-In|5|1|Nordamerika|EMEA|77.71|81.61|0.40|0.58|3|1|PPN|NRD
+SER|13|2035|mym|Play-In|5|1|China|Nordamerika|76.09|77.71|0.25|0.40|0|3|PTE|PPN
+SER|13|2035|mym|Bracket Stage|5|0|Korea|Nordamerika|81.24|77.71|0.79|0.40|3|0|BYN|PPN
+SER|13|2035|mym|Bracket Stage|5|0|Nordamerika|Brasilien und Lateinamerika|79.78|78.95|0.90|0.82|0|3|COLA|CRC
+SER|13|2035|mym|Bracket Stage|5|0|China|Korea|79.43|82.31|0.94|0.65|1|3|SRE|DTS
+SER|13|2035|mym|Bracket Stage|5|0|EMEA|APAC|77.49|77.83|1.09|0.76|3|1|BPS|NMK
+SER|13|2035|mym|Bracket Stage|5|0|Korea|Brasilien und Lateinamerika|81.24|78.95|0.79|0.82|2|3|BYN|CRC
+SER|13|2035|mym|Bracket Stage|5|0|Korea|EMEA|82.31|77.49|0.65|1.09|3|2|DTS|BPS
+SER|13|2035|mym|Bracket Stage|5|0|Brasilien und Lateinamerika|Korea|78.95|82.31|0.82|0.65|1|3|CRC|DTS
+SER|13|2035|mym|Bracket Stage|5|1|Nordamerika|Nordamerika|77.71|79.78|0.40|0.90|3|2|PPN|COLA
+SER|13|2035|mym|Bracket Stage|5|1|China|APAC|79.43|77.83|0.94|0.76|3|2|SRE|NMK
+SER|13|2035|mym|Bracket Stage|5|1|Nordamerika|EMEA|77.71|77.49|0.40|1.09|3|2|PPN|BPS
+SER|13|2035|mym|Bracket Stage|5|1|China|Korea|79.43|81.24|0.94|0.79|2|3|SRE|BYN
+SER|13|2035|mym|Bracket Stage|5|1|Nordamerika|Korea|77.71|81.24|0.40|0.79|0|3|PPN|BYN
+SER|13|2035|mym|Bracket Stage|5|1|Korea|Brasilien und Lateinamerika|81.24|78.95|0.79|0.82|3|0|BYN|CRC
+SER|13|2035|mym|Bracket Stage|5|1|Korea|Korea|82.31|81.24|0.65|0.79|2|3|DTS|BYN
+WIN|13|2035|mym|Korea|81.24|3
 TEAM|13|2035|worlds|Korea|BYN|82.00|0.18|0.17|88.4|0
 TEAM|13|2035|worlds|Korea|DTS|82.28|0.57|0.30|78.4|0
 TEAM|13|2035|worlds|Korea|GSS|79.50|0.56|0.08|78.2|0

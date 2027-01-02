@@ -12,7 +12,7 @@ const TRAIT_COLUMNS: Array[String] = ["name", "art", "effekte", "tooltip"]
 const LEAGUES_PATH: String = "res://data/default/leagues.csv"
 const LEAGUE_COLUMNS: Array[String] = [
 	"id", "name", "region", "tier", "teams", "teams_einstellung",
-	"format_split1", "format_split2", "format_split3", "first_stand", "msi", "worlds",
+	"format_split1", "format_split2", "format_split3", "opener", "mym", "worlds",
 	"tier1_modell", "gastplaetze", "parent",
 ]
 const TIER1_MODELS: Array[String] = ["franchise", "gast"]
@@ -115,7 +115,7 @@ func get_all_teams() -> Array[Team]:
 	return _teams.duplicate()
 
 
-## Liga aus leagues.csv nach id (z. B. "LCK"), oder null.
+## Liga aus leagues.csv nach id (z. B. "KEL"), oder null.
 func get_league_def(id: String) -> League:
 	return _league_defs_by_id.get(id, null)
 
@@ -130,7 +130,7 @@ func get_team(short: String) -> Team:
 	return _teams_by_short.get(short, null)
 
 
-## Alle Teams einer Liga (z. B. "LCK").
+## Alle Teams einer Liga (z. B. "KEL").
 func get_teams_in_league(league: String) -> Array[Team]:
 	var result: Array[Team] = []
 	for team: Team in _teams:
@@ -192,8 +192,8 @@ func load_leagues(path: String) -> void:
 			league.setting_only_teams.append(short.strip_edges())
 		for split: int in range(1, 4):
 			league.formats.append(row.get("format_split%d" % split, ""))
-		league.slots_first_stand = _to_int(row, "first_stand", id)
-		league.slots_msi = _to_int(row, "msi", id)
+		league.slots_opener = _to_int(row, "opener", id)
+		league.slots_mym = _to_int(row, "mym", id)
 		league.slots_worlds = _to_int(row, "worlds", id)
 		league.tier1_model = row.get("tier1_modell", "")
 		league.guest_slots = _optional_int(row, "gastplaetze", id)
@@ -238,7 +238,7 @@ func load_leagues(path: String) -> void:
 
 
 ## Prüft, ob teams.csv und leagues.csv zusammenpassen: Liga bekannt, Tier gleich,
-## Teamzahl stimmt (Standard oder mit Einstellung, z. B. LPL mit 16 Teams).
+## Teamzahl stimmt (Standard oder mit Einstellung, z. B. CEL mit 16 Teams).
 func check_team_leagues() -> void:
 	var counts: Dictionary = {}
 	for team: Team in _teams:
@@ -510,7 +510,7 @@ func load_world_settings() -> void:
 	GmRules.register_world(defs)
 
 
-## Championship Points (LPL, LCP) aus championship_points.csv (siehe ChampionshipPoints).
+## Championship Points (CEL, PPC) aus championship_points.csv (siehe ChampionshipPoints).
 func load_championship_points() -> void:
 	var rules: Dictionary = {}
 	var count: int = 0

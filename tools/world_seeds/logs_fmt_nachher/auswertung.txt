@@ -1,40 +1,40 @@
 Seeds vorher 20, nachher 20
 
 Titel je Liga (30 Split-Titel in 10 Jahren): Anteil des besten Teams, längste Serie in Folge, verschiedene Meister
-  LCK    Anteil 0.39 -> 0.44 | Serie Ø 4.2 (max 9) -> 5.2 (max 14) | Meister Ø 6.5 -> 6.0
-  LPL    Anteil 0.27 -> 0.34 | Serie Ø 3.8 (max 6) -> 4.0 (max 9) | Meister Ø 9.4 -> 8.5
-  LEC    Anteil 0.31 -> 0.36 | Serie Ø 3.9 (max 6) -> 4.5 (max 8) | Meister Ø 7.2 -> 6.8
-  LCS    Anteil 0.43 -> 0.42 | Serie Ø 6.4 (max 11) -> 5.8 (max 11) | Meister Ø 5.7 -> 5.8
-  CBLOL  Anteil 0.37 -> 0.43 | Serie Ø 4.3 (max 8) -> 5.5 (max 11) | Meister Ø 6.0 -> 5.5
-  LCP    Anteil 0.45 -> 0.45 | Serie Ø 6.1 (max 15) -> 7.0 (max 17) | Meister Ø 5.8 -> 5.8
+  KEL    Anteil 0.39 -> 0.44 | Serie Ø 4.2 (max 9) -> 5.2 (max 14) | Meister Ø 6.5 -> 6.0
+  CEL    Anteil 0.27 -> 0.34 | Serie Ø 3.8 (max 6) -> 4.0 (max 9) | Meister Ø 9.4 -> 8.5
+  EPL    Anteil 0.31 -> 0.36 | Serie Ø 3.9 (max 6) -> 4.5 (max 8) | Meister Ø 7.2 -> 6.8
+  NAPL    Anteil 0.43 -> 0.42 | Serie Ø 6.4 (max 11) -> 5.8 (max 11) | Meister Ø 5.7 -> 5.8
+  LBR  Anteil 0.37 -> 0.43 | Serie Ø 4.3 (max 8) -> 5.5 (max 11) | Meister Ø 6.0 -> 5.5
+  PPC    Anteil 0.45 -> 0.45 | Serie Ø 6.1 (max 15) -> 7.0 (max 17) | Meister Ø 5.8 -> 5.8
 
 Spiele je Team und Jahr (alle drei Splits, mit Playoffs)
-  LCK    32.3 -> 56.7
-  LPL    47.9 -> 55.3
-  LEC    32.6 -> 38.7
-  LCS    27.8 -> 37.0
-  CBLOL  28.0 -> 35.5
-  LCP    28.0 -> 30.1
+  KEL    32.3 -> 56.7
+  CEL    47.9 -> 55.3
+  EPL    32.6 -> 38.7
+  NAPL    27.8 -> 37.0
+  LBR  28.0 -> 35.5
+  PPC    28.0 -> 30.1
 
 Liga-Schnitt OVR der Starter (Jahr 2026 / 2035) und größte Abweichung vom Schnitt aller Ligen
-  LCK    80.37 / 79.87 -> 80.48 / 79.97
-  LPL    80.45 / 79.78 -> 81.12 / 79.63
-  LEC    79.38 / 78.30 -> 79.46 / 78.08
-  LCS    76.83 / 76.70 -> 77.10 / 76.46
-  CBLOL  74.06 / 73.77 -> 74.16 / 73.72
-  LCP    73.01 / 74.61 -> 72.97 / 74.21
+  KEL    80.37 / 79.87 -> 80.48 / 79.97
+  CEL    80.45 / 79.78 -> 81.12 / 79.63
+  EPL    79.38 / 78.30 -> 79.46 / 78.08
+  NAPL    76.83 / 76.70 -> 77.10 / 76.46
+  LBR  74.06 / 73.77 -> 74.16 / 73.72
+  PPC    73.01 / 74.61 -> 72.97 / 74.21
   vorher: größte Abweichung 2035 vom Schnitt 3.40
   nachher: größte Abweichung 2035 vom Schnitt 3.29
 
 Internationale Titel je Region (Sieger / Finalist, Summe über alle Seeds)
-  first_stand
+  opener
     Korea                        Sieger 103 -> 104 | Finalist  72 ->  59
     China                        Sieger  67 ->  55 | Finalist  53 ->  61
     EMEA                         Sieger  12 ->  22 | Finalist  26 ->  26
     Nordamerika                  Sieger  16 ->  13 | Finalist  37 ->  35
     Brasilien und Lateinamerika  Sieger   1 ->   2 | Finalist   7 ->   6
     APAC                         Sieger   1 ->   4 | Finalist   5 ->  13
-  msi
+  mym
     Korea                        Sieger  89 ->  86 | Finalist  62 ->  74
     China                        Sieger  59 ->  58 | Finalist  66 ->  49
     EMEA                         Sieger  23 ->  22 | Finalist  37 ->  37
@@ -49,7 +49,7 @@ Internationale Titel je Region (Sieger / Finalist, Summe über alle Seeds)
     Brasilien und Lateinamerika  Sieger   0 ->   0 | Finalist   4 ->   4
     APAC                         Sieger   2 ->   2 | Finalist   3 ->   6
 
-Worlds-Plätze je Region im Schnitt pro Jahr (mit MSI-Sieger und Zusatzplatz; '–' = nicht gemessen)
+World-Championship-Plätze je Region im Schnitt pro Jahr (mit Mid-Year-Masters-Sieger und Zusatzplatz; '–' = nicht gemessen)
     Korea                        3.75 -> 3.80
     China                        3.62 -> 3.54
     EMEA                         3.30 -> 3.29

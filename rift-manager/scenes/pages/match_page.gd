@@ -1,7 +1,7 @@
 class_name MatchPage
 extends VBoxContainer
 ## Match-Seite im Spielrahmen (Adresse match/<nr>/<spiel>, Plan UI2c): Kopf mit dem
-## echten Wettbewerb (z. B. "Worlds · Swiss Stage · Runde 2 · 1-0 · Bo1"), Teams als
+## echten Wettbewerb (z. B. "World Championship · Swiss Stage · Runde 2 · 1-0 · Bo1"), Teams als
 ## Links und Serienstand; darunter je Spiel eine aufklappbare Karte mit Kennzahlen,
 ## Goldverlauf pro Minute, Spielverlauf und Bewertungen (Spieler als Links).
 ## Zurück geht über den Rahmen. Der alte Match-Bildschirm bleibt unter „Entwicklung“.

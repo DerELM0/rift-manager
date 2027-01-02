@@ -13,7 +13,7 @@ Aufruf:  python tools/world_seeds/agg_v8c.py <Ordner mit seed_1.txt ... seed_5.t
 """
 import re,sys,statistics as st
 S=sys.argv[1]
-LG=["LCK","LPL","LEC","LCS","CBLOL","LCP"]
+LG=["KEL","CEL","EPL","NAPL","LBR","PPC"]
 num=r'([-+]?[\d.]+)'
 F=dict(spon=r'Sponsoren '+num, prize=r'Preisgeld '+num, sal=r'Gehälter '+num, staff=r'Staff '+num, op=r'Ergebnis '+num,
        sub=r'Zuschuss '+num, wd=r'Entnahme '+num, fee=r'Ablöse-Saldo '+num, bv=r'Budget '+num, bn=r'-> '+num, cap=r'Obergrenze '+num,

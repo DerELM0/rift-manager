@@ -2,29 +2,29 @@ class_name League
 extends RefCounted
 ## Eine Liga aus data/default/leagues.csv.
 
-## Präfix für Formate, die es noch nicht gibt, z. B. "geplant:lck_cup".
+## Präfix für Formate, die es noch nicht gibt, z. B. "geplant:kel_cup".
 const PLANNED_PREFIX: String = "geplant:"
 
-## Kürzel, über das teams.csv (Spalte league) die Liga verknüpft, z. B. "LCK".
+## Kürzel, über das teams.csv (Spalte league) die Liga verknüpft, z. B. "KEL".
 var id: String = ""
 var name: String = ""
 ## Region, z. B. "Korea" oder "EMEA".
 var region: String = ""
 ## 1 = Top-Liga, 3 = unterste Stufe.
 var tier: int = 1
-## Teamzahl im Standard (z. B. LPL 14).
+## Teamzahl im Standard (z. B. CEL 14).
 var team_count: int = 0
-## Teamzahl, wenn eine Einstellung sie ändert (LPL mit 16 Teams), sonst 0.
+## Teamzahl, wenn eine Einstellung sie ändert (CEL mit 16 Teams), sonst 0.
 var team_count_setting: int = 0
-## Teams (Kürzel), die nur mit dieser Einstellung mitspielen (LPL: DDY und GKG). Ohne die
+## Teams (Kürzel), die nur mit dieser Einstellung mitspielen (CEL: DDY und GKG). Ohne die
 ## Einstellung bleiben sie in den Daten, ihre Spieler starten vereinslos (19.12.2026).
 var setting_only_teams: PackedStringArray = []
 ## Format-Preset je Split (Index 0 = Split 1). Ids aus Season.PRESETS
 ## oder "geplant:…" für Formate, die noch gebaut werden.
 var formats: PackedStringArray = []
-## Plätze bei First Stand, MSI und Worlds (ohne Zusatzplätze aus Turnieren).
-var slots_first_stand: int = 0
-var slots_msi: int = 0
+## Plätze beim Season Opener, Mid-Year Masters und World Championship (ohne Zusatzplätze aus Turnieren).
+var slots_opener: int = 0
+var slots_mym: int = 0
 var slots_worlds: int = 0
 ## Verhalten im Tier-1-Modell „Wie 2026“: "franchise" (geschlossen) oder "gast"
 ## (Gastplätze, die in der Offseason verteidigt werden). Leer bei Tier 2/3.

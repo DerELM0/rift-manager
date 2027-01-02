@@ -1,4 +1,4 @@
-"""Auswerter für die Messung Welt-Standards (LPL 14/16, originalgetreue Formate, 19.12.2026).
+"""Auswerter für die Messung Welt-Standards (CEL 14/16, originalgetreue Formate, 19.12.2026).
 
 Liest probe_<n>.txt aus tools/world_seeds/fmt_probe.gd (je Ordner alle Seeds) und vergleicht
 vorher / nachher: Titelanteile (bestes Team je Liga in 10 Jahren), längste Titelserien,
@@ -8,9 +8,9 @@ Aufruf:  python tools/world_seeds/agg_fmt.py <Ordner vorher> <Ordner nachher>
 """
 import collections, glob, statistics as st, sys
 
-LG = ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP"]
+LG = ["KEL", "CEL", "EPL", "NAPL", "LBR", "PPC"]
 REG = ["Korea", "China", "EMEA", "Nordamerika", "Brasilien und Lateinamerika", "APAC"]
-TOUR = ["first_stand", "msi", "worlds"]
+TOUR = ["opener", "mym", "worlds"]
 
 
 def load(folder):
@@ -99,7 +99,7 @@ def main():
         print(f"  {t}")
         for r in REG:
             print(f"    {r:28} Sieger {a['intl'][t][r]:3} -> {b['intl'][t][r]:3} | Finalist {a['final'][t][r]:3} -> {b['final'][t][r]:3}")
-    print("\nWorlds-Plätze je Region im Schnitt pro Jahr (mit MSI-Sieger und Zusatzplatz; '–' = nicht gemessen)")
+    print("\nWorlds-Plätze je Region im Schnitt pro Jahr (mit Mid-Year-Masters-Sieger und Zusatzplatz; '–' = nicht gemessen)")
     for r in REG:
         va, vb = a["wslot"].get(r, []), b["wslot"].get(r, [])
         na = len(a["seeds"]) * 10 if va else 0

@@ -31,7 +31,7 @@ extends RefCounted
 
 ## Version des Speicherformats. Bei jeder Änderung am Format erhöhen und in
 ## _migrate() einen Schritt von der alten zur neuen Version ergänzen.
-const VERSION: int = 25
+const VERSION: int = 26
 ## Kennung am Dateianfang, damit fremde JSON-Dateien erkannt werden.
 const FORMAT_ID: String = "rift-manager-save"
 
@@ -186,6 +186,8 @@ static func list_saves() -> Array[SaveInfo]:
 			info.gm_name = str(meta.get("gm_name", ""))
 			info.hidden_values = bool(meta.get("verdeckte_werte", false))
 			info.version = _as_int(meta.get("version", 0))
+			if info.version < 26:
+				info.phase = LegacyNames.convert(info.phase)
 		else:
 			info.problem = "Infodatei fehlt oder ist beschädigt"
 		result.append(info)
@@ -281,6 +283,9 @@ static func from_json(text: String) -> LoadResult:
 				+ "(Speicherformat %d). Diese Version kann Spielstände bis Format %d laden.") % [version, VERSION])
 		too_new.version = version
 		return too_new
+	# Version 26 (eigenes Universum): alte Namen und Kennungen im ganzen Text ersetzen.
+	if version < 26:
+		data = JSON.parse_string(LegacyNames.convert(text))
 	data = _migrate(data, version)
 	# Geldfaktor (GM0): Beträge auf den aktuellen geld_faktor umrechnen.
 	var world_data: Variant = data.get("world")
@@ -316,17 +321,22 @@ static func from_json(text: String) -> LoadResult:
 ## Split-Ergebnis "final_ranking". Ist die Saison noch gespeichert, wird die
 ## Platzierung genau berechnet (Halbfinal-Verlierer nach Tabelle), sonst
 ## angenähert: Meister, Finalist, dann die Tabelle.
-## Version 2 -> 3 (MSI und Worlds, 27.11.2026): Teilnehmer bekommen "stage" (0,
+## Version 2 -> 3 (Mid-Year Masters und World Championship, 27.11.2026): Teilnehmer bekommen "stage" (0,
 ## alle starteten in der ersten Stufe) und "place" (aus der Bezeichnung, z. B.
-## "LCK 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
+## "KEL 2" -> 2); Swiss-Stufen bekommen "round_one" (leer, keine Lostöpfe) und
 ## "pairing_levels" (leer, unbekannt).
+## Version 25 -> 26 (eigenes Universum und Match-Ereignisse, 02.01.2027): Ligen, Turniere und
+## Spielbegriffe heißen anders; from_json ersetzt alte Namen und Kennungen im ganzen Text
+## (LegacyNames), der Spielverlauf alter Spiele zeigt dadurch ebenfalls die neuen Namen.
+## Spiele haben "events" und "seed" statt "log" (alte behalten ihren Text), die Welt hat
+## "match_archive" (fehlt es, leer).
 ## Version 24 -> 25 (Wochenablauf GM2, 30.12.2026): keine Umbauten. Die Welt hat "open_week"
 ## (vor einer eigenen Serie angehaltene Woche), "week_results" und "reported_mood", Saisons
 ## "waiting", "week_open" und "open_round", Turniere "open_steps", Stufen "open_step".
 ## Fehlen sie, ist nichts angehalten. Aufträge kennen neu den Typ "training".
 ## Version 22 -> 23 (Welt-Standards, 19.12.2026): Ältere Welten spielen alle Ligen
-## einheitlich und die LPL mit 16 Teams. Ihre Einstellungen werden darauf gesetzt
-## ("formate" Einheitlich, "lpl_16_teams" an), damit sie so weiterlaufen wie bisher.
+## einheitlich und die CEL mit 16 Teams. Ihre Einstellungen werden darauf gesetzt
+## ("formate" Einheitlich, "cel_16_teams" an), damit sie so weiterlaufen wie bisher.
 ## Version 21 -> 22 (Spielstart GM1, 19.12.2026): keine Umbauten. Die Welt hat "gm_name"
 ## (fehlt er, leer) und "board_goals" (Saisonziele; fehlen sie und ist ein Team gewählt,
 ## werden sie beim Laden aus dem aktuellen Kader neu bestimmt, ohne Nachricht). Die
@@ -403,10 +413,10 @@ static func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 		if w23 is Dictionary and (w23 as Dictionary).get("settings") is Dictionary:
 			var st: Dictionary = (w23 as Dictionary)["settings"]
 			st["formate"] = GameSettings.Formate.EINHEITLICH
-			st["lpl_16_teams"] = true
+			st["cel_16_teams"] = true
 	# 24 (20.12.2026): Championship Points und Qualifikationsreihenfolge je Split,
 	# points_before je Saison. Fehlen sie, sind sie leer; ältere Welten behalten ihre
-	# Formate aus dem Spielstand (LPL und LCP dort noch einheitlich). Kein Schritt nötig.
+	# Formate aus dem Spielstand (CEL und PPC dort noch einheitlich). Kein Schritt nötig.
 	if from_version < 4:
 		var world: Variant = data.get("world")
 		if world is Dictionary:
@@ -521,6 +531,12 @@ static func _enc_world(w: World) -> Dictionary:
 		for p: Player in w.free_agents[region]:
 			list.append(_enc_player(p))
 		free_agents[region] = list
+	var archive: Array = []
+	for entry: World.ArchivedSeries in w.match_archive:
+		archive.append({"year": entry.year, "split": entry.split, "league_id": entry.league_id,
+			"stage": entry.stage, "final": entry.is_final,
+			"name_a": entry.series.games[0].team_a.name, "name_b": entry.series.games[0].team_b.name,
+			"series": _enc_series(null, entry.series)})
 	var years: Array = []
 	for r: World.YearRecord in w.year_records:
 		years.append(_enc_year(r))
@@ -563,13 +579,14 @@ static func _enc_world(w: World) -> Dictionary:
 		"board_goals": w.board_goals,
 		"open_week": w.open_week,
 		"week_results": w.week_results,
+		"match_archive": archive,
 		"reported_mood": w.reported_mood,
 	}
 
 
 static func _enc_settings(s: GameSettings) -> Dictionary:
 	return {
-		"tier1_modell": s.tier1_modell, "formate": s.formate, "lpl_16_teams": s.lpl_16_teams,
+		"tier1_modell": s.tier1_modell, "formate": s.formate, "cel_16_teams": s.cel_16_teams,
 		"regionale_entwicklung": s.regionale_entwicklung,
 		"burnout": s.burnout, "draft": s.draft, "spielerinnen": s.spielerinnen, "autosave": s.autosave,
 		"verletzungen": s.verletzungen,
@@ -580,8 +597,8 @@ static func _enc_league(l: League) -> Dictionary:
 	return {
 		"id": l.id, "name": l.name, "region": l.region, "tier": l.tier,
 		"team_count": l.team_count, "team_count_setting": l.team_count_setting,
-		"formats": Array(l.formats), "slots_first_stand": l.slots_first_stand,
-		"slots_msi": l.slots_msi, "slots_worlds": l.slots_worlds,
+		"formats": Array(l.formats), "slots_opener": l.slots_opener,
+		"slots_mym": l.slots_mym, "slots_worlds": l.slots_worlds,
 		"tier1_model": l.tier1_model, "guest_slots": l.guest_slots, "parent": l.parent,
 		"start_budget": l.start_budget, "sponsor_basis": l.sponsor_basis, "import_max": l.import_max,
 	}
@@ -818,27 +835,35 @@ static func _enc_series(s: Season, sr: Season.Series) -> Dictionary:
 		"winner": sr.winner, "games": games}
 
 
-## Ein Spiel. Der Spielverlauf steht kompakt als [Minute, Text, Seite, Art], die
-## Spieler der Bewertungen als Position im Kader (Rollenreihenfolge).
+## Ein Spiel. Die Ereignisse stehen als kurzer Code (MatchEvent.encode),
+## der Textverlauf entsteht daraus. Spiele aus Spielständen bis Format 25 haben stattdessen
+## ihren fertigen Text als [Minute, Text, Seite, Art]. Die Spieler der Bewertungen stehen als
+## Position im Kader (Rollenreihenfolge), im Archiv (s = null) als −1.
 static func _enc_game(s: Season, sr: Season.Series, g: MatchResult) -> Dictionary:
-	var log_entries: Array = []
-	for e: MatchResult.LogEntry in g.game_log:
-		log_entries.append([e.minute, e.text, e.side, e.kind])
 	var ratings: Dictionary = {}
 	for side: String in ["A", "B"]:
-		var team: Team = s.get_team(sr.a if side == "A" else sr.b).team
+		var team: Team = s.get_team(sr.a if side == "A" else sr.b).team if s != null else null
 		var list: Array = []
 		for r: MatchResult.PlayerRating in g.ratings[side]:
-			list.append({"player": team.players.find(r.player), "name": r.name, "role": r.role,
+			list.append({"player": team.players.find(r.player) if team != null else -1, "name": r.name, "role": r.role,
 				"kills": r.kills, "deaths": r.deaths, "assists": r.assists, "kda": _f(r.kda),
 				"grade": r.grade, "comm": _f(r.comm), "gold": r.gold})
 		ratings[side] = list
-	return {
+	var d: Dictionary = {
 		"winner": g.winner, "duration": g.duration, "gold": g.gold, "gold14": g.gold14,
-		"leader14": g.leader14, "log": log_entries, "draft": g.draft, "plans": g.plans,
+		"leader14": g.leader14, "draft": g.draft, "plans": g.plans,
 		"ratings": ratings, "mvp": g.mvp, "drakes": g.drakes, "fights": g.fights,
 		"team_gold": g.team_gold, "kills": g.kills,
 	}
+	if not g.has_events():
+		var log_entries: Array = []
+		for e: MatchResult.LogEntry in g.old_log:
+			log_entries.append([e.minute, e.text, e.side, e.kind])
+		d["log"] = log_entries
+	else:
+		d["events"] = g.events_code()
+		d["seed"] = g.game_seed
+	return d
 
 
 # --- Dekodieren (Dictionary -> Welt) ----------------------------------------
@@ -1000,6 +1025,24 @@ static func _dec_world(rd: Reader, d: Dictionary) -> World:
 		if wr is Dictionary:
 			w.week_results.append(_normalize_numbers(wr))
 	w.reported_mood = _as_int(d.get("reported_mood", 0))
+	# ab Version 26 (M0): eigene Liga-Serien und Split-Finals früherer Jahre
+	var raw_archive: Variant = d.get("match_archive", [])
+	for av: Variant in (raw_archive if raw_archive is Array else []):
+		var ad: Dictionary = rd.item(av, "Match-Archiv")
+		var entry := World.ArchivedSeries.new()
+		entry.year = rd.integer(ad, "year", "Match-Archiv")
+		entry.split = rd.integer(ad, "split", "Match-Archiv")
+		entry.league_id = rd.text(ad, "league_id", "Match-Archiv")
+		entry.stage = rd.text(ad, "stage", "Match-Archiv")
+		entry.is_final = bool(ad.get("final", false))
+		var sd: Dictionary = rd.dict(ad, "series", "Match-Archiv")
+		entry.series = _dec_series(rd, null, sd, "Match-Archiv",
+				World.team_stub(str(sd.get("a", "")), str(ad.get("name_a", "")), entry.league_id),
+				World.team_stub(str(sd.get("b", "")), str(ad.get("name_b", "")), entry.league_id))
+		if entry.series != null and not entry.series.games.is_empty():
+			w.match_archive.append(entry)
+		else:
+			rd.fail("Match-Archiv: Serie ohne Spiele.")
 	if not w.open_week.is_empty() and (int(w.open_week.get("liga", 0)) >= w.leagues.size() or w.open_match().is_empty()):
 		rd.fail("Welt: Die angehaltene Woche passt zu keiner offenen Serie.")
 		w.open_week = {}
@@ -1298,7 +1341,7 @@ static func _dec_settings(v: Variant) -> GameSettings:
 	s.tier1_modell = clampi(_as_int(d.get("tier1_modell", s.tier1_modell)), 0, GameSettings.Tier1Modell.size() - 1) as GameSettings.Tier1Modell
 	s.formate = clampi(_as_int(d.get("formate", s.formate)), 0, GameSettings.Formate.size() - 1) as GameSettings.Formate
 	s.draft = clampi(_as_int(d.get("draft", s.draft)), 0, GameSettings.Draft.size() - 1) as GameSettings.Draft
-	s.lpl_16_teams = bool(d.get("lpl_16_teams", s.lpl_16_teams))
+	s.cel_16_teams = bool(d.get("cel_16_teams", s.cel_16_teams))
 	s.regionale_entwicklung = clampi(_as_int(d.get("regionale_entwicklung", s.regionale_entwicklung)), 0,
 			GameSettings.RegionaleEntwicklung.size() - 1) as GameSettings.RegionaleEntwicklung
 	s.burnout = bool(d.get("burnout", s.burnout))
@@ -1319,8 +1362,8 @@ static func _dec_league(rd: Reader, d: Dictionary) -> League:
 	l.team_count = rd.integer(d, "team_count", where)
 	l.team_count_setting = rd.integer(d, "team_count_setting", where)
 	l.formats = PackedStringArray(rd.strings(d, "formats", where))
-	l.slots_first_stand = rd.integer(d, "slots_first_stand", where)
-	l.slots_msi = rd.integer(d, "slots_msi", where)
+	l.slots_opener = rd.integer(d, "slots_opener", where)
+	l.slots_mym = rd.integer(d, "slots_mym", where)
 	l.slots_worlds = rd.integer(d, "slots_worlds", where)
 	l.tier1_model = rd.text(d, "tier1_model", where)
 	l.guest_slots = rd.integer(d, "guest_slots", where)
@@ -1623,19 +1666,21 @@ static func _dec_points(v: Variant) -> Dictionary:
 	return result
 
 
-static func _dec_series(rd: Reader, s: Season, d: Dictionary, where: String) -> Season.Series:
+## s = null (Match-Archiv): Die Teams kommen als Platzhalter stub_a und stub_b.
+static func _dec_series(rd: Reader, s: Season, d: Dictionary, where: String, stub_a: Team = null,
+		stub_b: Team = null) -> Season.Series:
 	var sr := Season.Series.new()
 	sr.a = rd.text(d, "a", where)
 	sr.b = rd.text(d, "b", where)
-	if not _has_teams(s, [sr.a, sr.b]):
+	if s != null and not _has_teams(s, [sr.a, sr.b]):
 		rd.fail("%s: Serie mit unbekanntem Team (%s gegen %s)." % [where, sr.a, sr.b])
 		return null
 	sr.best_of = rd.integer(d, "best_of", where)
 	sr.wins_a = rd.integer(d, "wins_a", where)
 	sr.wins_b = rd.integer(d, "wins_b", where)
 	sr.winner = rd.text(d, "winner", where)
-	var team_a: Team = s.get_team(sr.a).team
-	var team_b: Team = s.get_team(sr.b).team
+	var team_a: Team = s.get_team(sr.a).team if s != null else stub_a
+	var team_b: Team = s.get_team(sr.b).team if s != null else stub_b
 	for gv: Variant in rd.arr(d, "games", where):
 		var gd: Dictionary = rd.item(gv, where)
 		var g := MatchResult.new()
@@ -1646,9 +1691,16 @@ static func _dec_series(rd: Reader, s: Season, d: Dictionary, where: String) -> 
 		g.gold = rd.ints(gd, "gold", where)
 		g.gold14 = rd.integer(gd, "gold14", where)
 		g.leader14 = rd.text(gd, "leader14", where)
-		for ev: Variant in rd.arr(gd, "log", where):
+		if gd.has("events"):
+			g.game_seed = rd.integer(gd, "seed", where)
+			# gelesen wird der Code erst, wenn jemand das Spiel ansieht (MatchResult.events)
+			var code: String = rd.text(gd, "events", where)
+			if code.is_empty():
+				rd.fail("%s: Ereignisse eines Spiels fehlen." % where)
+			g.set_events_code(code)
+		for ev: Variant in (rd.arr(gd, "log", where) if not gd.has("events") else []):
 			if ev is Array and ev.size() == 4:
-				g.game_log.append(MatchResult.LogEntry.new(_as_int(ev[0]), str(ev[1]), str(ev[2]), str(ev[3])))
+				g.old_log.append(MatchResult.LogEntry.new(_as_int(ev[0]), str(ev[1]), str(ev[2]), str(ev[3])))
 			else:
 				rd.fail("%s: Eintrag im Spielverlauf ist ungültig." % where)
 		var draft: Dictionary = rd.dict(gd, "draft", where)

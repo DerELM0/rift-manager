@@ -7,7 +7,7 @@ extends TournamentStage
 ##   "best_of": int        Spiele pro Serie (Standard 1)
 ##   "best_of_final": int  Finale bzw. Grand Final (Standard wie best_of)
 ##   "best_of_early": int, "early_rounds": int  Upper- und Lower-Runden bis early_rounds
-##                         im Bo best_of_early (z. B. LEC Versus: Runde 1–2 Bo3)
+##                         im Bo best_of_early (z. B. EPL Versus: Runde 1–2 Bo3)
 ##   "advance": int        nur Double Elimination: 1 = mit Grand Final, ein Sieger;
 ##                         2 = Gruppenmodus ohne Grand Final: Sieger des Upper-Finales
 ##                         und Sieger des Lower-Finales kommen weiter

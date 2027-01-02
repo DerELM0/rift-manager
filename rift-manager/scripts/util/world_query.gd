@@ -157,7 +157,7 @@ static func potential_stars(potential: int) -> float:
 # --- Saisons des Jahres -----------------------------------------------------------
 
 ## Wettbewerbe des laufenden Jahres, in denen das Team spielt oder spielte, in der
-## Reihenfolge des Kalenders: [{"label": "LCK Split 2" bzw. "MSI", "season", "tournament"}].
+## Reihenfolge des Kalenders: [{"label": "KEL Split 2" bzw. "Mid-Year Masters", "season", "tournament"}].
 static func seasons_of_year(world: World, short: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var wl: World.WorldLeague = league_of(world, short)
@@ -331,7 +331,7 @@ static func career(world: World, tag: String) -> Array[Dictionary]:
 
 
 ## Titel eines Teams: Liga-Meisterschaften und internationale Turniere, neuestes zuerst.
-## ["2027 · LCK Split 2", "2027 · MSI", …]
+## ["2027 · KEL Split 2", "2027 · Mid-Year Masters", …]
 static func team_titles(world: World, short: String) -> Array[String]:
 	var result: Array[String] = []
 	var wl: World.WorldLeague = league_of(world, short)
@@ -355,13 +355,13 @@ static func team_titles(world: World, short: String) -> Array[String]:
 	return result
 
 
-const HONOR_NAMES: Dictionary = {"liga_titel": "Liga-Titel", "first_stand": "First Stand", "msi": "MSI",
-		"worlds": "Worlds", "mvp": "MVP", "all_pro": "All-Pro"}
+static var HONOR_NAMES: Dictionary = Terms.fill_all({"liga_titel": "Liga-Titel", "opener": "{opener}", "mym": "{mym}",
+		"worlds": "{worlds}", "mvp": "MVP", "all_pro": "All-Pro"})
 ## Zusatz für Titel ohne Einsatz (Spieler im Kader, aber kein Spiel im Wettbewerb).
 const NO_PLAY: String = "_ohne_einsatz"
 
 
-## Erfolge eines Spielers aus honors als Text, z. B. "2× Liga-Titel, 1× MSI (ohne Einsatz)".
+## Erfolge eines Spielers aus honors als Text, z. B. "2× Liga-Titel, 1× Mid-Year Masters (ohne Einsatz)".
 ## extra: zusätzliche Zähler (z. B. das laufende Jahr), gleiche Schlüssel wie honors.
 static func honors_text(player: Player, extra: Dictionary = {}) -> String:
 	var parts: PackedStringArray = []
@@ -376,8 +376,8 @@ static func honors_text(player: Player, extra: Dictionary = {}) -> String:
 ## Erfolge des laufenden Jahres sofort, aus den gespeicherten Ergebnissen (Splits mit
 ## Saison, Turniere). Es zählt der Kader zum Zeitpunkt des Wettbewerbs; wer kein Spiel
 ## gemacht hat, bekommt den Zusatz "ohne Einsatz" (Entscheidung 06.12.2026, wie die Chronik).
-## {"items": ["LCK Split 2: Meister", "MSI: Sieger (ohne Einsatz)", "LCK Split 2: All-Pro"],
-##  "counts": {"liga_titel": 1, "msi_ohne_einsatz": 1, ...} (nur wenn das Jahr noch nicht
+## {"items": ["KEL Split 2: Meister", "Mid-Year Masters: Sieger (ohne Einsatz)", "KEL Split 2: All-Pro"],
+##  "counts": {"liga_titel": 1, "mym_ohne_einsatz": 1, ...} (nur wenn das Jahr noch nicht
 ##  in honors steht)}. honors wird erst in der Offseason gebucht (Chronik); danach zählen
 ## die Einträge des Jahres schon dort mit und counts bleibt leer.
 static func current_achievements(world: World, tag: String) -> Dictionary:

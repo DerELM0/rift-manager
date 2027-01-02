@@ -1,6 +1,6 @@
 class_name ChampionshipPoints
 extends RefCounted
-## Championship Points (LPL, LCP; GDD 10.3). Punktetabellen aus
+## Championship Points (CEL, PPC; GDD 10.3). Punktetabellen aus
 ## data/default/championship_points.csv, registriert von Database. Reine Logik.
 ##
 ## Arten je Liga und Split:

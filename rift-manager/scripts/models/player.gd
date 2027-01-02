@@ -48,7 +48,7 @@ var contract: Contract = null
 ## Spieler dort als Resident (Import-Regel).
 var region_years: Dictionary = {}
 ## Erfolge der Karriere (für Reputation und Legendenstatus): "liga_titel",
-## "first_stand", "msi", "worlds", "mvp", "all_pro" -> Anzahl.
+## "opener", "mym", "worlds", "mvp", "all_pro" -> Anzahl.
 var honors: Dictionary = {}
 ## Jahr, seit dem der Spieler vereinslos ist (Release oder Rookie); 0 = unter Vertrag
 ## bzw. unbekannt. Die Forderung Vereinsloser sinkt mit den Jahren ohne Vertrag.

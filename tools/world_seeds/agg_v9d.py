@@ -8,7 +8,7 @@ Aufruf:  python tools/world_seeds/agg_v9d.py <Ordner vorher> <Ordner nachher>
 """
 import collections, glob, re, statistics as st, sys
 
-LG = ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP"]
+LG = ["KEL", "CEL", "EPL", "NAPL", "LBR", "PPC"]
 
 
 def load(folder):

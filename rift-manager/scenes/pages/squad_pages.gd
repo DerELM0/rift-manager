@@ -153,10 +153,10 @@ static func transfer_weeks() -> Dictionary:
 	for phase: Dictionary in World.PHASES:
 		var weeks: int = int(phase["weeks"])
 		match str(phase["id"]):
-			"first_stand":
-				result[start] = "kleines Transferfenster (First Stand)"
-			"msi":
-				result[start + weeks - 1] = "kleines Transferfenster (MSI)"
+			"opener":
+				result[start] = Terms.fill("kleines Transferfenster ({opener})")
+			"mym":
+				result[start + weeks - 1] = Terms.fill("kleines Transferfenster ({mym})")
 			"offseason":
 				for i: int in range(1, mini(5, weeks)):
 					result[start + i] = "Hauptfenster, Transferrunde %d" % i
@@ -191,13 +191,26 @@ static func calendar(parent: Control, world: World) -> void:
 		cell.add_theme_stylebox_override("panel", style)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.size_flags_stretch_ratio = float(phase["weeks"])
-		var short_names: Dictionary = {"first_stand": "FS"}
-		var label := UiBuild.label("%s\n%d %s" % [short_names.get(phase["id"], phase["name"]), phase["weeks"],
+		var label := UiBuild.label("%s\n%d %s" % [Terms.short_of(str(phase["id"])) if kind == "tournament" else phase["name"], phase["weeks"],
 				"Wo." if int(phase["weeks"]) <= 2 else "Wochen"], &"SmallMutedLabel")
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.clip_text = true
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		cell.add_child(label)
+		if kind == "tournament":
+			# Turnier: Logo; bei wenigen Wochen ist für Text daneben kein Platz
+			var mark := UiBuild.hbox(6)
+			mark.alignment = BoxContainer.ALIGNMENT_CENTER
+			var logo := LeagueLogo.create(str(phase["id"]), 24 if int(phase["weeks"]) < 2 else 36)
+			logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mark.add_child(logo)
+			if int(phase["weeks"]) >= 4:
+				label.clip_text = false
+				label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+				mark.add_child(label)
+			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_child(mark)
+		else:
+			cell.add_child(label)
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		Tooltips.attach(cell, {"title": str(phase["name"]), "text": _phase_text(phase, start),
 				"entry": _phase_entry(phase)})
@@ -269,7 +282,11 @@ static func result_lines(world: World, short: String) -> Array[Control]:
 		var wins: int = 0
 		for item: Dictionary in items:
 			wins += 1 if (item["series"] as Season.Series).winner == short else 0
-		out.append(UiBuild.label("%s · %d–%d" % [label, wins, items.size() - wins], &"SectionLabel"))
+		var group_head := UiBuild.hbox(8)
+		for id: String in LeagueLogo.ids_in(label):
+			group_head.add_child(LeagueLogo.create(id, 28))
+		group_head.add_child(UiBuild.label("%s · %d–%d" % [label, wins, items.size() - wins], &"SectionLabel"))
+		out.append(group_head)
 		for k: int in range(items.size() - 1, -1, -1):
 			var item: Dictionary = items[k]
 			var ser: Season.Series = item["series"]
@@ -360,9 +377,10 @@ static func upcoming_lines(world: World, short: String, limit: int) -> Array[Con
 					continue
 				var opponent: String = b if a == short else a
 				var line := UiBuild.hbox(10)
+				line.add_child(LeagueLogo.create(wl.id(), 22))
 				line.add_child(UiBuild.label("%s · Woche %d" % [World.PHASES[world.phase_index()]["name"], i + 1],
 						&"MutedLabel"))
-				line.get_child(0).custom_minimum_size.x = 170
+				line.get_child(1).custom_minimum_size.x = 140
 				line.add_child(UiBuild.label("gegen", &"SmallMutedLabel"))
 				var opp: Team = WorldQuery.current_team(world, opponent)
 				if opp != null:

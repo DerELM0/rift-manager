@@ -5,7 +5,7 @@ import collections, glob, math, re, statistics as st, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 REG = {"Korea": "KR", "China": "CN", "EMEA": "EMEA", "Nordamerika": "NA", "Brasilien und Lateinamerika": "BR", "APAC": "APAC"}
-LIGA = {"Korea": "LCK", "China": "LPL", "EMEA": "LEC", "Nordamerika": "LCS", "Brasilien und Lateinamerika": "CBLOL", "APAC": "LCP"}
+LIGA = {"Korea": "KEL", "China": "CEL", "EMEA": "EPL", "Nordamerika": "NAPL", "Brasilien und Lateinamerika": "LBR", "APAC": "PPC"}
 mean = lambda v: st.mean(v) if v else float("nan")
 V = collections.defaultdict(lambda: collections.defaultdict(list))
 for folder in sys.argv[1:]:
@@ -23,7 +23,7 @@ for v in sorted(V):
     D = V[v]
     seeds = sorted({r[0] for r in D["TEAM"]})
     print(f"\n===== Variante {v} ({len(seeds)} Seeds) =====  Nachspiel geprüft {sum(int(r[2]) for r in D['CHECK'])}/{len(D['CHECK'])}")
-    for t in ("worlds", "msi"):
+    for t in ("worlds", "mym"):
         c = collections.Counter(r[3] for r in D["WIN"] if r[2] == t)
         print(f"Titel {t}: {pct(c, sum(c.values()))} (n={sum(c.values())})")
     per, tot, by = collections.defaultdict(collections.Counter), collections.Counter(), collections.defaultdict(collections.Counter)
@@ -42,7 +42,7 @@ for v in sorted(V):
         T[(s, int(y), when, reg)].append(float(ovr))
     def top(y, reg, n, when="worlds"):
         return mean([mean(sorted(T[(s, y, when, reg)], reverse=True)[:n]) for s in seeds])
-    print("Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)")
+    print("Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)")
     for y in (2026, 2028, 2030, 2032, 2035):
         x = {r: top(y, r, 3) for r in REG}; e = (x["Korea"] + x["China"]) / 2
         print(f"  {y} " + " ".join(f"{s} {x[r]:.1f} ({x[r]-e:+.1f})" for r, s in REG.items()))
@@ -65,7 +65,7 @@ for v in sorted(V):
     print("Titelanteil des besten Teams / längste Serie: " + ", ".join(f"{l} {mean(share[l]):.2f}/{mean(run[l]):.1f}" for l in LIGA.values() if l in share))
     for w in ("start", "worlds"):
         f = [(int(r[1]), int(r[3]), int(r[4])) for r in D["FA"] if r[2] == w and int(r[1]) > 2026]
-        print(f"Vereinslose ab 80 / ab 85 OVR je Welt ({'Jahresbeginn' if w == 'start' else 'Worlds-Beginn'}, 2027–2035): {mean([x[1] for x in f]):.2f} / {mean([x[2] for x in f]):.2f}")
+        print(f"Vereinslose ab 80 / ab 85 OVR je Welt ({'Jahresbeginn' if w == 'start' else 'Beginn der World Championship'}, 2027–2035): {mean([x[1] for x in f]):.2f} / {mean([x[2] for x in f]):.2f}")
     if D["UEB"]:
         for name, a, b in (("alle Starter", 3, 4), ("Top-3-Teams", 5, 6)):
             print(f"Starter über Potential, 2030–2035, {name}: " + " ".join(

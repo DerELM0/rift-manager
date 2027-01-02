@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Rift Manager
 
-LoL-Esport-General-Manager / Career-Mode-Spiel. Fanprojekt, nicht kommerziell.
+Esport-General-Manager / Career-Mode-Spiel. Fanprojekt, nicht kommerziell.
 Godot 4.7, GDScript, Renderer: Compatibility (`gl_compatibility` für Desktop und Mobile).
 
 Das Godot-Projekt liegt im Unterordner `rift-manager/` (dort ist `project.godot`), nicht im Repo-Root.
@@ -23,6 +23,12 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
   SoloQ-Ladder, lebendige Welt (alle Teams entwickeln sich, nicht nur das eigene).
 - Fiktive Spielernamen. Teams/Spieler/Stats kommen per CSV-Import aus `data/default/`.
 - Zwei Modi: GM-Modus und Career-Modus.
+
+- Eigenes Universum (02.01.2027): keine Inhalte und Namen von Riot Games. Alle Eigennamen
+  (Ligen, Turniere, Spielbegriffe) stehen in `data/default/begriffe.csv`; im Code nur
+  Kennungen, Namen über `Terms` (Platzhalter `{worlds}` mit `Terms.fill`). Alte Namen stehen nur
+  in `scripts/sim/legacy_names.gd` (Umstellung alter Spielstände), die schnelle Prüfung sucht
+  sie überall sonst. `World.SEED_KEYS` nicht ändern (sonst andere Welten bei gleichem Seed).
 
 ## Design-Dokument
 
@@ -63,6 +69,8 @@ Der User ist Game Designer mit begrenzter Programmiererfahrung:
   TraitRules ab und enthalten keine Trait-Namen. Die Zeilenreihenfolge in traits.csv ist die
   Anwendungsreihenfolge; Umsortieren ändert Ergebnisse bei gleichem Seed.
 - Teamwerte: Form, Chemistry, Coach (Coach hat eigene Stats).
+- Match-Ereignisse (`MatchEvent`, GDD 17.28): nur Kennungen speichern, nie Namen. `OBJECTIVES` und
+  `AREAS` dort nur hinten erweitern (Spielstände speichern die Position). Orte: `map_areas.csv`.
 - Geld: Alle Geldwerte in den CSVs sind Grundwerte; `Database` multipliziert sie beim Laden mit `geld_faktor` (market.csv, 3,3). Neue Geldwerte in `Database.MONEY_*` und neue Geldfelder im Spielstand in `WorldSave.MONEY_*` eintragen, sonst schlägt die Prüfung „Welt gleich bis auf Geld × Faktor“ an.
 - GM-Modus (Plan `docs/PLAN_GM.md`): Entscheidungen des Spielers sind Aufträge in `World.orders`, Einstellungen in `World.gm_settings` (Liste `gm_settings.csv`, Logik `GmRules`), Nachrichten in `World.inbox`. Mit Autopilot entscheidet für „dein Team“ die KI wie für alle anderen. `World.advance_week(true)` hält vor jeder eigenen Serie (`World.open_match`) und wird durch erneuten Aufruf fortgesetzt; Anhalten darf keine Ergebnisse ändern, neue Spielstellen fragen deshalb `Season.pause_before`.
 - Kader 6–8 Spieler pro Team (in der Welt; die Standarddatenbank hat 5), je Rolle ein Starter auf Top/Jungle/Mid/ADC/Support. `Team.lineup` hält die Aufstellung, `Team.get_player(role)` liefert den Starter; die KI setzt sie vor jeder Serie (`Season._pick_lineup`).

@@ -57,6 +57,7 @@ func _ready() -> void:
 	print("=== Prüfung: %s ===" % ("voll" if full_check else "schnell (volle Prüfung: full_check im Inspector)"))
 	_section_ms = Time.get_ticks_msec()
 	_print_rng_check()
+	_print_name_check()
 	_print_match_check()
 	_print_season_check()
 	_print_playoff_rounds_check()
@@ -175,17 +176,17 @@ func _print_money_scale_check(want_json: String, years: int) -> void:
 		var want_cmp: Dictionary = want.duplicate(true)
 		want_cmp.erase("gm_settings")
 		want_cmp.erase("inbox")
-		# Format 23 (Welt-Standards): Alte Welten spielen einheitlich mit 16 LPL-Teams weiter.
+		# Format 23 (Welt-Standards): Alte Welten spielen einheitlich mit 16 CEL-Teams weiter.
 		var got_settings: Dictionary = got.get("settings", {})
 		gm_ok = gm_ok and migrated.world.settings.formate == GameSettings.Formate.EINHEITLICH \
-				and migrated.world.settings.lpl_16_teams
-		for key: String in ["formate", "lpl_16_teams"]:
+				and migrated.world.settings.cel_16_teams
+		for key: String in ["formate", "cel_16_teams"]:
 			(want_cmp["settings"] as Dictionary)[key] = got_settings.get(key)
 		_money_walk(got, want_cmp, 1.0, "", stats_old)
 	else:
 		(stats_old["bad"] as PackedStringArray).append(migrated.error)
 	var bad_old: PackedStringArray = stats_old["bad"]
-	print("Alter Spielstand (Format 20) mit Geldfaktor 1: beim Laden umgerechnet, gleich bis auf Rundung (größte Abweichung %.0f €), Autopilot überall und Formate einheitlich mit 16 LPL-Teams %s  [%s]" % [
+	print("Alter Spielstand (Format 20) mit Geldfaktor 1: beim Laden umgerechnet, gleich bis auf Rundung (größte Abweichung %.0f €), Autopilot überall und Formate einheitlich mit 16 CEL-Teams %s  [%s]" % [
 		float(stats_old["max_dev"]), _yes_no(gm_ok),
 		"OK" if bad_old.is_empty() and gm_ok else "ABWEICHUNG: %d Stellen, z. B. %s" % [bad_old.size(), " | ".join(bad_old.slice(0, 3))]])
 
@@ -289,6 +290,62 @@ func _print_rng_check() -> void:
 	print("RNG Seed 12345: ", ", ".join(numbers))
 
 
+## Eigenes Universum (02.01.2027): Kein alter Name mehr in Texten, CSVs und Dateinamen, im
+## Projekt und im Repo (docs, tools, CLAUDE.md). Ausgenommen: legacy_names.gd (Umstellung alter
+## Spielstände), Weblinks, Mess-Protokolle, web-sim und die alte Projektkopie.
+func _print_name_check() -> void:
+	var roots: Array[String] = ["res://"]
+	var repo: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	if FileAccess.file_exists(repo.path_join("CLAUDE.md")):
+		roots.append_array([repo.path_join("docs"), repo.path_join("tools"), repo.path_join("CLAUDE.md")])
+	var words := RegEx.create_from_string(LegacyNames.FORBIDDEN)
+	var ids := RegEx.create_from_string(LegacyNames.FORBIDDEN_IDS)
+	var urls := RegEx.create_from_string("https?://[^\\s)>\"]+")
+	var files: Array[String] = []
+	for root: String in roots:
+		_collect_text_files(root, files)
+	var hits: PackedStringArray = []
+	for path: String in files:
+		var file_name: String = path.get_file()
+		if words.search(file_name) != null or ids.search(file_name) != null:
+			hits.append("Dateiname " + path)
+		if not path.get_extension() in ["gd", "csv", "tscn", "tres", "md", "py", "txt", "svg", "godot", "cfg"]:
+			continue
+		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
+		for i: int in lines.size():
+			var line: String = urls.sub(lines[i], "", true) if lines[i].contains("http") else lines[i]
+			var m: RegExMatch = words.search(line)
+			if m == null:
+				m = ids.search(line)
+			if m != null:
+				hits.append("%s:%d „%s“" % [path, i + 1, m.get_string()])
+	var ok: bool = hits.is_empty() and files.size() > 200
+	print("Keine alten Namen: %d Dateien durchsucht, %d Treffer  [%s]%s" % [files.size(), hits.size(),
+			"OK" if ok else "ABWEICHUNG", "" if hits.is_empty() else "\n  " + "\n  ".join(hits.slice(0, 30))])
+	var missing: PackedStringArray = []
+	for league: League in Database.get_all_league_defs():
+		if league.tier == 1 and (Terms.name_of(league.id) != league.name or not Terms.has(league.id)):
+			missing.append("begriffe.csv passt nicht zu leagues.csv: " + league.id)
+	for art: String in ["liga", "turnier"]:
+		for id: String in Terms.ids(art):
+			if LeagueLogo.texture_of(id) == null:
+				missing.append("Logo fehlt: " + id)
+	print("Namen und Logos der Ligen und Turniere vollständig  [%s]%s" % ["OK" if missing.is_empty() else "ABWEICHUNG",
+			"" if missing.is_empty() else " " + ", ".join(missing)])
+
+
+func _collect_text_files(path: String, files: Array[String]) -> void:
+	if FileAccess.file_exists(path):
+		files.append(path)
+		return
+	for sub: String in DirAccess.get_directories_at(path):
+		if not sub.begins_with(".") and not sub.begins_with("logs") and sub not in ["_tmp", "flags", "__pycache__", "referenz UI"]:
+			_collect_text_files(path.path_join(sub), files)
+	for file_name: String in DirAccess.get_files_at(path):
+		if file_name != "legacy_names.gd" and not file_name.ends_with(".uid") and not file_name.ends_with(".zip"):
+			files.append(path.path_join(file_name))
+
+
 ## Sollwerte der Match-Simulation (consts = DEFAULTS). Seit dem Trait-Abgleich
 ## (27.11.2026) ist der Godot-Stand die Referenz, nicht mehr der Web-Simulator.
 ## Neu erzeugt nach der Match-Kalibrierung (fightDiv 80 -> 90, 12.12.2026).
@@ -327,9 +384,9 @@ func _print_season_check() -> void:
 	var dts_chem_before: float = Database.get_team("DTS").chemistry
 
 	var checks: Array = [
-		["LCK", "lck", 1, "Tabelle BYN 21-5, DTS 20-6, BMB 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.96, Form 66.04"],
-		["LEC", "single3", 7, "Tabelle NRD 8-1, ALB 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 74.81"],
-		["LPL", "lpl", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Zongzi | Wochen 7 | Taishan OVR 76.91, Form 70.87"],
+		["KEL", "kel", 1, "Tabelle BYN 21-5, DTS 20-6, BMB 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.96, Form 66.04"],
+		["EPL", "single3", 7, "Tabelle NRD 8-1, ALB 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 74.81"],
+		["CEL", "cel", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Zongzi | Wochen 7 | Taishan OVR 76.91, Form 70.87"],
 	]
 	for check: Array in checks:
 		var season: Season = Season.create(Database.get_teams_in_league(check[0]),
@@ -362,7 +419,7 @@ func _print_season_check() -> void:
 ## Außerdem müssen die Seeds der Tabelle nach der regulären Saison entsprechen
 ## (Platz 1–6, wie playoffSeeds im Web-Simulator).
 func _print_playoff_rounds_check() -> void:
-	var checks: Array = [["LCK", "lck", 1], ["LEC", "single3", 7], ["LPL", "lpl", 42]]
+	var checks: Array = [["KEL", "kel", 1], ["EPL", "single3", 7], ["CEL", "cel", 42]]
 	for check: Array in checks:
 		var opt: Dictionary = {"seed": check[2], "preset": check[1], "bestOf": 3}
 
@@ -736,20 +793,20 @@ func _print_world_check() -> World:
 		# Seit Schritt V3 (Kader 6–8): Jedes Team hat einen Ersatzspieler, der mittrainiert.
 		# Das verschiebt den Zufall der Wochenentwicklung, deshalb neue Sollwerte, übernommen
 		# aus dem ersten Godot-Lauf (Entscheidung 12, 27.11.2026). Leer = neu festzulegen.
-		# 19.12.2026 neu (LCK, LEC, LCS, First Stand, MSI, Worlds): neuer Rookie-Trait Loyal
+		# 19.12.2026 neu (KEL, EPL, NAPL, Season Opener, Mid-Year Masters, World Championship): neuer Rookie-Trait Loyal
 		# (rookie_traits.csv) verschiebt den Zufall des Generators; ohne Loyal alles wie vorher.
-		# 20.12.2026 neu (alle): Welt-Standards LPL mit 14 Teams und originalgetreue Formate;
-		# LPL, LCP und die Turniere nach Schritt B (LPL/LCP-Formate, Championship Points)
-		# (LCK, LEC, LCS, CBLOL; LPL und LCP bis Schritt B einheitlich). „Einheitlich“ mit 16
-		# LPL-Teams hat eigene Sollwerte (UNIFORM_WANT, _print_uniform_check).
+		# 20.12.2026 neu (alle): Welt-Standards CEL mit 14 Teams und originalgetreue Formate;
+		# CEL, PPC und die Turniere nach Schritt B (CEL/PPC-Formate, Championship Points)
+		# (KEL, EPL, NAPL, LBR; CEL und PPC bis Schritt B einheitlich). „Einheitlich“ mit 16
+		# CEL-Teams hat eigene Sollwerte (UNIFORM_WANT, _print_uniform_check).
 		# 01.01.2027 neu (alle): Regionale Entwicklung „realistisch“ (A Mittelweg, regions.csv) und
 		# Potential als weiche Obergrenze (generator.csv pot_ueber_*).
-		"LCK": "S1 DTS, S2 DTS, S3 BYN",
-		"LPL": "S1 HPT, S2 LTD, S3 HPT",
-		"LEC": "S1 HUS, S2 ALB, S3 ALB",
-		"LCS": "S1 BAB, S2 COLA, S3 BAB",
-		"CBLOL": "S1 COPA, S2 SBD, S3 TAI",
-		"LCP": "S1 NMK, S2 PHO, S3 PHO",
+		"KEL": "S1 DTS, S2 DTS, S3 BYN",
+		"CEL": "S1 HPT, S2 LTD, S3 HPT",
+		"EPL": "S1 HUS, S2 ALB, S3 ALB",
+		"NAPL": "S1 BAB, S2 COLA, S3 BAB",
+		"LBR": "S1 COPA, S2 SBD, S3 TAI",
+		"PPC": "S1 NMK, S2 PHO, S3 PHO",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -765,7 +822,7 @@ func _print_world_check() -> World:
 	at_once.user_team = GM_TEST_TEAM
 	at_once.gm_settings = GmRules.defaults_all_autopilot()
 	_captures.clear()
-	var stops: Array = [["mitten in Playoffs", _stop_in_playoffs], ["mitten in der Worlds-Swiss-Stage", _stop_in_worlds_swiss],
+	var stops: Array = [["mitten in Playoffs", _stop_in_playoffs], ["mitten in der Swiss Stage der World Championship", _stop_in_worlds_swiss],
 		["vor der Offseason", _stop_before_offseason]]
 	while at_once.year == World.START_YEAR:
 		for stop: Array in stops:
@@ -806,23 +863,23 @@ func _print_world_check() -> World:
 		var want: String = expected.get(wl.id(), "?")
 		print("Welt Seed 1, Jahr %d, %s: %s  [%s]" % [World.START_YEAR, wl.id(), got,
 				_verdict(got, want)])
-	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "first_stand")
-	var fs_got: String = _first_stand_text(fs) if fs != null else "(kein First Stand)"
-	var fs_want: String = "Teilnehmer DTS (LCK 1), HPT (LPL 1), HUS (LEC 1), BAB (LCS 1), COPA (CBLOL 1), NMK (LCP 1), GSS (LCK 2), LTD (LPL 2) | Gruppe A HPT, BAB, COPA, GSS -> GSS, HPT | Gruppe B DTS, HUS, NMK, LTD -> DTS, LTD | K.-o. GSS 1:3 LTD, DTS 3:0 HPT, LTD 3:1 DTS | Sieger LTD (China)"
-	print("Welt Seed 1, First Stand %d: %s  [%s]" % [World.START_YEAR, fs_got,
+	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "opener")
+	var fs_got: String = _opener_text(fs) if fs != null else "(kein Season Opener)"
+	var fs_want: String = "Teilnehmer DTS (KEL 1), HPT (CEL 1), HUS (EPL 1), BAB (NAPL 1), COPA (LBR 1), NMK (PPC 1), GSS (KEL 2), LTD (CEL 2) | Gruppe A HPT, BAB, COPA, GSS -> GSS, HPT | Gruppe B DTS, HUS, NMK, LTD -> DTS, LTD | K.-o. GSS 1:3 LTD, DTS 3:0 HPT, LTD 3:1 DTS | Sieger LTD (China)"
+	print("Welt Seed 1, Season Opener %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
-	var msi: Tournament = at_once.get_tournament(World.START_YEAR, "msi")
-	var msi_got: String = _msi_text(msi) if msi != null else "(kein MSI)"
-	var msi_want: String = "Direkt DTS, LTD, ALB, COLA, SBD, PHO, HPT (LPL 2 (First-Stand-Bonus)) | Play-In BYN, TOR, BAB, NMK -> BYN | Sieger DTS (Korea), Finalist LTD (China)"
-	print("Welt Seed 1, MSI %d: %s  [%s]" % [World.START_YEAR, msi_got,
-			_verdict(msi_got, msi_want)])
+	var mym: Tournament = at_once.get_tournament(World.START_YEAR, "mym")
+	var mym_got: String = _mym_text(mym) if mym != null else "(keine Mid-Year Masters)"
+	var mym_want: String = "Direkt DTS, LTD, ALB, COLA, SBD, PHO, HPT (CEL 2 (Season-Opener-Bonus)) | Play-In BYN, TOR, BAB, NMK -> BYN | Sieger DTS (Korea), Finalist LTD (China)"
+	print("Welt Seed 1, Mid-Year Masters %d: %s  [%s]" % [World.START_YEAR, mym_got,
+			_verdict(mym_got, mym_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
-	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine Worlds)"
-	var worlds_want: String = "MSI-Sieger DTS | Play-In CRC, LUM, GGG, NMK -> GGG | Zusatzplatz PDL (China) | Swiss weiter DTS, ALB, BAB, LTD, COLA, BYN, KCF, PDL | Viertelfinale DTS-PDL, LTD-COLA, ALB-BYN, BAB-KCF | Sieger BYN (Korea), Finalist LTD (China), Halbfinalisten DTS, KCF"
-	print("Welt Seed 1, Worlds %d: %s  [%s]" % [World.START_YEAR, worlds_got,
+	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine World Championship)"
+	var worlds_want: String = "Mid-Year-Masters-Sieger DTS | Play-In CRC, LUM, GGG, NMK -> GGG | Zusatzplatz PDL (China) | Swiss weiter DTS, ALB, BAB, LTD, COLA, BYN, KCF, PDL | Viertelfinale DTS-PDL, LTD-COLA, ALB-BYN, BAB-KCF | Sieger BYN (Korea), Finalist LTD (China), Halbfinalisten DTS, KCF"
+	print("Welt Seed 1, World Championship %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
-		_print_swiss_rules("Welt Seed 1, Worlds Swiss Stage", worlds, worlds.stages[1] as SwissStage)
+		_print_swiss_rules("Welt Seed 1, World Championship Swiss Stage", worlds, worlds.stages[1] as SwissStage)
 	print(_format_check_line)
 	print("Welt: Jahr %d gespielt in %.2f s, nur Simulation (%d Ligen, %d Wochen; %s). Dazu %.2f s für die Prüf-Spielstände (nicht Teil der Simulation)." % [
 		World.START_YEAR, seconds, at_once.leagues.size(), World.weeks_per_year(), ", ".join(breakdown),
@@ -843,7 +900,7 @@ func _print_world_check() -> World:
 	return at_once
 
 
-## „Dein Team“ in den GM-Prüfungen (LCK).
+## „Dein Team“ in den GM-Prüfungen (KEL).
 const GM_TEST_TEAM: String = "DTS"
 
 
@@ -923,7 +980,7 @@ func _print_gm_checks() -> void:
 	print("GM-Daten im Spielstand (Einstellungen, %d Auftrag, %d Nachricht): nach dem Laden gleich und spielt gleich weiter  [%s]" % [
 		gm.orders.size(), gm.inbox.size(), "OK" if same else "ABWEICHUNG"])
 	_print_gm1_checks()
-	_print_lpl_size_check()
+	_print_cel_size_check()
 	_print_uniform_check()
 	_print_gm2_checks()
 
@@ -931,37 +988,37 @@ func _print_gm_checks() -> void:
 ## Ergebnis von _format_check, festgehalten vor der Offseason des Referenz-Jahres.
 var _format_check_line: String = "Originalgetreue Formate: nicht geprüft  [ABWEICHUNG]"
 
-## Sollwerte Welt Seed 1, Jahr 2026, mit „Einheitlich“ und 16 LPL-Teams: Meister je Split und Turniere. Bis 01.01.2027 die
+## Sollwerte Welt Seed 1, Jahr 2026, mit „Einheitlich“ und 16 CEL-Teams: Meister je Split und Turniere. Bis 01.01.2027 die
 ## Werte von vor den Welt-Standards, seitdem neu (Regionale Entwicklung, Potential-Obergrenze).
 const UNIFORM_WANT: Dictionary = {
-	"LCK": "S1 DTS, S2 BYN, S3 DTS",
-	"LPL": "S1 HPT, S2 HPT, S3 TQP",
-	"LEC": "S1 BPS, S2 ALB, S3 ALB",
-	"LCS": "S1 COLA, S2 COLA, S3 BAB",
-	"CBLOL": "S1 TAI, S2 ONC, S3 TAI",
-	"LCP": "S1 PHO, S2 NMK, S3 PHO",
-	"first_stand": "Teilnehmer DTS (LCK 1), HPT (LPL 1), BPS (LEC 1), COLA (LCS 1), TAI (CBLOL 1), PHO (LCP 1), HSH (LCK 2), PTE (LPL 2) | Gruppe A HPT, COLA, TAI, HSH -> HPT, COLA | Gruppe B DTS, BPS, PHO, PTE -> BPS, DTS | K.-o. HPT 2:3 DTS, BPS 3:2 COLA, DTS 3:1 BPS | Sieger DTS (Korea)",
-	"msi": "Direkt BYN, HPT, ALB, COLA, ONC, NMK, DTS (LCK 2 (First-Stand-Bonus)) | Play-In TQP, BPS, C7, HLB -> TQP | Sieger BYN (Korea), Finalist ALB (EMEA)",
-	"worlds": "MSI-Sieger BYN | Play-In CPV, LUM, GGG, PSS -> PSS | Zusatzplatz OWL (EMEA) | Swiss weiter DTS, KCF, TAI, BPS, LTD, BYN, TQP, COLA | Viertelfinale DTS-COLA, BPS-LTD, KCF-TQP, TAI-BYN | Sieger BYN (Korea), Finalist DTS (Korea), Halbfinalisten LTD, TQP",
+	"KEL": "S1 DTS, S2 BYN, S3 DTS",
+	"CEL": "S1 HPT, S2 HPT, S3 TQP",
+	"EPL": "S1 BPS, S2 ALB, S3 ALB",
+	"NAPL": "S1 COLA, S2 COLA, S3 BAB",
+	"LBR": "S1 TAI, S2 ONC, S3 TAI",
+	"PPC": "S1 PHO, S2 NMK, S3 PHO",
+	"opener": "Teilnehmer DTS (KEL 1), HPT (CEL 1), BPS (EPL 1), COLA (NAPL 1), TAI (LBR 1), PHO (PPC 1), HSH (KEL 2), PTE (CEL 2) | Gruppe A HPT, COLA, TAI, HSH -> HPT, COLA | Gruppe B DTS, BPS, PHO, PTE -> BPS, DTS | K.-o. HPT 2:3 DTS, BPS 3:2 COLA, DTS 3:1 BPS | Sieger DTS (Korea)",
+	"mym": "Direkt BYN, HPT, ALB, COLA, ONC, NMK, DTS (KEL 2 (Season-Opener-Bonus)) | Play-In TQP, BPS, C7, HLB -> TQP | Sieger BYN (Korea), Finalist ALB (EMEA)",
+	"worlds": "Mid-Year-Masters-Sieger BYN | Play-In CPV, LUM, GGG, PSS -> PSS | Zusatzplatz OWL (EMEA) | Swiss weiter DTS, KCF, TAI, BPS, LTD, BYN, TQP, COLA | Viertelfinale DTS-COLA, BPS-LTD, KCF-TQP, TAI-BYN | Sieger BYN (Korea), Finalist DTS (Korea), Halbfinalisten LTD, TQP",
 }
 
-## LPL mit 14 oder 16 Teams (19.12.2026): Standard 14, DDY und GKG spielen nicht, ihre
+## CEL mit 14 oder 16 Teams (19.12.2026): Standard 14, DDY und GKG spielen nicht, ihre
 ## Spieler sind vereinslos in China (ohne Vertrag, mit Markt-Werten); mit der Einstellung 16.
-func _print_lpl_size_check() -> void:
+func _print_cel_size_check() -> void:
 	var w14: World = _new_world(1)
 	var settings16: GameSettings = GameSettings.current().duplicate() as GameSettings
-	settings16.lpl_16_teams = true
+	settings16.cel_16_teams = true
 	var w16: World = World.create(Database.get_all_teams(), Database.get_all_league_defs(), settings16, 1)
 	var sizes: PackedStringArray = []
 	var ok: bool = true
 	for pair: Array in [[w14, 14], [w16, 16]]:
 		var w: World = pair[0]
-		var lpl: World.WorldLeague = w.get_league("LPL")
+		var cel: World.WorldLeague = w.get_league("CEL")
 		var shorts: PackedStringArray = []
-		for t: Team in lpl.teams:
+		for t: Team in cel.teams:
 			shorts.append(t.short)
-		sizes.append("%d Teams" % lpl.teams.size())
-		ok = ok and lpl.teams.size() == int(pair[1]) and (shorts.has("DDY") == (int(pair[1]) == 16)) \
+		sizes.append("%d Teams" % cel.teams.size())
+		ok = ok and cel.teams.size() == int(pair[1]) and (shorts.has("DDY") == (int(pair[1]) == 16)) \
 				and shorts.has("GKG") == (int(pair[1]) == 16)
 	var pool_shorts: Dictionary = {}
 	for short: String in ["DDY", "GKG"]:
@@ -973,7 +1030,7 @@ func _print_lpl_size_check() -> void:
 			found += 1
 			ok = ok and p.contract == null and p.team_short.is_empty() and p.reputation >= 0
 	ok = ok and found == pool_shorts.size()
-	print("LPL-Größe: Standard %s, Einstellung 16 %s, Spieler von DDY und GKG vereinslos %d von %d  [%s]" % [
+	print("CEL-Größe: Standard %s, Einstellung 16 %s, Spieler von DDY und GKG vereinslos %d von %d  [%s]" % [
 		sizes[0], sizes[1], found, pool_shorts.size(), "OK" if ok else "ABWEICHUNG"])
 
 
@@ -1094,7 +1151,7 @@ func _print_potential_checks() -> void:
 	var w: World = _new_world(1)
 	var over: Array[Player] = []
 	w.advance_week()  # danach läuft die Saison mit eigenen Kopien der Teams
-	for st: SeasonTeam in w.get_league("LCK").season.teams:
+	for st: SeasonTeam in w.get_league("KEL").season.teams:
 		for p: Player in st.team.starters():
 			p.potential = roundi(p.overall()) - 30
 			over.append(p)
@@ -1147,8 +1204,8 @@ func _print_region_checks() -> void:
 		rookies.append(PlayerGenerator.make_rookie("Nordamerika", RiftSim.ROLES[2], false, false, RiftSim.make_rng(5), RiftSim.make_rng(6), {}, regional))
 	var rookie_ok: bool = rookies[1].potential - rookies[0].potential == 5 and rookies[1].overall() > rookies[0].overall()
 	real.advance_week()
-	var lck: Season = real.get_league("LCK").season
-	var league_ok: bool = lck != null and is_equal_approx(lck._region_scale(lck.teams[0]), 1.1)
+	var kel: Season = real.get_league("KEL").season
+	var league_ok: bool = kel != null and is_equal_approx(kel._region_scale(kel.teams[0]), 1.1)
 	for w: World in [real, equal]:
 		while w.tournaments.is_empty():
 			w.advance_week()
@@ -1167,9 +1224,9 @@ func _print_region_checks() -> void:
 	var equal_loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(equal, WorldSave._meta_for(equal, "x")))
 	save_ok = save_ok and equal_loaded.ok() and equal_loaded.world.settings.regionale_entwicklung == GameSettings.RegionaleEntwicklung.GLEICH
 	PlayerGenerator._regions = saved
-	print("Regionale Entwicklung: gleiche Startstärke, Potential und Nachwuchs nur bei „realistisch“ je Region (%d LCS-Spieler tiefer)  [%s]" % [
+	print("Regionale Entwicklung: gleiche Startstärke, Potential und Nachwuchs nur bei „realistisch“ je Region (%d NAPL-Spieler tiefer)  [%s]" % [
 		lower, "OK" if start_ok and lower > 0 and rookie_ok else "ABWEICHUNG"])
-	print("Regionale Entwicklung: Faktor nach Region des Teams (Liga und First Stand), Speichern/Laden gleich  [%s]" % [
+	print("Regionale Entwicklung: Faktor nach Region des Teams (Liga und Season Opener), Speichern/Laden gleich  [%s]" % [
 		"OK" if env_ok and save_ok else "ABWEICHUNG"])
 
 
@@ -1194,7 +1251,7 @@ func _print_pause_check(reference: World) -> void:
 		var kind: String = "%s %s" % [m.get("wettbewerb", ""), str(m.get("stufe", "")).get_slice(" ", 0)]
 		if not saved.has(kind):
 			# Alle Arten einmal; jede Liga-Phase nur in Split 1 (gleicher Code)
-			if kind.begins_with("LCK Split 2") or kind.begins_with("LCK Split 3"):
+			if kind.begins_with("KEL Split 2") or kind.begins_with("KEL Split 3"):
 				continue
 			saved.append(kind)
 			var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(w))
@@ -1212,7 +1269,7 @@ func _print_pause_check(reference: World) -> void:
 	var texts: PackedStringArray = []
 	var stops: int = 0
 	for pausing: bool in [false, true]:
-		var s: Season = _regular_season("LCK", {"seed": 1, "preset": "double1", "bestOf": 1})
+		var s: Season = _regular_season("KEL", {"seed": 1, "preset": "double1", "bestOf": 1})
 		s.pause_team = s.playoff_seeds()[2] if pausing else ""
 		while not s.done:
 			s.play_playoff_round()
@@ -1280,7 +1337,7 @@ func _print_gm2_checks() -> void:
 	var match_open: Dictionary = w.open_match()
 	var opponent: String = str(match_open["b"] if match_open["a"] == GM_TEST_TEAM else match_open["a"])
 	var names: Dictionary = _swap_bench(w)
-	var engine: Season = w.get_league("LCK").season
+	var engine: Season = w.get_league("KEL").season
 	var opponent_before: Dictionary = GmRules.lineup_names(engine.get_team(opponent).team)
 	w.set_user_lineup(names)
 	w.advance_week(true)
@@ -1309,7 +1366,7 @@ func _print_gm2_checks() -> void:
 		plain.advance_week()
 	var others: bool = true
 	for i: int in plain.leagues.size():
-		if plain.leagues[i].id() != "LCK":
+		if plain.leagues[i].id() != "KEL":
 			for t: Team in plain.leagues[i].teams:
 				others = others and _team_state(WorldQuery.current_team(plain, t.short)) == _team_state(WorldQuery.current_team(run_a, t.short))
 	var repro: bool = WorldSave.world_json(run_a) == WorldSave.world_json(run_b)
@@ -1340,7 +1397,7 @@ func _print_gm2_checks() -> void:
 	var chem: Dictionary = {}
 	var stats: Dictionary = {}
 	for def: Dictionary in TrainingRules.definitions():
-		var s: Season = Season.create(Database.get_teams_in_league("LCK"), {"seed": 1, "preset": "tournament",
+		var s: Season = Season.create(Database.get_teams_in_league("KEL"), {"seed": 1, "preset": "tournament",
 			"keepForm": true, "formSpan": 1.0, "trainScale": 0.8})
 		var effect: Dictionary = TrainingRules.effect(def["id"])
 		if not effect.is_empty():
@@ -1436,8 +1493,8 @@ func _tournament_fingerprint(t: Tournament) -> String:
 	return "\n".join(parts)
 
 
-## MSI kurz: Direkteinsteiger, Play-In mit Sieger, Sieger und Finalist mit Region.
-func _msi_text(t: Tournament) -> String:
+## Mid-Year Masters kurz: Direkteinsteiger, Play-In mit Sieger, Sieger und Finalist mit Region.
+func _mym_text(t: Tournament) -> String:
 	var direct: PackedStringArray = []
 	var play_in: PackedStringArray = []
 	for e: Tournament.Entry in t.entries:
@@ -1450,20 +1507,20 @@ func _msi_text(t: Tournament) -> String:
 		", ".join(play_in), pi_winner, t.champion, t.champion_region(), t.runner_up(), t.runner_up_region()]
 
 
-## Worlds kurz: MSI-Sieger, Play-In, Zusatzplatz, Swiss-Weitergekommene, Viertelfinale,
+## World Championship kurz: Mid-Year-Masters-Sieger, Play-In, Zusatzplatz, Swiss-Weitergekommene, Viertelfinale,
 ## Sieger, Finalist und Halbfinalisten.
 func _worlds_text(t: Tournament) -> String:
-	var msi_winner: String = ""
+	var mym_winner: String = ""
 	var extra: String = ""
 	var play_in: PackedStringArray = []
 	for e: Tournament.Entry in t.entries:
-		if e.label.begins_with("MSI-Sieger"):
-			msi_winner = e.short
-		elif e.label.ends_with("(MSI-Zusatzplatz)"):
+		if e.label.begins_with("Mid-Year-Masters-Sieger"):
+			mym_winner = e.short
+		elif e.label.ends_with("(Mid-Year-Masters-Zusatzplatz)"):
 			extra = "%s (%s)" % [e.short, e.region]
 		elif e.stage == 0:
 			play_in.append(e.short)
-	var parts: PackedStringArray = ["MSI-Sieger " + msi_winner]
+	var parts: PackedStringArray = ["Mid-Year-Masters-Sieger " + mym_winner]
 	if t.stages.size() > 0:
 		parts.append("Play-In %s -> %s" % [", ".join(play_in), ", ".join(PackedStringArray(t.stages[0].advancing()))])
 	parts.append("Zusatzplatz " + extra)
@@ -1524,8 +1581,8 @@ func _print_swiss_rules(label: String, t: Tournament, stage: SwissStage) -> void
 		"ja" if bo_ok else "NEIN", "ja" if pots_ok else "NEIN", "OK" if ok else "ABWEICHUNG"])
 
 
-## First Stand kurz: Teilnehmer, Gruppen, K.-o.-Ergebnisse, Sieger.
-func _first_stand_text(t: Tournament) -> String:
+## Season Opener kurz: Teilnehmer, Gruppen, K.-o.-Ergebnisse, Sieger.
+func _opener_text(t: Tournament) -> String:
 	var entries: PackedStringArray = []
 	for e: Tournament.Entry in t.entries:
 		entries.append("%s (%s)" % [e.short, e.label])
@@ -1590,6 +1647,25 @@ func _print_save_check(reference: World) -> void:
 			label, capture["where"], "ja" if same_state else "NEIN", "ja" if same_end else "NEIN",
 			"OK" if same_state and same_end else "ABWEICHUNG"])
 
+	var label_old: String = _captures.keys()[-1]
+	var old_world: World = WorldSave.from_json(_captures[label_old]["json"]).world
+	_print_event_check(old_world)
+	# Alter Stand aus der Zeit vor dem eigenen Universum (Format 25): alte Namen und Kennungen,
+	# Spiele mit fertigem Text statt Ereignissen
+	for g: MatchResult in _all_games(old_world):
+		g.old_log = g.game_log
+		g.set_events_code("")
+		g.game_seed = -1
+	var old_state: String = WorldSave.world_json(old_world)
+	var old_text: String = LegacyNames.to_old(WorldSave.to_json(old_world))
+	old_text = old_text.replace("\"version\":%d" % WorldSave.VERSION, "\"version\":25")
+	var had_old: bool = RegEx.create_from_string(LegacyNames.FORBIDDEN).search(old_text) != null
+	var loaded_old: WorldSave.LoadResult = WorldSave.from_json(old_text)
+	var old_ok: bool = had_old and loaded_old.ok() and loaded_old.version == 25 \
+			and WorldSave.world_json(loaded_old.world) == old_state
+	print("Alter Spielstand mit alten Namen (%s, Format 25): lädt mit den neuen Namen, Zustand gleich  [%s]" % [
+			label_old, "OK" if old_ok else "ABWEICHUNG " + loaded_old.error])
+
 	# Nach dem Jahreswechsel über eine echte Datei (gzip, Infodatei)
 	var saved: WorldSave.SaveResult = WorldSave.save(reference, "Debug-Prüfung", DEBUG_SAVE_ID)
 	var loaded_file: WorldSave.LoadResult = WorldSave.load_save(DEBUG_SAVE_ID)
@@ -1609,6 +1685,158 @@ func _print_save_check(reference: World) -> void:
 			big.file_bytes / 1024.0, big.json_bytes / 1024.0, "OK" if big.ok() else big.error])
 
 	_print_save_error_checks()
+
+
+## Alle Spiele des laufenden Jahres (Ligen und Turniere).
+func _all_games(world: World) -> Array[MatchResult]:
+	var result: Array[MatchResult] = []
+	var items: Array[Dictionary] = []
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			items.append_array(WorldQuery.competition_series(r.season))
+		if wl.season != null:
+			items.append_array(WorldQuery.competition_series(wl.season))
+	for t: Tournament in world.tournaments:
+		items.append_array(WorldQuery.competition_series(t.engine, t))
+	for item: Dictionary in items:
+		result.append_array((item["series"] as Season.Series).games)
+	return result
+
+
+## Match-Ereignisse (M0): aus den Ereignissen gezählt = Endstatistik, für alle Spiele des
+## Jahres; Archiv der Finals und eigenen Serien; Orte vollständig.
+func _print_event_check(world: World) -> void:
+	var games: Array[MatchResult] = _all_games(world)
+	var bad: Dictionary = {}
+	var event_count: int = 0
+	var marks: Dictionary = {}
+	for g: MatchResult in games:
+		event_count += g.events.size()
+		# Code im Spielstand: hin und zurück gleich
+		var again := MatchResult.new()
+		again.game_seed = g.game_seed
+		again.set_events_code(MatchEvent.encode(g.events))
+		if _event_numbers(again) != _event_numbers(g):
+			bad["Code"] = int(bad.get("Code", 0)) + 1
+		var problem: String = _event_problem(g)
+		if not problem.is_empty():
+			bad[problem] = int(bad.get(problem, 0)) + 1
+		for e: MatchEvent in g.events:
+			for m: int in [MatchEvent.FIRST_BLOOD, MatchEvent.GANK, MatchEvent.THROW, MatchEvent.COMEBACK, MatchEvent.LEAD_CHANGE]:
+				if e.has_mark(m):
+					marks[m] = int(marks.get(m, 0)) + 1
+	var n: float = maxi(1, games.size())
+	print("Match-Ereignisse: %d Spiele, %.1f Ereignisse je Spiel; je Spiel First Blood %.2f, Ganks %.2f, Throws %.2f, Comeback-Fights %.2f, Führungswechsel %.2f; Kills, Tode, Assists, Drachen, Gold und Sieger wie in der Endstatistik  [%s]" % [
+			games.size(), event_count / n, marks.get(MatchEvent.FIRST_BLOOD, 0) / n, marks.get(MatchEvent.GANK, 0) / n,
+			marks.get(MatchEvent.THROW, 0) / n, marks.get(MatchEvent.COMEBACK, 0) / n, marks.get(MatchEvent.LEAD_CHANGE, 0) / n,
+			"OK" if games.size() > 1000 and bad.is_empty() else "ABWEICHUNG " + str(bad)])
+
+	# Nachspielen: gleiche Teams und der gespeicherte Seed ergeben dieselben Ereignisse
+	var team_a: Team = Database.get_team("BYN")
+	var team_b: Team = Database.get_team("DTS")
+	var replay_ok: bool = true
+	for s: SeriesResult in [MatchSim.simulate_series(team_a, team_b, 5, {}, 4711), MatchSim.simulate_series(team_b, team_a, 5, {}, 99)]:
+		for i: int in s.games.size():
+			var g: MatchResult = s.games[i]
+			var again: MatchResult = MatchSim.simulate_game(g.team_a, g.team_b, {"pressure": i == 4}, g.game_seed)
+			replay_ok = replay_ok and _event_numbers(again) == _event_numbers(g) and again.winner == g.winner
+	print("Match nachspielen: gleiche Teams und gespeicherter Seed ergeben dieselben Ereignisse  [%s]" % (
+			"OK" if replay_ok else "ABWEICHUNG"))
+
+	# Archiv: 3 Finals je Liga, dazu alle eigenen Liga-Serien
+	var own_before: String = world.user_team
+	world.user_team = "BYN"
+	world.archive_league_matches(world.year)
+	var want_own: int = 0
+	var want_finals: int = 0
+	for wl: World.WorldLeague in world.leagues:
+		want_finals += wl.records.size()
+		for r: World.SplitRecord in wl.records:
+			for item: Dictionary in WorldQuery.competition_series(r.season):
+				var ser: Season.Series = item["series"]
+				want_own += 1 if ser.a == "BYN" or ser.b == "BYN" else 0
+	var finals: int = 0
+	var own: int = 0
+	var archive_ok: bool = true
+	for entry: World.ArchivedSeries in world.match_archive:
+		finals += 1 if entry.is_final else 0
+		own += 1 if entry.series.a == "BYN" or entry.series.b == "BYN" else 0
+		if entry.is_final:
+			for wl: World.WorldLeague in world.leagues:
+				if wl.id() == entry.league_id:
+					archive_ok = archive_ok and wl.record_for(entry.year, entry.split).champion == entry.series.winner
+	var state: String = WorldSave.world_json(world)
+	var loaded: WorldSave.LoadResult = WorldSave.from_json(WorldSave.to_json(world))
+	archive_ok = archive_ok and finals == want_finals and own == want_own and finals > 0 \
+			and loaded.ok() and WorldSave.world_json(loaded.world) == state
+	print("Match-Archiv: %d Split-Finals (Sieger = Meister), %d Serien von BYN, speichern und laden gleich  [%s]" % [
+			finals, own, "OK" if archive_ok else "ABWEICHUNG " + loaded.error])
+	world.match_archive.clear()
+	world.user_team = own_before
+
+	var area_ids: Array[String] = []
+	for row: PackedStringArray in Database.parse_csv_text(FileAccess.get_file_as_string("res://data/default/map_areas.csv")).slice(1):
+		area_ids.append(row[0])
+	var names_ok: bool = area_ids == MatchEvent.AREAS
+	var farm: int = 0
+	for role: String in RiftSim.ROLES:
+		farm += int(MatchSim.FARM[role])
+	names_ok = names_ok and farm == MatchEvent.FARM_PER_MINUTE and int(RiftSim.DEFAULTS["kill"]) == MatchEvent.KILL_GOLD
+	for id: String in MatchEvent.OBJECTIVES:
+		names_ok = names_ok and Terms.has(id)
+	print("Kartenbereiche und Objectives der Ereignisse stehen in map_areas.csv und begriffe.csv, Gold je Kill und Farm wie in der Simulation  [%s]" % (
+			"OK" if names_ok else "ABWEICHUNG"))
+
+
+func _event_numbers(g: MatchResult) -> Array:
+	var out: Array = []
+	for e: MatchEvent in g.events:
+		out.append(e.numbers())
+	return out
+
+
+## "" oder was an den Ereignissen eines Spiels nicht zur Endstatistik passt.
+func _event_problem(g: MatchResult) -> String:
+	if g.events.is_empty():
+		return "keine Ereignisse"
+	var kills: Dictionary = {"A": [0, 0, 0, 0, 0], "B": [0, 0, 0, 0, 0]}
+	var deaths: Dictionary = {"A": [0, 0, 0, 0, 0], "B": [0, 0, 0, 0, 0]}
+	var assists: Dictionary = {"A": [0, 0, 0, 0, 0], "B": [0, 0, 0, 0, 0]}
+	var drakes: Dictionary = {"A": 0, "B": 0}
+	var fights: int = 0
+	var minute: int = 0
+	for e: MatchEvent in g.events:
+		if e.minute < minute:
+			return "Reihenfolge"
+		minute = e.minute
+		if e.kind == MatchEvent.Kind.KILL:
+			var other: String = "B" if e.side == "A" else "A"
+			kills[e.side][e.killer] += 1
+			deaths[other][e.victim] += 1
+			for i: int in e.assist_roles():
+				assists[e.side][i] += 1
+		if e.kind >= MatchEvent.Kind.OBJECTIVE or e.kind == MatchEvent.Kind.KILL:
+			if e.area.is_empty():
+				return "Ort fehlt"
+		if e.kind == MatchEvent.Kind.OBJECTIVE and e.objective == "drake":
+			drakes[e.side] += 1
+		if e.kind == MatchEvent.Kind.TEAMFIGHT:
+			fights += 1
+		if e.kind == MatchEvent.Kind.PHASE and e.gold_diff != g.gold14:
+			return "Gold nach dem Laning"
+	for side: String in ["A", "B"]:
+		for i: int in 5:
+			var r: MatchResult.PlayerRating = g.ratings[side][i]
+			if kills[side][i] != r.kills or deaths[side][i] != r.deaths or assists[side][i] != r.assists:
+				return "K/D/A"
+	var last: MatchEvent = g.events[-1]
+	if last.kind != MatchEvent.Kind.END or last.side != g.winner:
+		return "Sieger"
+	if drakes != g.drakes or fights != g.fights:
+		return "Drachen oder Teamfights"
+	if last.gold_diff != g.gold[-1] or last.gold_a != g.team_gold["A"] or absi(last.gold_b() - int(g.team_gold["B"])) > 15:
+		return "Endgold"
+	return ""
 
 
 func _stop_at_week_20(world: World) -> bool:
@@ -1727,7 +1955,7 @@ func _entries_for(teams: Array[Team]) -> Array[Tournament.Entry]:
 
 
 func _check_double_elim() -> void:
-	var teams: Array[Team] = _first_teams("LCK", 8)
+	var teams: Array[Team] = _first_teams("KEL", 8)
 	var t: Tournament = Tournament.create("test_de", 2026, 4711, teams, _entries_for(teams),
 			{"stages": [{"type": "double_elim", "best_of": 3, "best_of_final": 5}]})
 	while t.play_step():
@@ -1758,7 +1986,7 @@ func _check_double_elim() -> void:
 
 func _check_swiss() -> void:
 	var teams: Array[Team] = []
-	for pair: Array in [["LCK", 3], ["LPL", 3], ["LEC", 3], ["LCS", 3], ["CBLOL", 2], ["LCP", 2]]:
+	for pair: Array in [["KEL", 3], ["CEL", 3], ["EPL", 3], ["NAPL", 3], ["LBR", 2], ["PPC", 2]]:
 		teams.append_array(_first_teams(pair[0], pair[1]))
 	var t: Tournament = Tournament.create("test_swiss", 2026, 99, teams, _entries_for(teams),
 			{"stages": [{"type": "swiss", "wins": 3, "losses": 3, "best_of": 1, "best_of_decider": 3,
@@ -1802,7 +2030,7 @@ func _check_swiss() -> void:
 
 
 func _check_single_elim_byes() -> void:
-	var teams: Array[Team] = _first_teams("LEC", 6)
+	var teams: Array[Team] = _first_teams("EPL", 6)
 	var t: Tournament = Tournament.create("test_ko", 2026, 7, teams, _entries_for(teams),
 			{"stages": [{"type": "single_elim", "best_of": 3}]})
 	var first_round: PackedStringArray = []
@@ -1824,17 +2052,17 @@ func _check_single_elim_byes() -> void:
 		",".join(first_round), played, t.champion, "OK" if ok else "ABWEICHUNG, Runde 1 erwartet: " + expected_r1])
 
 
-## Speichern/Laden mitten im Turnier: First-Stand-Format mit den Tier-1-Teams, nach
+## Speichern/Laden mitten im Turnier: Season-Opener-Format mit den Tier-1-Teams, nach
 ## zwei Schritten (mitten in der Gruppenphase) als JSON gespeichert und geladen.
 ## Beide spielen zu Ende; das Ergebnis muss gleich sein.
 func _check_tournament_save() -> void:
 	var teams: Array[Team] = []
-	for league: String in ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP", "LCK", "LPL"]:
+	for league: String in ["KEL", "CEL", "EPL", "NAPL", "LBR", "PPC", "KEL", "CEL"]:
 		for team: Team in Database.get_teams_in_league(league):
 			if not teams.has(team):
 				teams.append(team)
 				break
-	var original: Tournament = Tournament.create("first_stand", 2026, 12345, teams, _entries_for(teams))
+	var original: Tournament = Tournament.create("opener", 2026, 12345, teams, _entries_for(teams))
 	original.play_step()
 	original.play_step()
 	var json: String = WorldSave.tournament_json(original)
@@ -2252,7 +2480,7 @@ func _print_title_runs(world: World) -> void:
 		over_streak, over_share])
 
 
-## Meister je Liga und Split eines Jahres (Info, für Titelserien): "LCK BYN/DTS/BYN | …".
+## Meister je Liga und Split eines Jahres (Info, für Titelserien): "KEL BYN/DTS/BYN | …".
 func _champions_info(world: World, for_year: int) -> String:
 	var parts: PackedStringArray = []
 	for wl: World.WorldLeague in world.leagues:
@@ -2857,12 +3085,12 @@ func _fee_info(world: World, for_year: int) -> String:
 	var income: PackedStringArray = []
 	for wl: World.WorldLeague in world.leagues:
 		income.append("%s %s" % [wl.id(), SeasonFormat.money(int(t.get("verkauf_ein|" + wl.id(), 0)))])
-	return "Wechsel mit Ablöse %d, Summe %s, Ablöse/Buyout Ø %.2f, Buyout bezahlt %d, unter Buyout abgelehnt %d, trotz Angebot geblieben %d | Einnahmen aus Verkäufen: %s | kleines Fenster First Stand: Wechsel %d, wechselwillig %d; MSI: Wechsel %d, wechselwillig %d | wechselwillig im Hauptfenster %d" % [
+	return "Wechsel mit Ablöse %d, Summe %s, Ablöse/Buyout Ø %.2f, Buyout bezahlt %d, unter Buyout abgelehnt %d, trotz Angebot geblieben %d | Einnahmen aus Verkäufen: %s | kleines Fenster Season Opener: Wechsel %d, wechselwillig %d; Mid-Year Masters: Wechsel %d, wechselwillig %d | wechselwillig im Hauptfenster %d" % [
 		n, SeasonFormat.money(int(t.get("ablose_summe", 0))),
 		float(t.get("ablose_summe", 0)) / maxf(1.0, float(t.get("ablose_buyout", 0))),
 		int(t.get("buyout_zahlungen", 0)), int(t.get("verkauf_abgelehnt", 0)), int(t.get("geblieben", 0)),
-		", ".join(income), int(t.get("fenster_wechsel|fs", 0)), int(t.get("wechselwillig|fs", 0)),
-		int(t.get("fenster_wechsel|msi", 0)), int(t.get("wechselwillig|msi", 0)), int(t.get("wechselwillig", 0))]
+		", ".join(income), int(t.get("fenster_wechsel|opener", 0)), int(t.get("wechselwillig|opener", 0)),
+		int(t.get("fenster_wechsel|mym", 0)), int(t.get("wechselwillig|mym", 0)), int(t.get("wechselwillig", 0))]
 
 
 ## Importregel im Line-up: Kein Team hat mehr Nicht-Residenten in der Aufstellung als
@@ -3246,24 +3474,24 @@ func _season_form_info(world: World) -> String:
 		", ".join(parts), peaks, crashes, best_is_champion, splits, ", ".join(top), ", ".join(bottom)]
 
 
-## Einstellung „Einheitlich“ mit 16 LPL-Teams (20.12.2026): eigene Sollwerte
+## Einstellung „Einheitlich“ mit 16 CEL-Teams (20.12.2026): eigene Sollwerte
 ## UNIFORM_WANT.
 func _print_uniform_check() -> void:
 	var gs: GameSettings = GameSettings.current().duplicate() as GameSettings
 	gs.formate = GameSettings.Formate.EINHEITLICH
-	gs.lpl_16_teams = true
+	gs.cel_16_teams = true
 	var w: World = World.create(Database.get_all_teams(), Database.get_all_league_defs(), gs, 1)
 	# Mit Anhalten (GM2): Beim Halt mitten in einer angefangenen Runde der Top-6-Playoffs wird
 	# gespeichert und geladen. Die Ergebnisse müssen trotzdem stimmen. Dafür ist „dein Team“ in
-	# den Playoffs der LCK Platz 2 (spielt das zweite Halbfinale); mit Autopilot ändert das nichts.
+	# den Playoffs der KEL Platz 2 (spielt das zweite Halbfinale); mit Autopilot ändert das nichts.
 	w.user_team = GM_TEST_TEAM
 	w.gm_settings = GmRules.defaults_all_autopilot()
 	var bad: PackedStringArray = []
 	var reloads: int = 0
 	while w.year == World.START_YEAR and not (w.phase_index() == World.PHASES.size() - 1 and w.week_in_phase() > 0):
-		var lck: Season = w.get_league("LCK").season
-		if w.open_week.is_empty() and lck != null and lck.regular_done() and not lck.done:
-			w.user_team = lck.playoff_seeds()[1]
+		var kel: Season = w.get_league("KEL").season
+		if w.open_week.is_empty() and kel != null and kel.regular_done() and not kel.done:
+			w.user_team = kel.playoff_seeds()[1]
 		if w.advance_week(true) or not str(w.open_match()["stufe"]).begins_with("Playoffs"):
 			continue
 		var open_round: Season.PlayoffRound = w.leagues[int(w.open_week["liga"])].season.open_round
@@ -3286,14 +3514,14 @@ func _print_uniform_check() -> void:
 		if ", ".join(parts) != str(UNIFORM_WANT.get(wl.id(), "")):
 			bad.append("%s %s" % [wl.id(), ", ".join(parts)])
 	var texts: Dictionary = {
-		"first_stand": _first_stand_text(w.get_tournament(World.START_YEAR, "first_stand")),
-		"msi": _msi_text(w.get_tournament(World.START_YEAR, "msi")),
+		"opener": _opener_text(w.get_tournament(World.START_YEAR, "opener")),
+		"mym": _mym_text(w.get_tournament(World.START_YEAR, "mym")),
 		"worlds": _worlds_text(w.get_tournament(World.START_YEAR, "worlds")),
 	}
 	for key: String in texts:
 		if texts[key] != UNIFORM_WANT[key]:
 			bad.append("%s \"%s\"" % [key, texts[key]])
-	print("Einstellung Einheitlich mit 16 LPL-Teams: Meister aller Splits, First Stand, MSI und Worlds wie Sollwerte, dabei %d-mal beim Halt mitten in einer Playoff-Runde gespeichert und geladen  [%s]" % [
+	print("Einstellung Einheitlich mit 16 CEL-Teams: Meister aller Splits, Season Opener, Mid-Year Masters und World Championship wie Sollwerte, dabei %d-mal beim Halt mitten in einer Playoff-Runde gespeichert und geladen  [%s]" % [
 		reloads,
 		"OK" if bad.is_empty() else "ABWEICHUNG: " + " | ".join(bad)])
 
@@ -3301,7 +3529,7 @@ func _print_uniform_check() -> void:
 ## Originalgetreue Formate (20.12.2026, Schritt A): Je Liga mit Format laufen alle Stufen
 ## zu Ende, der Meister ist Sieger der letzten Stufe und Platz 1 der Platzierung, alle
 ## Serien haben das Bo aus dem Format, die Teams der Stufen stimmen (Tabellenplätze, Top 6
-## nach Swiss), LCK Runden 3–4 übernehmen die Bilanz aus Runden 1–2.
+## nach Swiss), KEL Runden 3–4 übernehmen die Bilanz aus Runden 1–2.
 static func _sum_ints(a: Array) -> int:
 	var total: int = 0
 	for v: Variant in a:

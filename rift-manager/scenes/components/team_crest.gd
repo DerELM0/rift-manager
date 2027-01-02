@@ -100,18 +100,22 @@ static func logo_for(short: String) -> Texture2D:
 	if _logo_cache.has(short):
 		return _logo_cache[short]
 	var path: String = logo_path(short)
-	var result: Texture2D = null
-	if not path.is_empty():
-		var tex: Texture2D = load(path) as Texture2D
-		if tex != null:
-			var img: Image = tex.get_image()
-			if img != null and not img.has_mipmaps():
-				img = img.duplicate() as Image
-				if img.is_compressed():
-					img.decompress()
-				img.generate_mipmaps()
-				result = ImageTexture.create_from_image(img)
-			else:
-				result = tex
-	_logo_cache[short] = result
-	return result
+	_logo_cache[short] = sharp_texture(path) if not path.is_empty() else null
+	return _logo_cache[short]
+
+
+## Bild mit Mipmaps (auch klein scharf), auch für LeagueLogo. null, wenn die Datei fehlt.
+static func sharp_texture(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	var tex: Texture2D = load(path) as Texture2D
+	if tex == null:
+		return null
+	var img: Image = tex.get_image()
+	if img == null or img.has_mipmaps():
+		return tex
+	img = img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)

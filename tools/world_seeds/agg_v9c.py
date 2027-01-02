@@ -7,9 +7,9 @@ Aufruf:  python tools/world_seeds/agg_v9c.py <Ordner>
 """
 import collections, glob, re, statistics as st, sys
 
-LG = ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP"]
-REG = {"LCK": "Korea", "LPL": "China", "LEC": "EMEA", "LCS": "Nordamerika", "CBLOL": "Brasilien und Lateinamerika",
-       "LCP": "APAC"}
+LG = ["KEL", "CEL", "EPL", "NAPL", "LBR", "PPC"]
+REG = {"KEL": "Korea", "CEL": "China", "EPL": "EMEA", "NAPL": "Nordamerika", "LBR": "Brasilien und Lateinamerika",
+       "PPC": "APAC"}
 LG_OF = {v: k for k, v in REG.items()}
 CAP_REG = {"Korea", "China", "EMEA"}
 

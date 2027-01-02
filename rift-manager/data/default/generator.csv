@@ -47,7 +47,7 @@ reife_schub_anteil,0.05,"Reife-Schub: Anteil des Abstands zum Potential, um den 
 fa_jung_bis,21,"Junge Vereinslose bis zu diesem Alter (vor der Alterung) verlieren keine Werte, sondern wachsen über SoloQ"
 soloq_mec_anteil,0.12,SoloQ: Mechanics steigen um diesen Anteil des Abstands zum Potential (vor allem Mechanik)
 soloq_lan_anteil,0.06,"SoloQ: Laning steigt um diesen Anteil des Abstands zum Potential (Macro, Teamwork, Mental wachsen ohne Team nicht)"
-form_offseason_rest,0,"Offseason: Anteil des Abstands der Form zur Mitte (71), der bleibt; seit der Saisonform 0 = Reset nach Worlds"
+form_offseason_rest,0,"Offseason: Anteil des Abstands der Form zur Mitte (71), der bleibt; seit der Saisonform 0 = Reset nach der World Championship"
 training_faktor,0.8,Welt: Basistraining × diesen Faktor (seit dem Spielbonus; ein Starter einer mittleren Liga entwickelt sich insgesamt wie vorher)
 pot_ueber_faktor,0.2,"Welt: Potential als weiche Obergrenze. Gewinne der Wochenentwicklung (Training und Zufall) × diesen Faktor, solange der OVR über dem Potential liegt; 1 = aus (GDD 9.1, seit 01.01.2027)"
 pot_ueber_grenze,3,Welt: ab so vielen Punkten über dem Potential gibt es gar keinen Gewinn mehr; wirkt nur mit pot_ueber_faktor unter 1
@@ -59,11 +59,11 @@ start_pot_abstand_jahr,1.5,… je Lebensjahr darüber um so viel weniger …
 start_pot_abstand_min,2,… mindestens so viel
 start_pot_streuung,2,Startwelt: dazu gleichverteilt ± diese Streuung; nie höher als das Potential aus players.csv; Generationstalente (rookie_genie_chance) behalten ihr Potential
 sf_spanne_split1,1.0,Saisonform: höchster Zuschlag (OVR) in Split 1 …
-sf_spanne_first_stand,1.5,… beim First Stand
+sf_spanne_opener,1.5,… beim Season Opener
 sf_spanne_split2,2.0,… in Split 2
-sf_spanne_msi,2.0,… beim MSI
+sf_spanne_mym,2.0,… bei den Mid-Year Masters
 sf_spanne_split3,3.0,… in Split 3
-sf_spanne_worlds,3.0,… bei Worlds (harte Obergrenze)
+sf_spanne_worlds,3.0,… bei der World Championship (harte Obergrenze)
 sf_gewicht_form,0.5,"Saisonform = Spanne × (Gewicht Form × Spielerform + Gewicht Moral × Team-Moral), begrenzt −1 bis 1"
 sf_gewicht_moral,0.5,siehe sf_gewicht_form
 sf_form_div,15,"Spielerform-Anteil = (Form − 71) / dieser Wert, begrenzt −1 bis 1"

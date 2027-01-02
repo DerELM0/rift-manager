@@ -183,15 +183,15 @@ def crest_svg(short, shape, pattern, symbol, color, color2, symcolor, scale=1.0,
 '''
 
 
-import lck as _lck
-import lpl as _lpl
-import lec as _lec
-import lcs as _lcs
-import cblol as _cblol
-import lcp as _lcp
-for _m in (_lpl, _lec, _lcs, _cblol, _lcp):
+import kel as _kel
+import cel as _cel
+import epl as _epl
+import napl as _napl
+import lbr as _lbr
+import ppc as _ppc
+for _m in (_cel, _epl, _napl, _lbr, _ppc):
     SYMBOLS.update(_m.S)
-LEAGUES = {"LCK": _lck.TEAMS, "LPL": _lpl.TEAMS, "LEC": _lec.TEAMS, "LCS": _lcs.TEAMS, "CBLOL": _cblol.TEAMS, "LCP": _lcp.TEAMS}
+LEAGUES = {"KEL": _kel.TEAMS, "CEL": _cel.TEAMS, "EPL": _epl.TEAMS, "NAPL": _napl.TEAMS, "LBR": _lbr.TEAMS, "PPC": _ppc.TEAMS}
 
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "svg")

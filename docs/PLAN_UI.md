@@ -16,7 +16,7 @@ Grundlage: GDD Kapitel 15 „Oberfläche“ (Backlog 18.2). Vorbilder (Bilder im
 | Theme | `themes/rift_dark.tres`: dunkel, Akzent Blau (#5B93FF), Knöpfe mit Hover- und Pressed-Stil |
 | Komponenten | Tabellenzeilen (`table/`), Wertezeile (`stat_bar_row`), Trait-Chip, Mini-Kurve (`spark_chart`), Turnierbaum (`bracket_view`), Liga- und Turnierkarten |
 | Autoloads | nur `Database`. `GameState` und `SimClock` aus CLAUDE.md gibt es noch nicht |
-| Einstellungen | `GameSettings` (Tier-1-Modell, Formate, LPL 16, Burnout, Draft, Spielerinnen, Autosave); wirksam sind bisher nur Autosave und Spielerinnen |
+| Einstellungen | `GameSettings` (Tier-1-Modell, Formate, CEL 16, Burnout, Draft, Spielerinnen, Autosave); wirksam sind bisher nur Autosave und Spielerinnen |
 | Fenster | 1920 × 1080, Stretch `canvas_items`/`expand` |
 
 Die Debug-Szenen (`debug_database.tscn`, `debug_database_full.tscn`) bleiben, wie sie sind, und werden weiter im Editor mit F6 gestartet.
@@ -103,7 +103,7 @@ Ein eigener Tooltip-Dienst (`Tooltips` mit eigener CanvasLayer; gebaut ohne Auto
 | Portal | Übersicht (nächste Spiele, Tabellenplatz, Form des Teams, Nachrichten aus der Chronik), Kalender (Phasen des Jahres, Spiele des Teams) | Nachrichten/Mails |
 | Kader | Kader (Tabelle: Rolle, OVR, Alter, Form, Saisonform, Vertrag, Status), Aufstellung (Starter je Rolle, Importplätze) | Training, Taktik |
 | Markt | Vereinslose (Pool je Region, filterbar), Transfers (Chronik des Jahres: Verpflichtungen, Ablösen, kleine Fenster), Verträge (Kader mit Gehalt, Ende, Buyout, Gehaltsrahmen) | Angebote machen, Scouting |
-| Wettbewerbe | Tabellen je Liga, Playoffs (Turnierbaum), First Stand / MSI / Worlds (Turnieransicht) | Tier 2/3 |
+| Wettbewerbe | Tabellen je Liga, Playoffs (Turnierbaum), Season Opener / Mid-Year Masters / World Championship (Turnieransicht) | Tier 2/3 |
 | Verein | Finanzen (Bilanz je Jahr, Gehaltsrahmen), Vorstand (Profil, Werte aus boards.csv), Coach (Werte) | Staff, Ziele |
 | Welt | Ligen (Karten wie heute), Statistiken (Spielerranglisten je Liga), Historie (Meister, Weltmeister, Rücktritte, Rookies je Jahr), Lexikon | Hall of Fame |
 
@@ -150,7 +150,7 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 **Stand UI2 (06.12.2026, gebaut; Rauchtest und Debug-Prüfung headless mit Godot 4.7):**
 
 - `scripts/util/world_query.gd`: aktueller Stand eines Teams (laufender Split oder laufendes Turnier haben eigene Kopien), Spieler über den Gamertag, Liga-Mitte (Quartile der Starter derselben Rolle), Saisonstatistik je Wettbewerb des Jahres, letzte Spiele, Karriere aus der Chronik, Titel.
-- Seiten unter `scenes/pages/`: `player_page.gd` (`spieler/<Gamertag>`), `team_page.gd` (`team/<Kürzel>`), `list_pages.gd` (Kader › Kader, Markt › Vereinslose mit Regionen-Reitern, Wettbewerbe › Tabellen, Wettbewerbe › First Stand · MSI · Worlds als Platzierungsliste).
+- Seiten unter `scenes/pages/`: `player_page.gd` (`spieler/<Gamertag>`), `team_page.gd` (`team/<Kürzel>`), `list_pages.gd` (Kader › Kader, Markt › Vereinslose mit Regionen-Reitern, Wettbewerbe › Tabellen, Wettbewerbe › Season Opener · Mid-Year Masters · World Championship als Platzierungsliste).
 - Komponenten: `game_link.gd` (Spieler- und Team-Links, einfacher Tooltip), `stat_bar.gd` (Balken mit grauem Band), `stars.gd`, `form_curve.gd`, `sort_table.gd` (Klick auf Spalte sortiert).
 - Links öffnen Seiten über `App.open(route)` → Signal `GameState.open_requested` → Router des Spielrahmens; Zurück/Vor gilt auch für Akten.
 - Vereinfachungen: Bei Turnierspielen zeigt „Form der letzten 5“ nur die Note (ohne Gegner und Ergebnis). Die Saisonbilanz der Teamseite ist die laufende bzw. letzte Liga-Saison. Turnierbäume folgen mit UI4. Tooltips sind noch die eingebauten von Godot (UI3).
@@ -164,18 +164,18 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 - Flaggen: `assets/flags/*.svg` (flag-icons, MIT, `LICENSE.txt`), Zuordnung in `data/default/flags.csv` (sprache, region, flagge, land), `scripts/ui/ui_flags.gd`, `flag_icon.gd` mit grauem Platzhalter.
 - `stars.gd` mit geglätteten Kanten und wählbarer Größe; `stat_bar.gd` mit OVR-Gewicht und Hervorhebung.
 - Spielerakte: Rollen-Badge, Flagge, Trait-Legende, Gewichte, letzte Spiele nach Serie (`WorldQuery.recent_series`, Liga und Turnier) mit Links aufs Match.
-- Wettbewerbe: Unterseiten jetzt Übersicht (`competition_pages.gd`, Kacheln je Liga und Turnier) und First Stand · MSI · Worlds; Liga-Seite `wettbewerbe/liga/<id>/<reiter>/<split>` (`league_page.gd`). Die bisherige Unterseite Playoffs ist ein Reiter der Liga-Seite.
+- Wettbewerbe: Unterseiten jetzt Übersicht (`competition_pages.gd`, Kacheln je Liga und Turnier) und Season Opener · Mid-Year Masters · World Championship; Liga-Seite `wettbewerbe/liga/<id>/<reiter>/<split>` (`league_page.gd`). Die bisherige Unterseite Playoffs ist ein Reiter der Liga-Seite.
 - Match: Adresse `match/<nr>/<spiel>`, `GameState.match_route` merkt sich die Serie; der Spielrahmen bettet `match_screen.tscn` ein („Zurück“ = Verlauf zurück). `MatchScreen.show_series` hat den neuen Parameter `expand_game`.
-- Nicht erfasst und deshalb nicht gezeigt (Backlog im GDD): CS, Vision/Wards, Schaden, Türme/Inhibitoren/Herolde/Barone als Zahl, Blue/Red-Side, Champions mit Picks und Bans, First Blood als Wert.
+- Nicht erfasst und deshalb nicht gezeigt (Backlog im GDD): CS, Vision/Wards, Schaden, Türme/Inhibitoren/Wächter/Titanen als Zahl, Blue/Red-Side, Champions mit Picks und Bans, First Blood als Wert.
 
 **Stand UI2c (06.12.2026, Prüfung mit geladenem Theme wie die Hauptszene, Bildschirmfotos; Debug-Prüfung headless):**
 
 - Hervorhebung: `UiBuild.accent_border(panel)` ergänzt einen Akzent-Rand am Theme-Stil (bei `ready`), statt den Stil zu ersetzen; die Kachel deiner Liga behält Farbe und Innenabstand. Weitere Stil-Ersetzungen gab es nur bei Bausteinen mit eigenem Stil (Wappen, Rollen-Badge, Tabellenkopf).
-- Turnierbaum: `scenes/components/playoff_bracket.gd` für Liga-Playoffs (BracketMatch, BracketLines); Turniere über `BracketView`, Swiss je Runde nach Bilanz gruppiert. Umschalter „Baum / Liste“ (`CompetitionPages.switchable`), Wahl in `user://ui.cfg` über `scripts/ui/ui_settings.gd`. Turnierseite `wettbewerbe/international/<id>` mit Reitern First Stand, MSI, Worlds.
+- Turnierbaum: `scenes/components/playoff_bracket.gd` für Liga-Playoffs (BracketMatch, BracketLines); Turniere über `BracketView`, Swiss je Runde nach Bilanz gruppiert. Umschalter „Baum / Liste“ (`CompetitionPages.switchable`), Wahl in `user://ui.cfg` über `scripts/ui/ui_settings.gd`. Turnierseite `wettbewerbe/international/<id>` mit Reitern Season Opener, Mid-Year Masters, World Championship.
 - Tabellen: feste Namensspalte (`SortTable.NAME_WIDTH` 220), Tabelle nur so breit wie ihre Spalten; Link-Zellen werden abgeschnitten statt die Zeile zu verbreitern. Zellart `team_badge` (Wappen und Kürzel als Link).
 - Liga-Statistiken: Bestenlisten (Top 5) und volle Tabelle mit Filter „mindestens X Spiele“.
 - Match-Seite `scenes/pages/match_page.gd` statt eingebettetem Match-Bildschirm: echter Wettbewerb im Kopf, Teams und Spieler als Links, Goldverlauf `gold_graph.gd`, Zurück über den Rahmen. `match_screen.gd` ist wieder unverändert.
-- Spielerakte: Overall-Balken bündig (`StatBar.reserve_weight`), Liste der letzten Spiele in der Reihenfolge der Kurve; Liga-Wettbewerbe heißen jetzt z. B. „LCK Split 3“.
+- Spielerakte: Overall-Balken bündig (`StatBar.reserve_weight`), Liste der letzten Spiele in der Reihenfolge der Kurve; Liga-Wettbewerbe heißen jetzt z. B. „KEL Split 3“.
 
 **Stand UI3 (06.12.2026, Tooltips und Lexikon; Prüfung mit geladenem Theme, Bildschirmfotos, Debug-Prüfung headless):**
 
@@ -201,10 +201,10 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 - Verein › Vorstand: Profil mit Sätzen in Worten aus `boards.csv` (Wertung, Preisgewicht, Spielraum über dem Rahmen, Verkauf unter Buyout, Rücklage, Gebot); Platzhalter „Ziele und Zufriedenheit“ (GM-Modus).
 - Verein › Coach: fünf Werte als Balken mit Liga-Schnitt und Tooltip in Worten, Kosten pro Jahr; Platzhalter „Vertrag“ (Mitarbeitermarkt V9).
 - Markt › Verträge (`scenes/pages/market_pages.gd`): Verträge des eigenen Teams nach Ende sortiert, Gehalt, aktuelle Forderung, Verhältnis Gehalt/Forderung, Buyout; auslaufende gelb, wechselwillige rot mit Grund im Tooltip (dieselbe Unzufriedenheit wie in der Simulation).
-- Markt › Transfers: alle Wechsel je Transferjahr (kleine Fenster First Stand und MSI, Hauptfenster, Notfall-Verpflichtungen) mit Spieler, OVR beim Wechsel, von, nach, Liga, Ablöse, Gehalt, Fenster; Filter Jahr, Liga, „nur mein Team“; Vorauswahl ist das neueste Jahr mit Wechseln.
+- Markt › Transfers: alle Wechsel je Transferjahr (kleine Fenster Season Opener und Mid-Year Masters, Hauptfenster, Notfall-Verpflichtungen) mit Spieler, OVR beim Wechsel, von, nach, Liga, Ablöse, Gehalt, Fenster; Filter Jahr, Liga, „nur mein Team“; Vorauswahl ist das neueste Jahr mit Wechseln.
   - Dafür neu: Wechselliste in der Chronik (`World._log_transfer`, Schlüssel `wechsel_liste` in `YearRecord.transfers` bzw. `window_stats`; Lesen über `scripts/util/transfer_log.gd`). Nur Aufzeichnung, keine Wirkung auf die Simulation; kein neues Speicherformat (Textlisten werden schon gespeichert). Ältere Spielstände haben keine Liste.
 - Kader › Aufstellung (`scenes/pages/squad_pages.gd`): Starter je Rolle mit Ersatz, OVR, Form, Import-Kennzeichen; Team-OVR, Chemistry (mit Wirkung im Match), Importplätze belegt/erlaubt. Aufstellen selbst kommt mit dem GM-Modus.
-- Portal › Kalender: Jahresleiste mit Phasen nach Wochen (aktuelle Phase umrandet), Wochenkästchen mit nächster Woche, gespielten Wochen und Transferfenstern (First Stand, letzte MSI-Woche, Offseason-Wochen 2–5); kommende Liga-Spiele des eigenen Teams mit Tabellenplatz des Gegners. Playoff- und Turniergegner stehen erst nach Spieltag bzw. Auslosung fest.
+- Portal › Kalender: Jahresleiste mit Phasen nach Wochen (aktuelle Phase umrandet), Wochenkästchen mit nächster Woche, gespielten Wochen und Transferfenstern (Season Opener, letzte Mid-Year-Masters-Woche, Offseason-Wochen 2–5); kommende Liga-Spiele des eigenen Teams mit Tabellenplatz des Gegners. Playoff- und Turniergegner stehen erst nach Spieltag bzw. Auslosung fest.
 - Teamlogos: `TeamCrest` zeigt `res://assets/logos/<KÜRZEL>.png`, sonst die Initialen; das Bild bekommt Mipmaps und den Filter „Linear mit Mipmaps“, damit es klein scharf bleibt (Anleitung `assets/logos/LIESMICH.txt`). Teamfarbe DTS `#1E6FFF` in teams.csv.
 - Chemistry-Tooltip der Teamseite rechnet jetzt mit dem Knie aus V8b (`TipText.chemistry_factor`).
 - Hilfen in `SortTable`: Zellen `_team_<key>` (eigenes Team je Spalte, z. B. von/nach), `_color_<key>` und `_tip_<key>`.
@@ -212,12 +212,12 @@ Jeder Schritt endet mit einer Prüfung durch dich im Godot-Editor. Nach jedem Sc
 **Nachbesserungen Teil A (12.12.2026, nach Durchsicht):**
 
 - Finanzen: „davon belegt“ heißt jetzt „für nächste Saison gebunden“ (Tooltip in Worten). Der Verlauf erscheint erst ab zwei Bilanzen als Diagramm, vorher als drei Balken mit Hinweis.
-- Transfers: Vorauswahl ist das letzte Fenster mit Wechseln (Jahr und Fenster); neuer Filter Fenster (First Stand, MSI, Hauptfenster inkl. Notfall). Standardsortierung chronologisch, neueste oben; neue Spalten Woche und Alter (beim Wechsel). Die Wechselliste speichert dafür zusätzlich Woche und Alter (ältere Einträge zeigen „–“).
+- Transfers: Vorauswahl ist das letzte Fenster mit Wechseln (Jahr und Fenster); neuer Filter Fenster (Season Opener, Mid-Year Masters, Hauptfenster inkl. Notfall). Standardsortierung chronologisch, neueste oben; neue Spalten Woche und Alter (beim Wechsel). Die Wechselliste speichert dafür zusätzlich Woche und Alter (ältere Einträge zeigen „–“).
 - Kalender: restlicher Spielplan des Splits und alle Ergebnisse des Jahres je Wettbewerb mit Bilanz, Score aus Sicht des Teams und Match-Link.
 
 **Stand UI4 Teil B (12.12.2026; Prüfung mit Theme, Bildschirmfotos nach drei Jahren, Debug-Prüfung headless):**
 
-- Welt › Historie (`scenes/pages/world_pages.gd`): Jahr wählbar; Sieger von First Stand, MSI, Worlds; Meister aller Ligen je Split; Auszeichnungen je Liga und Split (MVP, Rookie, All-Pro); Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) mit Erfolgen und Grund; die zehn größten Transfers.
+- Welt › Historie (`scenes/pages/world_pages.gd`): Jahr wählbar; Sieger vom Season Opener, Mid-Year Masters, World Championship; Meister aller Ligen je Split; Auszeichnungen je Liga und Split (MVP, Rookie, All-Pro); Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) mit Erfolgen und Grund; die zehn größten Transfers.
 - Welt › Statistiken: ewige Bestenlisten Meiste Titel (Spieler), Meiste MVPs, Meiste Ligaspiele (Maps), Meiste Titel (Teams, Liga und international).
 - Welt › Hall of Fame (jetzt eigener Reiter): Kriterien-Entwurf aus dem Legendenstatus und Kandidaten (aktiv und zurückgetreten); offene Fragen für die Entscheidung.
 - Portal › Übersicht: Kachel „Neuigkeiten der Woche“ mit Ergebnissen der letzten Serie(n) und Match-Link, Tabellenplatz, nächsten Gegnern und wichtigen Wechseln (eigenes Team und die größten der Woche).

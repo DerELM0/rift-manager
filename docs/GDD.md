@@ -1,6 +1,6 @@
 # Rift Manager – Game Design Document
 
-Stand: 01.01.2027 (Regionsstärke abgeschlossen: Welt-Einstellung „Regionale Entwicklung“ mit den Werten „A Mittelweg“ und Potential als weiche Obergrenze fest eingebaut, neue Sollwerte. Fokuswahl im Training schaltet den Autopiloten Training aus. Vorher 30.12.2026 (GM2 fertig: Aufstellung selbst setzen, Halt vor eigenen Spielen mit Vor-Spiel-Bildschirm, Wochenfokus im Training, Taktik-Seite als Platzhalter, wöchentliche Nachrichten; Speicherformat 25; Regionsstärke im Backlog vor den ersten Spieltests. Vorher 20.12.2026 (Welt-Standards fertig: LPL standardmäßig 14 Teams, 16 als Einstellung; Turnierformate standardmäßig originalgetreu für alle sechs Tier-1-Ligen auf den Turnier-Bausteinen, LPL und LCP mit Championship Points (eigene CSV), LPL Regional Finals, Worlds-Plätze aus Punkten; Speicherformat 24. Vorher 19.12.2026 (GM1 fertig: Einstellungs-Seite mit allen Einstellungen einzeln, auch im laufenden Spiel, Verletzungen als Einstellung, dunkler Hintergrund hinter Dialogen; Teamwahl mit Liga-Reitern und Team-Karten, Saisonziele des Vorstands, Posteingang-Seite, Weiter hält bei Pflicht-Entscheidungen, Speicher-Abfrage, GM-Name, Speicherformat 22; Trait Loyal und Trait-Wirkung bei gebrochenen Versprechen, Sollwerte neu; vollständige Einstellungsliste zur Prüfung in PLAN_GM 7.2; SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)))
+Stand: 02.01.2027 (Eigenes Universum: neue Namen und Logos für alle Ligen und Turniere, alte Spielstände laden mit den neuen Namen. Match-Erlebnis M0 fertig: Ereignisse mit Beteiligten, Ort und Gold, eigene Spiele und Liga-Finals bleiben dauerhaft, Speicherformat 26; an Ergebnissen ändert sich nichts. Match-Erlebnis hat Vorrang vor GM3, Entscheidungen in `docs/PLAN_MATCH.md`. Vorher 01.01.2027: Regionsstärke abgeschlossen: Welt-Einstellung „Regionale Entwicklung“ mit den Werten „A Mittelweg“ und Potential als weiche Obergrenze fest eingebaut, neue Sollwerte. Fokuswahl im Training schaltet den Autopiloten Training aus. Vorher 30.12.2026 (GM2 fertig: Aufstellung selbst setzen, Halt vor eigenen Spielen mit Vor-Spiel-Bildschirm, Wochenfokus im Training, Taktik-Seite als Platzhalter, wöchentliche Nachrichten; Speicherformat 25; Regionsstärke im Backlog vor den ersten Spieltests. Vorher 20.12.2026 (Welt-Standards fertig: CEL standardmäßig 14 Teams, 16 als Einstellung; Turnierformate standardmäßig originalgetreu für alle sechs Tier-1-Ligen auf den Turnier-Bausteinen, CEL und PPC mit Championship Points (eigene CSV), CEL Regional Finals, World-Championship-Plätze aus Punkten; Speicherformat 24. Vorher 19.12.2026 (GM1 fertig: Einstellungs-Seite mit allen Einstellungen einzeln, auch im laufenden Spiel, Verletzungen als Einstellung, dunkler Hintergrund hinter Dialogen; Teamwahl mit Liga-Reitern und Team-Karten, Saisonziele des Vorstands, Posteingang-Seite, Weiter hält bei Pflicht-Entscheidungen, Speicher-Abfrage, GM-Name, Speicherformat 22; Trait Loyal und Trait-Wirkung bei gebrochenen Versprechen, Sollwerte neu; vollständige Einstellungsliste zur Prüfung in PLAN_GM 7.2; SVG-Wappen der 60 Tier-1-Teams mit Teamfarben aus den Wappen; GM-Plan: Entscheidungen F1–F13, Spiel-Einstellungen beim Start, Rückfallregel; GM0 gebaut: Geldfaktor 3,3, Speicherformat 21 mit Einstellungen, Aufträgen und Posteingang, Aufstellungs-Auftrag; 13.12.2026 Entwurf GM-Plan `docs/PLAN_GM.md`; Prüfungen beenden sich headless selbst mit Exit-Code, Startskript `tools/checks/run_godot.py`; Simulationsphase vorerst abgeschlossen; V9d Marktfaktor je Region, Ablösen für Spieler unter Vertrag, Moral v1 mit Zufriedenheit, Stimmung und Wechselwunsch, Speicherformat 20, Ziel Titelserien neu eingeordnet; V9 Mindestgehälter, Salary Caps mit Luxussteuer und Umverteilung, Star-Rabatt, Gehaltsanstieg nach Erfolgen, Speicherformat 19; V9b niedrigere Cap-Schwellen (Faktor 0,24), Titeljagd-Grenze 15 %, REP-Aufschlag erst ab +3; V9c Messung Star-Forderungen und Titel je Region (20 Seeds), Vorschläge offen; Schritt V7 Rücktritte und Professionalität, V7b Nachwuchs nur für Rücktritte aus Kadern, V7c Rookie-Regler; Match-Kalibrierung fightDiv 90; V8a Talentfluss: Rookie-Stärke und Rookie-Grenzen je Region, Dynastie-Messung; V8b Chemistry: abnehmender Nutzen ab 70 und Offseason-Abbau; V8c Messung Finanzen und Gegendruck nach Titeln (zurückgestellt); V8d Grenze für Rücktritts-Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts; V8e eigene Stars halten (Markt-Korrektur), Rücktritts-Prüfband 5–10 %, Comebacks, Speicherformat 18; Wertebalken der Akte mit Schlüsselwerten statt Gewichten; UI4: Seiten Finanzen, Vorstand, Coach, Verträge, Transfers, Aufstellung, Kalender, Teamlogos, Historie, Statistiken, Hall of Fame als Entwurf, Neuigkeiten)))
 
 > Diese Datei (`docs/GDD.md`) ist die verbindliche Design-Grundlage. Kapitel 1–15 beschreiben das Design, Kapitel 16 was noch kommt, Kapitel 17 den Stand im Code und Kapitel 18 den Backlog. Design-Entscheidungen stehen mit Datum direkt im passenden Kapitel.
 
@@ -94,7 +94,7 @@ Stand: 01.01.2027 (Regionsstärke abgeschlossen: Welt-Einstellung „Regionale E
   - [17.7 Match-Simulation: Phase 1: Draft](#177-match-simulation-phase-1-draft)
   - [17.8 Training und Entwicklung: Training](#178-training-und-entwicklung-training)
   - [17.9 Saison und Jahresablauf: Ligen und Weltkalender](#179-saison-und-jahresablauf-ligen-und-weltkalender)
-  - [17.10 Saison und Jahresablauf: LPL-Format](#1710-saison-und-jahresablauf-lpl-format)
+  - [17.10 Saison und Jahresablauf: CEL-Format](#1710-saison-und-jahresablauf-cel-format)
   - [17.11 Welt: Simulationstiefe](#1711-welt-simulationstiefe)
   - [17.12 Standarddatenbank: Namenspool](#1712-standarddatenbank-namenspool)
   - [17.13 CSV-Import](#1713-csv-import)
@@ -108,9 +108,11 @@ Stand: 01.01.2027 (Regionsstärke abgeschlossen: Welt-Einstellung „Regionale E
   - [17.21 Match-Simulation: Kalibrierung](#1721-match-simulation-kalibrierung)
   - [17.22 GM-Modus: Grundlagen (GM0)](#1722-gm-modus-grundlagen-gm0)
   - [17.23 GM-Modus: Spielstart und Rahmen (GM1)](#1723-gm-modus-spielstart-und-rahmen-gm1)
-  - [17.24 Welt-Standards: LPL-Größe und originalgetreue Formate](#1724-welt-standards-lpl-größe-und-originalgetreue-formate)
+  - [17.24 Welt-Standards: CEL-Größe und originalgetreue Formate](#1724-welt-standards-cel-größe-und-originalgetreue-formate)
   - [17.25 GM-Modus: Wochenablauf in der Saison (GM2)](#1725-gm-modus-wochenablauf-in-der-saison-gm2)
   - [17.26 Regionale Entwicklung](#1726-regionale-entwicklung)
+  - [17.27 Eigenes Universum: Namen und Logos](#1727-eigenes-universum-namen-und-logos)
+  - [17.28 Match-Ereignisse (M0)](#1728-match-ereignisse-m0)
 - [18. Backlog](#18-backlog)
   - [18.1 Roadmap Weltbau](#181-roadmap-weltbau)
   - [18.2 Oberfläche (UI1–UI4, vor V7)](#182-oberfläche-ui1ui4-vor-v7)
@@ -130,15 +132,23 @@ Stand: 01.01.2027 (Regionsstärke abgeschlossen: Welt-Einstellung „Regionale E
 
 ## 1. Vision und Rahmen
 
-Rift Manager ist ein LoL-Esport-Managementspiel mit zwei Modi: General Manager und Spieler-Karriere. Der Kern ist, wirklich unterschiedliche Teams zu bauen: aus Spielerwerten, Traits, Champion Pools, Coaches und Chemistry. Der Name Rift Manager steht fest.
+Rift Manager ist ein Esport-Managementspiel mit zwei Modi: General Manager und Spieler-Karriere. Der Kern ist, wirklich unterschiedliche Teams zu bauen: aus Spielerwerten, Traits, Champion Pools, Coaches und Chemistry. Der Name Rift Manager steht fest.
 
 **Ziel:** Ein kostenloses Fanprojekt. Es soll so etwas überhaupt geben. Verkauf ist vorerst kein Ziel.
 
 **IP-Strategie:**
 
-1. Phase 1 als nicht-kommerzielles LoL-Fanprojekt nach Riots "Legal Jibber Jabber". Keine Riot-API, weil Riots API-Regeln Spiele mit Riot-IP ausschließen.
+1. **Eigenes Universum (Entscheidung 02.01.2027):** Das Spiel enthält keine Inhalte von Riot Games: keine Namen von Ligen, Turnieren, Champions oder Monstern, keine Karte, keine Icons, keine Sounds, keine Riot-API. Grund: Riots Regeln für Fanprojekte ("Legal Jibber Jabber") untersagen Riots Inhalte in Spielen, auch in kostenlosen. Formate und Regeln der Ligen orientieren sich weiter an der echten Esport-Welt (Quellen in Kapitel 10), nur die Namen sind eigene.
 2. Standarddatenbank mit fiktiven Teams, Spielern und Coaches. Reale Namen, Teams und Werte kommen nur per CSV-Import vom Nutzer.
-3. Später optional ein eigenes MOBA-Universum mit eigenen Champions. Die Systeme bleiben gleich, nur die Daten werden getauscht.
+3. Die Karte folgt dem Drei-Lane-Prinzip in eigener Gestaltung, später kommen eigene Champions dazu (werden außerhalb des Projekts entworfen).
+
+**Eigene Namen:** Alle stehen in `data/default/begriffe.csv`, der Code benutzt nur Kennungen.
+
+| Art | Namen |
+| --- | --- |
+| Ligen | KEL (Korea Esport League), CEL (Chinese Esport League), EPL (EMEA Pro League), NAPL (North American Pro League), LBR (Liga Brasileira), PPC (Pacific Pro Circuit) |
+| Turniere | Season Opener, Mid-Year Masters, World Championship |
+| Spiel | Rift (Karte), Titan, Drache, Drachenmutter, Wächter, Base |
 
 **Design-Säulen:**
 
@@ -162,7 +172,7 @@ Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Woch
 - Spieler und KI entscheiden mit denselben Regeln und Grenzen (auch 1 Ablöse-Kauf je Fenster); Lockerung höchstens über eine Budget-Anfrage beim Vorstand.
 - Jeder Bereich (Aufstellung, Verlängerungen, Transfers, Spielergespräche, Training) kann an den Autopilot (KI) abgegeben werden. **Rückfallregel:** Wird ein selbst gesteuerter Bereich ungültig (z. B. keine gültige Aufstellung), entscheidet die KI für diesen Fall, mit Nachricht im Posteingang.
 - **Spiel-Einstellungen beim Start:** Nach der Teamwahl kommt bei jedem neuen GM-Spiel eine Seite mit allen schaltbaren Einstellungen, jede einzeln mit Tooltip und Standard (keine Sammel-Stufe). Sie stehen im Spielstand; manche sind später änderbar, manche nur beim Start (Liste: `data/default/gm_settings.csv`, PLAN_GM 7.2).
-  - Ergänzt 19.12.2026: Auch die Welt-Einstellungen (Tier-1-Modell, Turnierformate, LPL 14/16, Regionale Entwicklung, Spielerinnen, Burnout, Draft, Seed) stehen einzeln auf dieser Seite, nicht als Sammelpunkt. Gruppen: Welt, Vorstand und Entlassung, Autopiloten, Ablauf (Weiter, Fristen, Anhalten), Anzeige. Was es nur im GDD gibt, erscheint ausgegraut „kommt später“ mit Tooltip. Die Frist für Pflicht-Entscheidungen ist auch laufend änderbar. Neu: **Vor eigenen Spielen anhalten** (an/aus, Standard an, laufend): Weiter hält vor jeder Serie des eigenen Teams (wirkt ab GM2). Spiele mit „Verdeckte Werte genau anzeigen“ sind in der Liste der Spielstände markiert. Salary Caps als Einstellung: vorerst nicht (Backlog, nach Spieltests).
+  - Ergänzt 19.12.2026: Auch die Welt-Einstellungen (Tier-1-Modell, Turnierformate, CEL 14/16, Regionale Entwicklung, Spielerinnen, Burnout, Draft, Seed) stehen einzeln auf dieser Seite, nicht als Sammelpunkt. Gruppen: Welt, Vorstand und Entlassung, Autopiloten, Ablauf (Weiter, Fristen, Anhalten), Anzeige. Was es nur im GDD gibt, erscheint ausgegraut „kommt später“ mit Tooltip. Die Frist für Pflicht-Entscheidungen ist auch laufend änderbar. Neu: **Vor eigenen Spielen anhalten** (an/aus, Standard an, laufend): Weiter hält vor jeder Serie des eigenen Teams (wirkt ab GM2). Spiele mit „Verdeckte Werte genau anzeigen“ sind in der Liste der Spielstände markiert. Salary Caps als Einstellung: vorerst nicht (Backlog, nach Spieltests).
   - Liste geprüft und übernommen 19.12.2026 (PLAN_GM 7.2), dazu **Verletzungen** (Welt, an/aus, Standard aus, nur Start, kommt später). Spielerinnen „aus“ wirkt nur im Generator; Spielerinnen der Standarddaten bleiben. Die Werte stehen in `data/default/world_settings.csv` (Welt, Werte in GameSettings) und `gm_settings.csv` (GM), jede Zeile mit Gruppe, Tooltip und „kommt später“. Laufende Einstellungen im Spiel unter Menü › Einstellungen.
 - **Entlassung des GM** ist eine Einstellung (an/aus). Wenn an, ist die Entlassung im ersten Stand das Spielende mit Rückblick. Eine GM-Karriere mit Teamwechsel, GM-Reputation und Jobangeboten kommt später.
 - **Vorstandsziele** aus dem Kader-Rang in der Liga, Probezeit eine Saison, Entlassung nach drei Monaten in Folge mit Vorstandszufriedenheit unter 25; die Geduld hängt am Vorstandsprofil (Titeljagd ungeduldig, Talentschmiede geduldig; Werte in boards.csv).
@@ -174,7 +184,7 @@ Beide Modi laufen in derselben Welt, mit derselben Simulation und demselben Woch
 | Du bist | General Manager eines Teams | Ein einzelner Profi |
 | Du steuerst | Kader, Verträge, Coach, Trainingsplan, optional Draft | Trainingsfokus, Champion Pool, Interviews, Vertragsangebote, Wechselwünsche |
 | Start | Team wählen, Budget und Erwartung vom Vorstand | Eigenen Spieler erstellen: Rolle, Name, 17 Jahre, OVR 45–55, Start als Free Agent in der SoloQ oder in einem Tier-3-Team |
-| Ziel | Titel, Dynastie, Budget halten | Stammplatz, Top-Liga, Worlds, Hall of Fame |
+| Ziel | Titel, Dynastie, Budget halten | Stammplatz, Top-Liga, World Championship, Hall of Fame |
 | Scheitern | Entlassung bei verfehlten Zielen | Bankplatz, kein Vertrag, Karriereende |
 
 **Wochenloop (beide Modi):**
@@ -438,7 +448,7 @@ Leistung schwankt über die Saison, getrennt vom echten OVR. Dafür gibt es zwei
 SF = Spanne \cdot \mathrm{clamp}\left(0{,}5 \cdot \mathrm{clamp}\left(\frac{Form - 71}{15},\ -1,\ 1\right) + 0{,}5 \cdot Moral,\ -1,\ 1\right)
 ```
 
-Die Spanne wächst über das Jahr: Split 1 ±1, First Stand ±1,5, Split 2 und MSI ±2, Split 3 und Worlds ±3 (harte Obergrenze). Gegen Saisonende entscheiden Peaks und Crashouts also mehr. Die Aufstellung vor jeder Serie nutzt OVR plus den Formanteil.
+Die Spanne wächst über das Jahr: Split 1 ±1, Season Opener ±1,5, Split 2 und Mid-Year Masters ±2, Split 3 und World Championship ±3 (harte Obergrenze). Gegen Saisonende entscheiden Peaks und Crashouts also mehr. Die Aufstellung vor jeder Serie nutzt OVR plus den Formanteil.
 
 #### Spielerform
 
@@ -620,9 +630,9 @@ Will ein Spieler wechseln, sinkt seine Form um weitere 5 pro Woche, bis er verka
 
 Ein Spiel läuft in vier Phasen. Jede Phase nutzt andere Werte und gibt einen Vorsprung an die nächste weiter. Mental und Form wirken in jeder Phase. Die Zielvorgabe: Bei 5 Punkten OVR-Unterschied gewinnt der Favorit etwa 65 % der Spiele.
 
-Ablauf: Draft → Laning (0–14) → Midgame (14–25) → Teamfight-Schleife, bis ein Team 4 Nexus-Druck hat.
+Ablauf: Draft → Laning (0–14) → Midgame (14–25) → Teamfight-Schleife, bis ein Team 4 Base-Druck hat.
 
-Draft, Laning und Midgame laufen je einmal. Danach wiederholen sich Teamfights, bis ein Team 4 Nexus-Druck erreicht.
+Draft, Laning und Midgame laufen je einmal. Danach wiederholen sich Teamfights, bis ein Team 4 Base-Druck erreicht.
 
 In allen Formeln ist σ die logistische Funktion:
 
@@ -678,7 +688,7 @@ Der Jungler hat den Wert J = 0,6 × MAC + 0,4 × MEC. Seine Jungle Proximity gib
 P_{Fokus} = 0{,}10 \cdot J, \qquad P_{andere} = \frac{P_{Fokus}}{4}
 ```
 
-Ein Jungler mit J 80 gibt seiner Fokus-Lane also +8 L und den anderen Lanes je +2. Spielen beide Jungler für dieselbe Lane, heben sich die Boni größtenteils auf. Beim Plan Objectives gibt es keinen Lane-Bonus, dafür +0,05 × J auf Macro bei den ersten zwei Drachen und dem Herold.
+Ein Jungler mit J 80 gibt seiner Fokus-Lane also +8 L und den anderen Lanes je +2. Spielen beide Jungler für dieselbe Lane, heben sich die Boni größtenteils auf. Beim Plan Objectives gibt es keinen Lane-Bonus, dafür +0,05 × J auf Macro bei den ersten zwei Drachen und dem Wächter.
 
 Die Gold-Differenz nach 14 Minuten:
 
@@ -696,13 +706,13 @@ Der Macro-Wert des Teams ist ein gewichteter Schnitt. Jungle zählt 1,5-fach, Su
 M = \frac{\sum g_r \cdot MAC_{eff,r}}{\sum g_r} + Shotcaller + \frac{TAC - 50}{10}
 ```
 
-Um jedes Objective (Drachen, Herold, Türme) wird einzeln gewürfelt. Ein Gold-Vorsprung hilft, Macro hilft mehr:
+Um jedes Objective (Drachen, Wächter, Türme) wird einzeln gewürfelt. Ein Gold-Vorsprung hilft, Macro hilft mehr:
 
 ```latex
 P_A(Objective) = \sigma\!\left(\frac{M_A - M_B}{10} + \frac{\Delta Gold}{3000} + \frac{\Delta Comp(t)}{10}\right)
 ```
 
-Goldwerte: Turm 550, Drache 300 plus Buff-Stack, Herold 600.
+Goldwerte: Turm 550, Drache 300 plus Buff-Stack, Wächter 600.
 
 ### 8.5 Phase 4: Teamfights (ab Minute 25)
 
@@ -733,8 +743,8 @@ Im Midgame fließt die Differenz ΔComp(t) auch in die Objective-Chance ein.
 - **Gold:** Der Sieger eines Fights bekommt 800 bis 1500 Gold.
 - **Shutdown:** Gewinnt das zurückliegende Team, bekommt es zusätzlich 15 % der aktuellen Gold-Differenz. Das ist der natürliche Comeback-Mechanismus.
 - **Throw:** Liegt ein Team mehr als 5000 Gold vorn, verliert es den Fight mit der Chance 0,10 × (1 − MEN⌀/100) automatisch. Bei MEN⌀ 80 sind das 2 %, bei 50 schon 5 %.
-- **Nexus-Druck:** Jeder gewonnene Fight gibt +1 Druck, mit Baron +2, mit Elder +3. Jeder gewonnene Fight senkt den gegnerischen Druck um 1. Bei 4 fällt der Nexus.
-- **Zeitlimit:** Ab Minute 45 entscheidet der nächste Fight um den Elder Drake das Spiel.
+- **Base-Druck:** Jeder gewonnene Fight gibt +1 Druck, mit Titan +2, mit Drachenmutter +3. Jeder gewonnene Fight senkt den gegnerischen Druck um 1. Bei 4 fällt die Base.
+- **Zeitlimit:** Ab Minute 45 entscheidet der nächste Fight um die Drachenmutter das Spiel.
 
 ### 8.6 Spielbewertung und Ausgabe
 
@@ -763,6 +773,10 @@ G_{Anzeige} = \mathrm{round}\left(100 - (100 - G) \cdot 0{,}7\right)
 Damit liegen Sieger im Schnitt bei rund 77 und Verlierer bei rund 65. Form, Saisonschnitt und MVP nutzen die gestauchte Bewertung.
 
 MVP ist der Spieler mit dem höchsten G im Siegerteam. Ausgegeben werden ein Gold-Graph pro Minute, ein Event-Log, K/D/A pro Spieler, die Objectives und die Bewertungen. KDA und Bewertung werden über die Saison gesammelt und fließen in Auszeichnungen und den Marktwert ein.
+
+**Match-Darstellung (Entscheidung 01.01.2027):** Ein Match soll sich wie eine Übertragung ansehen lassen (davor, live, danach). Die Darstellung spielt ein vorher berechnetes Match ab und ändert nie das Ergebnis. Ereignisse werden mit Ort gespeichert, damit eine spätere Karte dieselben Daten abspielen kann. Sounds nur aus freien Quellen (CC0), Lizenzen dokumentiert. Plan: `docs/PLAN_MATCH.md`.
+
+**Entscheidungen dazu (02.01.2027):** Eine Map dauert bei 1x rund 3–4 Minuten, die Highlights 60–90 Sekunden, mit 45–60 Kommentarzeilen von zwei Sprechern (Kommentator und Experte). Noten erscheinen überall als 1–10 mit einer Nachkommastelle, intern bleibt 0–100. Bei eigenen Spielen ist „Live“ vorausgewählt, „Nur Ergebnis“ steht daneben. Die Siegchance wird vor dem Match auf 5 % gerundet gezeigt, während des Matches nicht. Gefallene Türme leitet die Anzeige aus dem Base-Druck ab. Eigene Spiele und Liga-Finals bleiben dauerhaft gespeichert. Eingriffe zwischen den Maps kommen später.
 
 ### 8.7 Kalibrierung
 
@@ -811,7 +825,7 @@ Ergebnis: 61 / 68 / 78 / 89 % Siegchance bei 3 / 5 / 10 / 15 OVR Differenz, Spie
 
 Zwischen ungleich starken Teams sind Comebacks seltener, weil der Rückstand dann meist vom schwächeren Team kommt.
 
-**Gold und Kills (15.11.2026):** Der Simulator führt jetzt Gold pro Spieler. Grundeinkommen pro Minute: Top 320, Jungle 290, Mid 340, ADC 360, Support 210, dazu 500 Startgold. Lane-Vorsprung geht als Farm an die Laner (Bot 70/30 auf ADC und Support), Kill-Gold zu 70 % an den Killer und zu 30 % an die Assists, Objectives und Teamfight-Gold zu gleichen Teilen ans Team. Vorher gab es nur 23 Kills pro Spiel, die LCK lag 2025 bei rund 30 ([gol.gg](https://gol.gg/tournament/tournament-stats/LCK%202025%20Rounds%203-5/)). Mit durchschnittlich 3,4 Kills des Siegers pro Teamfight, etwa einem Drittel davon für den Verlierer und Scharmützeln bei 60 % der Objectives sind es jetzt 30 Kills pro Spiel. Ein Team holt dabei etwa 2000 Gold pro Minute. Die typische KDA pro Rolle ist dadurch leicht gestiegen: Top und Mid 4,5, ADC 5, Support 5,5, Jungle 6.
+**Gold und Kills (15.11.2026):** Der Simulator führt jetzt Gold pro Spieler. Grundeinkommen pro Minute: Top 320, Jungle 290, Mid 340, ADC 360, Support 210, dazu 500 Startgold. Lane-Vorsprung geht als Farm an die Laner (Bot 70/30 auf ADC und Support), Kill-Gold zu 70 % an den Killer und zu 30 % an die Assists, Objectives und Teamfight-Gold zu gleichen Teilen ans Team. Vorher gab es nur 23 Kills pro Spiel, die KEL lag 2025 bei rund 30 ([gol.gg](https://gol.gg/tournament/tournament-stats/LCK%202025%20Rounds%203-5/)). Mit durchschnittlich 3,4 Kills des Siegers pro Teamfight, etwa einem Drittel davon für den Verlierer und Scharmützeln bei 60 % der Objectives sind es jetzt 30 Kills pro Spiel. Ein Team holt dabei etwa 2000 Gold pro Minute. Die typische KDA pro Rolle ist dadurch leicht gestiegen: Top und Mid 4,5, ADC 5, Support 5,5, Jungle 6.
 
 **Match-Darstellung:** zuerst Gold-Graph und Event-Log, später eine einfache 2D-Minimap.
 
@@ -860,10 +874,10 @@ Die anderen vier Leistungswerte steigen um 30 % davon. B sammelt die Boni: Mento
 
 **Gleich viel Training in allen Regionen (Entscheidung 05.12.2026):** Teams trainieren das ganze Jahr. Ligen mit wenigen Teams haben aber weniger Spielwochen (eine einfache Runde mit 8 Teams hat 4 Spielwochen je Split, mit 14 Teams 7). Deshalb zählt jede Spielwoche wie Phasenwochen / Spielwochen des Splits. So trainiert jede Liga so viel, als würde in jeder der 29 Split-Wochen trainiert. Turnierwochen kommen für die Teilnehmer dazu.
 
-**Spielbonus:** Jedes gespielte Pro-Spiel gibt dem Spieler auf dem Feld zusätzlich einen Entwicklungsbonus wie 0,1 Trainingswochen (Richtung Potential, mit Alter und Coach, ohne Form und Zufall). Playoff- und internationale Spiele zählen 1,5-fach. Ersatzspieler ohne Einsatz bekommen nur das Training. Dafür liegt das Basistraining bei 80 %. Bei rund 47 Spielen eines Stammspielers pro Jahr in der LCS, 60 in LCK und LEC und 82 in der LPL gilt damit:
+**Spielbonus:** Jedes gespielte Pro-Spiel gibt dem Spieler auf dem Feld zusätzlich einen Entwicklungsbonus wie 0,1 Trainingswochen (Richtung Potential, mit Alter und Coach, ohne Form und Zufall). Playoff- und internationale Spiele zählen 1,5-fach. Ersatzspieler ohne Einsatz bekommen nur das Training. Dafür liegt das Basistraining bei 80 %. Bei rund 47 Spielen eines Stammspielers pro Jahr in der NAPL, 60 in KEL und EPL und 82 in der CEL gilt damit:
 
 - Ein Starter einer mittleren Liga entwickelt sich insgesamt wie ohne Bonus (23,2 + 60 × 0,1 = 29 Trainingswochen).
-- **Designziel:** Ein LPL-Starter entwickelt sich etwa 12 % schneller als ein LCS-Starter. Im Lauf vom 05.12.2026 ist das noch nicht sichtbar (Entwicklung in Prozent des Abstands zum Potential: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatzspieler 22,4 %); Prüfung in V8.
+- **Designziel:** Ein CEL-Starter entwickelt sich etwa 12 % schneller als ein NAPL-Starter. Im Lauf vom 05.12.2026 ist das noch nicht sichtbar (Entwicklung in Prozent des Abstands zum Potential: CEL 25,4 %, NAPL 26,5 %, PPC 29,1 %, Ersatzspieler 22,4 %); Prüfung in V8.
 - Ein Ersatzspieler ohne Einsatz entwickelt sich etwa 20 % langsamer als ein Starter.
 
 Ligen mit mehr Spielen, Stammspieler und Top-Teams (Playoffs, Turniere) haben so einen natürlichen Vorteil.
@@ -889,7 +903,7 @@ Ligen mit mehr Spielen, Stammspieler und Top-Teams (Playoffs, Turniere) haben so
 
 **Regionale Entwicklung (Entscheidung 01.01.2027):** Welt-Einstellung, nur beim Start änderbar, gilt für den GM-Modus und später für den Career-Modus.
 
-- **Realistisch (Standard):** Potential und Nachwuchs unterscheiden sich je Region; Korea und China bleiben dauerhaft vorn (Ziel 85–90 % der Worlds-Titel, EMEA 5–10 %, NA unter 5 %).
+- **Realistisch (Standard):** Potential und Nachwuchs unterscheiden sich je Region; Korea und China bleiben dauerhaft vorn (Ziel 85–90 % der World-Championship-Titel, EMEA 5–10 %, NA unter 5 %).
 - **Gleich:** keine regionalen Unterschiede bei Potential, Nachwuchs und Entwicklung. Die Startstärke 2026 bleibt echt, der Westen und die kleineren Regionen können über die Jahre aufholen. Geld, Markt und Zahl der Talente bleiben je Region verschieden.
 - **Kein Entwicklungsumfeld je Region:** „Gleich viel Training in allen Regionen“ (9.2) bleibt gültig, auch in der Wirkung. Ein eigener Entwicklungsfaktor je Region brachte in der Messung keinen Vorteil; er ist gebaut und steht überall auf 1.
 - Werte für „realistisch“ (Entscheidung 01.01.2027, „A Mittelweg“, in `regions.csv`; Messung in 18.10), Zuschlag in Punkten:
@@ -905,16 +919,16 @@ Ligen mit mehr Spielen, Stammspieler und Top-Teams (Playoffs, Turniere) haben so
 
 ## 10. Saison und Jahresablauf
 
-Ein Spieljahr folgt dem echten LoL-Esport-Kalender 2026: drei Splits pro Region, nach Split 1 First Stand, nach Split 2 MSI, nach Split 3 Worlds, danach die Offseason. Alle Ligen aller Stufen laufen parallel im selben Wochentakt. Jede Region spielt ihre Splits im eigenen Format. Die Formate liegen als Presets in den Daten.
+Ein Spieljahr folgt dem echten Esport-Kalender 2026: drei Splits pro Region, nach Split 1 Season Opener, nach Split 2 Mid-Year Masters, nach Split 3 World Championship, danach die Offseason. Alle Ligen aller Stufen laufen parallel im selben Wochentakt. Jede Region spielt ihre Splits im eigenen Format. Die Formate liegen als Presets in den Daten.
 
 | Phase | Zeitraum (ca.) | Wochen | Inhalt |
 | --- | --- | --- | --- |
-| Split 1 | Januar bis Anfang März | 8 | Regionale Cups (LCK Cup, LEC Versus, LCS Lock-In, CBLOL Cup …) |
-| First Stand | März | 1 | 8 Teams: Sieger jeder Region, dazu LCK 2 und LPL 2 |
-| Split 2 | Ende März bis Mitte Juni | 11 | Reguläre Saison und Playoffs, qualifiziert für MSI |
-| MSI | Ende Juni bis Mitte Juli | 2 | 11 Teams |
-| Split 3 | Juli bis September | 10 | Reguläre Saison und Playoffs, qualifiziert für Worlds |
-| Worlds | Mitte Oktober bis Mitte November | 5 | 19 Teams |
+| Split 1 | Januar bis Anfang März | 8 | Regionale Cups (KEL Cup, EPL Versus, NAPL Lock-In, LBR Cup …) |
+| Season Opener | März | 1 | 8 Teams: Sieger jeder Region, dazu KEL 2 und CEL 2 |
+| Split 2 | Ende März bis Mitte Juni | 11 | Reguläre Saison und Playoffs, qualifiziert für die Mid-Year Masters |
+| Mid-Year Masters | Ende Juni bis Mitte Juli | 2 | 11 Teams |
+| Split 3 | Juli bis September | 10 | Reguläre Saison und Playoffs, qualifiziert für die World Championship |
+| World Championship | Mitte Oktober bis Mitte November | 5 | 19 Teams |
 | Offseason | Mitte November bis Dezember | 6 | Promotion-Turniere, Alterung, Verträge, Rücktritte, Rookies, Transferfenster |
 
 Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 und 3. Ihre Auf- und Abstiegsspiele liegen in der Offseason.
@@ -923,9 +937,9 @@ Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 un
 
 | Turnier | Teams | Format | Belohnung |
 | --- | --- | --- | --- |
-| First Stand | 8: je 1 aus LEC, LCS, CBLOL, LCP; je 2 aus LCK und LPL | Zwei Vierergruppen im Double Elimination (Bo5), dann K.-o. im Bo5 | Siegerregion: ihr Zweiter bei MSI direkt in die Bracket Stage |
-| MSI | 11: je 2 aus LCK, LPL, LEC, LCS, LCP; 1 aus CBLOL | Play-In mit 4 Teams (Double Elimination, Bo5, 1 kommt weiter), Bracket Stage mit 8 Teams (Double Elimination, Bo5). Direkt in der Bracket Stage: alle Erstplatzierten und der Zweite der First-Stand-Siegerregion | Sieger fährt fest zu Worlds; die Region des Zweiten bekommt einen zusätzlichen Worlds-Platz |
-| Worlds | 19: je 3 aus LCK, LPL, LEC, LCS, LCP; 2 aus CBLOL; MSI-Sieger; Zusatzplatz der MSI-Zweitregion | Play-In mit 4 Teams (CBLOL 2, LCS 3, LEC 3, LCP 3; Double Elimination, Bo5, 1 kommt weiter); Swiss Stage mit 16 Teams über 5 Runden (3 Siege weiter, 3 Niederlagen raus, Bo1 bis 2 Siege oder Niederlagen, dann Bo3, keine Duelle derselben Region); K.-o. mit 8 Teams im Bo5 | Weltmeister |
+| Season Opener | 8: je 1 aus EPL, NAPL, LBR, PPC; je 2 aus KEL und CEL | Zwei Vierergruppen im Double Elimination (Bo5), dann K.-o. im Bo5 | Siegerregion: ihr Zweiter bei den Mid-Year Masters direkt in die Bracket Stage |
+| Mid-Year Masters | 11: je 2 aus KEL, CEL, EPL, NAPL, PPC; 1 aus LBR | Play-In mit 4 Teams (Double Elimination, Bo5, 1 kommt weiter), Bracket Stage mit 8 Teams (Double Elimination, Bo5). Direkt in der Bracket Stage: alle Erstplatzierten und der Zweite der Season-Opener-Siegerregion | Sieger fährt fest zur World Championship; die Region des Zweiten bekommt einen zusätzlichen World-Championship-Platz |
+| World Championship | 19: je 3 aus KEL, CEL, EPL, NAPL, PPC; 2 aus LBR; Mid-Year-Masters-Sieger; Zusatzplatz der Mid-Year-Masters-Zweitregion | Play-In mit 4 Teams (LBR 2, NAPL 3, EPL 3, PPC 3; Double Elimination, Bo5, 1 kommt weiter); Swiss Stage mit 16 Teams über 5 Runden (3 Siege weiter, 3 Niederlagen raus, Bo1 bis 2 Siege oder Niederlagen, dann Bo3, keine Duelle derselben Region); K.-o. mit 8 Teams im Bo5 | Weltmeister |
 
 **Druck in Turnieren und K.-o.-Formaten:** Druck und Playoffs (Trait-Kontexte druck und playoffs) gelten in jeder Serie, deren Verlierer ausscheidet: K.-o.-Phase, Lower Bracket und Grand Final im Double Elimination, Swiss-Serien, in denen ein Team bei einer Niederlage vor dem Aus steht. Alle anderen Serien zählen wie die reguläre Saison (Druck nur im Entscheidungsspiel einer Serie). Der Kontext international gilt im ganzen internationalen Turnier. Dieselbe Regel gilt später für Ligaformate mit Double Elimination oder Swiss.
 
@@ -933,58 +947,58 @@ Tier-2- und Tier-3-Ligen spielen in der Regel zwei Splits parallel zu Split 2 un
 
 ### 10.2 Qualifikation und Setzlisten
 
-Turniere entstehen aus wiederverwendbaren Bausteinen: Single Elimination mit Freilosen, Double Elimination mit Upper/Lower Bracket und Grand Final (ohne Bracket-Reset) oder im Gruppenmodus, Swiss mit Paarung nach Bilanz und Regionsregel, Gruppenphase mit Auslosung (Lostöpfe nach Setzliste, Regionen möglichst getrennt) und mehrstufige Turniere. Formate stehen als Presets in den Daten; dieselben Bausteine dienen später den Ligaformaten. Teams können erst in einer späteren Stufe einsteigen (z. B. direkt in die MSI-Bracket-Stage); deren Setzliste ist dann „Direkteinsteiger, dahinter die Weitergekommenen der vorigen Stufe“. Mit originalgetreuen Formaten gilt die Platzierung der Stufen (siehe 10.3). Qualifikation vereinfacht bei „Einheitlich“: Platz 1 = Meister, 2 = Finalist, 3 = der in der regulären Saison besser platzierte Halbfinal-Verlierer, dann die übrigen Halbfinal- und Viertelfinal-Verlierer und der Rest nach Tabelle. Setzlisten jeweils in der Reihenfolge von leagues.csv.
+Turniere entstehen aus wiederverwendbaren Bausteinen: Single Elimination mit Freilosen, Double Elimination mit Upper/Lower Bracket und Grand Final (ohne Bracket-Reset) oder im Gruppenmodus, Swiss mit Paarung nach Bilanz und Regionsregel, Gruppenphase mit Auslosung (Lostöpfe nach Setzliste, Regionen möglichst getrennt) und mehrstufige Turniere. Formate stehen als Presets in den Daten; dieselben Bausteine dienen später den Ligaformaten. Teams können erst in einer späteren Stufe einsteigen (z. B. direkt in die Mid-Year-Masters-Bracket-Stage); deren Setzliste ist dann „Direkteinsteiger, dahinter die Weitergekommenen der vorigen Stufe“. Mit originalgetreuen Formaten gilt die Platzierung der Stufen (siehe 10.3). Qualifikation vereinfacht bei „Einheitlich“: Platz 1 = Meister, 2 = Finalist, 3 = der in der regulären Saison besser platzierte Halbfinal-Verlierer, dann die übrigen Halbfinal- und Viertelfinal-Verlierer und der Rest nach Tabelle. Setzlisten jeweils in der Reihenfolge von leagues.csv.
 
-- **First Stand:** Setzliste alle Ersten, dann die Zweiten.
-- **MSI:** Direkt in der Bracket Stage alle Ersten und der Zweite der First-Stand-Siegerregion; die übrigen Zweiten spielen das Play-In. Setzliste der Bracket Stage: die Ersten, dann der Bonus-Zweite, zuletzt der Play-In-Sieger (Paarungen 1-8, 4-5, 2-7, 3-6).
-- **MSI-Sonderfall (bestätigt 27.11.2026):** Hat die First-Stand-Siegerregion keinen zweiten MSI-Platz (z. B. CBLOL), geht der Bonus an die Region des First-Stand-Finalisten. Gibt es im Jahr kein First Stand (alter Spielstand), bekommt ihn die erste Liga in leagues.csv mit zwei MSI-Plätzen (LCK).
-- **Worlds-Grundverteilung (bestätigt 20.12.2026):** je 3 Plätze für LCK, LPL, LEC, LCS und LCP, 2 für die CBLOL, dazu der MSI-Sieger und ein Zusatzplatz für die Region des MSI-Zweiten. Beides ergibt sich jedes Jahr neu aus dem MSI; den Zusatzplatz bekommt der Nächstplatzierte der Liga (z. B. LCK-Platz 4, bei der LPL der Zweite der Regional Finals, gebaut 20.12.2026).
-- **Worlds:** Der MSI-Sieger ist fest dabei und steigt direkt in die Swiss Stage ein; in seiner Liga zählt er nicht mit, dort rückt der Nächste nach. Der Zusatzplatz geht an den Nächstplatzierten der Region des MSI-Finalisten und steigt ebenfalls direkt in die Swiss Stage ein. Ins Play-In geht je Liga der Platz aus dem Preset (CBLOL 2, LCS 3, LEC 3, LCP 3), gezählt ohne den MSI-Sieger. Eine Region kann so bis zu 5 Teams haben (MSI-Sieger und Zusatzplatz aus derselben Region); das ist gewollt (27.11.2026). Gibt es im Jahr kein MSI (alter Spielstand), entfallen MSI-Sieger und Zusatzplatz.
-- **Worlds Swiss Stage:** Setzliste MSI-Sieger, dann alle Ersten, Zweiten, Dritten in der Reihenfolge von leagues.csv, der Zusatzplatz, zuletzt der Play-In-Sieger. Runde 1 nach Lostöpfen: obere Hälfte gegen die gelost gemischte untere Hälfte, ohne Duell derselben Region. Danach Paarung nach Bilanz; die Regionsregel wird nur gelockert, wenn es innerhalb der Bilanzgruppe anders nicht geht (die Stufe der Lockerung wird je Runde gespeichert).
-- **Worlds K.-o.:** Die vier Besten aus der Swiss Stage (zuerst 3-0, dann 3-1) bekommen einen Gegner aus den vier anderen, möglichst nach Faltung (3-0 gegen 3-2), dann möglichst ohne Duell derselben Region; die Gegner werden reproduzierbar gelost. Die beiden 3-0-Teams stehen in verschiedenen Hälften.
-- **Gespeichert:** Sieger, Finalist und deren Regionen, bei Worlds auch die Halbfinalisten. Nur die Teilnehmer bekommen in der Turnierwoche Wochenentwicklung; dass alle Teams jede Woche trainieren, kommt mit dem Wochenplan.
+- **Season Opener:** Setzliste alle Ersten, dann die Zweiten.
+- **Mid-Year Masters:** Direkt in der Bracket Stage alle Ersten und der Zweite der Season-Opener-Siegerregion; die übrigen Zweiten spielen das Play-In. Setzliste der Bracket Stage: die Ersten, dann der Bonus-Zweite, zuletzt der Play-In-Sieger (Paarungen 1-8, 4-5, 2-7, 3-6).
+- **Mid-Year-Masters-Sonderfall (bestätigt 27.11.2026):** Hat die Season-Opener-Siegerregion keinen zweiten Mid-Year-Masters-Platz (z. B. LBR), geht der Bonus an die Region des Season-Opener-Finalisten. Gibt es im Jahr kein Season Opener (alter Spielstand), bekommt ihn die erste Liga in leagues.csv mit zwei Mid-Year-Masters-Plätzen (KEL).
+- **World-Championship-Grundverteilung (bestätigt 20.12.2026):** je 3 Plätze für KEL, CEL, EPL, NAPL und PPC, 2 für die LBR, dazu der Mid-Year-Masters-Sieger und ein Zusatzplatz für die Region des Mid-Year-Masters-Zweiten. Beides ergibt sich jedes Jahr neu aus den Mid-Year Masters; den Zusatzplatz bekommt der Nächstplatzierte der Liga (z. B. KEL-Platz 4, bei der CEL der Zweite der Regional Finals, gebaut 20.12.2026).
+- **World Championship:** Der Mid-Year-Masters-Sieger ist fest dabei und steigt direkt in die Swiss Stage ein; in seiner Liga zählt er nicht mit, dort rückt der Nächste nach. Der Zusatzplatz geht an den Nächstplatzierten der Region des Mid-Year-Masters-Finalisten und steigt ebenfalls direkt in die Swiss Stage ein. Ins Play-In geht je Liga der Platz aus dem Preset (LBR 2, NAPL 3, EPL 3, PPC 3), gezählt ohne den Mid-Year-Masters-Sieger. Eine Region kann so bis zu 5 Teams haben (Mid-Year-Masters-Sieger und Zusatzplatz aus derselben Region); das ist gewollt (27.11.2026). Gibt es im Jahr keine Mid-Year Masters (alter Spielstand), entfallen Mid-Year-Masters-Sieger und Zusatzplatz.
+- **World Championship Swiss Stage:** Setzliste Mid-Year-Masters-Sieger, dann alle Ersten, Zweiten, Dritten in der Reihenfolge von leagues.csv, der Zusatzplatz, zuletzt der Play-In-Sieger. Runde 1 nach Lostöpfen: obere Hälfte gegen die gelost gemischte untere Hälfte, ohne Duell derselben Region. Danach Paarung nach Bilanz; die Regionsregel wird nur gelockert, wenn es innerhalb der Bilanzgruppe anders nicht geht (die Stufe der Lockerung wird je Runde gespeichert).
+- **World Championship K.-o.:** Die vier Besten aus der Swiss Stage (zuerst 3-0, dann 3-1) bekommen einen Gegner aus den vier anderen, möglichst nach Faltung (3-0 gegen 3-2), dann möglichst ohne Duell derselben Region; die Gegner werden reproduzierbar gelost. Die beiden 3-0-Teams stehen in verschiedenen Hälften.
+- **Gespeichert:** Sieger, Finalist und deren Regionen, bei der World Championship auch die Halbfinalisten. Nur die Teilnehmer bekommen in der Turnierwoche Wochenentwicklung; dass alle Teams jede Woche trainieren, kommt mit dem Wochenplan.
 
 ### 10.3 Formate der Tier-1-Ligen (Preset „Originalgetreu“)
 
-| Liga | Teams | Split 1 → First Stand | Split 2 → MSI | Split 3 → Worlds |
+| Liga | Teams | Split 1 → Season Opener | Split 2 → Mid-Year Masters | Split 3 → World Championship |
 | --- | --- | --- | --- | --- |
-| LCK | 10 | LCK Cup: Gruppen, Play-In, Bo5-Playoffs; beide Finalisten | Runden 1–2: doppelte Runde im Bo3; Top 6 spielen „Road to MSI“; 2 Plätze | Runden 3–4: Legend Group (Top 5) und Rise Group getrennt, Bilanz läuft weiter; Play-In (Legend 5 und Rise 1–3); Playoffs; Plätze 1–3 (+4. bei MSI-Bonus) |
-| LPL | 14 (Einstellung: 16) | Drei Gruppen: Ascend (6), Perseverance (4), Nirvana (4); Play-In „Knight's Road“; Playoffs; beide Finalisten | Zwei Gruppen nach Split-1-Leistung; Playoffs; 2 Plätze | Ascend und Nirvana; Playoffs (Sieger fährt zu Worlds); restliche Plätze per Regional Finals der Top 4 nach Championship Points |
-| LEC | 10 (+2 Gäste aus Tier 2 in Split 1) | LEC Versus: einfache Runde im Bo1 mit 12 Teams, Top 8 in Double-Elimination-Playoffs; Sieger | Einfache Runde im Bo3, Top 6 in Bo5-Playoffs; beide Finalisten | Wie Split 2; Plätze 1–3 |
-| LCS | 8 | Lock-In: Swiss Stage im Bo3, Top 6 in Double Elimination im Bo5; Sieger | Einfache Runde im Bo3, Top-6-Playoffs; Plätze 1–2 | Wie Split 2; Plätze 1–3 |
-| CBLOL | 8 (7 Partner + 1 Gast) | CBLOL Cup im Bo1; Sieger | Bo3-Saison und Playoffs; Sieger | Bo3-Saison und Playoffs; Plätze 1–2 |
-| LCP | 8 (6 Partner + 2 Gäste) | Einfache Runde im Bo3, Top 6 in K.-o.-Phase im Bo5; Sieger | Wie Split 1; Plätze 1–2 | Swiss Stage, dann Playoffs mit 4 Teams; Plätze 1–3 |
+| KEL | 10 | KEL Cup: Gruppen, Play-In, Bo5-Playoffs; beide Finalisten | Runden 1–2: doppelte Runde im Bo3; Top 6 spielen „Road to Mid-Year Masters“; 2 Plätze | Runden 3–4: Legend Group (Top 5) und Rise Group getrennt, Bilanz läuft weiter; Play-In (Legend 5 und Rise 1–3); Playoffs; Plätze 1–3 (+4. bei Mid-Year-Masters-Bonus) |
+| CEL | 14 (Einstellung: 16) | Drei Gruppen: Ascend (6), Perseverance (4), Nirvana (4); Play-In „Knight's Road“; Playoffs; beide Finalisten | Zwei Gruppen nach Split-1-Leistung; Playoffs; 2 Plätze | Ascend und Nirvana; Playoffs (Sieger fährt zur World Championship); restliche Plätze per Regional Finals der Top 4 nach Championship Points |
+| EPL | 10 (+2 Gäste aus Tier 2 in Split 1) | EPL Versus: einfache Runde im Bo1 mit 12 Teams, Top 8 in Double-Elimination-Playoffs; Sieger | Einfache Runde im Bo3, Top 6 in Bo5-Playoffs; beide Finalisten | Wie Split 2; Plätze 1–3 |
+| NAPL | 8 | Lock-In: Swiss Stage im Bo3, Top 6 in Double Elimination im Bo5; Sieger | Einfache Runde im Bo3, Top-6-Playoffs; Plätze 1–2 | Wie Split 2; Plätze 1–3 |
+| LBR | 8 (7 Partner + 1 Gast) | LBR Cup im Bo1; Sieger | Bo3-Saison und Playoffs; Sieger | Bo3-Saison und Playoffs; Plätze 1–2 |
+| PPC | 8 (6 Partner + 2 Gäste) | Einfache Runde im Bo3, Top 6 in K.-o.-Phase im Bo5; Sieger | Wie Split 1; Plätze 1–2 | Swiss Stage, dann Playoffs mit 4 Teams; Plätze 1–3 |
 
-**Originalgetreu im Detail (Entscheidung 20.12.2026, Standard):** Die Formate stehen als Presets in `scripts/sim/league_formats.gd`, leagues.csv nennt je Split die Id. Nach der regulären Saison laufen die Stufen (Play-In, Playoffs, Swiss) auf denselben Bausteinen wie First Stand, MSI und Worlds (Grand Final ohne Bracket-Reset, Druck-Regel aus 10.1).
+**Originalgetreu im Detail (Entscheidung 20.12.2026, Standard):** Die Formate stehen als Presets in `scripts/sim/league_formats.gd`, leagues.csv nennt je Split die Id. Nach der regulären Saison laufen die Stufen (Play-In, Playoffs, Swiss) auf denselben Bausteinen wie Season Opener, Mid-Year Masters und World Championship (Grand Final ohne Bracket-Reset, Druck-Regel aus 10.1).
 
-- **LCK:** LCK Cup mit zwei Gruppen zu fünf (Baron und Elder, nach Team-OVR in Schlangenlinie verteilt), doppelte Runde im Bo3. Platz 1–2 jeder Gruppe direkt in die Playoffs, Platz 3–4 ins Play-In (Double Elimination, Bo3, 2 kommen weiter); Playoffs mit 6 Teams im Double Elimination (Bo5), die beiden Besten steigen in Runde 2 ein. Road to MSI: Top 6 der Runden 1–2 im Double Elimination (Bo5). Runden 3–4: Legend (Platz 1–5 nach Runde 2) und Rise getrennt, Bilanz läuft weiter; Legend 1–4 direkt in die Playoffs, Legend 5 und Rise 1–3 ins Play-In (Double Elimination, Bo5, 2 kommen weiter); Playoffs mit 6 Teams im Double Elimination (Bo5).
-- **LEC:** LEC Versus vorerst mit den 10 LEC-Teams, bis es Tier 2 gibt (Entscheidung 20.12.2026); Top 8 im Double Elimination, Runde 1 und 2 im Bo3, danach Bo5. Vereinfachung (akzeptiert 20.12.2026): Die ersten beiden Runden spielen im Upper *und* im Lower Bracket im Bo3, weil die Quellen nicht eindeutig sagen, welche Lower-Runden Riot dazuzählt. Spring und Summer: einfache Runde im Bo3, Top 6 im Double Elimination (Bo5).
-- **LCS:** Lock-In als Swiss Stage im Bo3 mit allen 8 Teams (3 Siege weiter, 3 Niederlagen raus, Setzliste nach Team-OVR); die besten 6 der Swiss-Platzierung spielen Double Elimination (Bo5). Spring und Summer wie die LEC.
-- **CBLOL:** Cup als einfache Runde im Bo1, Split 2 und 3 im Bo3; jeweils Top 6 im Double Elimination (Bo5). Die CBLOL behält 2 Worlds-Plätze (Riot hat 2026 auf 2 erhöht, Worlds hat 19 Teams; bestätigt 20.12.2026).
-- **LPL (gebaut 20.12.2026):** Die Gruppen werden nach der Platzierung des vorigen Splits gebildet (Split 1: Split 3 des Vorjahres; im ersten Jahr nach Team-OVR), ohne Bilanz zu übernehmen; jede Gruppe spielt eine doppelte Runde im Bo3. Split 1: Ascend (6), Perseverance (4), Nirvana (4); Knight's Road mit Ascend 5–6, Perseverance 1–2 und Nirvana 1–2 im Double Elimination (Bo5), die besten 4 kommen zu Ascend 1–4 in die Playoffs mit 8 Teams (Double Elimination, Bo5). Split 2 und 3: Ascend (Platz 1–8 des vorigen Splits) und Nirvana (6); Playoffs mit Ascend 1–6 und Nirvana 1–2. Nach Split 3 die Regional Finals: die nächsten 4 nach Championship Points ohne den Meister und den Punktbesten, K.-o. im Bo5. Worlds wie 2026 (Entscheidung 20.12.2026): Seed 1 der Grand-Final-Sieger von Split 3, Seed 2 der Punktbeste der Übrigen, Seed 3 der Sieger der Regional Finals, ein MSI-Zusatzplatz an den Zweiten der Regional Finals. Mit 16 Teams (Einstellung): je Split Ascend 8 und Nirvana 8, Top 6 der Ascend im Double Elimination (Bo5), Regional Finals und Worlds wie mit 14.
-- **LCP (gebaut 20.12.2026):** Split 1 und 2: einfache Runde im Bo3, Top 6 im einfachen K.-o. (Bo5), Platz 1 und 2 steigen im Halbfinale ein. MSI: der Meister von Split 2 und der Punktbeste der Übrigen. Split 3: Swiss Stage mit allen 8 Teams im Bo3 (3 Siege weiter, 3 Niederlagen raus), die besten 4 im Double Elimination (Bo5). Worlds: Platz 1 und 2 der Playoffs in Split 3, Platz 3 der Punktbeste der Übrigen.
-- **Platzierung und Qualifikation:** Platz im Split = Platzierung der Stufen (Sieger, Verlierer des Grand Final, Verlierer des Lower-Finales, dann wer später ausgeschieden ist; Gleichstand nach Setzplatz), danach wer in einer früheren Stufe ausschied, dahinter der Rest nach Tabelle. Daraus kommen die Plätze für First Stand, MSI und Worlds (z. B. LCK-Platz 4 für den MSI-Zusatzplatz).
+- **KEL:** KEL Cup mit zwei Gruppen zu fünf (Titan und Drachenmutter, nach Team-OVR in Schlangenlinie verteilt), doppelte Runde im Bo3. Platz 1–2 jeder Gruppe direkt in die Playoffs, Platz 3–4 ins Play-In (Double Elimination, Bo3, 2 kommen weiter); Playoffs mit 6 Teams im Double Elimination (Bo5), die beiden Besten steigen in Runde 2 ein. Road to Mid-Year Masters: Top 6 der Runden 1–2 im Double Elimination (Bo5). Runden 3–4: Legend (Platz 1–5 nach Runde 2) und Rise getrennt, Bilanz läuft weiter; Legend 1–4 direkt in die Playoffs, Legend 5 und Rise 1–3 ins Play-In (Double Elimination, Bo5, 2 kommen weiter); Playoffs mit 6 Teams im Double Elimination (Bo5).
+- **EPL:** EPL Versus vorerst mit den 10 EPL-Teams, bis es Tier 2 gibt (Entscheidung 20.12.2026); Top 8 im Double Elimination, Runde 1 und 2 im Bo3, danach Bo5. Vereinfachung (akzeptiert 20.12.2026): Die ersten beiden Runden spielen im Upper *und* im Lower Bracket im Bo3, weil die Quellen nicht eindeutig sagen, welche Lower-Runden Riot dazuzählt. Spring und Summer: einfache Runde im Bo3, Top 6 im Double Elimination (Bo5).
+- **NAPL:** Lock-In als Swiss Stage im Bo3 mit allen 8 Teams (3 Siege weiter, 3 Niederlagen raus, Setzliste nach Team-OVR); die besten 6 der Swiss-Platzierung spielen Double Elimination (Bo5). Spring und Summer wie die EPL.
+- **LBR:** Cup als einfache Runde im Bo1, Split 2 und 3 im Bo3; jeweils Top 6 im Double Elimination (Bo5). Die LBR behält 2 World-Championship-Plätze (das reale Vorbild hat 2026 auf 2 erhöht, World Championship hat 19 Teams; bestätigt 20.12.2026).
+- **CEL (gebaut 20.12.2026):** Die Gruppen werden nach der Platzierung des vorigen Splits gebildet (Split 1: Split 3 des Vorjahres; im ersten Jahr nach Team-OVR), ohne Bilanz zu übernehmen; jede Gruppe spielt eine doppelte Runde im Bo3. Split 1: Ascend (6), Perseverance (4), Nirvana (4); Knight's Road mit Ascend 5–6, Perseverance 1–2 und Nirvana 1–2 im Double Elimination (Bo5), die besten 4 kommen zu Ascend 1–4 in die Playoffs mit 8 Teams (Double Elimination, Bo5). Split 2 und 3: Ascend (Platz 1–8 des vorigen Splits) und Nirvana (6); Playoffs mit Ascend 1–6 und Nirvana 1–2. Nach Split 3 die Regional Finals: die nächsten 4 nach Championship Points ohne den Meister und den Punktbesten, K.-o. im Bo5. World Championship wie 2026 (Entscheidung 20.12.2026): Seed 1 der Grand-Final-Sieger von Split 3, Seed 2 der Punktbeste der Übrigen, Seed 3 der Sieger der Regional Finals, ein Mid-Year-Masters-Zusatzplatz an den Zweiten der Regional Finals. Mit 16 Teams (Einstellung): je Split Ascend 8 und Nirvana 8, Top 6 der Ascend im Double Elimination (Bo5), Regional Finals und World Championship wie mit 14.
+- **PPC (gebaut 20.12.2026):** Split 1 und 2: einfache Runde im Bo3, Top 6 im einfachen K.-o. (Bo5), Platz 1 und 2 steigen im Halbfinale ein. Mid-Year Masters: der Meister von Split 2 und der Punktbeste der Übrigen. Split 3: Swiss Stage mit allen 8 Teams im Bo3 (3 Siege weiter, 3 Niederlagen raus), die besten 4 im Double Elimination (Bo5). World Championship: Platz 1 und 2 der Playoffs in Split 3, Platz 3 der Punktbeste der Übrigen.
+- **Platzierung und Qualifikation:** Platz im Split = Platzierung der Stufen (Sieger, Verlierer des Grand Final, Verlierer des Lower-Finales, dann wer später ausgeschieden ist; Gleichstand nach Setzplatz), danach wer in einer früheren Stufe ausschied, dahinter der Rest nach Tabelle. Daraus kommen die Plätze für Season Opener, Mid-Year Masters und World Championship (z. B. KEL-Platz 4 für den Mid-Year-Masters-Zusatzplatz).
 - **Training:** Bei originalgetreuen Formaten entwickelt sich jede Liga einmal je Phasenwoche (auch in Wochen mit Play-In oder Playoffs), damit alle Ligen gleich viel trainieren, egal wie viele Spiele ihr Format hat.
 
-**Championship Points:** LPL und LCP vergeben Punkte für Platzierungen in allen drei Splits. Sie entscheiden über Worlds-Plätze (LPL Seed 2 und die Regional Finals, LCP Platz 3), den zweiten MSI-Platz der LCP und darüber, welche Gastteams ihren Platz verteidigen müssen (LCP, kommt mit dem Tier-1-Modell). Die Punktetabellen liegen in `data/default/championship_points.csv` (Werte 2026 nach Liquipedia und LoL Esports, Stand 20.12.2026):
+**Championship Points:** CEL und PPC vergeben Punkte für Platzierungen in allen drei Splits. Sie entscheiden über World-Championship-Plätze (CEL Seed 2 und die Regional Finals, PPC Platz 3), den zweiten Mid-Year-Masters-Platz der PPC und darüber, welche Gastteams ihren Platz verteidigen müssen (PPC, kommt mit dem Tier-1-Modell). Die Punktetabellen liegen in `data/default/championship_points.csv` (Werte 2026 nach Liquipedia und LoL Esports, Stand 20.12.2026):
 
 | Liga | Split 1 | Split 2 | Split 3 |
 | --- | --- | --- | --- |
-| LPL | Platz 1–8: 80, 50, 40, 20, 10, 10, 5, 5 | 110, 80, 50, 30, 15, 15, 10, 10 | Platz 2–8: 110, 80, 50, 30, 30, 15, 15 (der Meister fährt als Seed 1) |
-| LCP | Tabelle 7 bis 0, Map-Bilanz ×1, Playoffs 20, 15, 10, 5; negativer Stand danach auf 0 | wie Split 1, Map-Bilanz ×2 | Swiss-Bilanz 3-0: 50, 3-1: 40, 3-2: 30, 2-3: 15, 1-3: 3, 0-3: 0 |
+| CEL | Platz 1–8: 80, 50, 40, 20, 10, 10, 5, 5 | 110, 80, 50, 30, 15, 15, 10, 10 | Platz 2–8: 110, 80, 50, 30, 30, 15, 15 (der Meister fährt als Seed 1) |
+| PPC | Tabelle 7 bis 0, Map-Bilanz ×1, Playoffs 20, 15, 10, 5; negativer Stand danach auf 0 | wie Split 1, Map-Bilanz ×2 | Swiss-Bilanz 3-0: 50, 3-1: 40, 3-2: 30, 2-3: 15, 1-3: 3, 0-3: 0 |
 
-Vereinfachungen: Bei der LCP fehlen das Entscheidungsspiel in der Swiss Stage (+5 Punkte) und die Sonderregeln bei Gleichstand; die Quellen nennen für Split 2 nicht übereinstimmende Werte, übernommen ist die Fassung von LoL Esports. Bei Punktgleichheit entscheidet die bessere Platzierung im letzten Split.
+Vereinfachungen: Bei der PPC fehlen das Entscheidungsspiel in der Swiss Stage (+5 Punkte) und die Sonderregeln bei Gleichstand; die Quellen nennen für Split 2 nicht übereinstimmende Werte, übernommen ist die Fassung von LoL Esports. Bei Punktgleichheit entscheidet die bessere Platzierung im letzten Split.
 
-**LPL mit 14 oder 16 Teams (Einstellung):** Standard sind 14 Teams im Format wie 2026 mit den Gruppen Ascend (6), Perseverance (4) und Nirvana (4). Die Standarddatenbank hat 16 LPL-Teams. Im 14er-Modus spielen Dumpling Dynasty (DDY) und Golden Koi Gaming (GKG) nicht mit: Sie bleiben in den Daten, ihre Spieler starten als Vereinslose im Pool der Region China (Entscheidung 19.12.2026, ersetzt die frühere Idee mit der LPL-Academy-Liga). Welche Teams das sind, steht in leagues.csv (Spalte `teams_nur_einstellung`). Mit der Einstellung „LPL mit 16 Teams“ spielen alle 16 in der LPL, aufgeteilt in Ascend Group (8 stärkste nach OVR) und Nirvana Group (8), jede mit doppelter Runde im Bo3; die Top 6 der Ascend Group erreichen die Playoffs (wie im Web-Simulator).
+**CEL mit 14 oder 16 Teams (Einstellung):** Standard sind 14 Teams im Format wie 2026 mit den Gruppen Ascend (6), Perseverance (4) und Nirvana (4). Die Standarddatenbank hat 16 CEL-Teams. Im 14er-Modus spielen Dumpling Dynasty (DDY) und Golden Koi Gaming (GKG) nicht mit: Sie bleiben in den Daten, ihre Spieler starten als Vereinslose im Pool der Region China (Entscheidung 19.12.2026, ersetzt die frühere Idee mit der CEL-Academy-Liga). Welche Teams das sind, steht in leagues.csv (Spalte `teams_nur_einstellung`). Mit der Einstellung „CEL mit 16 Teams“ spielen alle 16 in der CEL, aufgeteilt in Ascend Group (8 stärkste nach OVR) und Nirvana Group (8), jede mit doppelter Runde im Bo3; die Top 6 der Ascend Group erreichen die Playoffs (wie im Web-Simulator).
 
-**Preset „Einheitlich“ (Einstellung):** Alle Tier-1-Ligen spielen dasselbe Format. Split 1 als einfache Runde im Bo1, Split 2 und 3 als einfache Runde im Bo3, jeweils Top 6 in Bo5-Playoffs. Keine Championship Points. Die Plätze bei First Stand, MSI und Worlds bleiben wie oben.
+**Preset „Einheitlich“ (Einstellung):** Alle Tier-1-Ligen spielen dasselbe Format. Split 1 als einfache Runde im Bo1, Split 2 und 3 als einfache Runde im Bo3, jeweils Top 6 in Bo5-Playoffs. Keine Championship Points. Die Plätze beim Season Opener, Mid-Year Masters und World Championship bleiben wie oben.
 
 ### 10.4 Tier-1-Modell (Einstellung mit drei Stufen)
 
 | Stufe | Bedeutung |
 | --- | --- |
 | Geschlossen | Kein Team verlässt Tier 1. Gastteams gelten als feste Partner. |
-| Wie 2026 (Standard) | LCK, LPL und LEC sind geschlossene Franchise-Ligen. LCS, CBLOL und LCP haben Gastplätze, die in der Offseason in einem Promotion-Turnier verteidigt werden: LCS gegen den Sieger der Tier-2-Liga (Vorbild NACL); CBLOL gegen die Top 2 der brasilianischen und die Top 2 der südamerikanischen Tier-2-Liga (Vorbild Circuito Desafiante und LRS); LCP mit den 2 schwächsten Gastteams nach Championship Points gegen die besten Teams aus PCS, VCS, LJL und Ozeanien. |
+| Wie 2026 (Standard) | KEL, CEL und EPL sind geschlossene Franchise-Ligen. NAPL, LBR und PPC haben Gastplätze, die in der Offseason in einem Promotion-Turnier verteidigt werden: NAPL gegen den Sieger der Tier-2-Liga (Vorbild NACL); LBR gegen die Top 2 der brasilianischen und die Top 2 der südamerikanischen Tier-2-Liga (Vorbild Circuito Desafiante und LRS); PPC mit den 2 schwächsten Gastteams nach Championship Points gegen die besten Teams aus PCS, VCS, LJL und Ozeanien. |
 | Offen | In jeder Region steigt der Letzte der Tier-1-Liga ab, der Sieger des regionalen Tier-2-Turniers steigt auf. |
 
 ### 10.5 Auf- und Abstieg zwischen Tier 2 und Tier 3
@@ -998,7 +1012,7 @@ Immer aktiv, aber je Region verschieden geregelt. Die Regeln liegen in `leagues.
 | Brasilien und Lateinamerika | Promo/Relegation zwischen Tier 2 und den Amateurligen nach jedem Jahr (Vorbild Circuito Desafiante). |
 | APAC | Die Letzten aus PCS, VCS und LJL spielen gegen die besten Amateurteams. |
 | Korea und China | Tier 2 sind Academy-Ligen der Franchise-Teams, daher kein Abstieg. Tier 3 ist Talentpool, aus dem Academy-Teams Spieler holen. |
-| Ozeanien | Keine Tier-1-Liga. Die regionale Liga (Vorbild FLASH Oceania) ist der höchste Wettbewerb; ihr Sieger spielt im LCP-Promotion-Turnier um einen Gastplatz. Darunter Auf- und Abstieg mit der Amateurliga. |
+| Ozeanien | Keine Tier-1-Liga. Die regionale Liga (Vorbild FLASH Oceania) ist der höchste Wettbewerb; ihr Sieger spielt im PPC-Promotion-Turnier um einen Gastplatz. Darunter Auf- und Abstieg mit der Amateurliga. |
 
 ### 10.6 Offseason
 
@@ -1012,7 +1026,7 @@ Die Offseason dauert 6 Wochen:
 
 Dazu kommen später die Promotion- und Relegationsturniere (siehe oben). Kleinere Transferfenster liegen vor Split 2 und vor Split 3.
 
-Quellen (Stand November 2026): [LoL Esports Handbook 2026](https://lolesports.com/en-US/season/115547545029543948/handbook) · [MSI und Worlds 2026](https://lolesports.com/en-GB/news/msi-and-worlds-updates) · [First Stand 2026](https://lolesports.com/en-GB/season/115547545029543948/handbook/115548016979679444) · [Worlds 2026 Format](https://rft.gg/news/league-of-legends-worlds-2026-the-complete-guide) · [LCK 2026](https://www.esports.net/wiki/tournaments/lck/) · [LPL Split 1 2026](https://www.sheepesports.com/de/lol/articles/everything-to-know-about-the-lpl-split-1/en) · [LEC 2026](https://lolesports.com/en-GB/news/lec-2026-format-update) · [LCS 2026](https://lolesports.com/en-US/news/lcs-2026-updates) · [LCP 2026](https://lolesports.com/en-AU/news/lcp-2026-season-primer) · [CBLOL Promotion 2027](https://www.sheepesports.com/de/articles/cblol-2027-promotion-tournament-five-team-introduction/en) · [NACL 2025 Split 2](https://lolesports.com/news/2025-nacl-split-2-primer) · [FLASH Oceania](https://www.strafe.com/event/flash-oceania-4bf990/)
+Quellen (Stand November 2026): [LoL Esports Handbook 2026](https://lolesports.com/en-US/season/115547545029543948/handbook) · [Mid-Year Masters und World Championship 2026](https://lolesports.com/en-GB/news/msi-and-worlds-updates) · [Season Opener 2026](https://lolesports.com/en-GB/season/115547545029543948/handbook/115548016979679444) · [World Championship 2026 Format](https://rft.gg/news/league-of-legends-worlds-2026-the-complete-guide) · [KEL 2026](https://www.esports.net/wiki/tournaments/lck/) · [CEL Split 1 2026](https://www.sheepesports.com/de/lol/articles/everything-to-know-about-the-lpl-split-1/en) · [EPL 2026](https://lolesports.com/en-GB/news/lec-2026-format-update) · [NAPL 2026](https://lolesports.com/en-US/news/lcs-2026-updates) · [PPC 2026](https://lolesports.com/en-AU/news/lcp-2026-season-primer) · [LBR Promotion 2027](https://www.sheepesports.com/de/articles/cblol-2027-promotion-tournament-five-team-introduction/en) · [NACL 2025 Split 2](https://lolesports.com/news/2025-nacl-split-2-primer) · [FLASH Oceania](https://www.strafe.com/event/flash-oceania-4bf990/)
 
 ## 11. Welt
 
@@ -1022,13 +1036,13 @@ Die Welt hat sieben Regionen mit bis zu drei Ligastufen. Erst diese Tiefe macht 
 
 | Region | Tier 1 (Vorbild) | Tier 2 (Vorbild) | Tier 3 | Teams (Standard-DB) |
 | --- | --- | --- | --- | --- |
-| EMEA | LEC | Prime League, LFL, TCL, LES; dazu EMEA Masters als Turnier | Je eine zweite Division unter jeder Tier-2-Liga | 10 + 32 + 32 = 74 |
-| Nordamerika | LCS | Academy-Liga | Amateurliga | 8 + 8 + 8 = 24 |
-| Brasilien und Lateinamerika | CBLOL | CBLOL Academy (CD), LRS | Je eine Amateurliga | 8 + 16 + 16 = 40 |
-| China | LPL | Academy-Liga | Amateurliga | 14 + 18 + 16 = 48 (Einstellung „LPL mit 16 Teams“: 16 + 16 + 16) |
-| APAC | LCP | PCS, VCS, LJL | Je eine Amateurliga | 8 + 22 + 24 = 54 |
-| Korea | LCK | LCK CL | LCK Academy | 10 + 10 + 10 = 30 |
-| Ozeanien | – (Weg über die LCP-Promotion) | Regionale Liga (Vorbild FLASH Oceania) | Amateurliga | 8 + 8 = 16 |
+| EMEA | EPL | Prime League, LFL, TCL, LES; dazu EMEA Masters als Turnier | Je eine zweite Division unter jeder Tier-2-Liga | 10 + 32 + 32 = 74 |
+| Nordamerika | NAPL | Academy-Liga | Amateurliga | 8 + 8 + 8 = 24 |
+| Brasilien und Lateinamerika | LBR | LBR Academy (CD), LRS | Je eine Amateurliga | 8 + 16 + 16 = 40 |
+| China | CEL | Academy-Liga | Amateurliga | 14 + 18 + 16 = 48 (Einstellung „CEL mit 16 Teams“: 16 + 16 + 16) |
+| APAC | PPC | PCS, VCS, LJL | Je eine Amateurliga | 8 + 22 + 24 = 54 |
+| Korea | KEL | KEL CL | KEL Academy | 10 + 10 + 10 = 30 |
+| Ozeanien | – (Weg über die PPC-Promotion) | Regionale Liga (Vorbild FLASH Oceania) | Amateurliga | 8 + 8 = 16 |
 
 Das ergibt rund 290 Teams mit etwa 2.000 Spielern und 290 Coaches. Dazu kommen rund 150 vereinslose Spieler pro Region in der SoloQ, insgesamt also etwa 3.000 Spieler im System.
 
@@ -1098,7 +1112,7 @@ Wie Teams Spieler bewerten, verlängern und verpflichten, steht im Kapitel Markt
 
 **Rookie-Grenzen je Region (Entscheidung 12.12.2026, V8a):** Die Grenze „höchstens doppelt so viele Rookies wie Rücktritte aus Kadern“ bremste kleine Regionen mit wenigen Rücktritten; ihr Pool blieb bei 4–5 Spielern. Jetzt gelten je Region eine Mindest- und eine Höchstzahl Rookies pro Offseason (`rookie_min`, `rookie_max` in `regions.csv`): Korea 4–12, China 5–16, EMEA 4–12, Nordamerika, Brasilien und APAC je 3–10 (etwa ein Drittel der Teams als Minimum, gut die Teamzahl als Maximum). `pool_ziel_je_team` bleibt 1,0, `pool_ausgleich` 1,0.
 
-**Rookie-Stärke je Region (Entscheidung 12.12.2026, V8a):** Alle Regionen erzeugten gleich starke Talente (OVR um 64, Potential 74–82). In Ligen mit niedrigerem Niveau sind das überdurchschnittliche Talente, CBLOL und LCP holten deshalb über die Jahre um +2,5 bis +2,7 OVR auf. Jetzt bekommt jede Region einen Zuschlag bzw. Abschlag auf Ziel-Overall und Potential der Rookies (`rookie_ovr_delta`, `rookie_pot_delta` in `regions.csv`), gleich dem Abstand ihrer Liga zum Startniveau von LCK/LPL (rund 76,5): Korea und China 0, EMEA −1,5 (LEC rund 75), Nordamerika −3 (LCS rund 73,5), Brasilien und APAC −6 (CBLOL/LCP rund 70,7). Begründung: Das Potential bestimmt, wo ein Spieler am Ende landet; verschiebt man Potential und Startwert um den Liga-Abstand, entwickeln sich die Talente einer Region im Mittel zum Niveau ihrer Liga statt zur Weltspitze. *Die Werte von damals gelten nicht mehr, seit 01.01.2027 gilt die Tabelle in 9.4 („Regionale Entwicklung“).*
+**Rookie-Stärke je Region (Entscheidung 12.12.2026, V8a):** Alle Regionen erzeugten gleich starke Talente (OVR um 64, Potential 74–82). In Ligen mit niedrigerem Niveau sind das überdurchschnittliche Talente, LBR und PPC holten deshalb über die Jahre um +2,5 bis +2,7 OVR auf. Jetzt bekommt jede Region einen Zuschlag bzw. Abschlag auf Ziel-Overall und Potential der Rookies (`rookie_ovr_delta`, `rookie_pot_delta` in `regions.csv`), gleich dem Abstand ihrer Liga zum Startniveau von KEL/CEL (rund 76,5): Korea und China 0, EMEA −1,5 (EPL rund 75), Nordamerika −3 (NAPL rund 73,5), Brasilien und APAC −6 (LBR/PPC rund 70,7). Begründung: Das Potential bestimmt, wo ein Spieler am Ende landet; verschiebt man Potential und Startwert um den Liga-Abstand, entwickeln sich die Talente einer Region im Mittel zum Niveau ihrer Liga statt zur Weltspitze. *Die Werte von damals gelten nicht mehr, seit 01.01.2027 gilt die Tabelle in 9.4 („Regionale Entwicklung“).*
 
 **Nachwuchs nur für Rücktritte aus Kadern (Entscheidung 12.12.2026, V7b):** Rücktritte aus dem Pool der Vereinslosen (nach Alter in Woche 1 und alle Zuschläge in Woche 6) erzeugen keinen Nachwuchs, weil in keinem Team ein Platz frei wird. Vorher wuchs der Pool nach V7 über 10 Jahre von 44 auf 141 Spieler (100 davon unter 22). Schalter `rookie_aus_pool` in `generator.csv` (0 = nein, 1 = wie vorher).
 
@@ -1166,16 +1180,16 @@ Begründung: In Regionen ohne Cap lagen die Star-Forderungen nahe am oder über 
 
 **Start:** Spieler-REP aus OVR, Liga und Erfahrung: 20 + 2 × (OVR − 60) + 10 in Tier 1 (Vereinslose −10) + 1 je Jahr über 17 (höchstens 8) ± 5, begrenzt 1–99. Team-REP: 50 + 3 × (Team-OVR − Liga-Schnitt) + 10 in Tier 1. Coach-REP bleibt vorerst fest.
 
-**Jedes Jahr** nähern sich Spieler um 30 % ihrer Leistungs-REP: die Startformel ohne Zufall plus Erfolge des Jahres (höchstens +25): Split-Titel +6, Split-Finale +2, Split-MVP +6, All-Pro +3, Rookie des Splits +3, je internationales Turnier +1, First-Stand-Sieg +5, MSI-Sieg +8, MSI-Finale +4, Weltmeister +15, Worlds-Finale +8, Worlds-Halbfinale +4. Titel, Finale und internationale Platzierungen bringen den REP-Bonus nur Spielern mit Einsatz (mindestens ein Spiel im Wettbewerb); wer zum Kader gehörte, aber nicht gespielt hat, bekommt den Titel in der Akte mit dem Zusatz „ohne Einsatz“, aber keinen Bonus, und er zählt nicht für den Legendenstatus (Entscheidung 06.12.2026). Fan Favorite wächst 50 % schneller. Vereinslose nähern sich der Leistungs-REP ohne Liga-Zuschlag. Teams nähern sich um 30 % ihrer Leistungs-REP: 50 + 10 in Tier 1 + Mittel der Split-Platzierungen (Platz 1 +20, 2 +12, 3–4 +6, 5–6 +2, ab 7 −6) + dieselben internationalen Zuschläge.
+**Jedes Jahr** nähern sich Spieler um 30 % ihrer Leistungs-REP: die Startformel ohne Zufall plus Erfolge des Jahres (höchstens +25): Split-Titel +6, Split-Finale +2, Split-MVP +6, All-Pro +3, Rookie des Splits +3, je internationales Turnier +1, Season-Opener-Sieg +5, Mid-Year-Masters-Sieg +8, Mid-Year-Masters-Finale +4, Weltmeister +15, World-Championship-Finale +8, World-Championship-Halbfinale +4. Titel, Finale und internationale Platzierungen bringen den REP-Bonus nur Spielern mit Einsatz (mindestens ein Spiel im Wettbewerb); wer zum Kader gehörte, aber nicht gespielt hat, bekommt den Titel in der Akte mit dem Zusatz „ohne Einsatz“, aber keinen Bonus, und er zählt nicht für den Legendenstatus (Entscheidung 06.12.2026). Fan Favorite wächst 50 % schneller. Vereinslose nähern sich der Leistungs-REP ohne Liga-Zuschlag. Teams nähern sich um 30 % ihrer Leistungs-REP: 50 + 10 in Tier 1 + Mittel der Split-Platzierungen (Platz 1 +20, 2 +12, 3–4 +6, 5–6 +2, ab 7 −6) + dieselben internationalen Zuschläge.
 
-**Legendenstatus:** Spieler mit mindestens 3 großen Titeln (Split-Titel, First Stand, MSI, Worlds; Worlds zählt doppelt) verlieren Reputation nur halb so schnell.
+**Legendenstatus:** Spieler mit mindestens 3 großen Titeln (Split-Titel, Season Opener, Mid-Year Masters, World Championship; World Championship zählt doppelt) verlieren Reputation nur halb so schnell.
 
 ### 12.3 Finanzen
 
 Einnahmen und Ausgaben werden einmal im Jahr in der ersten Offseason-Woche verbucht:
 
-- **Sponsoren** = Sponsor-Basis der Liga × (0,6 + 0,8 × Team-REP/100), × 1,05 je Fan Favorite im Kader. Startbudget und Sponsor-Basis stehen je Liga in den Daten (Startbudgets LCK 900, LPL 950, LEC 800, LCS 650, CBLOL 420, LCP 400 Tsd. €; Sponsor-Basis LCK 490, LPL 440, LEC 360, LCS 290, CBLOL 210, LCP 190 Tsd. €).
-- **Preisgeld** aus einer Tabelle je Wettbewerb und Platz; Liga-Preisgeld skaliert mit der Sponsor-Basis, First Stand, MSI und Worlds für alle gleich.
+- **Sponsoren** = Sponsor-Basis der Liga × (0,6 + 0,8 × Team-REP/100), × 1,05 je Fan Favorite im Kader. Startbudget und Sponsor-Basis stehen je Liga in den Daten (Startbudgets KEL 900, CEL 950, EPL 800, NAPL 650, LBR 420, PPC 400 Tsd. €; Sponsor-Basis KEL 490, CEL 440, EPL 360, NAPL 290, LBR 210, PPC 190 Tsd. €).
+- **Preisgeld** aus einer Tabelle je Wettbewerb und Platz; Liga-Preisgeld skaliert mit der Sponsor-Basis, Season Opener, Mid-Year Masters und World Championship für alle gleich.
 - **Ausgaben:** Gehälter aller Spieler im Kader und Staff-Kosten (Head Coach 20.000 € × 1,08^(Schnitt der Coach-Werte − 50)).
 - **Defizit:** Fällt das Budget unter 0, gleicht der Vorstand bis 0 aus (Zuschuss, in der Bilanz vermerkt). Ein Team mit Zuschuss muss im nächsten Jahr sparen (Gehaltsrahmen × 0,85).
 - **Rücklage-Obergrenze:** Nach der Buchung darf das Budget höchstens Rücklage-Faktor × Jahresausgaben betragen (Talentschmiede 2,0, Titeljagd und Heimatverein 1,5, Sparkurs 1,2); den Rest entnimmt der Vorstand als Gewinn.
@@ -1265,7 +1279,7 @@ Das **Hauptfenster** liegt in den Offseason-Wochen 2–5, eine Runde pro Woche. 
 
 **Notfallregel (Woche 6):** Fehlt einem Team eine Rolle, verpflichtet es den besten bezahlbaren Vereinslosen der Region (sonst den günstigsten, gibt es keinen, ein neues Talent) und füllt den Kader auf 6 auf. Danach wird die Aufstellung gesetzt.
 
-**Kleine Fenster:** je eine Runde in der letzten Woche von First Stand (vor Split 2) und MSI (vor Split 3). Nur Vereinslose und Ersatzspieler; Teams im laufenden Turnier machen nicht mit; Bedarf nur Lücken, Kader unter 6 und ein Upgrade. Zusätzliche Gehälter eines Jahres höchstens 10 % des Kontostands. Verträge beginnen im laufenden Jahr. Vereinslose nehmen ab U 0,45 an.
+**Kleine Fenster:** je eine Runde in der letzten Woche vom Season Opener (vor Split 2) und Mid-Year Masters (vor Split 3). Nur Vereinslose und Ersatzspieler; Teams im laufenden Turnier machen nicht mit; Bedarf nur Lücken, Kader unter 6 und ein Upgrade. Zusätzliche Gehälter eines Jahres höchstens 10 % des Kontostands. Verträge beginnen im laufenden Jahr. Vereinslose nehmen ab U 0,45 an.
 
 ### 12.10 Wechsel zwischen Teams
 
@@ -1289,22 +1303,22 @@ OVR\_Ziel hängt an Liga und Vorstandsprofil. Die Rolle mit dem höchsten Bedarf
 
 **Entscheidung 13.12.2026 (Schritt V9):** Jede Region hat Gehaltsregeln, angelehnt an die echten Regeln 2026. Ziel: Dauersieger brechen (höchster Titelanteil eines Teams in einer Liga lag bei rund 80 %). Die Werte stehen in `data/default/salary_rules.csv` (eine Zeile je Region), die Erfolgs- und Stufenwerte in `market.csv`, die Grenze je Vorstand in `boards.csv` (`cap_ueberschreitung`).
 
-**Gehaltsskala und Faktor 0,3:** Unsere Gehälter liegen bei etwa 30 % der echten (V8e, Seed 1, 2026: LEC Ø 65 Tsd. € gegen real rund 240 Tsd. €, Median 59 Tsd. € gegen real rund 165 Tsd. €). Damit Caps im Spiel dieselbe Wirkung haben wie in echt, waren alle Geldwerte der echten Regeln mit **0,3** skaliert. Ausnahme China (siehe unten). Ob die Wirtschaft später auf echte Werte hochskaliert wird, ist offen (Backlog, GM-Modus).
+**Gehaltsskala und Faktor 0,3:** Unsere Gehälter liegen bei etwa 30 % der echten (V8e, Seed 1, 2026: EPL Ø 65 Tsd. € gegen real rund 240 Tsd. €, Median 59 Tsd. € gegen real rund 165 Tsd. €). Damit Caps im Spiel dieselbe Wirkung haben wie in echt, waren alle Geldwerte der echten Regeln mit **0,3** skaliert. Ausnahme China (siehe unten). Ob die Wirtschaft später auf echte Werte hochskaliert wird, ist offen (Backlog, GM-Modus).
 
-**Entscheidung 19.12.2026 (GM-Plan F1): Geldfaktor 3,3.** Alle Geldwerte werden beim Laden mit `geld_faktor` (market.csv, 3,3) multipliziert: Marktwert-Basis, Rundungsschritte, Startbudgets, Sponsor-Basis, Preisgeld, Staff-Kosten, Mindestgehälter, Cap-Schwellen und Untergrenzen, Geldnot-Grenze. Die Zahlen in den CSV-Dateien und in diesem Dokument bleiben die Grundwerte; im Spiel erscheinen sie × 3,3 (z. B. LCK-Schwelle 600 Tsd. € → 1,98 Mio. €, Marktwert-Basis 10.000 € → 33.000 €). Anteile, Faktoren und Prozente ändern sich nicht. Umgesetzt in GM0, damit alle GM-Phasen mit echten Zahlen getestet werden; Prüfung „Welt gleich bis auf Geld × Faktor“ (17.22).
+**Entscheidung 19.12.2026 (GM-Plan F1): Geldfaktor 3,3.** Alle Geldwerte werden beim Laden mit `geld_faktor` (market.csv, 3,3) multipliziert: Marktwert-Basis, Rundungsschritte, Startbudgets, Sponsor-Basis, Preisgeld, Staff-Kosten, Mindestgehälter, Cap-Schwellen und Untergrenzen, Geldnot-Grenze. Die Zahlen in den CSV-Dateien und in diesem Dokument bleiben die Grundwerte; im Spiel erscheinen sie × 3,3 (z. B. KEL-Schwelle 600 Tsd. € → 1,98 Mio. €, Marktwert-Basis 10.000 € → 33.000 €). Anteile, Faktoren und Prozente ändern sich nicht. Umgesetzt in GM0, damit alle GM-Phasen mit echten Zahlen getestet werden; Prüfung „Welt gleich bis auf Geld × Faktor“ (17.22).
 
 **Entscheidung 13.12.2026 (Schritt V9b):** Die Cap-Schwellen werden mit **0,24** statt 0,3 skaliert (Mindestgehälter bleiben bei 0,3), weil der Cap mit 0,3 kaum griff (0,4–1,3 Teams mit Steuer je Liga und Jahr). Die Untergrenze bleibt 50 % der Schwelle. Die Grenze für Titeljagd sinkt von 30 % auf **15 %** über der Schwelle. Die Einzel-Obergrenzen in China bleiben in Euro gleich (245 / 154 / 84 Tsd. €; als Anteil der neuen Schwelle 43,75 / 27,5 / 15 %). Der REP-Zuwachs zählt für den Gehaltsanstieg erst ab **+3 REP** in der Saison (`erfolg_rep_ab`), damit nicht fast jeder junge Spieler einen Aufschlag bekommt. Die Tabelle zeigt die Werte seit V9b.
 
 | Region (Liga) | Cap | Schwelle | Untergrenze | Toleranz | Mindestgehalt | Besonderheit | Quelle real 2026 / Hinweis |
 |---|---|---|---|---|---|---|---|
-| Korea (LCK) | weich | 600 000 € | 300 000 € | 0 | 11 000 € | Star-Rabatt 50 % für bis zu 2 Spieler | 4 Mrd. KRW (ca. 2,5 Mio. €) Top 5, Mindestgehalt 60 Mio. KRW (ca. 38 Tsd. €); Star-Rabatt-Kriterium geschätzt |
-| EMEA (LEC) | weich | 480 000 € | 240 000 € | 5 % | 18 000 € | – | 2,0 Mio. €, Toleranz 5 %, Mindestgehalt 60 Tsd. €; Stufen wie Korea geschätzt |
-| China (LPL) | weich | 560 000 € | 280 000 € | 0 | 12 000 € | Einzel-Obergrenze nach Stufe | ca. 7 Mio. RMB (ca. 0,9 Mio. €); Schwelle **Spielwert**, Mindestgehalt und Stufen geschätzt |
-| Nordamerika (LCS) | keiner | – | – | – | 20 000 € | – | Mindestgehalt 75 Tsd. $ (ca. 65 Tsd. €) |
-| Brasilien und Lateinamerika (CBLOL) | keiner | – | – | – | 6 000 € | – | keine öffentlichen Regeln; Mindestgehalt geschätzt |
-| APAC (LCP) | keiner | – | – | – | 6 000 € | – | keine öffentlichen Regeln; Mindestgehalt geschätzt |
+| Korea (KEL) | weich | 600 000 € | 300 000 € | 0 | 11 000 € | Star-Rabatt 50 % für bis zu 2 Spieler | 4 Mrd. KRW (ca. 2,5 Mio. €) Top 5, Mindestgehalt 60 Mio. KRW (ca. 38 Tsd. €); Star-Rabatt-Kriterium geschätzt |
+| EMEA (EPL) | weich | 480 000 € | 240 000 € | 5 % | 18 000 € | – | 2,0 Mio. €, Toleranz 5 %, Mindestgehalt 60 Tsd. €; Stufen wie Korea geschätzt |
+| China (CEL) | weich | 560 000 € | 280 000 € | 0 | 12 000 € | Einzel-Obergrenze nach Stufe | ca. 7 Mio. RMB (ca. 0,9 Mio. €); Schwelle **Spielwert**, Mindestgehalt und Stufen geschätzt |
+| Nordamerika (NAPL) | keiner | – | – | – | 20 000 € | – | Mindestgehalt 75 Tsd. $ (ca. 65 Tsd. €) |
+| Brasilien und Lateinamerika (LBR) | keiner | – | – | – | 6 000 € | – | keine öffentlichen Regeln; Mindestgehalt geschätzt |
+| APAC (PPC) | keiner | – | – | – | 6 000 € | – | keine öffentlichen Regeln; Mindestgehalt geschätzt |
 
-Die echten Werte sind öffentlich berichtete Zahlen der Ligen für 2026 (Pressemeldungen und Berichte zu den Regelwerken), umgerechnet mit gerundeten Kursen; sie sind Richtwerte, keine geprüften Regeltexte. **China:** 7 Mio. RMB × 0,3 wären 270 Tsd. € und lägen unter der Top-5-Summe fast aller LPL-Teams (Ø 489 Tsd. €), fast jedes Team zahlte Steuer. Der Spielwert (V9 700 Tsd. €, seit V9b 560 Tsd. €) setzt die Schwelle relativ zur Liga ähnlich wie in Korea.
+Die echten Werte sind öffentlich berichtete Zahlen der Ligen für 2026 (Pressemeldungen und Berichte zu den Regelwerken), umgerechnet mit gerundeten Kursen; sie sind Richtwerte, keine geprüften Regeltexte. **China:** 7 Mio. RMB × 0,3 wären 270 Tsd. € und lägen unter der Top-5-Summe fast aller CEL-Teams (Ø 489 Tsd. €), fast jedes Team zahlte Steuer. Der Spielwert (V9 700 Tsd. €, seit V9b 560 Tsd. €) setzt die Schwelle relativ zur Liga ähnlich wie in Korea.
 
 **Regeln:**
 - **Mindestgehalt:** Kein Vertrag unter dem Mindestgehalt der Region (Anfangsverträge, Verlängerungen, Wechsel, Notfall-Verpflichtungen); jeder Vertrag läuft mindestens eine Saison.
@@ -1312,7 +1326,7 @@ Die echten Werte sind öffentlich berichtete Zahlen der Ligen für 2026 (Pressem
 - **Luxussteuer** am Saisonende (Bilanz in Offseason-Woche 1, mit den Verträgen der gespielten Saison), progressiv auf den Teil der Cap-Summe in jeder Stufe, Stufen in Prozent der Schwelle: 100–150 % 25 %, 150–200 % 35 %, 200–250 % 50 %, darüber 60 %. Mit Toleranz beginnt die erste Stufe erst bei Schwelle × (1 + Toleranz).
 - **Umverteilung:** Die Steuer einer Liga geht zu gleichen Teilen an die Teams, deren Cap-Summe zwischen Untergrenze und Schwelle liegt. Teams unter der Untergrenze bekommen nichts.
 - **China, Einzel-Obergrenze:** Gehalt höchstens S 245, A 154, B 84 Tsd. € (Anteil der Schwelle in `salary_rules.csv`). Stufe S ab REP 85 oder OVR 88, A ab REP 70 oder OVR 82, sonst B (Vorschlag, `stufe_*` in market.csv). Der Spieler misst ein Angebot dann an der Obergrenze, nicht an seiner höheren Forderung.
-- **Star-Kriterium (Korea):** mindestens 6 Titelpunkte in den letzten 3 Jahren, nur Titel mit Einsatz. Punkte: Split-Titel 2, First Stand 3, MSI 4, Worlds 6 (`titelpunkte_*`). Begründung: Ein Spieler braucht drei Split-Titel oder Titel plus internationalen Erfolg, ein Worlds-Sieg allein reicht.
+- **Star-Kriterium (Korea):** mindestens 6 Titelpunkte in den letzten 3 Jahren, nur Titel mit Einsatz. Punkte: Split-Titel 2, Season Opener 3, Mid-Year Masters 4, World Championship 6 (`titelpunkte_*`). Begründung: Ein Spieler braucht drei Split-Titel oder Titel plus internationalen Erfolg, ein World-Championship-Sieg allein reicht.
 - **KI je Vorstand:** Ein Team darf mit einem neuen Vertrag oder einer Verlängerung die Cap-Summe höchstens bis Schwelle × (1 + `cap_ueberschreitung`) treiben: Titeljagd 15 % (V9: 30 %), Heimatverein 5 %, Talentschmiede und Sparkurs 0 (mindestens bis zum Beginn der Steuer, also in EMEA bis zur Toleranz). Liegt es schon darüber, darf die Cap-Summe nicht weiter steigen. Die zusätzliche Steuer zählt zu den Kosten des Angebots (Bewertung und freier Rahmen), auch bei der Verlängerung eigener Stars über den Rahmen (V8e).
 - **Gehaltsrahmen:** Steuer zählt als Ausgabe, Umverteilung als Einnahme.
 
@@ -1321,14 +1335,14 @@ Die echten Werte sind öffentlich berichtete Zahlen der Ligen für 2026 (Pressem
 | Erfolg der letzten Saison | Aufschlag |
 |---|---|
 | Split-Titel (je Stück) | +8 % |
-| First-Stand-Sieg | +6 % |
-| MSI-Sieg | +10 % |
-| Worlds-Sieg | +15 % |
+| Season-Opener-Sieg | +6 % |
+| Mid-Year-Masters-Sieg | +10 % |
+| World-Championship-Sieg | +15 % |
 | Split-MVP (je Stück) | +6 % |
 | All-Pro (je Stück) | +2 % |
 | Reputationszuwachs | +1 % je Punkt, erst ab +3 REP in der Saison (seit V9b) |
 
-Begründung: Titel und MVP sind die Erfolge, für die echte Teams nachzahlen müssen; die Reputation fängt Leistung ab, die keinen Titel bringt. Ein Meister mit drei Split-Titeln und MSI-Sieg kommt auf etwa +34 % plus REP-Zuwachs (meist +5 bis +10), also nahe an der Obergrenze. Das macht einen kompletten Meisterkader rund 40 % teurer und bringt ihn in Cap-Regionen über die Schwelle, in Regionen ohne Cap an den Gehaltsrahmen. Die Obergrenze verhindert, dass einzelne Stars unbezahlbar werden. Dass auch ein großer REP-Zuwachs ohne Titel die Forderung hebt (junge Aufsteiger), ist gewollt; kleine Zuwächse unter +3 zählen seit V9b nicht (vorher hatten rund 70 % aller Spieler einen Aufschlag, danach rund 55 %).
+Begründung: Titel und MVP sind die Erfolge, für die echte Teams nachzahlen müssen; die Reputation fängt Leistung ab, die keinen Titel bringt. Ein Meister mit drei Split-Titeln und Mid-Year-Masters-Sieg kommt auf etwa +34 % plus REP-Zuwachs (meist +5 bis +10), also nahe an der Obergrenze. Das macht einen kompletten Meisterkader rund 40 % teurer und bringt ihn in Cap-Regionen über die Schwelle, in Regionen ohne Cap an den Gehaltsrahmen. Die Obergrenze verhindert, dass einzelne Stars unbezahlbar werden. Dass auch ein großer REP-Zuwachs ohne Titel die Forderung hebt (junge Aufsteiger), ist gewollt; kleine Zuwächse unter +3 zählen seit V9b nicht (vorher hatten rund 70 % aller Spieler einen Aufschlag, danach rund 55 %).
 
 ## 13. Standarddatenbank
 
@@ -1337,7 +1351,7 @@ Die Standarddatenbank (Teams, Kader, Werte, Traits, Coaches) liegt im Godot-Proj
 **Aufbau der Welt:**
 
 - Alle Teams und Spieler sind fiktiv. Realnamen sind optional und können per CSV ergänzt werden.
-- Tier-1-Ligen: LEC, LCS, CBLOL (mit argentinischen Teams und einzelnen Venezolanern), LPL, LCP und LCK. Spieler und Teamnamen folgen der Kultur der Region; koreanische Importspieler gibt es in allen Ligen, in der LEC nur wenige.
+- Tier-1-Ligen: EPL, NAPL, LBR (mit argentinischen Teams und einzelnen Venezolanern), CEL, PPC und KEL. Spieler und Teamnamen folgen der Kultur der Region; koreanische Importspieler gibt es in allen Ligen, in der EPL nur wenige.
 - In Korea tragen Teams Namen fiktiver Konzerne mit augenzwinkernden Firmennamen. Byeol Nebula und DT Signal sind die großen Rivalen.
 - Spanische und französische Spieler sitzen vor allem in Tier 2 (LES, LFL).
 - Tier 3 enthält die Community-Teams aus dem Discord und das Seniorenteam Silberrücken.
@@ -1444,12 +1458,12 @@ Clutch Player,positiv,stat_bonus|stat=mec|wert=5|kontext=druck;schwankung|faktor
 Lane Bully,positiv,stat_bonus|stat=lan|wert=5|phase=laning;gank_anteil|wer=killer|wert=-0.08,"+5 Laning in der Lane-Phase."
 ```
 
-**leagues.csv** (teams = Teamzahl im Standard, teams\_einstellung = Teamzahl, wenn eine Einstellung sie ändert; format\_split1–3 = Format-Preset je Split im originalgetreuen Modus (`LeagueFormats`; für die LPL mit 16 Teams gilt die Variante `<id>_16`), noch nicht gebaute Formate als `geplant:name`; first\_stand, msi, worlds = feste Plätze ohne Zusatzplätze aus Turnieren; tier1\_modell = Verhalten im Modell „Wie 2026“: `franchise` (geschlossen) oder `gast` (Gastplätze werden in der Offseason verteidigt); gastplaetze = Zahl der Gastplätze; parent = Liga, in die Talente aufsteigen)
+**leagues.csv** (teams = Teamzahl im Standard, teams\_einstellung = Teamzahl, wenn eine Einstellung sie ändert; format\_split1–3 = Format-Preset je Split im originalgetreuen Modus (`LeagueFormats`; für die CEL mit 16 Teams gilt die Variante `<id>_16`), noch nicht gebaute Formate als `geplant:name`; first\_stand, mym, worlds = feste Plätze ohne Zusatzplätze aus Turnieren; tier1\_modell = Verhalten im Modell „Wie 2026“: `franchise` (geschlossen) oder `gast` (Gastplätze werden in der Offseason verteidigt); gastplaetze = Zahl der Gastplätze; parent = Liga, in die Talente aufsteigen)
 
 ```csv
-id,name,region,tier,teams,teams_einstellung,format_split1,format_split2,format_split3,first_stand,msi,worlds,tier1_modell,gastplaetze,parent
-LCK,LCK,Korea,1,10,,geplant:lck_cup,lck,geplant:lck_legend_rise,2,2,3,franchise,0,
-LPL,LPL,China,1,14,16,geplant:lpl_gruppen3,geplant:lpl_gruppen2,geplant:lpl_ascend_nirvana,2,2,3,franchise,0,
+id,name,region,tier,teams,teams_einstellung,format_split1,format_split2,format_split3,opener,mym,worlds,tier1_modell,gastplaetze,parent
+KEL,KEL,Korea,1,10,,geplant:kel_cup,kel,geplant:kel_legend_rise,2,2,3,franchise,0,
+CEL,CEL,China,1,14,16,geplant:cel_gruppen3,geplant:cel_gruppen2,geplant:cel_ascend_nirvana,2,2,3,franchise,0,
 ```
 
 Die Spalte `league` in teams.csv enthält die `id` der Liga. Beim Laden meldet das Spiel unbekannte Ligen, abweichende Tiers, falsche Teamzahlen, unbekannte Formate und ein unbekanntes `parent` als Warnung.
@@ -1464,7 +1478,7 @@ P102,P103,80
 
 In players.csv darf `language` eine Liste sein, zum Beispiel `en;ko`.
 
-Im LoL-Fanprojekt liefert die Standarddatenbank echte Champion-Namen. In der späteren eigenen Version wird nur champions.csv ausgetauscht.
+Die Champions in champions.csv sind eigene Figuren (Entscheidung 02.01.2027, Kapitel 1).
 
 ## 15. Oberfläche
 
@@ -1490,7 +1504,7 @@ Eine Oberleiste wie im Football Manager mit Bereichen und Unterseiten:
 | Portal | Übersicht, Nachrichten, Kalender |
 | Kader | Kader, Aufstellung, Training, Taktik (Platzhalter) |
 | Markt | Vereinslose, Transfers, Verträge |
-| Wettbewerbe | Übersicht (Kachel je Liga und Turnier), Liga-Seite mit Reitern, First Stand / MSI / Worlds |
+| Wettbewerbe | Übersicht (Kachel je Liga und Turnier), Liga-Seite mit Reitern, Season Opener / Mid-Year Masters / World Championship |
 | Verein | Finanzen, Vorstand, Coach |
 | Welt | Ligen, Statistiken, Historie, Lexikon |
 
@@ -1500,8 +1514,8 @@ Rechts stehen Datum, Woche und Phase und ein großer **Weiter**-Knopf (eine Woch
 - **Kalender** (Entscheidung 05.12.2026): eine Liste mit einer Zeile je Woche (Phase, Spiele deines Teams), die aktuelle Woche hervorgehoben.
 - **Match- und Saison-Bildschirm** werden in Wettbewerbe weiterverwendet und ans Theme angepasst (Entscheidung 05.12.2026).
 - **Wettbewerbe** (Entscheidung 06.12.2026, UI2b): Die Übersicht zeigt je Liga (nach Tier) und je internationalem Turnier eine Kachel statt aller Tabellen untereinander. Die Liga-Seite hat die Reiter Übersicht (Meister, Bilanz des Meisters, Tabellenerster, Split-MVP, Spiele, Ø Spieldauer, Kills pro Spiel, kürzestes und längstes Spiel, meiste Kills in einem Spiel, je mit Link aufs Match), Tabelle, Playoffs und Statistiken (Spieler: Spiele, MVPs, KDA, Kills pro Spiel, Kill-Beteiligung, Gold pro Minute, Ø Note; Teams: Siegquote, Kills pro Spiel, Gold pro Minute, Drachen pro Spiel, Ø Spieldauer), dazu die Split-Auswahl 1–3 des laufenden Jahres. Vorbild: Liga-Seiten von Games of Legends. Gezeigt wird nur, was die Simulation erfasst; fehlende Werte stehen im Backlog.
-- **Match-Seite aus Links** (Entscheidung 06.12.2026, UI2b, überarbeitet mit UI2c): Spiele des laufenden Jahres öffnen eine Match-Seite im Spielrahmen mit dem angeklickten Spiel aufgeklappt. Kopf mit dem echten Wettbewerb (z. B. „Worlds · Swiss Stage · Runde 2 · 1-0 · Bo1“), Teams als Links und Serienstand; je Spiel Kennzahlen, Goldverlauf pro Minute (Golddifferenz, Markierung bei Minute 14), Spielverlauf und Bewertungen mit Spieler-Links. Zurück über den Rahmen, kein eigener Zurück-Knopf. Spiele früherer Jahre sind nicht gespeichert (Speicherregeln) und deshalb nicht klickbar. Der alte Match-Bildschirm bleibt unter „Entwicklung“.
-- **Turnierbaum oder Liste** (Entscheidung 06.12.2026, UI2c): Liga-Playoffs und First Stand, MSI, Worlds stehen standardmäßig als Turnierbaum (vorhandene Bausteine), umschaltbar auf eine Liste („Baum / Liste“ oben rechts). Die Wahl merkt sich das Spiel in `user://ui.cfg`, nicht im Spielstand. Die Swiss Stage steht je Runde nach Bilanz vor dem Spiel gruppiert. Jede gespielte Serie im Baum öffnet das Match.
+- **Match-Seite aus Links** (Entscheidung 06.12.2026, UI2b, überarbeitet mit UI2c): Spiele des laufenden Jahres öffnen eine Match-Seite im Spielrahmen mit dem angeklickten Spiel aufgeklappt. Kopf mit dem echten Wettbewerb (z. B. „World Championship · Swiss Stage · Runde 2 · 1-0 · Bo1“), Teams als Links und Serienstand; je Spiel Kennzahlen, Goldverlauf pro Minute (Golddifferenz, Markierung bei Minute 14), Spielverlauf und Bewertungen mit Spieler-Links. Zurück über den Rahmen, kein eigener Zurück-Knopf. Spiele früherer Jahre sind nicht gespeichert (Speicherregeln) und deshalb nicht klickbar. Der alte Match-Bildschirm bleibt unter „Entwicklung“.
+- **Turnierbaum oder Liste** (Entscheidung 06.12.2026, UI2c): Liga-Playoffs und Season Opener, Mid-Year Masters, World Championship stehen standardmäßig als Turnierbaum (vorhandene Bausteine), umschaltbar auf eine Liste („Baum / Liste“ oben rechts). Die Wahl merkt sich das Spiel in `user://ui.cfg`, nicht im Spielstand. Die Swiss Stage steht je Runde nach Bilanz vor dem Spiel gruppiert. Jede gespielte Serie im Baum öffnet das Match.
 - **Liga-Statistiken** (Entscheidung 06.12.2026, UI2c): oben Bestenlisten (Top 5: MVPs, KDA, Kill-Beteiligung, Gold pro Minute, Ø Note), darunter die volle Tabelle; beide mit dem Filter „mindestens X Spiele“, Standard die halbe Spielzahl des Splits (Team mit den meisten Spielen). Teams als Wappen und Kürzel mit Link.
 
 ### 15.3 Spielerakte und Teamseite
@@ -1511,7 +1525,7 @@ Jeder Spielername ist ein Link auf die Spielerakte:
 - **Kopf:** Name, Gamertag, Alter, Herkunft und Sprachen, Team, Rolle, Status (Starter, Ersatz, vereinslos), OVR groß, Potential als Sterne, Reputation. Das Potential steht für alle Spieler als Sterne mit dem Hinweis „Schätzung, Scouting kommt später“ (Entscheidung 05.12.2026).
 - **Werte** als Balken mit der Liga-Mitte (mittlere 50 % der Starter derselben Rolle) als grauem Band. Die Schlüsselwerte der Rolle (die zwei wichtigsten im OVR, bei Gleichstand alle gleich gewichteten, also 2–3) stehen fett mit einem kleinen Punkt davor wie im Football Manager; die genauen Gewichte zeigt die Seite nicht mehr, nur der Tooltip unter „So wird gerechnet“ (Entscheidung 12.12.2026, vorher „×0,35“ neben jedem Wert). Der Overall-Balken steht bündig darunter.
 - **Traits** zeigen ihre Art an Farbe und Symbol: ▲ positiv (grün), ◆ gemischt (gelb), ▼ negativ (rot), mit kleiner Legende (Entscheidung 06.12.2026).
-- **Form der letzten 5 Spiele** nach Serie gruppiert („LCK Split 3 · Playoffs · Finale vs GFB 1:3 Bo5“), Gegner als Team-Link, jedes Spiel öffnet das Match; Liga- und Turnierspiele. Kurve und Liste in derselben Reihenfolge, ältestes Spiel zuerst (Entscheidung 06.12.2026).
+- **Form der letzten 5 Spiele** nach Serie gruppiert („KEL Split 3 · Playoffs · Finale vs GFB 1:3 Bo5“), Gegner als Team-Link, jedes Spiel öffnet das Match; Liga- und Turnierspiele. Kurve und Liste in derselben Reihenfolge, ältestes Spiel zuerst (Entscheidung 06.12.2026).
 - **Traits** mit Tooltip, **Saisonform** (Spielerform, Team-Moral, Zuschlag), **Form der letzten 5 Spiele** als Kurve, **Saisonstatistik**, **Vertrag** (Gehalt, Ende, Buyout, Marktwert), **Karriereverlauf** je Jahr.
 - **Erfolge** zeigen Titel des laufenden Jahres sofort, sobald der Wettbewerb entschieden ist (Split-Titel, Finale, MVP, All-Pro, Turnierplatzierungen), aus den gespeicherten Ergebnissen des Jahres plus Chronik (Entscheidung 06.12.2026, vorher erschienen Titel erst am Jahresende). Akte und Chronik zählen Titel für den ganzen Kader zum Zeitpunkt des Titels; Spieler ohne Einsatz im Wettbewerb bekommen den Zusatz „ohne Einsatz“ (z. B. „1× Liga-Titel (ohne Einsatz)“). Den Reputations-Bonus gibt es nur mit Einsatz (Entscheidung 06.12.2026, siehe 12.2).
 - Verdeckte Werte (Professionalität, Charisma, Potential als genaue Zahl) nur als Debug-Info mit dem Hinweis „Debug“; später über Scouting als Spanne.
@@ -1571,12 +1585,12 @@ Die Seiten zeigen vorerst nur an; Aktionen kommen mit dem GM-Modus (Aufstellen u
 - Verein › Finanzen zeigt die Bilanz des letzten gebuchten Jahres (Offseason-Woche 1) und den Verlauf aller Jahre als Liniendiagramm (Budget nach der Bilanz, Einnahmen, Ausgaben). Der Gehaltsrahmen ist derselbe, mit dem die KI auf dem Markt rechnet; „belegt“ sind die Verträge, die über die laufende Saison hinaus gelten.
 - Verein › Vorstand beschreibt das Profil in Sätzen, die aus `boards.csv` entstehen (keine Zahlen außer Prozent und Faktor der Rücklage). Ziele und Zufriedenheit sind Platzhalter bis zum GM-Modus; der Coach-Vertrag bis zum Mitarbeitermarkt (V9).
 - Markt › Verträge: „wechselwillig“ ist dieselbe Unzufriedenheit, mit der die Simulation entscheidet, ob ein Spieler auf den Markt kommt (Schwelle `wechselwillig_ab`); die Forderung ist die aktuelle mit Reputation und Saisonleistung.
-- Markt › Transfers liest eine Wechselliste aus der Chronik: Jeder Wechsel (Fenster First Stand, MSI, Hauptfenster, Notfall in Offseason-Woche 6) wird mit Spieler, Rolle, von, nach, Ablöse, Gehalt, Fenster und OVR beim Wechsel aufgezeichnet. Ein Transferjahr umfasst die kleinen Fenster der Saison und das Hauptfenster danach. Nur Aufzeichnung, die Simulation ändert sich nicht.
+- Markt › Transfers liest eine Wechselliste aus der Chronik: Jeder Wechsel (Fenster Season Opener, Mid-Year Masters, Hauptfenster, Notfall in Offseason-Woche 6) wird mit Spieler, Rolle, von, nach, Ablöse, Gehalt, Fenster und OVR beim Wechsel aufgezeichnet. Ein Transferjahr umfasst die kleinen Fenster der Saison und das Hauptfenster danach. Nur Aufzeichnung, die Simulation ändert sich nicht.
 - Portal › Kalender zeigt das Jahr nach Phasen und Wochen mit den Transferfenstern; kommende Spiele nur aus dem Liga-Spielplan, weil Playoff- und Turniergegner erst nach dem letzten Spieltag bzw. der Auslosung feststehen.
 - Teamwappen: zuerst `assets/logos/<Kürzel>.svg` (ab 19.12.2026, alle 60 Tier-1-Teams; Import-Skalierung 3 = 360 px, Mipmaps), dann `<Kürzel>.png` (quadratisch, ab 256 px, transparent); ohne Datei zeigt das Wappen die Initialen auf der Teamfarbe (z. B. Tier-3-Teams MMF, SBR). Anleitung `assets/logos/LIESMICH.txt`.
 - Nachbesserung (12.12.2026): Finanzen sagen „für nächste Saison gebunden“ statt „belegt“; der Verlauf ist erst ab zwei Bilanzen ein Diagramm. Transfers starten im letzten Fenster mit Wechseln, chronologisch (neueste oben), mit Woche und Alter beim Wechsel. Der Kalender zeigt den restlichen Spielplan und alle Ergebnisse des Jahres mit Match-Link.
 - Teil B (12.12.2026): Welt › Historie zeigt je Jahr Turniersieger, Meister aller Ligen, Auszeichnungen, Rücktritte bekannter Spieler (OVR ab 75, ein großer Titel oder Reputation ab 60) und die größten Transfers. Welt › Statistiken zeigt ewige Bestenlisten (Titel von Spielern und Teams, MVPs, Ligaspiele als Maps). Portal › Übersicht hat „Neuigkeiten der Woche“ als Vorstufe zum Postfach. Dafür behält die Chronik die Erfolge und die Reputation zurückgetretener Spieler und die Ligaspiele je Spieler und Jahr.
-- Hall of Fame: noch nicht entschieden. Die Seite zeigt als Entwurf die Kandidaten nach Legendenstatus (mindestens 3 große Titel mit Einsatz, Worlds doppelt), aktive und zurückgetretene. Offen: Aufnahme erst nach dem Rücktritt, weitere Kriterien (MVPs, All-Pro, Spiele, Reputation), eigene Hall of Fame je Region.
+- Hall of Fame: noch nicht entschieden. Die Seite zeigt als Entwurf die Kandidaten nach Legendenstatus (mindestens 3 große Titel mit Einsatz, World Championship doppelt), aktive und zurückgetretene. Offen: Aufnahme erst nach dem Rücktritt, weitere Kriterien (MVPs, All-Pro, Spiele, Reputation), eigene Hall of Fame je Region.
 
 **Wochenablauf (Entscheidung 30.12.2026, GM2):**
 
@@ -1591,6 +1605,8 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 
 ### 16.1 Nächste Schritte
 
+**Als Nächstes (Entscheidung 01.01.2027): Match-Erlebnis** vor GM3, Plan mit Phasen M0–M6 und den Entscheidungen vom 02.01.2027 in `docs/PLAN_MATCH.md`.
+
 1. **Oberfläche UI3–UI4** (eingeschoben vor V7, siehe Kapitel Oberfläche und `docs/PLAN_UI.md`; UI1 Theme, Hauptmenü und Spielrahmen sowie UI2–UI2c Spielerakte, Teamseite, Links, Liga- und Turnierseiten sind gebaut): Tooltips und Lexikon (UI3) und das Befüllen der Seiten (UI4 Teil A und B, 12.12.2026) sind gebaut; offen sind Welt › Ligen und die Entscheidung zur Hall of Fame.
 2. **V7 Rücktritte und Professionalität:** gebaut am 12.12.2026 (siehe Prototyp-Stand). Offen bleibt der Burnout-Teil der Professionalität (mit Burnout).
 3. **Match-Kalibrierung:** gebaut am 12.12.2026 (fightDiv 90, Prüfung über viele Paare, neue Sollwerte; siehe Prototyp-Stand).
@@ -1598,7 +1614,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
    - Gehaltskurve (1,12^OVR) und Budgets so abstimmen, dass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme).
    - Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam abstimmen; Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten.
    - Starterwechsel (Ø 1,42 im Lauf nach V6e, Richtwert höchstens 1,3) über die Schwelle „abgegeben für einen besseren Vereinslosen“ (wechsel\_schwelle) und die Pokern-Werte einstellen.
-   - Spielbonus und Training prüfen (LPL-Vorteil +12 % ist noch nicht sichtbar).
+   - Spielbonus und Training prüfen (CEL-Vorteil +12 % ist noch nicht sichtbar).
    - Echte Importregeln je Liga, Salary Cap und Mindestverträge recherchieren und als Liga-Daten eintragen.
    - Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), im Markt und im Spiel gleich; Teamsprachen außer Englisch im Spiel lernbar.
    - Rookie-Stärke je Region als Anker für den Liga-Schnitt: gebaut mit V8a (12.12.2026).
@@ -1609,8 +1625,8 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 
 ### 16.2 Weltbau
 
-- Originalgetreue Ligaformate je Region (LCK Cup, LPL-Gruppen, LEC Versus, LCS Lock-In mit Swiss, Double-Elimination-Playoffs, Championship Points) auf den Turnier-Bausteinen.
-- Tier-2- und Tier-3-Ligen, Auf- und Abstieg, Promotion-Turniere, LPL mit 14 Teams und Academy-Liga; danach Weltentwicklung und Vereinslosen-Pool neu kalibrieren.
+- Originalgetreue Ligaformate je Region (KEL Cup, CEL-Gruppen, EPL Versus, NAPL Lock-In mit Swiss, Double-Elimination-Playoffs, Championship Points) auf den Turnier-Bausteinen.
+- Tier-2- und Tier-3-Ligen, Auf- und Abstieg, Promotion-Turniere, CEL mit 14 Teams und Academy-Liga; danach Weltentwicklung und Vereinslosen-Pool neu kalibrieren.
 - Ligen parallel in Threads (reproduzierbar), damit rund 290 Teams in Echtzeit laufen.
 - Voller Welt-Bildschirm.
 
@@ -1627,7 +1643,7 @@ Dieses Kapitel fasst zusammen, was als Nächstes gebaut wird und welche Systeme 
 - **GM-Modus:** eigenes Team, Kader, Verträge, Coach, Trainingsplan, Vorstandsziele, Entlassung. Plan: `docs/PLAN_GM.md` (Entwurf 13.12.2026).
 - **Career-Modus:** eigener Spieler, Wochenentscheidungen, Interviews, Vertragsangebote, Wechselwünsche.
 - **Wochenloop** mit Ereignissen (Mails, Angebote, Konflikte, Medien).
-- **Darstellung:** Gold-Graph pro Spiel, Formeln über Tooltips, Form und Chemistry je Saisonspiel, später eine einfache 2D-Minimap.
+- **Darstellung:** Gold-Graph pro Spiel, Formeln über Tooltips, Form und Chemistry je Saisonspiel. Live-Match mit Ticker, Anzeigetafel und Sound, später eine Karte (Plan: `docs/PLAN_MATCH.md`).
 - **Daten:** CSV-Format mit sieben Dateien und `id`-Verknüpfung, Fehlerliste beim Import.
 
 ### 16.5 Später und Ideen
@@ -1662,7 +1678,7 @@ Gelernt wird nur Englisch: Ist die Teamsprache Englisch, steigt der Englischwert
 
 ### 17.5 Traits
 
-Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 bei First Stand, MSI und Worlds) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, der Burnout-Teil von Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait. Langlebig wirkt seit 27.11.2026 auf die Alterung (Baustein alterung). Fan Favorite wirkt seit Schritt V2 auf Sponsoren (+5 %) und Reputationswachstum (+50 %) über die Bausteine sponsor und reputation.
+Seit dem Trait-Abgleich am 27.11.2026 wirken die Traits wie in den Tabellen oben, Art und Tooltips stammen aus diesem Dokument. Noch ohne Wirkung, weil die Mechanik fehlt: Invader „Kills und Tode in Phase 2 doppelt so häufig“ (Jungler sterben in der Laning-Phase nie), Risikoarm „−3 MEC bei Outplays“ (es gibt keine Outplays), der Kontext international (wirkt seit 27.11.2026 beim Season Opener, Mid-Year Masters und World Championship) sowie alle Traits oder Teileffekte, die Burnout, Champions, Reputation, Interviews oder Alterung brauchen (Grinder-Burnout, Ironman, der Burnout-Teil von Langlebig, Champion Ocean, Meta-Chaser, Meta-Macher, One-Trick, Medienprofi). Die Tooltips sagen das jeweils dazu. Nur für einen Trait gebaut sind bisher die Bausteine roam, weak\_side, shotcaller, spaetstarter und niederlage\_form (Tilt-Proof, Perfektionist); fokus\_lane\_kills nutzt derzeit kein Trait. Langlebig wirkt seit 27.11.2026 auf die Alterung (Baustein alterung). Fan Favorite wirkt seit Schritt V2 auf Sponsoren (+5 %) und Reputationswachstum (+50 %) über die Bausteine sponsor und reputation.
 
 ### 17.6 Teamwerte: Chemistry
 
@@ -1678,17 +1694,17 @@ Für das eigene Team gibt es seit 30.12.2026 einen Wochenfokus (17.25); KI-Teams
 
 ### 17.9 Saison und Jahresablauf: Ligen und Weltkalender
 
-Ligen stehen als Daten in `data/default/leagues.csv` (Region, Tier, Teamzahl, Format je Split, Plätze bei First Stand, MSI und Worlds, Tier-1-Modell, Gastplätze). Die Einstellungen (Tier-1-Modell, Formate, LPL mit 16 Teams, Burnout, Draft, Spielerinnen) liegen als `GameSettings` mit Standardwerten in `data/default/game_settings.tres`; außer bei der Erzeugung der Welt werden sie noch nicht ausgewertet. Formate, die es noch nicht gibt, stehen in leagues.csv als `geplant:…`.
+Ligen stehen als Daten in `data/default/leagues.csv` (Region, Tier, Teamzahl, Format je Split, Plätze beim Season Opener, Mid-Year Masters und World Championship, Tier-1-Modell, Gastplätze). Die Einstellungen (Tier-1-Modell, Formate, CEL mit 16 Teams, Burnout, Draft, Spielerinnen) liegen als `GameSettings` mit Standardwerten in `data/default/game_settings.tres`; außer bei der Erzeugung der Welt werden sie noch nicht ausgewertet. Formate, die es noch nicht gibt, stehen in leagues.csv als `geplant:…`.
 
-**Weltkalender (Teil 2):** `World` (`scripts/sim/world.gd`) spielt das Jahr mit den Phasen und Wochenzahlen aus Kapitel 10 (43 Wochen, Start 2026). Nur die sechs Tier-1-Ligen spielen, alle parallel. Standard seit 20.12.2026: originalgetreue Formate aus leagues.csv für alle sechs Ligen (siehe 17.24). Mit der Einstellung „Einheitlich“ spielen alle Ligen das Preset „Einheitlich“ (Split 1 `single1` Bo1, Split 2 und 3 `single3` Bo3, Top 6 in Bo5-Playoffs). Die LPL spielt mit 14 Teams (Einstellung 16). First Stand, MSI und Worlds werden gespielt (siehe Internationale Turniere). Eine Liga spielt pro Woche aufgerundet „offene Schritte / offene Wochen der Phase“ (Schritt = Spielwoche oder Playoff-Runde); reicht die Phase, ist sie vor Phasenende fertig und wartet (die LPL mit 16 Teams spielt in Split 1 in einigen Wochen zwei Schritte). Werte, Form und Chemistry tragen sich von Split zu Split und ins nächste Jahr weiter. Seeds: je Liga, Split und Jahr ein fester Unter-Seed aus dem Welt-Seed (FNV-1a über „Weltseed|Jahr|Liga|Split“). Pro Liga und Split werden Meister, Finalist, Tabelle und Auszeichnungen gespeichert; die vollständige Saison bleibt für das laufende und das letzte Jahr erhalten. Bildschirm: einfacher Tab „Welt“ mit Karten je Liga; Klick zeigt die Saison im Saison-Bildschirm (nur ansehen).
+**Weltkalender (Teil 2):** `World` (`scripts/sim/world.gd`) spielt das Jahr mit den Phasen und Wochenzahlen aus Kapitel 10 (43 Wochen, Start 2026). Nur die sechs Tier-1-Ligen spielen, alle parallel. Standard seit 20.12.2026: originalgetreue Formate aus leagues.csv für alle sechs Ligen (siehe 17.24). Mit der Einstellung „Einheitlich“ spielen alle Ligen das Preset „Einheitlich“ (Split 1 `single1` Bo1, Split 2 und 3 `single3` Bo3, Top 6 in Bo5-Playoffs). Die CEL spielt mit 14 Teams (Einstellung 16). Season Opener, Mid-Year Masters und World Championship werden gespielt (siehe Internationale Turniere). Eine Liga spielt pro Woche aufgerundet „offene Schritte / offene Wochen der Phase“ (Schritt = Spielwoche oder Playoff-Runde); reicht die Phase, ist sie vor Phasenende fertig und wartet (die CEL mit 16 Teams spielt in Split 1 in einigen Wochen zwei Schritte). Werte, Form und Chemistry tragen sich von Split zu Split und ins nächste Jahr weiter. Seeds: je Liga, Split und Jahr ein fester Unter-Seed aus dem Welt-Seed (FNV-1a über „Weltseed|Jahr|Liga|Split“). Pro Liga und Split werden Meister, Finalist, Tabelle und Auszeichnungen gespeichert; die vollständige Saison bleibt für das laufende und das letzte Jahr erhalten. Bildschirm: einfacher Tab „Welt“ mit Karten je Liga; Klick zeigt die Saison im Saison-Bildschirm (nur ansehen).
 
-### 17.10 Saison und Jahresablauf: LPL-Format
+### 17.10 Saison und Jahresablauf: CEL-Format
 
-Standard 14 Teams (19.12.2026): DDY und GKG spielen nicht, ihre Spieler starten vereinslos. Originalgetreu spielt die LPL das Format 2026 (mit 16 Teams Ascend 8 / Nirvana 8, Formate `lpl_split*_16`); das alte Preset `lpl` in Season.PRESETS wird in der Welt nicht genutzt. Siehe 17.24.
+Standard 14 Teams (19.12.2026): DDY und GKG spielen nicht, ihre Spieler starten vereinslos. Originalgetreu spielt die CEL das Format 2026 (mit 16 Teams Ascend 8 / Nirvana 8, Formate `cel_split*_16`); das alte Preset `cel` in Season.PRESETS wird in der Welt nicht genutzt. Siehe 17.24.
 
 ### 17.11 Welt: Simulationstiefe
 
-Spielstände gibt es (`scripts/sim/world_save.gd`, Format siehe Abschnitt Spielstände und lange Vorgänge). Vereinfachung gegenüber den Regeln oben: Alle Splits des laufenden Jahres bleiben mit jedem Match vollständig gespeichert, beim Jahreswechsel werden sie komplett zur Zusammenfassung (Meister, Finalist, Tabelle, Auszeichnungen je Liga und Split). Internationale Turniere bleiben dauerhaft vollständig (seit Teil 4a). Finals der Ligen und Spiele des eigenen Teams noch nicht; das kommt mit dem eigenen Team bzw. einer Finals-Regel (Entscheidung vom 27.11.2026); laufende Zähler pro Champion gibt es noch nicht. Größe (geschätzt mit dem Python-Spiegel, Tier 1): am Jahresende rund 8–9 MB JSON, gepackt unter 1 MB; danach wenige KB pro Jahr für die Zusammenfassungen.
+Spielstände gibt es (`scripts/sim/world_save.gd`, Format siehe Abschnitt Spielstände und lange Vorgänge). Vereinfachung gegenüber den Regeln oben: Alle Splits des laufenden Jahres bleiben mit jedem Match vollständig gespeichert, beim Jahreswechsel werden sie bis auf die eigenen Serien und die Split-Finals (17.28) zur Zusammenfassung (Meister, Finalist, Tabelle, Auszeichnungen je Liga und Split). Internationale Turniere bleiben dauerhaft vollständig (seit Teil 4a). Finals der Ligen und Spiele des eigenen Teams noch nicht; das kommt mit dem eigenen Team bzw. einer Finals-Regel (Entscheidung vom 27.11.2026); laufende Zähler pro Champion gibt es noch nicht. Größe (geschätzt mit dem Python-Spiegel, Tier 1): am Jahresende rund 8–9 MB JSON, gepackt unter 1 MB; danach wenige KB pro Jahr für die Zusammenfassungen.
 
 ### 17.12 Standarddatenbank: Namenspool
 
@@ -1716,13 +1732,13 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 - V9d (13.12.2026): Die Stimmung ist nur Anzeige und wird nicht gespeichert; sie wirkt noch nicht auf die Form. MVP-Auszeichnungen fehlen in der Stimmung. Die alte Unzufriedenheit im Markt (Bank und Gehalt) läuft neben der Zufriedenheit weiter. Spieler entscheiden über Ablöse-Wechsel mit dem bestehenden Nutzen U; es gibt keine eigene Zustimmungsregel. Den Ersatz für einen verkauften Starter sucht das Team über den normalen Bedarf „unbesetzte Rolle“ und die Notfallregel.
 - Info-Ausgaben der vollen Debug-Prüfung je Jahr: Verträge, Transfers, Ablösen, Wechsel-Matrix, Talente, Stars (Pokern, Vereinslose 88+/90+), Diagnose für starke Vereinslose (warum kein Team bietet).
 
-**Messwerte (Läufe vom 05.12.2026, Welt Seed 1, 10 Jahre):** Starterwechsel je Team und Jahr Ø 1,42 im Lauf nach V6e (Ziel 1–2, Richtwert höchstens 1,3); Pokern nach der Eingrenzung 0–3 Fälle pro Jahr; Vereinslose ab OVR 88 meist 0–4. Die Diagnose bestätigte die Gehaltskurve gegen den Gehaltsrahmen als Hauptursache für unverpflichtete Stars (30–58 von 60 Teams konnten sie nicht bezahlen); mit dem Wertverlust Vereinsloser finden Stars nach 2–3 Jahren einen Verein. Budget-Warnungen (LPL ×0,49, LCP ×0,46 bzw. ×0,49 nach V6e) und einzelne Teams mit 3 Defizit-Jahren (TQP, C7, HLB) sind für V8 vermerkt.
+**Messwerte (Läufe vom 05.12.2026, Welt Seed 1, 10 Jahre):** Starterwechsel je Team und Jahr Ø 1,42 im Lauf nach V6e (Ziel 1–2, Richtwert höchstens 1,3); Pokern nach der Eingrenzung 0–3 Fälle pro Jahr; Vereinslose ab OVR 88 meist 0–4. Die Diagnose bestätigte die Gehaltskurve gegen den Gehaltsrahmen als Hauptursache für unverpflichtete Stars (30–58 von 60 Teams konnten sie nicht bezahlen); mit dem Wertverlust Vereinsloser finden Stars nach 2–3 Jahren einen Verein. Budget-Warnungen (CEL ×0,49, PPC ×0,46 bzw. ×0,49 nach V6e) und einzelne Teams mit 3 Defizit-Jahren (TQP, C7, HLB) sind für V8 vermerkt.
 
 ### 17.16 Training, Entwicklung und Saisonform
 
 - Trainingsnormierung, Spielbonus und Saisonform gelten nur in der Welt. Einzelne Saisons und Turniere außerhalb der Welt (z. B. die Prüfungen mit Seed 42) rechnen wie früher: Form nach der reinen Note, Formwirkung (Form − 71)/12 bis ±4, Moral als ±2 Form nach jeder Serie.
 - **Messwerte Saisonform (Lauf nach V6e, 05.12.2026):** Zuschlag der Starter am Split-Ende im Mittel nahe 0 (+0,01 bis +0,10), Spanne Split 1 etwa −0,6 bis +0,8, Split 2 etwa −1,5 bis +1,7, Split 3 etwa −2,3 bis +2,6; je Jahr rund 100–140 Peaks und 100–120 Crashouts; das Team mit der besten Saisonform am Split-Ende wurde in 12–14 von 18 Splits Meister (gemessen nach den Playoffs, also mit Titel-Moral; seit 05.12.2026 misst die Info am Ende der regulären Saison). Der Form-Faktor junger Spieler bleibt stabil (1,02 → 0,99 statt vorher 1,03 → 0,89); die Rückkopplung über schwache Noten ist damit behoben. Die Saisonform-Werte gelten vorerst als passend.
-- **Messwerte Entwicklung (05.12.2026):** Entwicklung junger Starter in Prozent des Abstands zum Potential: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatzspieler 22,4 %. Der LPL-Vorteil aus dem Spielbonus ist noch nicht sichtbar (Prüfung in V8).
+- **Messwerte Entwicklung (05.12.2026):** Entwicklung junger Starter in Prozent des Abstands zum Potential: CEL 25,4 %, NAPL 26,5 %, PPC 29,1 %, Ersatzspieler 22,4 %. Der CEL-Vorteil aus dem Spielbonus ist noch nicht sichtbar (Prüfung in V8).
 - **Messwerte Nachwuchs:** Vor dem Reife-Schub wuchsen Jahrgänge nur etwa halb so schnell wie gerechnet (Jahrgang 2027: 64,0 → 66,7 nach 5 Jahren), weil Ligen mit wenigen Teams nur 12–15 Trainingswochen hatten und Vereinslose gar nicht trainierten. Mit Reife-Schub und normiertem Training: Summe aller Ligen bis 2035 +5,7 statt −9,6; Jahrgang 2027 durchgehend im Team nach 5 Jahren 76,2.
 - **Welt nach V6e:** größte Abweichung des Liga-Schnitts 3,58 OVR, Rücktritte 3,9 %, Starterwechsel Ø 1,42. Die Welt-Sollwerte für Jahr 1 stammen aus diesem Lauf.
 - **V7 Rücktritte und Professionalität (12.12.2026):** PRO wirkt in `PlayerGenerator` (`pro_aging_factor`, `pro_retire_factor`, `pro_language_factor`; Sprachabzug in `MarketRules.language_penalty`, Englisch in `Season`). Das Hauptfenster merkt sich die Vereinslosen mit Angebot (`fa_angebot`, `fa_angebot_start` in den Transfer-Zahlen der Chronik); `World._late_retirements` würfelt in Woche 6 die Zuschläge (`PlayerGenerator.retire_surcharges`) und erzeugt Talente dafür; der Chemistry-Abzug steht in `_close_window`. Rücktritte der Chronik haben `grund` und `pro`; Speicherformat 17. Info-Zeile „Rücktritte-Info“ in der vollen Prüfung.
@@ -1741,9 +1757,9 @@ Gebaut in den Schritten V1 bis V6e (27.11. bis 05.12.2026, Plan in `docs/PLAN_VE
 | Rücktrittsquote im Schnitt | 6,6 % | 6,3 % |
 | größte Abweichung Liga-Schnitt | 2,89 | 4,18 |
 | Notfall-Verpflichtungen je Jahr | 6–18 | 6–31 |
-| LCK Gehalt Ø / Spieler-REP Ø (2035, Start 71 Tsd. € / 63,8) | 54 Tsd. € / 58,5 | 58 Tsd. € / 66,6 |
+| KEL Gehalt Ø / Spieler-REP Ø (2035, Start 71 Tsd. € / 63,8) | 54 Tsd. € / 58,5 | 58 Tsd. € / 66,6 |
 
-Der Pool ist jetzt klein, die Liga-Schnitte steigen dafür (CBLOL 70,7 → bis 74,9, LCS 73,4 → bis 77,2): weniger schwache Talente, mehr Notfall-Verpflichtungen, Starter werden älter (Ø 24,4). Die Jahr-1-Sollwerte bleiben unverändert (schnelle Prüfung 46 OK).
+Der Pool ist jetzt klein, die Liga-Schnitte steigen dafür (LBR 70,7 → bis 74,9, NAPL 73,4 → bis 77,2): weniger schwache Talente, mehr Notfall-Verpflichtungen, Starter werden älter (Ø 24,4). Die Jahr-1-Sollwerte bleiben unverändert (schnelle Prüfung 46 OK).
 - **V7c Rookie-Regler (12.12.2026):** `World._rookie_count`. Vergleich (Welt Seed 1, 10 Jahre; Pool = Vereinslose am Jahresende):
 
 | Messwert | V7 | V7b | V7c k 0,5 | V7c k 1,0 (gilt) |
@@ -1756,11 +1772,11 @@ Der Pool ist jetzt klein, die Liga-Schnitte steigen dafür (CBLOL 70,7 → bis 7
 | Ø OVR Starter unter / ab 30 (2035) | 75,3 / 81,4 | 76,2 / 79,6 | 75,8 / 80,6 | 75,9 / 80,9 |
 | Rookies je Jahr | 16–57 | 9–36 | 6–36 | 6–44 |
 | Rücktrittsquote | 6,6 % | 6,3 % | 6,3 % | 6,2 % |
-| größte Abweichung Liga-Schnitt | 2,89 | 4,18 | 3,85 | 4,13 (LCK bis 80,6) |
-| Gehalt Ø LCK / LCS (2035) | 54 / – | 58 / 48 Tsd. € | 56 / 53 Tsd. € | 59 / 40 Tsd. € |
-| Spieler-REP Ø LCK / LCP (2035) | 58,5 / – | 66,6 / 53,6 | 66,7 / 55,5 | 65,3 / 50,2 |
+| größte Abweichung Liga-Schnitt | 2,89 | 4,18 | 3,85 | 4,13 (KEL bis 80,6) |
+| Gehalt Ø KEL / NAPL (2035) | 54 / – | 58 / 48 Tsd. € | 56 / 53 Tsd. € | 59 / 40 Tsd. € |
+| Spieler-REP Ø KEL / PPC (2035) | 58,5 / – | 66,6 / 53,6 | 66,7 / 55,5 | 65,3 / 50,2 |
 
-Liga-Schnitt 2035 mit k 1,0: LCK 77,6, LPL 75,6, LEC 76,2, LCS 74,4, CBLOL 73,6, LCP 72,8 (Start 76,4 / 76,6 / 75,3 / 73,4 / 70,7 / 70,7). Die groben Ziele (Pool 50–70 stabil, Notfall ≤ 15, Abweichung ≤ 2,9) sind noch nicht erreicht: In den ersten Jahren bremst die Obergrenze „höchstens das Doppelte“ (wenige Rücktritte aus Kadern), und der Markt holt jedes Jahr viele aus dem Pool. Jahr-1-Sollwerte unverändert (schnelle Prüfung 46 OK).
+Liga-Schnitt 2035 mit k 1,0: KEL 77,6, CEL 75,6, EPL 76,2, NAPL 74,4, LBR 73,6, PPC 72,8 (Start 76,4 / 76,6 / 75,3 / 73,4 / 70,7 / 70,7). Die groben Ziele (Pool 50–70 stabil, Notfall ≤ 15, Abweichung ≤ 2,9) sind noch nicht erreicht: In den ersten Jahren bremst die Obergrenze „höchstens das Doppelte“ (wenige Rücktritte aus Kadern), und der Markt holt jedes Jahr viele aus dem Pool. Jahr-1-Sollwerte unverändert (schnelle Prüfung 46 OK).
 
 ### 17.17 Welt: Weltentwicklung
 
@@ -1768,16 +1784,16 @@ Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft
 
 **Mehr-Seed-Messung (V8, 12.12.2026):** Szene `scenes/screens/debug_world_seeds.tscn` (Option `seed_run` der Debug-Prüfung) spielt 10 Jahre für mehrere Welt-Seeds (`-- seeds=1,2,3`, Standard 1–5), ohne Sollwerte und ohne Speichern/Laden, etwa 45 s je Seed (parallel startbar). Neue Info-Zeilen auch in der vollen Prüfung: „Meister-Info“ (Meister je Split), „Star-Dauer-Info“ (Vereinslose ab OVR 88 und Jahre ohne Vertrag), „Dynastie-Info“ (je Split: OVR-Rang des Meisters, Vorsprung vor dem stärksten und zweitstärksten anderen Team, Chemistry gegenüber dem Liga-Schnitt, Starter aus dem Vorjahr, Gehaltssumme und Budget gegenüber dem Liga-Schnitt), „Titel-Info“ (längste Serie und Titelanteil je Liga) und das Info-Ziel Titelserien.
 
-**Erste Messung vor V8a (Seeds 1–5, Mittelwert [Spanne]):** Jahr 4–10: Liga-Schnitt gegenüber dem Start LCK +1,5, LPL +0,3, LEC +1,5, LCS +1,8, CBLOL +2,5, LCP +2,7; größte Abweichung je Seed 3,1–4,4; Rücktritte 7,4 %; Starterwechsel 1,42; Notfälle 20,9 (Spitze 25–33); Pool 44 (NA, Brasilien, APAC je 4–5); Budgets nach 10 Jahren LCK ×0,93, LPL/LEC/LCS ×0,75, CBLOL ×0,67, LCP ×0,56; Teams mit 3+ Defizit-Jahren in 4 von 5 Seeds (fast nur CBLOL, LCP, LCS); Vereinslose 88+ im Mittel 1,5, höchstens 2–3 Jahre ohne Vertrag; Entwicklung junger Starter in allen Ligen 26–30 % des Abstands (kein LPL-Vorteil). Titelserien in allen 5 Seeds über 3 Splits (längste 3–25).
+**Erste Messung vor V8a (Seeds 1–5, Mittelwert [Spanne]):** Jahr 4–10: Liga-Schnitt gegenüber dem Start KEL +1,5, CEL +0,3, EPL +1,5, NAPL +1,8, LBR +2,5, PPC +2,7; größte Abweichung je Seed 3,1–4,4; Rücktritte 7,4 %; Starterwechsel 1,42; Notfälle 20,9 (Spitze 25–33); Pool 44 (NA, Brasilien, APAC je 4–5); Budgets nach 10 Jahren KEL ×0,93, CEL/EPL/NAPL ×0,75, LBR ×0,67, PPC ×0,56; Teams mit 3+ Defizit-Jahren in 4 von 5 Seeds (fast nur LBR, PPC, NAPL); Vereinslose 88+ im Mittel 1,5, höchstens 2–3 Jahre ohne Vertrag; Entwicklung junger Starter in allen Ligen 26–30 % des Abstands (kein CEL-Vorteil). Titelserien in allen 5 Seeds über 3 Splits (längste 3–25).
 
 **V8a vorher → nachher (Seeds 1–5, Jahr 4–10, Mittelwert [Spanne]):**
 
 | Messwert | vorher | nach V8a |
 | --- | --- | --- |
-| Liga-Schnitt LCK / LPL / LEC | +1,5 / +0,3 / +1,5 | +1,2 / −0,2 / +0,8 |
-| Liga-Schnitt LCS / CBLOL / LCP | +1,8 / +2,5 / +2,7 | +1,1 / +0,8 / +2,2 |
+| Liga-Schnitt KEL / CEL / EPL | +1,5 / +0,3 / +1,5 | +1,2 / −0,2 / +0,8 |
+| Liga-Schnitt NAPL / LBR / PPC | +1,8 / +2,5 / +2,7 | +1,1 / +0,8 / +2,2 |
 | größte Abweichung Jahr 1–3 | 3,5 [2,9–4,4] | 2,4 [2,0–2,8] |
-| größte Abweichung Jahr 4–10 | 3,7 [3,1–4,2] | 3,4 [2,8–4,8], je Seed eine andere Liga (LCS, LCP, LCK) |
+| größte Abweichung Jahr 4–10 | 3,7 [3,1–4,2] | 3,4 [2,8–4,8], je Seed eine andere Liga (NAPL, PPC, KEL) |
 | Pool weltweit | 44 [41–46] | 60 [57–61] |
 | Pool Korea / China / EMEA | 10 / 13 / 7 | 11 / 15 / 10 |
 | Pool Nordamerika / Brasilien / APAC | 4 / 5 / 5 | 7 / 8 / 8 |
@@ -1803,13 +1819,13 @@ Die volle Debug-Prüfung spielt 10 Jahre mit Welt Seed 1 (nur Tier 1) und prüft
 | größte Abweichung Liga-Schnitt | 3,4 | 3,0 | 3,2 | 3,0 |
 | Starterwechsel je Team | 1,41 | 1,40 | 1,37 | 1,39 |
 
-Längste Serie je Liga mit a+b (Seeds 1–5): LCK 4/3/6/7/5, LPL 11/6/4/2/4, LEC 3/3/7/5/12, LCS 10/3/4/4/7, CBLOL 5/3/6/4/6, LCP 13/3/3/10/3. Eine stärkere Info-Variante (Faktor 0,25 über 70, Abbau 50 %) brachte keine weitere Verbesserung (16 Ligen mit Serie > 5, 15 mit Anteil > 40 %, Ø Serie 6,4; im Rahmen des Zufalls). Die Chemistry ist als Hebel damit ausgereizt; das Ziel (meist ≤ 4–5, kein Team > ~40 %) ist noch nicht erreicht. Die Mess-Szene kann Datenwerte für Varianten überschreiben (`-- set=chem_knie:70,chem_oben_faktor:0.5`) und mit `-- chemtest` den OVR-Wert der Chemistry messen.
+Längste Serie je Liga mit a+b (Seeds 1–5): KEL 4/3/6/7/5, CEL 11/6/4/2/4, EPL 3/3/7/5/12, NAPL 10/3/4/4/7, LBR 5/3/6/4/6, PPC 13/3/3/10/3. Eine stärkere Info-Variante (Faktor 0,25 über 70, Abbau 50 %) brachte keine weitere Verbesserung (16 Ligen mit Serie > 5, 15 mit Anteil > 40 %, Ø Serie 6,4; im Rahmen des Zufalls). Die Chemistry ist als Hebel damit ausgereizt; das Ziel (meist ≤ 4–5, kein Team > ~40 %) ist noch nicht erreicht. Die Mess-Szene kann Datenwerte für Varianten überschreiben (`-- set=chem_knie:70,chem_oben_faktor:0.5`) und mit `-- chemtest` den OVR-Wert der Chemistry messen.
 
 **V8c Messung Finanzen und Gegendruck nach Titeln (12.12.2026, nur gemessen, Simulation unverändert):** 5 Seeds × 10 Jahre mit dem Stand nach V8b. Neue Info-Zeilen „Geldfluss-Info“ (je Liga und Jahr, Mittel je Team: Sponsoren, Preisgeld, Gehälter, Staff, Ergebnis, Zuschuss, Entnahme, Ablöse-Saldo, Budget, Rücklage-Obergrenze, Gehaltsrahmen gegen Gehaltssumme, Gehalt/Forderung, Forderung des besten Spielers gegen die höchste Gehaltssumme) und „Titel-Gegendruck-Info“ (Meister-Starter gegen andere Starter: REP und Forderung vor und nach der Offseason, Verlängerungen, Wechsel, Marktzugang, Angebote, Gründe). Dafür beobachtet der Zähler `World.watch` Spieler im Hauptfenster; er ist im Spiel leer, verbraucht keinen Zufall und wird nicht gespeichert (gleiche Ergebnisse mit und ohne Messung geprüft). Auswerter: `tools/world_seeds/agg_v8c.py`.
 
-- **Geldflüsse (Tsd. € je Team und Jahr, Jahr 4–10):** LCK Sponsoren 551, Preisgeld 137, Gehälter 451, Staff 150, Ergebnis +87; LPL 488 / 91 / 464 / 53 / +62; LEC 410 / 97 / 396 / 43 / +67; LCS 331 / 89 / 305 / 57 / +58; CBLOL 240 / 50 / 207 / 57 / +26; LCP 215 / 54 / 218 / 43 / +8. Zuschüsse fast null (≤ 2), Ablöse-Saldo ±4. Die Teams nutzen ihren Gehaltsrahmen zu etwa 81 % (LCK) bis 95 %, über dem Rahmen 1,6–2,7 Teams je Liga. Gezahlt wird im Schnitt 0,8–0,9 der Forderung (neue Verpflichtungen 1,05). Die Forderung des besten Spielers einer Liga liegt bei 40–51 % der höchsten Gehaltssumme (Richtwert Superstar 30–40 %); vereinslose Stars scheitern vor allem am freien Rahmen (Gehaltsrahmen bei 41–49 von 60 Teams).
-- **Entnahme statt Defizit:** Über 10 Jahre (Summe je Team) LCK Ergebnis +915, Entnahme −1154, Budget ×0,75; LPL +565 / −1111 / ×0,50; LEC +603 / −935 / ×0,62; LCS +540 / −773 / ×0,64; CBLOL +247 / −383 / ×0,69; LCP +109 / −302 / ×0,59. Die Startbudgets liegen über der Rücklage-Obergrenze (LPL 1026 gegen 844), deshalb hohe Entnahmen in Jahr 1–3 (110–170 je Jahr), danach schöpft der Vorstand die Gewinne der erfolgreichen Teams ab. Nur die LCP nähert sich einem echten Defizit (Ergebnis +8, weil ihre Gehälter steigen).
-- **Rückkopplung Rücklage/Rahmen:** Weniger Gehälter senken die Rücklage-Obergrenze (Faktor × Ausgaben), damit mehr Entnahme, ein kleineres Budget und über den Budget-Anteil (0,15) ein kleinerer Rahmen. Das erklärt etwa 20–30 Tsd. € des Rahmen-Rückgangs (LCK 575 → 540); schwach, aber gleichgerichtet.
+- **Geldflüsse (Tsd. € je Team und Jahr, Jahr 4–10):** KEL Sponsoren 551, Preisgeld 137, Gehälter 451, Staff 150, Ergebnis +87; CEL 488 / 91 / 464 / 53 / +62; EPL 410 / 97 / 396 / 43 / +67; NAPL 331 / 89 / 305 / 57 / +58; LBR 240 / 50 / 207 / 57 / +26; PPC 215 / 54 / 218 / 43 / +8. Zuschüsse fast null (≤ 2), Ablöse-Saldo ±4. Die Teams nutzen ihren Gehaltsrahmen zu etwa 81 % (KEL) bis 95 %, über dem Rahmen 1,6–2,7 Teams je Liga. Gezahlt wird im Schnitt 0,8–0,9 der Forderung (neue Verpflichtungen 1,05). Die Forderung des besten Spielers einer Liga liegt bei 40–51 % der höchsten Gehaltssumme (Richtwert Superstar 30–40 %); vereinslose Stars scheitern vor allem am freien Rahmen (Gehaltsrahmen bei 41–49 von 60 Teams).
+- **Entnahme statt Defizit:** Über 10 Jahre (Summe je Team) KEL Ergebnis +915, Entnahme −1154, Budget ×0,75; CEL +565 / −1111 / ×0,50; EPL +603 / −935 / ×0,62; NAPL +540 / −773 / ×0,64; LBR +247 / −383 / ×0,69; PPC +109 / −302 / ×0,59. Die Startbudgets liegen über der Rücklage-Obergrenze (CEL 1026 gegen 844), deshalb hohe Entnahmen in Jahr 1–3 (110–170 je Jahr), danach schöpft der Vorstand die Gewinne der erfolgreichen Teams ab. Nur die PPC nähert sich einem echten Defizit (Ergebnis +8, weil ihre Gehälter steigen).
+- **Rückkopplung Rücklage/Rahmen:** Weniger Gehälter senken die Rücklage-Obergrenze (Faktor × Ausgaben), damit mehr Entnahme, ein kleineres Budget und über den Budget-Anteil (0,15) ein kleinerer Rahmen. Das erklärt etwa 20–30 Tsd. € des Rahmen-Rückgangs (KEL 575 → 540); schwach, aber gleichgerichtet.
 - **Kaum Gegendruck nach Titeln:** Die Forderung der Meister-Starter sinkt nach dem Titel (Jahr 4–10 131 → 123 Tsd. €), obwohl ihre REP steigt (77 → 82): Der REP-Aufschlag bringt für +5 REP nur etwa +3 %, Alterung wiegt mehr. Meister verlängern billig (Gehalt 96 → 92 bei Forderung 126, also etwa 0,73), 72 % der auslaufenden Meister-Starter bleiben (andere Starter 53 %). Nur 17 % der Meister-Starter unter Vertrag sind überhaupt Kandidaten am Markt, weil Spieler eines Teams mit kader_min (6) Spielern nicht angeboten werden; von 791 bekamen 9 ein Angebot, 4 wechselten. Ohne Angebot ist meist der Starter des anderen Teams „stark genug“ (kein Upgrade unter +3 OVR), dann Gehaltsrahmen und Bewertung. Treue oder Heimat geben kaum je den Ausschlag (0–3 Fälle).
 
 **V8d Grenze „kein Angebot“ und Diagnose des Star-Markts (12.12.2026):** Zuschlag „kein Angebot“ nur unter OVR 78 und REP 70 (`PlayerGenerator.retire_surcharges`). Dazu eine reine Messung `World.diag_on` / `diag_log` (im Spiel aus, verbraucht keinen Zufall, wird nicht gespeichert; gleiche Ergebnisse mit und ohne geprüft): für jeden Star ab OVR 80 der Grund, warum er in Woche 1 nicht verlängert wird, und je Runde des Hauptfensters für jeden vereinslosen Star der erste Grund je Team ohne Angebot. Auswerter `tools/world_seeds/agg_v8d.py` mit der Mess-Szene `tools/world_seeds/v8d_probe.gd` und `debug_world_seeds.tscn`.
@@ -1854,7 +1870,7 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 | größte Abweichung Liga-Schnitt (Ø) | 3,53 | 3,29 |
 | längste Titelserie je Liga Ø, Ligen mit Serie > 5 (von 30) | 6,6 / 14 | 6,0 / 15 |
 | höchster Titelanteil eines Teams in einer Liga, Ligen über 40 % | 83 %, 20 | 80 %, 21 |
-| reichstes Team je Liga 2026 → 2035 (Tsd. €) | LCK 1379 → 1385, LPL 1259 → 1290 | LCK 1379 → 1206, LPL 1209 → 1084 |
+| reichstes Team je Liga 2026 → 2035 (Tsd. €) | KEL 1379 → 1385, CEL 1259 → 1290 | KEL 1379 → 1206, CEL 1209 → 1084 |
 
 - **Comebacks:** 58 in 50 Welt-Jahren, 50 davon mit Vertrag nach dem Fenster; Ø 27,5 Jahre, OVR beim Rücktritt 81,2, beim Comeback 78,3, ein Jahr später +3,0 (Verlust aufgeholt). Fast alle sind Alters-Rücktritte mit 27–28, die mit 28–29 zurückkommen.
 - **Titelserien** verschieben sich nicht deutlich (Schwankung zwischen den Läufen ähnlich groß); Budgets der Topteams wachsen nicht.
@@ -1870,23 +1886,23 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 | längste Titelserie Ø (alle / Cap / ohne) | 6,0 / 5,8 / 6,2 | 4,6 / 4,7 / 4,5 |
 | Ligen mit Serie > 5 (alle von 30 / Cap von 15 / ohne von 15) | 15 / 6 / 9 | 9 / 6 / 3 |
 | Ligen mit Titelanteil über 40 % (von 30) | 21 | 11 |
-| Teams mit Steuer je Jahr (LCK / LPL / LEC) | – | 0,4 / 1,3 / 0,6 |
-| Steuer = Umverteilung je Liga und Jahr Ø (LCK / LPL / LEC) | – | 10 / 29 / 17 Tsd. € |
-| Gehalt Ø 2026 / 2030 / 2035 (Tsd. €), LCK | 73 / 75 / 63 | 76 / 78 / 68 |
-| LEC: Ø / Median 2026 (Tsd. €; real ×0,3 ≈ 72 / 50) | 64 / 61 | 67 / 59 |
-| Top-5-Summe Ø 2030 (LCK / LPL / LEC, Tsd. €) | 453 / 487 / 440 | 467 / 472 / 418 |
-| niedrigstes gezahltes Gehalt 2030 (LCK / LEC / LCS / CBLOL) | 5 / 5 / 3 / 3 | 11 / 17 / 20 / 6 |
-| reichstes Team 2026 → 2035 (LCK / LPL, Tsd. €) | 1379 → 1206 / 1209 → 1084 | 1371 → 1150 / 1240 → 1150 |
+| Teams mit Steuer je Jahr (KEL / CEL / EPL) | – | 0,4 / 1,3 / 0,6 |
+| Steuer = Umverteilung je Liga und Jahr Ø (KEL / CEL / EPL) | – | 10 / 29 / 17 Tsd. € |
+| Gehalt Ø 2026 / 2030 / 2035 (Tsd. €), KEL | 73 / 75 / 63 | 76 / 78 / 68 |
+| EPL: Ø / Median 2026 (Tsd. €; real ×0,3 ≈ 72 / 50) | 64 / 61 | 67 / 59 |
+| Top-5-Summe Ø 2030 (KEL / CEL / EPL, Tsd. €) | 453 / 487 / 440 | 467 / 472 / 418 |
+| niedrigstes gezahltes Gehalt 2030 (KEL / EPL / NAPL / LBR) | 5 / 5 / 3 / 3 | 11 / 17 / 20 / 6 |
+| reichstes Team 2026 → 2035 (KEL / CEL, Tsd. €) | 1379 → 1206 / 1209 → 1084 | 1371 → 1150 / 1240 → 1150 |
 | vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85 (Ø) | 7,5 / 3,3 | 10,0 / 4,2 |
 | größte Abweichung Liga-Schnitt (Ø), Rücktrittsquote | 3,29, 6,0 % | 3,41, 6,2 % |
 
 - **Wirkung:** Der höchste Titelanteil sinkt von 80 auf 67 %, der Schnitt von 50 auf 39 %, Serien über 5 Splits von 15 auf 9 Ligen. Das Ziel „deutlich unter 80 %“ ist erreicht, „Richtung 50 %“ für den Höchstwert noch nicht.
-- **Woher:** Fast die ganze Wirkung kommt vom Gehaltsanstieg, nicht vom Cap. In den Regionen ohne Cap sinken Serien über 5 von 9 auf 3, in den Cap-Regionen bleiben es 6. Der Cap greift selten: 0,4–1,3 Teams je Liga und Jahr zahlen Steuer, im Schnitt 10–29 Tsd. € (2–4 % eines Top-Budgets). Die Top-5-Summen liegen meist unter der Schwelle (LCK Ø 467 Tsd. € gegen 750 Tsd. €), nur der Meister kommt in die Nähe.
-- **Gehälter:** Die Skala bleibt (Ø +3–5 %); Mindestgehälter heben nur die unterste Schicht. LEC × 1/0,3 ≈ Ø 223 Tsd. € und Median 197 Tsd. €, nahe an den echten 240 / 165 Tsd. €.
+- **Woher:** Fast die ganze Wirkung kommt vom Gehaltsanstieg, nicht vom Cap. In den Regionen ohne Cap sinken Serien über 5 von 9 auf 3, in den Cap-Regionen bleiben es 6. Der Cap greift selten: 0,4–1,3 Teams je Liga und Jahr zahlen Steuer, im Schnitt 10–29 Tsd. € (2–4 % eines Top-Budgets). Die Top-5-Summen liegen meist unter der Schwelle (KEL Ø 467 Tsd. € gegen 750 Tsd. €), nur der Meister kommt in die Nähe.
+- **Gehälter:** Die Skala bleibt (Ø +3–5 %); Mindestgehälter heben nur die unterste Schicht. EPL × 1/0,3 ≈ Ø 223 Tsd. € und Median 197 Tsd. €, nahe an den echten 240 / 165 Tsd. €.
 - **Vereinslose Stars** steigen von 7,5 auf 10,0: Erfolgreiche Stars sind teurer und passen öfter nicht mehr in Rahmen und Cap. Das ist die gewollte Gegenseite (Meister verlieren Spieler); beobachten.
 - **Prüfungen:** schnell 46 [OK] (Sollwerte unverändert: Gehälter wirken erst ab der ersten Offseason auf die Ergebnisse), voll 63 [OK] plus die bekannte Liga-Abweichung (3,38), Rücktritte 6,2 % [OK]. Speichern/Laden im Format 19 mit Steuer, Umverteilung und Titelpunkten gleich (auch bis Jahresende weiter); ein Stand im Format 18 lädt mit leeren Erfolgsfeldern und läuft weiter. Keine Verträge unter dem Mindestgehalt.
 
-**V9b niedrigere Cap-Schwellen (13.12.2026):** Schwellen × 0,24 (LCK 600, LPL 560, LEC 480 Tsd. €), Titeljagd `cap_ueberschreitung` 0,15, `erfolg_rep_ab` 3 in market.csv (`MarketRules.success_factor`). Oberfläche: Star-Rabatt-Spalte unterscheidet „ja“ (angerechnet) und „Star, kein Platz“; Cap-Balken mit Steuersatz je Stufe. Gemessen mit derselben Mess-Szene; der V9-Stand lief zum Vergleich in einer Kopie des Projekts erneut (Ergebnisse gleich wie im ersten V9-Lauf, die Simulation ist bei gleichem Seed reproduzierbar). Zusätzlich ein Kontrolllauf V9b ohne REP-Schwelle (`erfolg_rep_ab` 0).
+**V9b niedrigere Cap-Schwellen (13.12.2026):** Schwellen × 0,24 (KEL 600, CEL 560, EPL 480 Tsd. €), Titeljagd `cap_ueberschreitung` 0,15, `erfolg_rep_ab` 3 in market.csv (`MarketRules.success_factor`). Oberfläche: Star-Rabatt-Spalte unterscheidet „ja“ (angerechnet) und „Star, kein Platz“; Cap-Balken mit Steuersatz je Stufe. Gemessen mit derselben Mess-Szene; der V9-Stand lief zum Vergleich in einer Kopie des Projekts erneut (Ergebnisse gleich wie im ersten V9-Lauf, die Simulation ist bei gleichem Seed reproduzierbar). Zusätzlich ein Kontrolllauf V9b ohne REP-Schwelle (`erfolg_rep_ab` 0).
 
 | 5 Seeds × 10 Jahre | V9 | V9b | Kontrolle: V9b ohne REP-Schwelle |
 |---|---|---|---|
@@ -1895,20 +1911,20 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 | längste Titelserie Ø (alle / Cap / ohne) | 4,6 / 4,7 / 4,5 | 5,1 / 4,5 / 5,6 | 5,7 / 4,3 / 7,0 |
 | Ligen mit Serie > 5 (alle von 30 / Cap von 15 / ohne von 15) | 9 / 6 / 3 | 12 / 5 / 7 | 12 / 3 / 9 |
 | Ligen mit Titelanteil über 40 % (von 30) | 11 | 11 | 11 |
-| Teams mit Steuer je Jahr (LCK / LPL / LEC) | 0,4 / 1,3 / 0,6 | 1,2 / 2,8 / 1,3 | 1,3 / 2,8 / 1,4 |
+| Teams mit Steuer je Jahr (KEL / CEL / EPL) | 0,4 / 1,3 / 0,6 | 1,2 / 2,8 / 1,3 | 1,3 / 2,8 / 1,4 |
 | Liga-Jahre der Cap-Ligen mit 0 / 1 / 2 / 3+ Teams mit Steuer (von 150) | 70 / 51 / 25 / 4 | 30 / 44 / 40 / 36 | 22 / 41 / 51 / 36 |
-| Steuer = Umverteilung je Liga und Jahr Ø (LCK / LPL / LEC, Tsd. €) | 10 / 29 / 17 | 24 / 38 / 16 | 28 / 43 / 21 |
+| Steuer = Umverteilung je Liga und Jahr Ø (KEL / CEL / EPL, Tsd. €) | 10 / 29 / 17 | 24 / 38 / 16 | 28 / 43 / 21 |
 | Spieler mit Gehaltsaufschlag nach der Offseason (von 449), davon mit Erfolg | 316, 85 | 245, 87 | 316, 86 |
-| Gehalt Ø 2026 / 2030 / 2035, LCK (Tsd. €) | 76 / 78 / 68 | 75 / 75 / 70 | 75 / 79 / 66 |
-| Top-5-Summe Ø 2030 (LCK / LPL / LEC, Tsd. €) | 467 / 472 / 418 | 462 / 463 / 420 | 474 / 483 / 424 |
-| reichstes Team 2026 → 2035 (LCK / LPL, Tsd. €) | 1371 → 1150 / 1240 → 1150 | 1348 → 1478 / 1179 → 1063 | – |
+| Gehalt Ø 2026 / 2030 / 2035, KEL (Tsd. €) | 76 / 78 / 68 | 75 / 75 / 70 | 75 / 79 / 66 |
+| Top-5-Summe Ø 2030 (KEL / CEL / EPL, Tsd. €) | 467 / 472 / 418 | 462 / 463 / 420 | 474 / 483 / 424 |
+| reichstes Team 2026 → 2035 (KEL / CEL, Tsd. €) | 1371 → 1150 / 1240 → 1150 | 1348 → 1478 / 1179 → 1063 | – |
 | vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85 (Ø) | 10,0 / 4,2 | 10,7 / 5,3 | 10,7 / 5,3 |
 | größte Abweichung Liga-Schnitt (Ø), Rücktrittsquote | 3,41, 6,2 % | 3,26, 6,1 % | 3,31, 6,1 % |
 
-- **Cap-Regionen:** Der Cap greift jetzt. Der höchste Titelanteil sinkt von 63 auf 53 %, Serien über 5 von 6 auf 5 (Kontrolle 3). Die LPL liegt mit 2,8 Teams mit Steuer im Ziel 2–3, LCK und LEC mit 1,2–1,3 darunter.
+- **Cap-Regionen:** Der Cap greift jetzt. Der höchste Titelanteil sinkt von 63 auf 53 %, Serien über 5 von 6 auf 5 (Kontrolle 3). Die CEL liegt mit 2,8 Teams mit Steuer im Ziel 2–3, KEL und EPL mit 1,2–1,3 darunter.
 - **Regionen ohne Cap:** Serien über 5 steigen von 3 auf 7. Die Kontrolle ohne REP-Schwelle zeigt dort sogar 9; die REP-Schwelle ist also nicht die Ursache. In diesen Ligen hat sich an den Regeln nichts geändert. Die Unterschiede sind Streuung: Kleine Änderungen in anderen Regionen (Importe, Weltmeister) verschieben den Verlauf, und 5 Seeds reichen für sichere Aussagen über 15 Ligen nicht.
 - **REP-Schwelle:** Spieler mit Aufschlag sinken von 316 auf 245; die mit Erfolgen bleiben (85–87). Auf Titel und Serien wirkt sie kaum.
-- **Ziele:** Vereinslose Stars 10,7 (Ziel höchstens etwa 12: erfüllt). Höchster Titelanteil insgesamt weiter 67 % (wegen LCS/LCP ohne Cap), in Cap-Ligen 53 %.
+- **Ziele:** Vereinslose Stars 10,7 (Ziel höchstens etwa 12: erfüllt). Höchster Titelanteil insgesamt weiter 67 % (wegen NAPL/PPC ohne Cap), in Cap-Ligen 53 %.
 
 **V9c Messung Star-Forderungen und Regionen (13.12.2026, nur Messung, keine Regeländerung):** Stand V9b, 20 Seeds × 10 Jahre, Mess-Szene `tools/world_seeds/v9c_probe.gd`, Auswerter `agg_v9c.py`. Anlass: Im Spiel fordert ein Star (BYN, Korea) 825 Tsd. € bei 600 Tsd. € Schwelle, die vier Stars des Teams zusammen rund 1,77 Mio. €. Gezählt werden Spieler-Jahre: Stars mit OVR ≥ 85 vor der Offseason, Forderung = Forderung mit REP und Leistung nach dem Vertragsende. Bezug in Regionen ohne Cap: Gehaltsrahmen im Schnitt der drei reichsten Teams der Liga.
 
@@ -1927,9 +1943,9 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 - **Wie weit die Forderung sinkt:** Verlängert wird zu 77–79 % der Forderung (Angebot des Vorstands), Wechsler unterschreiben zu 85–100 %. Wer vereinslos bleibt, forderte im Median 62 % des Bezugs.
 - **China (Einzel-Obergrenze):** 56 % der Stars fordern mehr als ihre Obergrenze (Median 110 %), weil der Spieler das Angebot dort an der Obergrenze misst. China hat die höchste Verlängerungsquote (77 %) und von den Cap-Regionen nach Korea die wenigsten vereinslosen Stars (9 %, EMEA 18 %).
 - **Regionen ohne Cap:** Hier liegen die Forderungen klar über dem, was die Teams zahlen können. In APAC fordert ein Star im Median 91 % des Gehaltsrahmens der reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos. Bei Forderung über dem Rahmen Top-3 bleiben 66 % vereinslos. Ursache: Die Forderung hängt nur vom Spieler ab (Marktwert), der Rahmen der Top-Teams ist in BR/APAC aber nur gut ein Drittel des koreanischen (304 / 291 gegen 814 Tsd. €).
-- **Meisterteams:** Ein Split-3-Meister verliert in der folgenden Offseason im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle (46 von 1200; LCK 7, LPL 5, LEC 7, LCS 10, CBLOL 9, LCP 8 von je 200). Stars mit laufendem Vertrag wechseln nie (0 in 200 Seed-Jahren); Abgänge gibt es nur bei Vertragsende.
+- **Meisterteams:** Ein Split-3-Meister verliert in der folgenden Offseason im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle (46 von 1200; KEL 7, CEL 5, EPL 7, NAPL 10, LBR 9, PPC 8 von je 200). Stars mit laufendem Vertrag wechseln nie (0 in 200 Seed-Jahren); Abgänge gibt es nur bei Vertragsende.
 
-| 20 Seeds, je Liga | LCK | LPL | LEC | LCS | CBLOL | LCP |
+| 20 Seeds, je Liga | KEL | CEL | EPL | NAPL | LBR | PPC |
 |---|---|---|---|---|---|---|
 | höchster Titelanteil: max / Ø | 73 / 42 % | 43 / 31 % | 53 / 35 % | 67 / 40 % | 70 / 43 % | 67 / 43 % |
 | Seeds mit Titelanteil über 40 % (von 20) | 11 | 3 | 4 | 6 | 11 | 10 |
@@ -1938,8 +1954,8 @@ Warum keine Angebote (Hauptfenster, frisch frei gewordene Stars ohne jedes Angeb
 | Teams mit Steuer je Jahr, Jahre ohne Steuer (von 200) | 1,05, 72 | 2,67, 9 | 1,22, 52 | – | – | – |
 | Gehaltsrahmen reichstes / Ø Top-3 (Tsd. €) | 1048 / 814 | 976 / 798 | 739 / 604 | 578 / 459 | 373 / 304 | 353 / 291 |
 
-- **Mit 20 Seeds sieht die LCK anders aus als mit 5:** Mit 5 Seeds lagen die Cap-Ligen bei höchstens 53 %. Mit 20 liegen LPL und LEC gut (43 / 53 %, wenige Serien), die LCK aber auf dem Niveau der Ligen ohne Cap (73 %, 8 von 20 Seeds mit Serie > 5). Der Cap allein bremst also nur dort, wo mehrere Teams an der Schwelle sind (LPL 2,7 Teams mit Steuer je Jahr, LCK 1,05).
-- **Regionen ohne Cap:** Die LCS hat die längsten Serien (bis 15 Splits, 9 von 20 Seeds über 5), CBLOL und LCP den höchsten Ø-Titelanteil.
+- **Mit 20 Seeds sieht die KEL anders aus als mit 5:** Mit 5 Seeds lagen die Cap-Ligen bei höchstens 53 %. Mit 20 liegen CEL und EPL gut (43 / 53 %, wenige Serien), die KEL aber auf dem Niveau der Ligen ohne Cap (73 %, 8 von 20 Seeds mit Serie > 5). Der Cap allein bremst also nur dort, wo mehrere Teams an der Schwelle sind (CEL 2,7 Teams mit Steuer je Jahr, KEL 1,05).
+- **Regionen ohne Cap:** Die NAPL hat die längsten Serien (bis 15 Splits, 9 von 20 Seeds über 5), LBR und PPC den höchsten Ø-Titelanteil.
 - **Stars wechseln eher in Cap-Regionen als aus ihnen heraus:** Stars ab OVR 85 von Cap- in Nicht-Cap-Regionen: 22 in 200 Seed-Jahren (0,11 je Jahr; vor allem EMEA → NA). Umgekehrt 68 (0,34 je Jahr; vor allem NA → Korea). Ab OVR 80: 83 gegen 216. Der Cap treibt also keine Stars ab, die reichen Cap-Ligen ziehen sie eher an.
 - Vereinslose Stars nach der Offseason, OVR ≥ 80 / ≥ 85: 10,8 / 5,1 (Ziel höchstens etwa 12: erfüllt).
 - **Prüfungen:** schnell 46 [OK], voll 63 [OK] plus die bekannte Liga-Abweichung (3,22), Rücktritte 6,0 % [OK].
@@ -1961,7 +1977,7 @@ Zuerst wurden fünf Varianten gemessen. Die Marktfaktoren entscheiden über die 
 
 Je Liga, V9b gegen V9d (Variante C):
 
-| 20 Seeds, je Liga | LCK | LPL | LEC | LCS | CBLOL | LCP |
+| 20 Seeds, je Liga | KEL | CEL | EPL | NAPL | LBR | PPC |
 |---|---|---|---|---|---|---|
 | höchster Titelanteil max / Ø, V9b | 73 / 42 % | 43 / 31 % | 53 / 35 % | 67 / 40 % | 70 / 43 % | 67 / 43 % |
 | höchster Titelanteil max / Ø, V9d | 73 / 43 % | 57 / 31 % | 53 / 32 % | 67 / 44 % | 70 / 43 % | 60 / 39 % |
@@ -1975,12 +1991,12 @@ Je Liga, V9b gegen V9d (Variante C):
 
 - **Serien:** Serien über 8 Splits sinken von 8 auf 7 (von 120 Liga-Seeds), über 5 steigen sie von 37 auf 41. Beides liegt im Rauschen; die Varianten streuen zwischen 6 und 13. Das Ziel „Serien > 8 deutlich seltener“ ist **nicht erreicht**. Der Ø höchste Titelanteil bleibt mit 39 % im Ziel.
 - **Warum Ablösen Dynastien kaum brechen:** Meister verkaufen jetzt etwa dreimal so oft (411 statt 134 Verkäufe), kaufen aber auch am meisten: Von 58 Star-Ablösen (OVR ≥ 85) gingen 39 an einen Meister, 35 kamen von einem. Der Abgang wird meist sofort mit einem Ablöse-Kauf ersetzt.
-- **Ablöse-Wechsel:** etwa 2,0 je Liga und Jahr, also am oberen Rand des Ziels (0,5–2). Die LPL liegt mit 3,8 darüber; sie hat die meisten Teams, je Team sind es nicht mehr als anderswo. 88 % laufen im Hauptfenster, Median OVR 67. Die meisten Wechsel zwischen Ligen laufen in beide Richtungen: LCP → LPL 128, LCS → LEC 119, LEC → LCS 116, LPL → LCP 60.
-- **Werden Verkäufer reich?** Nein. Kontostand 2035 im Schnitt: Netto-Verkäufer (mehr als 200 Tsd. € Ablöse-Saldo in 10 Jahren, 195 Teams) 593 Tsd. €, Netto-Käufer (189 Teams) 548, übrige 444 Tsd. €. Die Top-3-Budgets je Liga sinken über 10 Jahre leicht wie in V9b (z. B. LCK 1161 → 1086).
+- **Ablöse-Wechsel:** etwa 2,0 je Liga und Jahr, also am oberen Rand des Ziels (0,5–2). Die CEL liegt mit 3,8 darüber; sie hat die meisten Teams, je Team sind es nicht mehr als anderswo. 88 % laufen im Hauptfenster, Median OVR 67. Die meisten Wechsel zwischen Ligen laufen in beide Richtungen: PPC → CEL 128, NAPL → EPL 119, EPL → NAPL 116, CEL → PPC 60.
+- **Werden Verkäufer reich?** Nein. Kontostand 2035 im Schnitt: Netto-Verkäufer (mehr als 200 Tsd. € Ablöse-Saldo in 10 Jahren, 195 Teams) 593 Tsd. €, Netto-Käufer (189 Teams) 548, übrige 444 Tsd. €. Die Top-3-Budgets je Liga sinken über 10 Jahre leicht wie in V9b (z. B. KEL 1161 → 1086).
 - **Vereinslose Stars:** 9,1 ab OVR 80 (V9b 10,8; Ziel höchstens etwa 12). Auslaufende Stars ab 85, die vereinslos bleiben: Korea 6 %, China 9 %, EMEA 14 %, NA 23 %, BR 10 % (V9b 20 %), APAC 24 % (V9b 45 %).
 - **Liga-Schnitt:** Die größte Abweichung steigt von 3,0 auf 3,6 OVR (Ziel ±2 war schon in V9b verfehlt). Die kleineren Ligen werden durch billigere Stars etwas stärker.
 - **Moral:** Die Zufriedenheit vor der Offseason liegt im Schnitt bei 55,7: unter 20 bei 2 %, 20–35 bei 6 %, 35–50 bei 22 %, 50–65 bei 44 %, 65–80 bei 25 %, ab 80 bei 1 %. Einen Wechselwunsch haben vor der Offseason 7,2 % der Kaderspieler (Ø 28 von 384). Neue Wünsche je Jahr: 39. Hauptgründe: Rolle und Spielzeit 68 %, Gehalt 30 %, Erfolg 2 %, Heimat 0 %. Wünsche treffen also fast nur Bankspieler und Unterbezahlte, kaum Meister-Starter. Kontrolle (Debug-Prüfung): Eine Niederlagenserie allein löst bei keinem Trait einen Wunsch aus, und eine schlechte Stimmung ändert die Zufriedenheit nicht.
-- **Prüfungen:** schnell 49 [OK] (18,7 s), voll 66 [OK] (132 s), darunter die drei neuen Moral-Prüfungen. Dazu kommen die bekannte Liga-Abweichung (3,35 in Seed 1), die schon bekannte Warnung LPL-Budget ×0,48 (wie seit V8e) und C7 drei Jahre im Defizit. Die Sollwerte mussten nicht neu erzeugt werden. Hinweis: Die Prüf-Szenen beenden sich nach „fertig“ absichtlich nicht (die Ausgabe bleibt im Editor sichtbar); headless laufen sie deshalb weiter, bis man sie beendet.
+- **Prüfungen:** schnell 49 [OK] (18,7 s), voll 66 [OK] (132 s), darunter die drei neuen Moral-Prüfungen. Dazu kommen die bekannte Liga-Abweichung (3,35 in Seed 1), die schon bekannte Warnung CEL-Budget ×0,48 (wie seit V8e) und C7 drei Jahre im Defizit. Die Sollwerte mussten nicht neu erzeugt werden. Hinweis: Die Prüf-Szenen beenden sich nach „fertig“ absichtlich nicht (die Ausgabe bleibt im Editor sichtbar); headless laufen sie deshalb weiter, bis man sie beendet.
 - **Code:** `scripts/sim/morale_rules.gd` (`MoraleRules`), Daten `morale.csv` (Laden `Database.load_morale`), Trait-Bausteine `zufriedenheit` und `zufriedenheit_traegheit` in `trait_rules.gd`, `Player.satisfaction`, `satisfaction_low`, `transfer_wish`, Welt `_update_morale` (alle 4 Wochen), `satisfaction_inputs`, `satisfaction_detail`; Marktfaktor `MarketRules.region_factor` (Spalte `marktfaktor` in regions.csv), Ablösen in `_market_candidates`, `_collect_offers`, `_best_candidate`, `_decide_offers` (`_in_money_trouble`, `_has_backup`, `_buyouts_used`; `abloese_kaeufe_max`, `geldnot_kontostand` in market.csv). Oberfläche: Akte Kachel „Zufriedenheit“ (`scripts/ui/morale_text.gd`), Kader-Spalte Zufriedenheit, Verträge mit Wechselwunsch; Lexikon „Ablöse / Buyout“, „Marktfaktor“, „Zufriedenheit“, „Stimmung“, „Wechselwunsch“.
 - **Nächste Hebel gegen lange Serien** (offen, Backlog 18.3): V9c-3b (stärkerer Gehaltsanstieg je Titel in Regionen ohne Cap), Ablöse-Käufe von Meistern begrenzen (kein Ablöse-Kauf im Fenster nach einem Titel) oder Erfolg in der Zufriedenheit für Ersatzspieler von Meistern stärker gewichten.
 
@@ -2007,11 +2023,11 @@ Gebaut sind die Schritte UI1 (05.12.2026), UI2, UI2b, UI2c und UI3 (06.12.2026) 
 - **UI4 Teil A** (12.12.2026, nur Anzeige): Verein › Finanzen, Vorstand, Coach (`scenes/pages/club_pages.gd`, Liniendiagramm `scenes/components/line_chart.gd`), Markt › Verträge und Transfers (`market_pages.gd`), Kader › Aufstellung und Portal › Kalender (`squad_pages.gd`). Wechselliste in der Chronik (`World._log_transfer`, Schlüssel `wechsel_liste`, Lesen über `scripts/util/transfer_log.gd`; ohne Wirkung auf die Simulation, ohne neues Speicherformat). Teamlogos aus `assets/logos/<Kürzel>.png` mit Mipmaps, sonst Initialen. Chemistry-Tooltip der Teamseite mit dem Knie aus V8b. Nachbesserung: Wechselliste mit Woche und Alter, Transfers mit Fenster-Filter, Kalender mit Ergebnissen.
 - **UI4 Teil B** (12.12.2026): Welt › Historie, Statistiken (ewige Bestenlisten) und Hall of Fame (Entwurf) in `scenes/pages/world_pages.gd`, Neuigkeiten der Woche im Portal. Chronik: Schnappschuss mit Ligaspielen (Maps) als 12. Spalte, Rücktritte mit `titel` und `rep` (Speicherformat unverändert 17, alte Stände laden).
 
-Vereinfachungen: Die ewigen Bestenlisten beginnen für Ligaspiele und Titel zurückgetretener Spieler erst mit Spielständen ab UI4; Turnierspiele zählen nicht als Spiele, Turniere haben keinen MVP. Die Hall of Fame ist ein Entwurf ohne Entscheidung. Vorstandsziele und Coach-Vertrag sind Platzhalter (GM-Modus, V9). Der Kalender kennt nur Liga-Spiele, keine Playoff- und Turniergegner im Voraus. Spielstände von vor UI4 haben keine Wechselliste. Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, LPL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
+Vereinfachungen: Die ewigen Bestenlisten beginnen für Ligaspiele und Titel zurückgetretener Spieler erst mit Spielständen ab UI4; Turnierspiele zählen nicht als Spiele, Turniere haben keinen MVP. Die Hall of Fame ist ein Entwurf ohne Entscheidung. Vorstandsziele und Coach-Vertrag sind Platzhalter (GM-Modus, V9). Der Kalender kennt nur Liga-Spiele, keine Playoff- und Turniergegner im Voraus. Spielstände von vor UI4 haben keine Wechselliste. Die Split-Auswahl gilt nur für das laufende Jahr (ältere Splits haben nur Tabelle und Auszeichnungen in der Chronik). Das Layout von Hauptmenü und Spielrahmen entsteht im Code statt in .tscn-Dateien. Die Einstellungen für Tier-1-Modell, Formate, CEL 16, Burnout und Draft sind sichtbar, aber gesperrt (noch ohne Wirkung).
 
 ### 17.19 Sollwerte und Prüfung
 
-Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (LCK, LEC, LCS, LCP) und damit First Stand, MSI und Worlds. Nach V8a (Rookie-Stärke je Region, 12.12.2026) sind die Welt-Sollwerte für Jahr 1 erneut aus dem ersten Lauf übernommen (Meister LCK, LCS, LCP, First Stand, MSI, Worlds), weil auch die Ersatzspieler beim Anlegen der Welt aus dem Rookie-Generator kommen. Nach der Match-Kalibrierung (fightDiv 90, 12.12.2026) sind alle ergebnisabhängigen Sollwerte neu aus dem ersten Lauf: Match C7 gegen BYN, Saisons LCK/LEC/LPL, Meister der Welt im Jahr 1 (LPL, LEC, LCS, CBLOL; LCK und LCP gleich), First Stand, MSI, Worlds, die Ein-Paar-Plausibilität und die neue Balance-Prüfung über viele Paare.
+Seit dem Trait-Abgleich (27.11.2026) ist der Godot-Stand die Referenz für Prüfwerte, nicht mehr der Web-Simulator. Ab Vertragsende und Verlängerung kommen neue Sollwerte aus dem ersten Godot-Lauf statt aus einem Python-Nachbau, abgesichert durch die Prüfungen Speichern = ohne Speichern, wochenweise = am Stück und die Regel-Prüfungen. Die Welt-Sollwerte für Jahr 1 stammen aus dem Lauf nach V6e (05.12.2026). Weil die Saisonform schon ab Split 1 wirkt, haben sich dabei auch Meister aus Split 1 geändert (KEL, EPL, NAPL, PPC) und damit Season Opener, Mid-Year Masters und World Championship. Nach V8a (Rookie-Stärke je Region, 12.12.2026) sind die Welt-Sollwerte für Jahr 1 erneut aus dem ersten Lauf übernommen (Meister KEL, NAPL, PPC, Season Opener, Mid-Year Masters, World Championship), weil auch die Ersatzspieler beim Anlegen der Welt aus dem Rookie-Generator kommen. Nach der Match-Kalibrierung (fightDiv 90, 12.12.2026) sind alle ergebnisabhängigen Sollwerte neu aus dem ersten Lauf: Match C7 gegen BYN, Saisons KEL/EPL/CEL, Meister der Welt im Jahr 1 (CEL, EPL, NAPL, LBR; KEL und PPC gleich), Season Opener, Mid-Year Masters, World Championship, die Ein-Paar-Plausibilität und die neue Balance-Prüfung über viele Paare.
 
 **Laufzeit der Prüfungen (13.12.2026):** Die Prüf-Szenen beenden sich headless selbst (Exit-Code 0 = OK, 1 = Abweichung oder Skriptfehler); im Editor bleiben sie offen. Verfehlte GDD-Ziele (Liga-Schnitt, Rücktrittsquote) stehen als `[ZIEL VERFEHLT]` und zählen nicht als Abweichung. Je Abschnitt wird die Laufzeit ausgegeben. Die volle Prüfung legt die Spielstände für „Speichern/Laden über zwei Jahre“ und „Spielstand Jahresende“ jetzt in den ohnehin laufenden Welten an, statt dafür eigene Welten bis zu diesen Stellen zu rechnen; die Ausgabe ist bis auf die Zeiten gleich. Gestartet wird über `tools/checks/run_godot.py` (Timeout, alte Prozesse beenden, begrenzte Parallelität, Zeitprotokoll).
 
@@ -2114,33 +2130,33 @@ Alle Stellschrauben verschieben die ganze Kurve: Was 3 und 5 OVR genau trifft, l
 - **Speicher-Abfrage** (`scenes/components/leave_prompt.gd`, `GameState.unsaved`): beim Beenden (Menü und Fenster), Laden und neuen Spiel. Gespeichert wird unter dem Namen des Spielstands, sonst unter „GM-Name · Team · Jahr · Woche“. Gelesen/ungelesen zählt als Änderung; nach einem Autosave in der letzten gespielten Woche gilt das Spiel als gespeichert.
 - **Einstellungen:** neu `vor_spielen_anhalten` (wirkt ab GM2); `frist_wochen` laufend änderbar.
 - **Spielstand Format 22:** Die Welt speichert `gm_name` und `board_goals`, die Infodatei `gm_name` und `verdeckte_werte`. Alte Stände bekommen die Saisonziele beim Laden aus dem aktuellen Kader (ohne Nachricht).
-- **Trait Loyal und Versprechen (F5):** drei neue Bausteine (`versprechen_bruch`, `versprechen_sperre`, `wechselwunsch_updates`), Werte in traits.csv, Grundwerte in morale.csv, Regel `MoraleRules.promise_break` (angewendet ab GM3). Loyal wirkt schon jetzt im Markt (Wechselwunsch erst nach drei Updates unter der Schwelle) und steht mit Gewicht 2 im Rookie-Generator. Das verschiebt den Zufall des Generators: Sollwerte für LCK, LEC, LCS, First Stand, MSI und Worlds 2026 neu (ohne Loyal im Generator waren alle alten Sollwerte unverändert).
+- **Trait Loyal und Versprechen (F5):** drei neue Bausteine (`versprechen_bruch`, `versprechen_sperre`, `wechselwunsch_updates`), Werte in traits.csv, Grundwerte in morale.csv, Regel `MoraleRules.promise_break` (angewendet ab GM3). Loyal wirkt schon jetzt im Markt (Wechselwunsch erst nach drei Updates unter der Schwelle) und steht mit Gewicht 2 im Rookie-Generator. Das verschiebt den Zufall des Generators: Sollwerte für KEL, EPL, NAPL, Season Opener, Mid-Year Masters und World Championship 2026 neu (ohne Loyal im Generator waren alle alten Sollwerte unverändert).
 - **Prüfungen GM1:** Spielstart (zwei Nachrichten, Ziele), Saisonziele aller Tier-1-Teams (Erwartung passt zum Rang, genau ein Liga-Ziel), Anhalten bei Pflicht-Entscheidung (ohne, offen, Einstellung aus, in der Frist, abgelaufen, beantwortet), GM-Name und Saisonziele im Spielstand. Prüfung der Einstellungs-Seite (Gruppen, Tooltips, Werte-Namen, Welt-Werte setzen und zurücklesen). Schnelle Prüfung 59 [OK] (25 s), volle Prüfung 77 [OK] (117 s); wie bisher nur das Ziel Liga-Schnitt verfehlt, durch den verschobenen Zufall jetzt 3,75 statt 3,35 (Schwankung von Seed zu Seed, keine Regeländerung). Screenshots in `docs/gm1/`.
 - **Kleinigkeiten:** Wappen in Tabellen und Listen 22 px (Zeilenhöhe 26 px reicht); Lexikon-Kategorie „Spieler“ für Zufriedenheit, Stimmung, Wechselwunsch und den neuen Eintrag Versprechen.
 
-### 17.24 Welt-Standards: LPL-Größe und originalgetreue Formate
+### 17.24 Welt-Standards: CEL-Größe und originalgetreue Formate
 
 **Schritt A (19./20.12.2026)**, Design in 10.3.
 
-- **LPL 14/16:** `GameSettings.lpl_16_teams` (Standard aus = 14) wirkt beim Anlegen der Welt. leagues.csv hat die neue Spalte `teams_nur_einstellung` (LPL: `DDY;GKG`); diese Teams bleiben in den Daten, spielen ohne Einstellung nicht mit, und ihre Spieler kommen mit Markt-Werten, ohne Vertrag in den Pool Chinas (`World._bench_players`, eigener Zufall). Database prüft die Spalte.
-- **Formate als Daten:** `LeagueFormats.PRESETS` (`scripts/sim/league_formats.gd`): reguläre Saison (`round_robin`, `groups`, `carry_groups`, `none`) und Stufen als Turnier-Bausteine mit `from_table` (Tabellenplätze, Gruppenplätze, alle) und `take` (die besten n der vorigen Stufe). leagues.csv: LCK `lck_cup`, `lck_road_to_msi`, `lck_legend_rise`; LEC `lec_versus`, `lec_split`; LCS `lcs_lock_in`, `lcs_split`; CBLOL `cblol_cup`, `cblol_split`; LPL und LCP weiter `geplant:…`.
-- **Saison:** `Season` bekommt mit `opt["format"]` den Spielplan des Formats und nach der regulären Saison `Season.bracket`, ein Turnier auf der Saison als Serien-Engine (`Tournament.create_on`, keine Kopien, kein Kontext international). Neu: `champion()`, `runner_up()`, `bracket_ranking()`, `remaining_steps()`. `BracketStage` kennt `best_of_early`/`early_rounds` (LEC Versus), `Tournament` die Option `take`.
-- **Welt:** `World._format_for` wählt bei „Originalgetreu“ das Format aus leagues.csv (unbekannte oder geplante Ids: einheitlich). LCK Runden 3–4 übernehmen die Tabelle des vorigen Splits (`_carry_table`). In der letzten Phasenwoche spielt eine Liga alle offenen Schritte. Wochenentwicklung einmal je Phasenwoche über die Welt (`Season.develop_world_week`, `trainScale` = Trainingsfaktor). Platzierung und Qualifikation aus den Stufen (10.3).
-- **Spielstand Format 23:** Saisons speichern `bracket` (ohne eigene Engine) und `dev_count`, das Format in `opt`. Ältere Stände laufen mit „Einheitlich“ und 16 LPL-Teams weiter wie bisher.
-- **Oberfläche:** Liga-Seite › Playoffs zeigt je Stufe den Turnierbaum (BracketView wie bei First Stand, MSI und Worlds) oder die Liste, Übersicht mit Format und Beschreibung, Tabelle mit Spalte Gruppe. Liga-Karte zeigt die laufende Stufe. Einstellungen: „kommt später“ bei Turnierformaten und LPL-Größe entfernt; Seed-Zeile: „bei der Teamwahl gesetzt“.
-- **Prüfungen:** LPL-Größe (14/16, Spieler von DDY und GKG vereinslos), „Einheitlich mit 16 LPL-Teams“ ergab genau die Sollwerte vor den Welt-Standards (`UNIFORM_WANT`, seit 01.01.2027 mit neuen Werten), Formate (alle Stufen fertig, Meister = Sieger der letzten Stufe = Platz 1, Teamzahl je Stufe, Bo je Serie, LCK-Bilanz läuft weiter), alter Spielstand Format 20 bekommt „Einheitlich“ und 16 Teams. Neue Sollwerte für alle Ligen und Turniere 2026 (sie werden nach Schritt B mit dem Mehr-Seed-Lauf noch einmal gesetzt). Schnelle Prüfung 62 [OK] (29 s), volle Prüfung 80 [OK] (124 s); wie bisher nur das Ziel Liga-Schnitt verfehlt (3,70). Screenshots in `docs/formate/`.
+- **CEL 14/16:** `GameSettings.cel_16_teams` (Standard aus = 14) wirkt beim Anlegen der Welt. leagues.csv hat die neue Spalte `teams_nur_einstellung` (CEL: `DDY;GKG`); diese Teams bleiben in den Daten, spielen ohne Einstellung nicht mit, und ihre Spieler kommen mit Markt-Werten, ohne Vertrag in den Pool Chinas (`World._bench_players`, eigener Zufall). Database prüft die Spalte.
+- **Formate als Daten:** `LeagueFormats.PRESETS` (`scripts/sim/league_formats.gd`): reguläre Saison (`round_robin`, `groups`, `carry_groups`, `none`) und Stufen als Turnier-Bausteine mit `from_table` (Tabellenplätze, Gruppenplätze, alle) und `take` (die besten n der vorigen Stufe). leagues.csv: KEL `kel_cup`, `kel_road_to_mym`, `kel_legend_rise`; EPL `epl_versus`, `epl_split`; NAPL `napl_lock_in`, `napl_split`; LBR `lbr_cup`, `lbr_split`; CEL und PPC weiter `geplant:…`.
+- **Saison:** `Season` bekommt mit `opt["format"]` den Spielplan des Formats und nach der regulären Saison `Season.bracket`, ein Turnier auf der Saison als Serien-Engine (`Tournament.create_on`, keine Kopien, kein Kontext international). Neu: `champion()`, `runner_up()`, `bracket_ranking()`, `remaining_steps()`. `BracketStage` kennt `best_of_early`/`early_rounds` (EPL Versus), `Tournament` die Option `take`.
+- **Welt:** `World._format_for` wählt bei „Originalgetreu“ das Format aus leagues.csv (unbekannte oder geplante Ids: einheitlich). KEL Runden 3–4 übernehmen die Tabelle des vorigen Splits (`_carry_table`). In der letzten Phasenwoche spielt eine Liga alle offenen Schritte. Wochenentwicklung einmal je Phasenwoche über die Welt (`Season.develop_world_week`, `trainScale` = Trainingsfaktor). Platzierung und Qualifikation aus den Stufen (10.3).
+- **Spielstand Format 23:** Saisons speichern `bracket` (ohne eigene Engine) und `dev_count`, das Format in `opt`. Ältere Stände laufen mit „Einheitlich“ und 16 CEL-Teams weiter wie bisher.
+- **Oberfläche:** Liga-Seite › Playoffs zeigt je Stufe den Turnierbaum (BracketView wie beim Season Opener, Mid-Year Masters und World Championship) oder die Liste, Übersicht mit Format und Beschreibung, Tabelle mit Spalte Gruppe. Liga-Karte zeigt die laufende Stufe. Einstellungen: „kommt später“ bei Turnierformaten und CEL-Größe entfernt; Seed-Zeile: „bei der Teamwahl gesetzt“.
+- **Prüfungen:** CEL-Größe (14/16, Spieler von DDY und GKG vereinslos), „Einheitlich mit 16 CEL-Teams“ ergab genau die Sollwerte vor den Welt-Standards (`UNIFORM_WANT`, seit 01.01.2027 mit neuen Werten), Formate (alle Stufen fertig, Meister = Sieger der letzten Stufe = Platz 1, Teamzahl je Stufe, Bo je Serie, KEL-Bilanz läuft weiter), alter Spielstand Format 20 bekommt „Einheitlich“ und 16 Teams. Neue Sollwerte für alle Ligen und Turniere 2026 (sie werden nach Schritt B mit dem Mehr-Seed-Lauf noch einmal gesetzt). Schnelle Prüfung 62 [OK] (29 s), volle Prüfung 80 [OK] (124 s); wie bisher nur das Ziel Liga-Schnitt verfehlt (3,70). Screenshots in `docs/formate/`.
 
-**Anzeige-Korrekturen (20.12.2026):** Tabellen mit Gruppen (LCK Cup, LPL) zeigen je Gruppe eine eigene Tabelle, der Platz wird je Gruppe gezählt. Die Playoff-Seite zeigt die Stufen in zeitlicher Reihenfolge (Play-In, Swiss, Knight's Road vor den Playoffs, Regional Finals danach).
+**Anzeige-Korrekturen (20.12.2026):** Tabellen mit Gruppen (KEL Cup, CEL) zeigen je Gruppe eine eigene Tabelle, der Platz wird je Gruppe gezählt. Die Playoff-Seite zeigt die Stufen in zeitlicher Reihenfolge (Play-In, Swiss, Knight's Road vor den Playoffs, Regional Finals danach).
 
 **Schritt B (20.12.2026)**, Design in 10.3:
 
-- **LPL und LCP originalgetreu:** leagues.csv nennt `lpl_split1`, `lpl_split2`, `lpl_split3` und `lcp_split1`, `lcp_split2`, `lcp_swiss`. Neue Bausteine in `LeagueFormats`: reguläre Saison `ranked_groups` (Gruppen fester Größe nach der Platzierung des vorigen Splits, `World._carry_table`), `from_table.places_list` (mehrere Platzbereiche, z. B. Ascend 5–6, Perseverance 1–2, Nirvana 1–2), `from_points` (die Besten nach Championship Points ohne Meister und Punktbesten), `title_stage` (Stufe, deren Sieger Meister ist; die Regional Finals zählen nicht für den Platz im Split) und `qualification` (Reihenfolge der internationalen Plätze: `platz<k>`, `cp`, `stufe<k>`). LPL mit 16 Teams: Varianten `lpl_split*_16`, die `World._format_for` bei der Einstellung wählt.
-- **Championship Points:** `data/default/championship_points.csv` (Arten `platz`, `tabelle`, `maps`, `swiss`, `minimum`), geladen von Database, gerechnet in `ChampionshipPoints` (`scripts/sim/championship_points.gd`). `Season.split_points()`, `points_totals()` (mit `Season.points_before` aus den vorigen Splits), `points_seeds(n)`, `qualification_order()`. `SplitRecord` speichert `points`, `points_total` und `qualification`; `World._ranking` nimmt für First Stand, MSI und Worlds die Qualifikationsreihenfolge, wo es eine gibt (Preisgeld und Moral weiter nach Platzierung).
-- **Spielstand Format 24:** neue Felder in Split-Ergebnis und Saison, `opt["split"]`. Ältere Welten behalten ihre gespeicherten Formate (LPL und LCP dort einheitlich).
-- **Oberfläche:** Liga-Seite mit neuem Reiter „Championship Points“ (nur LPL und LCP): Punkte je Split, Gesamt, Worlds-Seed mit Weg (Meister, Punkte, Regional Finals, MSI-Zusatzplatz).
-- **Prüfungen:** Format-Prüfung für alle 18 Splits (Gruppengrößen, Teams je Stufe inkl. Punkte-Setzliste, Punkte-Gesamtstand, Qualifikation nach Regel), „Speichern/Laden mitten in Playoffs“ greift auch bei den Stufen (lief seit Schritt A nicht mehr, weil keine Liga mehr die alten Playoffs spielt). Sollwerte für LPL, LCP, First Stand, MSI und Worlds 2026 endgültig gesetzt. Geldfaktor-Prüfung: Rundungsrest bei Kommazahlen aus Geld-Verhältnissen (Zufriedenheit) bis 1e-4 statt 1e-5, weil er sich über drei Jahre bis 1,5e-5 ansammelt. Schnelle Prüfung 62 [OK] (33 s), volle Prüfung 80 [OK] (138 s), Ziel Liga-Schnitt weiter verfehlt (3,32).
-- **Mehr-Seed-Lauf (20 Seeds × 10 Jahre, vorher = einheitlich mit 16 LPL-Teams, bitgleich zum gesicherten Lauf; `tools/world_seeds/logs_fmt_nachher/auswertung.txt`):** Titelanteil des besten Teams LCK 0,39 → 0,44, LPL 0,27 → 0,34, LEC 0,31 → 0,36, LCS 0,43 → 0,42, CBLOL 0,37 → 0,43, LCP 0,45 → 0,45; längste Serie Ø LCK 4,2 → 5,2, CBLOL 4,3 → 5,5. Spiele je Team und Jahr LCK 32 → 57, LPL 48 → 55, LEC 33 → 39, LCS 28 → 37, CBLOL 28 → 36, LCP 28 → 30. Liga-Schnitt 2035: größte Abweichung 3,40 → 3,29 (Ziel ±2 weiter verfehlt). Worlds-Sieger (200 Turniere): Korea 69 → 84, China 82 → 62, EMEA 19 → 32, Nordamerika 28 → 20, Brasilien 0 → 0, APAC 2 → 2. Worlds-Plätze je Jahr im Schnitt: Korea 3,75 → 3,80, China 3,62 → 3,54, EMEA 3,30 → 3,29, Nordamerika 3,23 → 3,27, Brasilien 2,04 → 2,04, APAC 3,04 → 3,06.
-- **Screenshots:** `docs/formate/formate_12` bis `formate_19` (LPL Tabelle mit Gruppen, Championship Points, Playoffs, Regional Finals, Knight's Road; LCP Swiss, Playoffs, Punkte).
+- **CEL und PPC originalgetreu:** leagues.csv nennt `cel_split1`, `cel_split2`, `cel_split3` und `ppc_split1`, `ppc_split2`, `ppc_swiss`. Neue Bausteine in `LeagueFormats`: reguläre Saison `ranked_groups` (Gruppen fester Größe nach der Platzierung des vorigen Splits, `World._carry_table`), `from_table.places_list` (mehrere Platzbereiche, z. B. Ascend 5–6, Perseverance 1–2, Nirvana 1–2), `from_points` (die Besten nach Championship Points ohne Meister und Punktbesten), `title_stage` (Stufe, deren Sieger Meister ist; die Regional Finals zählen nicht für den Platz im Split) und `qualification` (Reihenfolge der internationalen Plätze: `platz<k>`, `cp`, `stufe<k>`). CEL mit 16 Teams: Varianten `cel_split*_16`, die `World._format_for` bei der Einstellung wählt.
+- **Championship Points:** `data/default/championship_points.csv` (Arten `platz`, `tabelle`, `maps`, `swiss`, `minimum`), geladen von Database, gerechnet in `ChampionshipPoints` (`scripts/sim/championship_points.gd`). `Season.split_points()`, `points_totals()` (mit `Season.points_before` aus den vorigen Splits), `points_seeds(n)`, `qualification_order()`. `SplitRecord` speichert `points`, `points_total` und `qualification`; `World._ranking` nimmt für Season Opener, Mid-Year Masters und World Championship die Qualifikationsreihenfolge, wo es eine gibt (Preisgeld und Moral weiter nach Platzierung).
+- **Spielstand Format 24:** neue Felder in Split-Ergebnis und Saison, `opt["split"]`. Ältere Welten behalten ihre gespeicherten Formate (CEL und PPC dort einheitlich).
+- **Oberfläche:** Liga-Seite mit neuem Reiter „Championship Points“ (nur CEL und PPC): Punkte je Split, Gesamt, World-Championship-Seed mit Weg (Meister, Punkte, Regional Finals, Mid-Year-Masters-Zusatzplatz).
+- **Prüfungen:** Format-Prüfung für alle 18 Splits (Gruppengrößen, Teams je Stufe inkl. Punkte-Setzliste, Punkte-Gesamtstand, Qualifikation nach Regel), „Speichern/Laden mitten in Playoffs“ greift auch bei den Stufen (lief seit Schritt A nicht mehr, weil keine Liga mehr die alten Playoffs spielt). Sollwerte für CEL, PPC, Season Opener, Mid-Year Masters und World Championship 2026 endgültig gesetzt. Geldfaktor-Prüfung: Rundungsrest bei Kommazahlen aus Geld-Verhältnissen (Zufriedenheit) bis 1e-4 statt 1e-5, weil er sich über drei Jahre bis 1,5e-5 ansammelt. Schnelle Prüfung 62 [OK] (33 s), volle Prüfung 80 [OK] (138 s), Ziel Liga-Schnitt weiter verfehlt (3,32).
+- **Mehr-Seed-Lauf (20 Seeds × 10 Jahre, vorher = einheitlich mit 16 CEL-Teams, bitgleich zum gesicherten Lauf; `tools/world_seeds/logs_fmt_nachher/auswertung.txt`):** Titelanteil des besten Teams KEL 0,39 → 0,44, CEL 0,27 → 0,34, EPL 0,31 → 0,36, NAPL 0,43 → 0,42, LBR 0,37 → 0,43, PPC 0,45 → 0,45; längste Serie Ø KEL 4,2 → 5,2, LBR 4,3 → 5,5. Spiele je Team und Jahr KEL 32 → 57, CEL 48 → 55, EPL 33 → 39, NAPL 28 → 37, LBR 28 → 36, PPC 28 → 30. Liga-Schnitt 2035: größte Abweichung 3,40 → 3,29 (Ziel ±2 weiter verfehlt). World-Championship-Sieger (200 Turniere): Korea 69 → 84, China 82 → 62, EMEA 19 → 32, Nordamerika 28 → 20, Brasilien 0 → 0, APAC 2 → 2. World-Championship-Plätze je Jahr im Schnitt: Korea 3,75 → 3,80, China 3,62 → 3,54, EMEA 3,30 → 3,29, Nordamerika 3,23 → 3,27, Brasilien 2,04 → 2,04, APAC 3,04 → 3,06.
+- **Screenshots:** `docs/formate/formate_12` bis `formate_19` (CEL Tabelle mit Gruppen, Championship Points, Playoffs, Regional Finals, Knight's Road; PPC Swiss, Playoffs, Punkte).
 
 ### 17.25 GM-Modus: Wochenablauf in der Saison (GM2)
 
@@ -2164,10 +2180,30 @@ Gebaut am 01.01.2027. „Realistisch“ nutzt die Werte aus 9.4, die weiche Ober
 - **Werte in `regions.csv`:** `rookie_ovr_delta` und `rookie_pot_delta` (wie bisher), neu `start_pot_delta` (Zuschlag auf das Potential aller Spieler in den Startkadern der Region, nie unter den OVR) und `entwicklung` (Faktor auf Training und Spielbonus; überall 1). Halbe Punkte werden beim Potential gerundet. Bei „gleich“ gelten 0 und 1 für alle Regionen (`PlayerGenerator.region_value`, `World.region_value`).
 - **Entwicklungsumfeld:** `World._set_region_scale` schreibt den Faktor je Team in die Saison- und Turnier-Optionen (`regionScale`), auch bei internationalen Turnieren nach der Region des Teams.
 - **Weiche Obergrenze (9.1):** `pot_ueber_faktor` und `pot_ueber_grenze` in `generator.csv` (`PlayerGenerator.over_potential_factor`, angewendet in `Season._weekly_development`, nur in der Welt). Werte 0,2 und 3; Faktor 1 schaltet sie aus. Eigene Prüfung.
-- **Neue Sollwerte (01.01.2027):** Meister je Split, First Stand, MSI und Worlds 2026, auch für „Einheitlich“ mit 16 LPL-Teams; alle anderen Prüfungen blieben unverändert.
+- **Neue Sollwerte (01.01.2027):** Meister je Split, Season Opener, Mid-Year Masters und World Championship 2026, auch für „Einheitlich“ mit 16 CEL-Teams; alle anderen Prüfungen blieben unverändert.
 - **Ältere Spielstände** laufen mit dem gespeicherten Potential weiter; neuer Nachwuchs und die Obergrenze gelten auch dort.
 - **Vereinfachung:** `start_pot_delta` richtet sich nach der Liga, in der ein Spieler 2026 spielt, nicht nach seiner Herkunft. Ersatzspieler, mit denen kleine Kader beim Start aufgefüllt werden, sind schon Nachwuchs und haben deshalb die Nachwuchs-Werte ihrer Region.
-- **Prüfungen (schnelle Prüfung):** gleiche Startstärke in beiden Einstellungen, Potential und Nachwuchs nur bei „realistisch“ verschieden, Faktor nach Region in Liga und First Stand, Speichern/Laden gleich.
+- **Prüfungen (schnelle Prüfung):** gleiche Startstärke in beiden Einstellungen, Potential und Nachwuchs nur bei „realistisch“ verschieden, Faktor nach Region in Liga und Season Opener, Speichern/Laden gleich.
+
+### 17.27 Eigenes Universum: Namen und Logos
+
+Seit 02.01.2027 stehen alle Eigennamen in `data/default/begriffe.csv` (Kennung, Art, Name, Kurzname, Akkusativ, voller Name, Logo-Datei). Der Code kennt nur Kennungen (`opener`, `mym`, `worlds`, `titan`, `base` …) und holt die Namen über `Terms` (`scripts/util/terms.gd`); Texte enthalten Platzhalter wie `{worlds}`. Ligen stehen zusätzlich in `leagues.csv`, beide Dateien müssen übereinstimmen.
+
+- **Logos:** `assets/leagues/<Logo>.svg`, erzeugt von `tools/crests/league_gen.py`, angezeigt über die Komponente `LeagueLogo`: Wettbewerbe-Übersicht, Liga- und Turnierseiten, Kalender, Teamwahl, Nachrichten.
+- **Gleiche Welten:** Die Zufallsschlüssel der Turniere und Ligen sind in `World.SEED_KEYS` eingefroren. Ein Seed ergibt deshalb dieselbe Welt wie vor der Umbenennung, die Sollwerte ändern sich nur in den Namen.
+- **Alte Spielstände** (bis Format 25) stellt `LegacyNames` (`scripts/sim/legacy_names.gd`) beim Laden auf die neuen Namen um, auch in Nachrichten und Spielverläufen. Nur in dieser Datei dürfen die alten Namen noch stehen.
+- **Prüfung:** Die schnelle Prüfung sucht die alten Namen in allen Texten, CSVs und Dateinamen von Projekt, `docs/` und `tools/`. Ausgenommen sind Weblinks in Quellenangaben, Mess-Protokolle, `web-sim/`, Bildinhalte und die alte Projektkopie `rift-manager-(4.7)/`.
+
+### 17.28 Match-Ereignisse (M0)
+
+Seit 02.01.2027 schreibt die Simulation jedes Spiel als Liste von Ereignissen mit (`MatchEvent`): Minute, Art, Seite, Killer, Opfer und Assists als Rolle, Objective, Ort, Goldstand, Nummer des Fights und Marken (First Blood, Gank, Throw, Comeback mit Rückstand, Führungswechsel). Auch Kills in Teamfights und Scharmützeln sind jetzt einzeln erfasst. Am Zufall und an den Ergebnissen ändert das nichts, die Sollwerte sind dieselben.
+
+- **Orte:** 19 Kartenbereiche mit Namen, Kommentar-Text und Position in `data/default/map_areas.csv`. Lane, Grube und Base kommen aus der Simulation. Die Lane eines Turms und die genaue Stelle eines Kills sind abgeleitet, fest je Spiel.
+- **Textverlauf:** entsteht aus den Ereignissen und sieht aus wie vorher.
+- **Dauerhaft gespeichert:** alle Liga-Serien des eigenen Teams und das Finale jedes Splits (`World.match_archive`), rund 50 KB je Jahr. Übrige Liga-Spiele entfallen weiter beim Jahreswechsel, internationale Turniere bleiben vollständig. Das Archiv ist noch nicht über die Oberfläche erreichbar.
+- **Seed je Spiel:** wird gespeichert, damit sich ein Spiel mit denselben Teams nachspielen lässt.
+- **Spielstand Format 26:** Spiele haben `events` (kurzer Code) und `seed` statt `log`. Spiele aus älteren Spielständen behalten ihren fertigen Text und haben keine Ereignisse.
+- **Prüfung:** Für alle Spiele eines Jahres ergeben die gezählten Ereignisse genau die Endstatistik (K/D/A, Drachen, Gold, Sieger).
 
 ## 18. Backlog
 
@@ -2179,15 +2215,15 @@ Offene Punkte zwischen dem Godot-Stand und dem Design in diesem Dokument, gruppi
 - [x] 2. Weltkalender: alle Tier-1-Ligen parallel durch 3 Splits (vorerst einheitliches Format), einfacher Tab „Welt“ – 27.11.2026
 - [x] 3. Speichern und Laden (JSON mit gzip, Versionen mit Migration, Autosave am Phasenende) – 27.11.2026
 - [x] 4. Internationale Turniere – 27.11.2026
-  - [x] 4a. Turnier-Engine (Single/Double Elimination, Swiss, Gruppen, mehrstufig) und First Stand
-  - [x] 4b. MSI (Play-In, Bracket Stage, Bonus der First-Stand-Siegerregion) und Worlds (Play-In, Swiss Stage, K.-o.)
+  - [x] 4a. Turnier-Engine (Single/Double Elimination, Swiss, Gruppen, mehrstufig) und Season Opener
+  - [x] 4b. Mid-Year Masters (Play-In, Bracket Stage, Bonus der Season-Opener-Siegerregion) und World Championship (Play-In, Swiss Stage, K.-o.)
   - [ ] Turnier-Oberfläche: Feinschliff (Swiss-Bilanzen in der Ansicht, Play-In und Hauptturnier übersichtlicher, Turnierhistorie früherer Jahre)
 - [x] 5. Offseason (Alterung, Rücktritte, Rookie-Generator) – 27.11.2026
 - [ ] 6. Verträge und Transfers mit KI-Managern (Plan `docs/PLAN_VERTRAEGE.md`): P0 und V1–V6e erledigt, offen V7–V9 (siehe Verträge und Weltentwicklung im Backlog)
   - [x] P0 Laufzeit messen und senken – 27.11.2026
   - [ ] P1 Ligen parallel in Threads (reproduzierbar, vor Tier 2/3)
 - [ ] 7. Originalgetreue Formate je Liga
-- [ ] 8. Tier 2/3, Auf- und Abstieg, LPL 14 (dann auch die Platzhalter-Liga `EMEA T3` ersetzen; danach Weltentwicklung neu kalibrieren)
+- [ ] 8. Tier 2/3, Auf- und Abstieg, CEL 14 (dann auch die Platzhalter-Liga `EMEA T3` ersetzen; danach Weltentwicklung neu kalibrieren)
   - [ ] Vereinslosen-Pool neu bewerten: Er wächst mit nur Tier 1 auf ca. 137 Spieler, weil mehr Spieler erzeugt werden, als Tier 1 braucht; mit Tier 2/3 als Abnehmer Rookie-Zahl und Pool-Größe neu einschätzen
   - [ ] Rookies wechseln mit Tier 2/3 zuerst dorthin statt auf Bankplätze von Tier-1-Teams
   - [ ] Teams mit Academy holen Ersatzspieler aus der Academy
@@ -2204,10 +2240,10 @@ Plan: `docs/PLAN_UI.md`.
   - [x] Form der letzten 5: Gegner und Ergebnis auch bei Turnierspielen – 06.12.2026 (mit UI2b)
 - [x] UI2b Feinschliff: Tabellen ausgerichtet ohne interne Nummern, ein Geldformat, Potential als Sterne (geglättet), Rollen-Badges, Form „–“ vor dem ersten Spiel, Sprachen mit Flagge (`flags.csv`); Spielerakte mit Trait-Arten und Legende, OVR-Gewichten, letzten Spielen nach Serie mit Match-Links; Wettbewerbe-Übersicht mit Kacheln, Liga-Seite mit Reitern und Split-Auswahl – 06.12.2026
   - [x] Turnierbaum für Liga-Playoffs – 06.12.2026 (mit UI2c)
-- [x] UI2c: Akzent-Rand ohne Stilverlust, Turnierbaum mit Umschalter Baum/Liste (Liga-Playoffs, First Stand, MSI, Worlds, Swiss nach Bilanz), Tabellen mit fester Namensspalte, Liga-Statistiken mit Bestenlisten und Spiele-Filter, Match-Seite im Rahmen mit Goldverlauf und Links, Spielerakte (Overall bündig, gleiche Reihenfolge) – 06.12.2026
+- [x] UI2c: Akzent-Rand ohne Stilverlust, Turnierbaum mit Umschalter Baum/Liste (Liga-Playoffs, Season Opener, Mid-Year Masters, World Championship, Swiss nach Bilanz), Tabellen mit fester Namensspalte, Liga-Statistiken mit Bestenlisten und Spiele-Filter, Match-Seite im Rahmen mit Goldverlauf und Links, Spielerakte (Overall bündig, gleiche Reihenfolge) – 06.12.2026
   - [x] Teamnamen im Turnierbaum als Links – 06.12.2026 (mit UI3)
   - [ ] Liga-Seite für frühere Jahre (Tabelle und Auszeichnungen aus der Chronik)
-- [ ] Statistiken, die die Simulation noch nicht erfasst (für Liga-Statistiken wie bei Games of Legends; erst erfassen, dann zeigen): CS bzw. CS pro Minute, Vision/Wards, Schaden, Türme und Inhibitoren als Zahl (bisher nur Text im Spielverlauf), Herolde und Barone als Zahl (ebenso nur Text; Drachen sind erfasst), Blue/Red-Side, Champions mit Picks und Bans (bisher nur Comp-Archetyp), First Blood als Wert (bisher nur Text im Spielverlauf)
+- [ ] Statistiken, die die Simulation noch nicht erfasst (für Liga-Statistiken wie bei Games of Legends; erst erfassen, dann zeigen): CS bzw. CS pro Minute, Vision/Wards, Schaden, Türme und Inhibitoren als Zahl (bisher nur Text im Spielverlauf), Wächter und Titanen als Zahl (ebenso nur Text; Drachen sind erfasst), Blue/Red-Side, Champions mit Picks und Bans (bisher nur Comp-Archetyp), First Blood als Wert (bisher nur Text im Spielverlauf)
 - [x] UI3 Tooltips wie in Crusader Kings 3 (Verzögerung, Festhalten, verschachtelt, Links ins Lexikon) und Lexikon (`lexikon.csv`, automatische Einträge aus den CSV-Daten), Tooltips mit Rechenweg an Akte, Teamseite, Tabellenköpfen und Turnierstufen, Hinweis an neu gesetzten Playoffs – 06.12.2026
   - [x] Fehler: Erfolge in der Spielerakte erst am Jahresende – 06.12.2026 (jetzt sofort aus den Ergebnissen des Jahres)
   - [ ] Lexikon-Texte lesen (Designer) und bei Bedarf in `lexikon.csv` anpassen
@@ -2263,9 +2299,9 @@ Plan: `docs/PLAN_UI.md`.
 
 #### V8 Kalibrierung der Weltentwicklung
 
-- [ ] Gehälter und Spieler-REP fielen nach V7 über 10 Jahre in allen Ligen (LCK Gehalt Ø 71 → 54 Tsd. €, Spieler-REP 63,8 → 58,5); nach V7b (58 Tsd. €, REP 66,6) neu bewerten (vorgemerkt 12.12.2026)
+- [ ] Gehälter und Spieler-REP fielen nach V7 über 10 Jahre in allen Ligen (KEL Gehalt Ø 71 → 54 Tsd. €, Spieler-REP 63,8 → 58,5); nach V7b (58 Tsd. €, REP 66,6) neu bewerten (vorgemerkt 12.12.2026)
 - [x] Rookie-Regler: Mindest- und Höchstzahl je Region statt „höchstens das Doppelte“ (V8a): Pool 60, jede Region im Mittel ≥ 7, Notfälle 12 je Jahr – 12.12.2026
-- [x] Rookie-Stärke je Region (`rookie_ovr_delta`, `rookie_pot_delta` in regions.csv, V8a): CBLOL-Drift von +2,5 auf +0,8 – 12.12.2026
+- [x] Rookie-Stärke je Region (`rookie_ovr_delta`, `rookie_pot_delta` in regions.csv, V8a): LBR-Drift von +2,5 auf +0,8 – 12.12.2026
 - [x] Dynastie-Messung (Info-Zeilen Dynastie, Titel, Meister) und GDD-Ziel Titelserien neu gefasst – 12.12.2026
 - [x] Chemistry gegen Dynastien (V8b): abnehmender Nutzen ab 70 (halb so stark), Offseason-Abbau 25 % Richtung 50; Ligen mit Serie > 5 von 20 auf 12, mit Titelanteil > 40 % von 24 auf 17 (von 30) – 12.12.2026
 - [x] V8d: Grenze für den Zuschlag „kein Angebot“ (OVR 78, REP 70) und Diagnose des Star-Markts (Gründe für Nicht-Verlängerung und fehlende Angebote) – 12.12.2026
@@ -2274,7 +2310,7 @@ Plan: `docs/PLAN_UI.md`.
 - [x] V8e: Comebacks zurückgetretener Spieler (1–2 Jahre, bis 29, OVR ab 75, Grundchance 20 %, Aufholen über drei Splits), Speicherformat 18 – 12.12.2026
 - [ ] Anforderung an Tier 2 / Academy (V8e-Messung): Ø Kaderalter steigt über 10 Jahre von 21,7 auf 24,5 (in V8d und V8e gleich), Rookies (29 je Jahr) und Pool (67) bleiben stabil. Das Nachwuchssystem soll das Kaderalter etwa stabil halten (Richtwert 22–24) und den Pool aus den unteren Ligen speisen statt aus dem Rookie-Regler.
 - [x] V9: Gehaltsregeln je Region (`salary_rules.csv`): Mindestgehalt, weicher Salary Cap mit progressiver Luxussteuer und Umverteilung (Korea, China, EMEA), Star-Rabatt (Korea), Einzel-Obergrenze (China), Grenze je Vorstand (`cap_ueberschreitung`), Gehaltsanstieg nach Erfolgen (`erfolg_*`), Speicherformat 19, Anzeige Finanzen/Verträge/Lexikon; höchster Titelanteil 80 → 67 %, Serien > 5 in 15 → 9 Ligen – 13.12.2026
-- [x] ~~Vorschlag V9b~~ umgesetzt 13.12.2026 (Schwellen × 0,24, Titeljagd 15 %, REP-Aufschlag ab +3). Ursprünglicher Text: Der Cap selbst wirkt kaum (Steuer 10–29 Tsd. € je Liga und Jahr, Serien in Cap-Regionen unverändert). Hebel: (1) Schwellen näher an die Top-5-Summe der Spitzenteams legen (z. B. LCK 600, LPL 560, LEC 480 Tsd. €, also Faktor 0,24 statt 0,3), (2) Untergrenze bleibt 50 %, (3) Titeljagd-Grenze `cap_ueberschreitung` 0,3 → 0,15. Erwartet: 2–3 Teams je Cap-Liga zahlen Steuer, Meisterkader müssen nach Erfolgen einen Starter abgeben. Ziel weiter: höchster Titelanteil Richtung 50 %.
+- [x] ~~Vorschlag V9b~~ umgesetzt 13.12.2026 (Schwellen × 0,24, Titeljagd 15 %, REP-Aufschlag ab +3). Ursprünglicher Text: Der Cap selbst wirkt kaum (Steuer 10–29 Tsd. € je Liga und Jahr, Serien in Cap-Regionen unverändert). Hebel: (1) Schwellen näher an die Top-5-Summe der Spitzenteams legen (z. B. KEL 600, CEL 560, EPL 480 Tsd. €, also Faktor 0,24 statt 0,3), (2) Untergrenze bleibt 50 %, (3) Titeljagd-Grenze `cap_ueberschreitung` 0,3 → 0,15. Erwartet: 2–3 Teams je Cap-Liga zahlen Steuer, Meisterkader müssen nach Erfolgen einen Starter abgeben. Ziel weiter: höchster Titelanteil Richtung 50 %.
 - [x] V9c Messung (20 Seeds): Star-Forderungen je Region, Offseason-Wege der Stars, Abgänge der Meister, Titel und Serien je Liga, Star-Wechsel zwischen Cap- und Nicht-Cap-Regionen; Ergebnisse in 17.17 – 13.12.2026
 - [ ] **Vorschlag V9c-1, Forderungen in Cap-Regionen (offen, nicht umgesetzt):** Die Einzelforderungen liegen meist klar unter der Schwelle (Median 35–48 %, über 100 % nur 2–6 %); das Problem sind Teams mit mehreren Stars. Eine Anpassung ist deshalb nicht dringend. Möglich wäre eine weiche Deckelung wie in China, nur als Erwartung und ohne harte Grenze: Der Spieler misst ein Angebot höchstens an einem Anteil der Schwelle (z. B. 45 % für Stufe S, 30 % für Stufe A, wie `_cap_demand_factor`). Erwartet: weniger vereinslose Stars in EMEA (heute 18 % der auslaufenden), aber auch mehr Verlängerungen bei Meistern, also eher mehr Serien. Nur angehen, wenn vereinslose Stars über 12 steigen oder für die Anzeige im GM-Modus (Verhandlung).
 - [x] V9d Marktfaktor je Region (V9c-2), mildere Werte als vorgeschlagen: EMEA 1,0, NA 0,9, BR und APAC 0,85 (12.1, Messung 17.17) – 13.12.2026
@@ -2285,8 +2321,8 @@ Plan: `docs/PLAN_UI.md`.
 - [ ] Meister kaufen nach einem Verkauf Stars zurück: Von 58 Star-Ablösen (OVR ≥ 85, 20 Seeds) gingen 39 an einen Split-Meister, 35 kamen von einem. Ein Abgang wird meist sofort durch einen Ablöse-Kauf ersetzt. Möglicher Hebel: kein Ablöse-Kauf eines Meisters im Fenster nach dem Titel, oder Ablöse-Budget des Meisters kleiner. Erst nach Spieltests.
 - [ ] Moral: Teil „Erfolg gegen Anspruch“ ggf. stärker gewichten. Er ist nur bei 2 % der Wechselwünsche der Hauptgrund (Rolle 68 %, Gehalt 30 %), weil er auf −20 begrenzt ist (Schutzregel: eine Niederlagenserie allein löst keinen Wunsch aus). Erst nach Spieltests.
 - [ ] Moral v2: MVP in der Stimmung, leichte Wirkung der Stimmung auf die Form, Unzufriedenheit im Markt (`_discontent`) in die Zufriedenheit überführen, Konflikte (Kapitel 7) als weiterer Teil.
-- [ ] **Vorschlag V9c-2, Forderung an den regionalen Markt koppeln (umgesetzt mit V9d, siehe oben):** In Regionen ohne Cap liegen die Forderungen über dem, was die Top-Teams zahlen können (APAC: Forderung im Median 91 % des Rahmens der drei reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos). Vorschlag: Marktfaktor je Region in `salary_rules.csv` auf die Forderung (Richtwert Rahmen Top-3 der Liga gegen LCK: NA etwa 0,75, BR und APAC etwa 0,5; Cap-Regionen 1,0). Wechselt ein Spieler die Region, gilt der Faktor der Zielregion. Erwartet: weniger vereinslose Stars in NA/BR/APAC, mehr Verlängerungen. Allein umgesetzt stärkt das eher die Meister; deshalb nur zusammen mit V9c-3.
-- [ ] **Vorschlag V9c-3, Gegendruck in Regionen ohne Cap und in der LCK ((a) umgesetzt mit V9d, (b) und (c) offen):** Meister verlieren im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle, und Stars unter Vertrag wechseln nie (0 in 200 Seed-Jahren). Geld allein erzwingt in Regionen ohne Cap keine Abgänge. Hebel, nach erwarteter Wirkung: (a) Wechsel von Stars unter Vertrag gegen Ablöse (Buyout), auch wenn das abgebende Team nur 6 Spieler hat (der zurückgestellte V8c-Punkt „Marktzugang bei 6er-Kader“). Reiche Teams anderer Ligen werben dann Meister-Starter ab; wirkt in allen Ligen, auch in der LCK. (b) Stärkerer Gehaltsanstieg je Titel nur in Regionen ohne Cap (Faktor je Region auf `erfolg_*`, z. B. × 2), wirkt erst zusammen mit V9c-2, weil der Rahmen sonst nicht bindet. (c) Unterbezahlte Meister-Starter wechselwilliger (aus V8c). Empfehlung: zuerst (a) mit V9c-2 messen, (b) nur, wenn die Serien danach noch zu lang sind. Ziel: höchster Titelanteil je Liga Richtung 50 %, Seeds mit Serie > 5 unter 5 von 20.
+- [ ] **Vorschlag V9c-2, Forderung an den regionalen Markt koppeln (umgesetzt mit V9d, siehe oben):** In Regionen ohne Cap liegen die Forderungen über dem, was die Top-Teams zahlen können (APAC: Forderung im Median 91 % des Rahmens der drei reichsten Teams, 45 % der auslaufenden Stars bleiben vereinslos). Vorschlag: Marktfaktor je Region in `salary_rules.csv` auf die Forderung (Richtwert Rahmen Top-3 der Liga gegen KEL: NA etwa 0,75, BR und APAC etwa 0,5; Cap-Regionen 1,0). Wechselt ein Spieler die Region, gilt der Faktor der Zielregion. Erwartet: weniger vereinslose Stars in NA/BR/APAC, mehr Verlängerungen. Allein umgesetzt stärkt das eher die Meister; deshalb nur zusammen mit V9c-3.
+- [ ] **Vorschlag V9c-3, Gegendruck in Regionen ohne Cap und in der KEL ((a) umgesetzt mit V9d, (b) und (c) offen):** Meister verlieren im Schnitt 0,9 Starter, 3 oder mehr nur in 4 % der Fälle, und Stars unter Vertrag wechseln nie (0 in 200 Seed-Jahren). Geld allein erzwingt in Regionen ohne Cap keine Abgänge. Hebel, nach erwarteter Wirkung: (a) Wechsel von Stars unter Vertrag gegen Ablöse (Buyout), auch wenn das abgebende Team nur 6 Spieler hat (der zurückgestellte V8c-Punkt „Marktzugang bei 6er-Kader“). Reiche Teams anderer Ligen werben dann Meister-Starter ab; wirkt in allen Ligen, auch in der KEL. (b) Stärkerer Gehaltsanstieg je Titel nur in Regionen ohne Cap (Faktor je Region auf `erfolg_*`, z. B. × 2), wirkt erst zusammen mit V9c-2, weil der Rahmen sonst nicht bindet. (c) Unterbezahlte Meister-Starter wechselwilliger (aus V8c). Empfehlung: zuerst (a) mit V9c-2 messen, (b) nur, wenn die Serien danach noch zu lang sind. Ziel: höchster Titelanteil je Liga Richtung 50 %, Seeds mit Serie > 5 unter 5 von 20.
 - [ ] Comebacks später: Chemistry je Spieler statt Team-Abzug; Comeback auch aus Tier 2/3 und als Coach (mit Mitarbeitermarkt).
 - [x] ~~Vorschlag Markt-Korrektur (V8d)~~ umgesetzt in V8e. Ursprünglicher Text: Austausch Star gegen Billigeren bremsen. In `_better_free_agent` vergleicht das Team die Bewertung seines Stars mit dessen neuer Forderung gegen einen Vereinslosen mit Abschlag; fast die Hälfte der nicht verlängerten Stars wird so ersetzt und findet danach keinen Rahmen. Vorschlag: (1) für eigene Starter ab OVR 80 mindestens upgrade_ovr_min OVR Vorsprung des Vereinslosen verlangen (nicht nur bessere Bewertung), (2) Verlängerung über den Rahmen hinaus erlauben wie beim Star-Bedarf (`ueber_rahmen_anteil` × Kontostand, gilt bisher nur für neue Stars). Erwartet: weniger vereinslose Stars, Stars bleiben bei ihren Teams (mehr Kontinuität, Titelserien prüfen).
 - [ ] **Zurückgestellt (V8c, Entscheidung 12.12.2026), Gegendruck nach Titeln** (erwartete Wirkung aus der Messung):
@@ -2294,22 +2330,22 @@ Plan: `docs/PLAN_UI.md`.
   - Verlängerung zum fairen Preis (mindestens Forderung mit REP) plus Titelaufschlag (z. B. +8 % je Ligatitel, +8 % für MVP, als Daten). Erwartet: Meister-Gehälter +25–35 %, Gehaltssumme des Meisters ×1,9 statt ×1,6 des Liga-Schnitts, der Rahmen erzwingt öfter Abgänge.
   - Unterbezahlte Meister-Starter wechselwilliger (bei Gehalt < 0,85 × Forderung mehr Unzufriedenheit, kleinere Wechselhürde); wirkt nur zusammen mit dem Marktzugang.
   - Upgrade-Angebote ab +1 statt +3 OVR für Spieler mit Titel oder All-Pro im Jahr. Erwartet: mehr Angebote, vor allem von Topteams anderer Ligen.
-- [ ] **Zurückgestellt (V8c), Budget:** Startbudget auf die Rücklage-Obergrenze begrenzen (erwartet: Budgets nach 10 Jahren ×0,85–0,95 statt ×0,5–0,75, Rahmen +20–40 Tsd. €); Rücklage-Obergrenze an die Einnahmen statt an die Ausgaben koppeln (schaltet die Rückkopplung ab, Entnahme nur aus echtem Überschuss); LCP-Sponsor-Basis +10 % (+21 Tsd. € je Jahr, LCP weg vom Break-even).
+- [ ] **Zurückgestellt (V8c), Budget:** Startbudget auf die Rücklage-Obergrenze begrenzen (erwartet: Budgets nach 10 Jahren ×0,85–0,95 statt ×0,5–0,75, Rahmen +20–40 Tsd. €); Rücklage-Obergrenze an die Einnahmen statt an die Ausgaben koppeln (schaltet die Rückkopplung ab, Entnahme nur aus echtem Überschuss); PPC-Sponsor-Basis +10 % (+21 Tsd. € je Jahr, PPC weg vom Break-even).
 - [ ] **Zurückgestellt (V8c), Gehaltskurve nur falls nötig:** `wert_faktor` 1,12 → 1,11 mit angehobener `wert_basis` (OVR 75 unverändert); ein 90er fordert dann etwa 13 % weniger, Anteil am Topteam etwa 35–44 % statt 40–51 %. Für vereinslose Stars ist der freie Rahmen wichtiger (Budget-Punkt).
 - [ ] Sättigung: Spieler, die nach mehreren Jahren oder Titeln im selben Team „etwas Neues“ wollen (Wechselwunsch, im GM-Modus als Ereignis mit Reaktionen); nur falls Dynastien sich im Spiel noch zu stark anfühlen (vorgemerkt 12.12.2026)
 - [ ] Dynastien weiter eindämmen: nach V8b noch 12 von 30 Ligen mit Serie > 5 und 17 mit Titelanteil > 40 %; Chemistry ausgereizt. Hebel prüfen: Moral und Saisonform nach Siegen (Schwung des Meisters), Gehaltsforderungen und Abwerbung nach Titeln, Playoff-Format (Bo5 verstärkt kleine Vorteile)
-- [ ] Restdrift Liga-Schnitt: nach V8a alle Ligen +0 bis +2 (LCP +2,2), größte Abweichung je Seed 2,8–4,8 in wechselnden Ligen; Ursache vermutlich Entwicklung der jungen Startdatenbank zum Potential
+- [ ] Restdrift Liga-Schnitt: nach V8a alle Ligen +0 bis +2 (PPC +2,2), größte Abweichung je Seed 2,8–4,8 in wechselnden Ligen; Ursache vermutlich Entwicklung der jungen Startdatenbank zum Potential
 - [ ] Anteil Jahre ohne Team stieg mit dem größeren Pool von 10 % auf 16 % beobachten
 - [ ] Spitzen bei Notfällen (bis 26 in einem Jahr) trotz Ø 12
 - [x] Liga-Schnitt über mehrere Seeds messen: Mess-Szene `debug_world_seeds.tscn`, 5 Seeds – 12.12.2026
 - [ ] Starterwechsel Ø 1,42 nach V6e (Richtwert höchstens 1,3): Schwelle „abgegeben für einen besseren Vereinslosen“ (`wechsel_schwelle`, 30–52 Starter pro Jahr im V6b-Lauf) und Pokern-Werte einstellen
 - [ ] Gehaltskurve (1,12^OVR) gegen Gehaltsrahmen abstimmen, sodass ein Topteam einen Superstar regulär bezahlen kann (Richtwert 30–40 % seiner Gehaltssumme). Die Diagnose bestätigte das als Hauptursache für unverpflichtete Stars; Vereinslose 88+ stiegen mit stärkerer Welt auf bis zu 13 pro Jahr Stand V8c (12.12.2026): gemessen, Vorschläge zurückgestellt (siehe oben).
-- [ ] Budgets abstimmen: Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam. Warnungen LPL ×0,49 und LCP ×0,46–0,49 (die Rücklage-Obergrenze zieht Budgets auf das 1,2- bis 2-Fache der Ausgaben; die LPL startet im Verhältnis zur Sponsor-Basis am höchsten). Defizit-Serien einzelner Teams (TQP, C7 mit Staff-Kosten 157 Tsd. €, HLB, TUK mit doppelt so viel Gehalt wie Einnahmen): Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten (Rahmen, Notfall- und Star-Regeln, Spar-Regel nach Zuschuss prüfen) Stand V8c (12.12.2026): gemessen, Vorschläge zurückgestellt (siehe oben).
-- [ ] Spielbonus prüfen (01.01.2027: kein Entwicklungsfaktor je Region, 9.4; der Vorteil der LPL kommt über Nachwuchs und Spielbonus): Designziel LPL-Starter +12 % gegenüber LCS-Startern ist noch nicht sichtbar (10-Jahres-Schnitt in % des Abstands: LPL 25,4 %, LCS 26,5 %, LCP 29,1 %, Ersatz 22,4 %, Lauf 05.12.2026). Analyse: Der Spielbonus wirkt (LPL 8,2 % gegen 5,6–6,3 % in den anderen Ligen), aber das Training bringt der LPL weniger (17,2 % gegen 20–23,5 %). Die Trainingsnormierung ist richtig: Es wird je regulärer Spielwoche einmal trainiert, auch wenn eine Kalenderwoche zwei Schritte hat, und geteilt wird durch genau diese Spielwochen (LPL 3 × 8, LCK 3 × 5). Vermutete Gründe: junge LPL-Starter sind eher älter (Trainingsfaktor 1,0 statt 1,3 bis 19 Jahre), weniger Turnierwochen je LPL-Team (Ø 1,3–1,9 statt 2,0–3,1), und der Spielbonus verkleinert den Abstand schon während des Jahres, woran das Training hängt. Einzeljahre schwanken stark (LPL-Training 7,4–26,6 %). Zur Prüfung Ø Alter und Turnierwochen in die Entwicklungs-Info aufnehmen
+- [ ] Budgets abstimmen: Startbudgets, Sponsor-Basis, Rücklage-Faktoren und Staff-Kosten gemeinsam. Warnungen CEL ×0,49 und PPC ×0,46–0,49 (die Rücklage-Obergrenze zieht Budgets auf das 1,2- bis 2-Fache der Ausgaben; die CEL startet im Verhältnis zur Sponsor-Basis am höchsten). Defizit-Serien einzelner Teams (TQP, C7 mit Staff-Kosten 157 Tsd. €, HLB, TUK mit doppelt so viel Gehalt wie Einnahmen): Teams sollen nicht dauerhaft weit über ihren Einnahmen verpflichten (Rahmen, Notfall- und Star-Regeln, Spar-Regel nach Zuschuss prüfen) Stand V8c (12.12.2026): gemessen, Vorschläge zurückgestellt (siehe oben).
+- [ ] Spielbonus prüfen (01.01.2027: kein Entwicklungsfaktor je Region, 9.4; der Vorteil der CEL kommt über Nachwuchs und Spielbonus): Designziel CEL-Starter +12 % gegenüber NAPL-Startern ist noch nicht sichtbar (10-Jahres-Schnitt in % des Abstands: CEL 25,4 %, NAPL 26,5 %, PPC 29,1 %, Ersatz 22,4 %, Lauf 05.12.2026). Analyse: Der Spielbonus wirkt (CEL 8,2 % gegen 5,6–6,3 % in den anderen Ligen), aber das Training bringt der CEL weniger (17,2 % gegen 20–23,5 %). Die Trainingsnormierung ist richtig: Es wird je regulärer Spielwoche einmal trainiert, auch wenn eine Kalenderwoche zwei Schritte hat, und geteilt wird durch genau diese Spielwochen (CEL 3 × 8, KEL 3 × 5). Vermutete Gründe: junge CEL-Starter sind eher älter (Trainingsfaktor 1,0 statt 1,3 bis 19 Jahre), weniger Turnierwochen je CEL-Team (Ø 1,3–1,9 statt 2,0–3,1), und der Spielbonus verkleinert den Abstand schon während des Jahres, woran das Training hängt. Einzeljahre schwanken stark (CEL-Training 7,4–26,6 %). Zur Prüfung Ø Alter und Turnierwochen in die Entwicklungs-Info aufnehmen
 - [ ] Regionen-Drift weiter beobachten (Gegenmittel Sprachabzug, Heimat 0,25 und Preis-Maßstab seit 05.12.2026; Rookie-Stärke je Region seit V8a)
 - [ ] Sprachenlernen je Sprache unterschiedlich schnell (Englisch schnell, Koreanisch und Chinesisch langsamer), evtl. abhängig von der Muttersprache; im Spiel alle Teamsprachen lernbar wie im GDD (heute nur Englisch, andere bleiben bei K 10)
-- [ ] Recherche: Importregeln je Liga 2026 (LEC/LCS vermutlich höchstens 2 Nicht-Residenten, LPL höchstens 2 Ausländer, LCK/CBLOL/LCP unklar) und Residenzregeln je Region; danach `import_max` und Residenzjahre in leagues.csv. Dazu Salary Cap und Mindestverträge (z. B. LEC) zusammen mit Markt und Gehältern im GM-Modus besprechen und als Liga-Daten einplanen (erweitert 12.12.2026)
-- [ ] Absolute Geldbeträge ggf. per Faktor hochskalieren (Topspieler in LCK/LPL real siebenstellig; die Verhältnisse passen)
+- [ ] Recherche: Importregeln je Liga 2026 (EPL/NAPL vermutlich höchstens 2 Nicht-Residenten, CEL höchstens 2 Ausländer, KEL/LBR/PPC unklar) und Residenzregeln je Region; danach `import_max` und Residenzjahre in leagues.csv. Dazu Salary Cap und Mindestverträge (z. B. EPL) zusammen mit Markt und Gehältern im GM-Modus besprechen und als Liga-Daten einplanen (erweitert 12.12.2026)
+- [ ] Absolute Geldbeträge ggf. per Faktor hochskalieren (Topspieler in KEL/CEL real siebenstellig; die Verhältnisse passen)
 - [ ] Ablösen als eigene Zeile in der Jahresbilanz
 - [ ] Saisonleistung auch aus internationalen Turnieren
 - [ ] Team-Fans (`fans`) wirken auf Sponsoren
@@ -2343,7 +2379,7 @@ Plan: `docs/PLAN_UI.md`.
 ### 18.4 Traits
 
 - [x] `traits.csv`: Traits als Daten aus Effekt-Bausteinen – 20.11.2026
-- [x] Kontext „international“, aktiv seit First Stand – 27.11.2026
+- [x] Kontext „international“, aktiv seit Season Opener – 27.11.2026
 - [x] Trait-Abgleich mit der GDD-Tabelle (Rollenbedingungen, Bühnenangst, Early-Game-Spezialist, Invader, Weak-Side-Spezialist, Late-Game-Monster, Tilt-Proof, Perfektionist, Hot-Headed, Shotcaller, Risikoarm, Roamer, Tooltips) – 27.11.2026
 - [ ] Invader: „Kills und Tode in Phase 2 doppelt so häufig“ – braucht eine Mechanik, in der Jungler in der Laning-Phase sterben können
 - [ ] Risikoarm: „−3 MEC bei Outplays“ – braucht eine Outplay-Mechanik
@@ -2384,43 +2420,43 @@ Plan: `docs/PLAN_UI.md`.
 
 ### 18.9 Saison, Formate und Jahresablauf
 
-- [x] Jahresablauf mit drei Splits, First Stand, MSI, Worlds und Offseason im Weltkalender – 27.11.2026
+- [x] Jahresablauf mit drei Splits, Season Opener, Mid-Year Masters, World Championship und Offseason im Weltkalender – 27.11.2026
 - [ ] Alle Ligen aller Stufen parallel im selben Wochentakt (Tier 1 seit 27.11.2026, Tier 2/3 fehlen)
-- [x] LCK: LCK Cup (Split 1), Road to MSI (Split 2), Runden 3–4 mit Play-In (Legend 5 und Rise 1–3) – 20.12.2026 (17.24)
-- [x] LPL: Format 2026 mit Ascend/Perseverance/Nirvana 6/4/4 und Knight's Road, Regional Finals – 20.12.2026; Standard 14 Teams mit DDY und GKG im Pool 19.12.2026; 16 Teams mit Ascend 8 / Nirvana 8 (17.24)
-- [x] LEC Versus: einfache Runde im Bo1, Top 8 in Double Elimination – 20.12.2026, vorerst mit den 10 LEC-Teams
-- [ ] LEC Versus mit 12 Teams (2 Gäste aus Tier 2), sobald es Tier 2 gibt
-- [x] LCS Lock-In: Swiss Stage im Bo3, Top 6 in Double Elimination – 20.12.2026
-- [x] CBLOL Cup und CBLOL-Splits mit Double-Elimination-Playoffs – 20.12.2026
-- [x] LCP-Formate: Split 1–2 mit einfachem K.-o., Split 3 Swiss Stage – 20.12.2026
+- [x] KEL: KEL Cup (Split 1), Road to Mid-Year Masters (Split 2), Runden 3–4 mit Play-In (Legend 5 und Rise 1–3) – 20.12.2026 (17.24)
+- [x] CEL: Format 2026 mit Ascend/Perseverance/Nirvana 6/4/4 und Knight's Road, Regional Finals – 20.12.2026; Standard 14 Teams mit DDY und GKG im Pool 19.12.2026; 16 Teams mit Ascend 8 / Nirvana 8 (17.24)
+- [x] EPL Versus: einfache Runde im Bo1, Top 8 in Double Elimination – 20.12.2026, vorerst mit den 10 EPL-Teams
+- [ ] EPL Versus mit 12 Teams (2 Gäste aus Tier 2), sobald es Tier 2 gibt
+- [x] NAPL Lock-In: Swiss Stage im Bo3, Top 6 in Double Elimination – 20.12.2026
+- [x] LBR Cup und LBR-Splits mit Double-Elimination-Playoffs – 20.12.2026
+- [x] PPC-Formate: Split 1–2 mit einfachem K.-o., Split 3 Swiss Stage – 20.12.2026
 - [x] Ligaformate auf die Turnier-Bausteine umstellen (Double-Elimination-Playoffs, Swiss), mit der Druck-Regel aus dem GDD – 20.12.2026
 - [ ] Turniere: Grand Final mit Bracket-Reset als Option
 - [ ] Turniere: Ausgeschiedene und Späteinsteiger bekommen jede Turnierwoche die Wochenentwicklung
 - [x] Qualifikation: echte Platzierungen je Ligaformat statt „Meister, Finalist, besserer Halbfinal-Verlierer“ – 20.12.2026 (Platzierung der Stufen, 10.3)
-- [x] Championship Points (LPL, LCP) mit Punktetabellen in eigener CSV, LPL Regional Finals – 20.12.2026
-- [ ] LCP Championship Points: Entscheidungsspiel der Swiss Stage (+5) und Gleichstandsregeln
-- [ ] LCP: Championship Points entscheiden, welche Gastteams ihren Platz verteidigen (mit dem Tier-1-Modell)
+- [x] Championship Points (CEL, PPC) mit Punktetabellen in eigener CSV, CEL Regional Finals – 20.12.2026
+- [ ] PPC Championship Points: Entscheidungsspiel der Swiss Stage (+5) und Gleichstandsregeln
+- [ ] PPC: Championship Points entscheiden, welche Gastteams ihren Platz verteidigen (mit dem Tier-1-Modell)
 - [x] Turnierformate standardmäßig **originalgetreu**, „Einheitlich“ als Einstellung – 20.12.2026 (17.24)
-- [x] LPL standardmäßig mit **14 Teams**, 16 Teams als Einstellung „LPL-Größe“ – 19.12.2026 (17.24)
+- [x] CEL standardmäßig mit **14 Teams**, 16 Teams als Einstellung „CEL-Größe“ – 19.12.2026 (17.24)
 - [ ] Tier-1-Modell als Einstellung wirksam machen (Geschlossen, Wie 2026, Offen)
 - [ ] Auf- und Abstieg zwischen Tier 2 und Tier 3 je Region; Tier-2/3-Ligen in `leagues.csv`
 - [ ] Offseason: Promotion- und Relegationsturniere
 
 ### 18.10 Welt
 
-- [x] **Regionsstärke – 01.01.2027** (Obergrenze und „A Mittelweg“ eingebaut, 9.1, 9.4, 17.26; aufgenommen 30.12.2026)**:** Der Westen (EMEA und NA) gewinnt in der Messung 26 % aller Worlds, in echt fast nie. Ziel: Korea und China zusammen etwa 85–90 % der Worlds-Titel, EMEA selten (etwa 5–10 %), NA sehr selten (unter 5 %). Zuerst die Ursache messen, dann den Hebel wählen (20 Seeds × 10 Jahre):
-  - OVR-Abstand: OVR der besten 1, 2 und 3 Teams je Region zu Worlds-Beginn, je Jahr. Zeigt, ob der Abstand schon beim Start zu klein ist oder über die Jahre schrumpft (Importe, Nachwuchs, Geld).
+- [x] **Regionsstärke – 01.01.2027** (Obergrenze und „A Mittelweg“ eingebaut, 9.1, 9.4, 17.26; aufgenommen 30.12.2026)**:** Der Westen (EMEA und NA) gewinnt in der Messung 26 % aller World Championships, in echt fast nie. Ziel: Korea und China zusammen etwa 85–90 % der World-Championship-Titel, EMEA selten (etwa 5–10 %), NA sehr selten (unter 5 %). Zuerst die Ursache messen, dann den Hebel wählen (20 Seeds × 10 Jahre):
+  - OVR-Abstand: OVR der besten 1, 2 und 3 Teams je Region zu Beginn der World Championship, je Jahr. Zeigt, ob der Abstand schon beim Start zu klein ist oder über die Jahre schrumpft (Importe, Nachwuchs, Geld).
   - Bo5-Varianz: Siegquote des Favoriten im Bo5 nach OVR-Abstand (0–2, 2–4, 4–6, über 6) und daraus die erwartete Titelchance über drei K.-o.-Runden. Vergleich mit der gemessenen Quote.
   - Form: Form- und Moralbonus je Region zu Beginn und im Verlauf der internationalen Turniere. Zeigt, ob westliche Teams mit besserer Form anreisen, weil sie ihre Liga klarer dominieren.
   - Auswertung: Welcher Anteil der 26 % bleibt, wenn Form ausgeschaltet ist oder der Startabstand festgehalten wird.
-  - **Gemessen 01.01.2027** (20 Seeds × 10 Jahre, `tools/world_seeds/region_probe.gd`, Auswertung in `logs_region/auswertung.txt` und `logs_region_b/auswertung.txt`; jede Worlds dazu 6-mal mit denselben Teams nachgespielt):
-    - *Worlds-Titel:* Korea 42 %, China 31 %, EMEA 16 %, NA 10 %, APAC 1 %. Im Nachspiel (weniger Zufall) Korea + China 75 %, EMEA 12 %, NA 10,5 %.
-    - *Abstand:* Bestes Team je Region zu Worlds-Beginn gegen das Mittel aus Korea und China: EMEA 2026 −4,1, 2030 −2,1, 2035 −1,8; NA −5,0, −1,9, −1,8. Der Abstand halbiert sich in zwei Jahren und bleibt dann etwa gleich. Nachspiel: Korea + China 96 % in 2026, 80 % in 2027, ab 2028 etwa 63–80 %.
-    - *Ursache:* Die Standarddaten geben LEC-Spielern dasselbe Potential wie LCK-Spielern (Ø 85,9 gegen 86,1) bei jüngerem Alter (21,5 gegen 23,8), sie holen also auf. Danach hält der Nachwuchs den Abstand etwa bei `rookie_ovr_delta`/`rookie_pot_delta` (EMEA −1,5, NA −3, BR/APAC −6).
+  - **Gemessen 01.01.2027** (20 Seeds × 10 Jahre, `tools/world_seeds/region_probe.gd`, Auswertung in `logs_region/auswertung.txt` und `logs_region_b/auswertung.txt`; jede World Championship dazu 6-mal mit denselben Teams nachgespielt):
+    - *World-Championship-Titel:* Korea 42 %, China 31 %, EMEA 16 %, NA 10 %, APAC 1 %. Im Nachspiel (weniger Zufall) Korea + China 75 %, EMEA 12 %, NA 10,5 %.
+    - *Abstand:* Bestes Team je Region zu Beginn der World Championship gegen das Mittel aus Korea und China: EMEA 2026 −4,1, 2030 −2,1, 2035 −1,8; NA −5,0, −1,9, −1,8. Der Abstand halbiert sich in zwei Jahren und bleibt dann etwa gleich. Nachspiel: Korea + China 96 % in 2026, 80 % in 2027, ab 2028 etwa 63–80 %.
+    - *Ursache:* Die Standarddaten geben EPL-Spielern dasselbe Potential wie KEL-Spielern (Ø 85,9 gegen 86,1) bei jüngerem Alter (21,5 gegen 23,8), sie holen also auf. Danach hält der Nachwuchs den Abstand etwa bei `rookie_ovr_delta`/`rookie_pot_delta` (EMEA −1,5, NA −3, BR/APAC −6).
     - *Varianz:* Korea/China gewinnen gegen EMEA 56 % (Bo1), 59 % (Bo3), 61 % (Bo5), gegen NA 57/61/63 %. Der Favorit gewinnt ein Bo5 bei 2–4 OVR Abstand zu 66 %, bei 4–6 zu 75 %. Swiss im Bo3 ändert nichts.
     - *Form und Importe:* Form und Moral sind in allen Regionen ähnlich, das Nachspiel ohne Form ergibt dasselbe (74 %). Stars (ab 80 OVR) wandern kaum von Ost nach West (0,24 je Jahr), öfter von West nach Ost (1,1).
     - *Westliche Titel:* EMEA gewinnt meist als Außenseiter (23 von 32 Siegern auf OVR-Rang 6 oder tiefer). NA hat öfter wirklich das beste Team (9 von 20 auf Rang 1).
-  - **Entscheidung 01.01.2027:** Hebel 1 (Potential und Nachwuchs), in zwei Varianten gemessen: A nur Potential und Nachwuchs, B dazu Entwicklungsumfeld je Region. Der frühere Punkt „LPL-Entwicklungsvorteil“ (Spielbonus, 18.3) ist hier aufgenommen. Verworfen: weniger Match-Varianz (macht auch die Ligen vorhersehbarer); internationale Erfahrung bleibt als Feinschliff möglich.
+  - **Entscheidung 01.01.2027:** Hebel 1 (Potential und Nachwuchs), in zwei Varianten gemessen: A nur Potential und Nachwuchs, B dazu Entwicklungsumfeld je Region. Der frühere Punkt „CEL-Entwicklungsvorteil“ (Spielbonus, 18.3) ist hier aufgenommen. Verworfen: weniger Match-Varianz (macht auch die Ligen vorhersehbarer); internationale Erfahrung bleibt als Feinschliff möglich.
   - **Messung der Varianten** (10 Jahre je Seed, Auswertung `tools/world_seeds/logs_region_ab/auswertung.txt`, Skripte `region_probe.gd` und `agg_region_ab.py`). Werte je Region: Start-Potential / Nachwuchs / Entwicklung.
 
     | Variante | Korea, China | EMEA | NA | BR, APAC |
@@ -2434,15 +2470,15 @@ Plan: `docs/PLAN_UI.md`.
     | Messwert | Heute | A Startwerte | B Startwerte | A stark | B stark | Gleich |
     | --- | --- | --- | --- | --- | --- | --- |
     | Seeds | 20 | 20 | 20 | 20 | 20 | 10 |
-    | Worlds-Titel gemessen: KR+CN / EMEA / NA in % | 73 / 16 / 10 | 77,5 / 12,5 / 7,5 | 76 / 9,5 / 12,5 | 80,5 / 8,5 / 10,5 | 84,5 / 10 / 4,5 | 73 / 13 / 11 |
+    | World-Championship-Titel gemessen: KR+CN / EMEA / NA in % | 73 / 16 / 10 | 77,5 / 12,5 / 7,5 | 76 / 9,5 / 12,5 | 80,5 / 8,5 / 10,5 | 84,5 / 10 / 4,5 | 73 / 13 / 11 |
     | Nachgespielt: KR+CN / EMEA / NA in % | 75 / 12 / 10,5 | 80 / 9 / 9 | 78 / 9 / 12 | 84 / 8 / 7 | 84 / 9 / 6 | 70 / 13,5 / 15 |
     | Nachgespielt 2031–2035: KR+CN in % | 72 | 75 | 71 | 79 | 80 | 61 |
     | Top-3-Abstand EMEA 2026 / 2030 / 2035 | −3,3 / −2,5 / −2,1 | −3,8 / −3,2 / −2,0 | −3,9 / −2,8 / −2,0 | −4,6 / −3,4 / −3,0 | −4,5 / −3,4 / −2,4 | −3,2 / −2,0 / −1,6 |
     | Top-3-Abstand NA 2026 / 2030 / 2035 | −5,0 / −2,9 / −3,2 | −6,1 / −3,3 / −3,3 | −6,1 / −3,0 / −3,6 | −7,1 / −4,3 / −3,6 | −7,3 / −4,7 / −4,7 | −4,8 / −2,1 / −2,7 |
-    | Liga-Schnitt, größte Abweichung im Mittel | LCP +2,2 | LCP +1,9 | LCP +1,8 | LCK, LCP +1,8 | LCS −2,5 | LCP +3,4 |
-    | Titelanteil bestes Team LCK / LPL / LEC / LCS | 0,44 / 0,34 / 0,36 / 0,42 | 0,41 / 0,30 / 0,31 / 0,45 | 0,39 / 0,28 / 0,33 / 0,50 | 0,37 / 0,29 / 0,33 / 0,47 | 0,43 / 0,32 / 0,32 / 0,48 | 0,47 / 0,33 / 0,35 / 0,49 |
+    | Liga-Schnitt, größte Abweichung im Mittel | PPC +2,2 | PPC +1,9 | PPC +1,8 | KEL, PPC +1,8 | NAPL −2,5 | PPC +3,4 |
+    | Titelanteil bestes Team KEL / CEL / EPL / NAPL | 0,44 / 0,34 / 0,36 / 0,42 | 0,41 / 0,30 / 0,31 / 0,45 | 0,39 / 0,28 / 0,33 / 0,50 | 0,37 / 0,29 / 0,33 / 0,47 | 0,43 / 0,32 / 0,32 / 0,48 | 0,47 / 0,33 / 0,35 / 0,49 |
     | Vereinslose ab 80 / ab 85 OVR (Jahresbeginn) | 11,3 / 5,5 | 9,4 / 4,2 | 9,6 / 4,1 | 9,0 / 3,8 | 9,6 / 4,3 | 14,8 / 6,7 |
-    | Importe je Team LEC / LCS | 0,4 / 1,9 | 0,5 / 2,1 | 0,5 / 2,1 | 0,85 / 2,4 | 0,6 / 2,3 | 0,4 / 1,8 |
+    | Importe je Team EPL / NAPL | 0,4 / 1,9 | 0,5 / 2,1 | 0,5 / 2,1 | 0,85 / 2,4 | 0,6 / 2,3 | 0,4 / 1,8 |
 
   - **Befunde:** (1) Der Standardfehler im Nachspiel liegt bei etwa ±1,5 Punkten; die Startwerte von A und B reichen nicht. (2) Nachwuchs wirkt langsam: 2030 stammen etwa 10 %, 2035 etwa 20–35 % der Starter in Topteams nicht aus den Startkadern. (3) Bei „B stark“ holt der Westen nicht mehr auf (EMEA-Topteams 81,1 und 81,0, NA 78,3 und 78,7 in 2026 und 2035); der Abstand schrumpft nur noch, weil die Topteams in Korea und China von 85,6 auf 83,4 fallen. (4) Die Wochenschwankung im Training kennt das Potential nicht. In der heutigen Welt liegen dadurch in allen Regionen 26–33 % der Starter der Topteams über ihrem Potential, in den Varianten mit gesenktem Potential in NA 40–50 %; das hebt die Abzüge zum Teil auf.
   - **Entscheidung 01.01.2027:** „B stark“ wird nicht eingebaut, Entwicklung 1,4 gegen 0,5 ist für den GM-Modus zu extrem. Zuerst das Potential als weiche Obergrenze, dann mildere Regionswerte; der Faktor Entwicklung bleibt zwischen 0,8 und 1,2.
@@ -2472,15 +2508,15 @@ Plan: `docs/PLAN_UI.md`.
 
     | Messwert | A mild | B mild | B Stufe 2 | B Stufe 3 | B Mittelweg | **A Mittelweg** | Gleich |
     | --- | --- | --- | --- | --- | --- | --- | --- |
-    | Worlds gemessen: KR+CN / EMEA / NA in % | 84 / 9,5 / 5 | 83 / 5,5 / 10,5 | 79 / 10 / 7 | 93 / 6 / 1 | 87,5 / 10 / 2 | 86,5 / 8 / 4 | 65 / 14 / 17 |
+    | World Championship gemessen: KR+CN / EMEA / NA in % | 84 / 9,5 / 5 | 83 / 5,5 / 10,5 | 79 / 10 / 7 | 93 / 6 / 1 | 87,5 / 10 / 2 | 86,5 / 8 / 4 | 65 / 14 / 17 |
     | Nachgespielt: KR+CN / EMEA / NA in % | 82 / 9,5 / 7 | 83 / 7 / 8 | 85 / 7,5 / 5 | 93 / 4 / 2 | 87 / 7,5 / 4 | 89 / 6 / 3 | 67 / 15,5 / 14 |
     | Nachgespielt 2031–2035: KR+CN in % | 75 | 76 | 78 | 91 | 82,5 | 87 | 59 |
     | Abstand EMEA 2026 / 2030 / 2035 | −4,1 / −3,1 / −2,2 | −4,2 / −3,0 / −2,5 | −4,6 / −3,5 / −2,3 | −5,0 / −4,1 / −3,7 | −4,6 / −3,4 / −3,2 | −4,4 / −3,5 / −2,7 | −3,4 / −2,4 / −0,9 |
     | Abstand NA 2026 / 2030 / 2035 | −6,8 / −4,0 / −3,4 | −7,0 / −4,1 / −4,0 | −7,2 / −4,4 / −4,3 | −7,8 / −5,3 / −5,5 | −7,5 / −5,1 / −5,0 | −7,3 / −5,2 / −4,7 | −4,8 / −2,2 / −1,8 |
-    | Liga-Schnitt, größte Abweichung im Mittel | LEC −1,6 | LEC −1,9 | LEC −2,3 | LCS −2,8 | LCS −2,3 | LCP +1,6 | LCP +3,1 |
+    | Liga-Schnitt, größte Abweichung im Mittel | EPL −1,6 | EPL −1,9 | EPL −2,3 | NAPL −2,8 | NAPL −2,3 | PPC +1,6 | PPC +3,1 |
     | OVR aller Spieler nach 10 Jahren: Mittel / P90 | 73,7 / 82,9 | 73,7 / 83,0 | 73,5 / 83,1 | 73,3 / 83,2 | 73,8 / 83,4 | 74,3 / 83,7 | 75,2 / 83,7 |
     | Ab 85 OVR 2035: KR / CN / EMEA / NA | 5 / 12 / 3 / 1 | 6 / 11 / 2 / 1 | 6 / 12 / 3 / 1 | 8 / 11 / 2 / 2 | 6 / 13 / 3 / 2 | 7 / 12 / 3 / 1 | 7 / 10 / 5 / 4 |
-    | Titelanteil bestes Team LCK / LPL / LEC / LCS | 0,39 / 0,31 / 0,33 / 0,45 | 0,40 / 0,33 / 0,29 / 0,48 | 0,49 / 0,33 / 0,36 / 0,49 | 0,43 / 0,37 / 0,37 / 0,43 | 0,37 / 0,34 / 0,33 / 0,50 | 0,44 / 0,29 / 0,35 / 0,47 | 0,43 / 0,29 / 0,34 / 0,46 |
+    | Titelanteil bestes Team KEL / CEL / EPL / NAPL | 0,39 / 0,31 / 0,33 / 0,45 | 0,40 / 0,33 / 0,29 / 0,48 | 0,49 / 0,33 / 0,36 / 0,49 | 0,43 / 0,37 / 0,37 / 0,43 | 0,37 / 0,34 / 0,33 / 0,50 | 0,44 / 0,29 / 0,35 / 0,47 | 0,43 / 0,29 / 0,34 / 0,46 |
     | Vereinslose ab 80 OVR | 4,8 | 4,9 | 4,8 | 4,7 | 5,5 | 6,3 | 9,4 |
 
   - **Entscheidung und Einbau 01.01.2027:** Obergrenze × 0,2 / +3 und „A Mittelweg“, ohne Entwicklungsfaktor. Alle Titelziele erreicht, Liga-Schnitte im Mittel in ±2, Weltniveau wie beim Start, „Gleich viel Training in allen Regionen“ (9.2) bleibt gültig. Der Faktor Entwicklung bringt daneben keinen messbaren Vorteil und bleibt bei 1 (Mechanik vorhanden). Grenzen: Der Abstand schrumpft in den ersten Jahren weiter, danach langsam; einzelne Welten verfehlen ±2 weiterhin (im Mittel 2,86, heute 3,04).
@@ -2522,13 +2558,25 @@ Plan: `docs/PLAN_UI.md`.
 - [x] Speicherstände mit Tab „Welt“, Speichern, Laden, Löschen und Autosave – 27.11.2026
 - [x] Lange Vorgänge im Hintergrund mit Overlay, Fortschritt und Abbrechen – 27.11.2026
 - [ ] Schnappschüsse nach jedem Split, Turnier und jeder Saison; Hall of Fame, All-Time-Statistiken
-- [ ] Speicherregeln: Finals der Ligen und Spiele des eigenen Teams dauerhaft voll speichern; laufende Zähler pro Champion
+- [x] Speicherregeln: Finals der Ligen und Spiele des eigenen Teams dauerhaft voll speichern (02.01.2027, 17.28)
+- [ ] Speicherregeln: laufende Zähler pro Champion
 - [ ] Spielstände: Laden prüft keine Querbezüge zwischen Liga-Teams und Saison-Teams
 - [ ] Schnellmodus nur, falls die Zeitmessung ihn nötig macht
 - [ ] Hintergrund-Vorgänge: Fortschritt beim Speichern und Laden nur als unbestimmter Balken; erste Welt beim Start noch synchron
 
 ### 18.15 Darstellung
 
+- [ ] **Match-Erlebnis (vor GM3, aufgenommen 01.01.2027):** Plan `docs/PLAN_MATCH.md` (Entscheidungen F1–F13 vom 02.01.2027)
+  - [x] Eigenes Universum: neue Namen und Logos für Ligen und Turniere (02.01.2027)
+  - [x] M0 Ereignisse mit Beteiligten und Ort, eigene Spiele und Liga-Finals dauerhaft, Speicherformat 26 (02.01.2027)
+  - [ ] M1 Ablaufplan und Kommentare
+  - [ ] M2 Live-Bildschirm
+  - [ ] M3 Nach dem Match
+  - [ ] M4 Vor dem Match
+  - [ ] M5 Sounds und Effekte
+  - [ ] M6 Einbindung, Einstellungen, Feinschliff
+- [x] IP-Strategie (Kapitel 1): eigenes Universum ohne Riot-Inhalte (02.01.2027)
+- [ ] Wappen R66: Schriftzug in Pfade umwandeln, Godot zeichnet `<text>` in SVGs nicht (02.01.2027)
 - [ ] Gold-Graph pro Spiel im Match-Bildschirm
 - [ ] Formeln über Tooltips einsehbar
 - [ ] Form und Chemistry zum Zeitpunkt eines Saisonspiels anzeigen

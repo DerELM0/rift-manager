@@ -4,8 +4,8 @@ extends RefCounted
 ## Wechsel "Gamertag|Rolle|von|nach|Ablöse|Gehalt|Fenster|OVR" nach
 ## transfers["wechsel_liste"] (YearRecord.transfers bzw. World.window_stats). Ohne Nodes.
 
-const WINDOW_NAMES: Dictionary = {"": "Hauptfenster", "fs": "Fenster First Stand", "msi": "Fenster MSI",
-	"notfall": "Notfall / Kader aufgefüllt"}
+static var WINDOW_NAMES: Dictionary = Terms.fill_all({"": "Hauptfenster", "opener": "Fenster {opener}", "mym": "Fenster {mym}",
+	"notfall": "Notfall / Kader aufgefüllt"})
 
 
 ## Einträge als Dictionaries in Reihenfolge der Wechsel: {"name", "role", "from" ("" =

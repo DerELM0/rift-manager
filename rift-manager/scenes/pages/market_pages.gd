@@ -152,8 +152,8 @@ static func transfer_years(world: World) -> Array[Dictionary]:
 
 
 ## Fenster-Gruppen für den Filter; Notfall-Verpflichtungen gehören zum Hauptfenster.
-const WINDOW_GROUPS: Array = [["", "Alle Fenster"], ["fs", "Fenster First Stand"], ["msi", "Fenster MSI"],
-	["haupt", "Hauptfenster (Offseason)"]]
+static var WINDOW_GROUPS: Array = Terms.fill_all([["", "Alle Fenster"], ["opener", "Fenster {opener}"], ["mym", "Fenster {mym}"],
+	["haupt", "Hauptfenster (Offseason)"]])
 
 
 static func _window_group(window: String) -> String:
@@ -182,8 +182,8 @@ static func transfers(parent: Control, world: World) -> void:
 		year_pick.add_item("Transferjahr " + str(y["label"]))
 	year_pick.select(first)
 	bar.add_child(year_pick)
-	Tooltips.attach(year_pick, {"text": "Ein Transferjahr umfasst die kleinen Fenster während der Saison (First Stand, "
-			+ "MSI) und das Hauptfenster in der Offseason danach.", "entry": "transferfenster"})
+	Tooltips.attach(year_pick, {"text": Terms.fill("Ein Transferjahr umfasst die kleinen Fenster während der Saison ({opener}, "
+			+ "{mym}) und das Hauptfenster in der Offseason danach."), "entry": "transferfenster"})
 	var window_pick := OptionButton.new()
 	for g: Array in WINDOW_GROUPS:
 		window_pick.add_item(g[1])

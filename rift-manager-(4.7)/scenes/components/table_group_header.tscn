@@ -1,5 +1,0 @@
-[gd_scene format=3]
-
-[node name="TableGroupHeader" type="Label"]
-theme_type_variation = &"GroupLabel"
-text = "Group"

@@ -86,8 +86,8 @@ static func title_points(p: Player, year: int, years: int) -> int:
 ## Punkte für die Titel einer Saison (Erfolge mit Einsatz, Werte in market.csv).
 static func points_for(honors: Dictionary) -> int:
 	return int(honors.get("liga_titel", 0)) * int(MarketRules.param("titelpunkte_liga", 2)) \
-			+ int(honors.get("first_stand", 0)) * int(MarketRules.param("titelpunkte_first_stand", 3)) \
-			+ int(honors.get("msi", 0)) * int(MarketRules.param("titelpunkte_msi", 4)) \
+			+ int(honors.get("opener", 0)) * int(MarketRules.param("titelpunkte_opener", 3)) \
+			+ int(honors.get("mym", 0)) * int(MarketRules.param("titelpunkte_mym", 4)) \
 			+ int(honors.get("worlds", 0)) * int(MarketRules.param("titelpunkte_worlds", 6))
 
 

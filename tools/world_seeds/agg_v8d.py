@@ -10,7 +10,7 @@ Aufruf:  python tools/world_seeds/agg_v8d.py <Ordner> [<Ordner zum Vergleich>]
 """
 import json, re, sys, collections, statistics as st
 
-LG = ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP"]
+LG = ["KEL", "CEL", "EPL", "NAPL", "LBR", "PPC"]
 
 
 def bucket(o):

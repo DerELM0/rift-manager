@@ -125,6 +125,9 @@ func _message_row(index: int, mandatory_open: bool) -> PanelContainer:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
 	hrow.add_child(title)
+	# Logos der Ligen und Turniere, um die es geht (höchstens drei)
+	for id: String in LeagueLogo.ids_in("%s\n%s" % [msg.get("titel", ""), msg.get("text", "")]).slice(0, 3):
+		hrow.add_child(LeagueLogo.create(id, 24))
 	var typ: String = str(msg.get("typ", ""))
 	hrow.add_child(UiBuild.label(GmRules.NACHRICHT_NAMEN.get(typ, typ), &"SmallMutedLabel"))
 	if bool(msg.get("pflicht", false)):

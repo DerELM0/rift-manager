@@ -33,15 +33,15 @@ const START_YEAR: int = 2026
 ## Woche läuft die Offseason (Finanzen, Alterung, Rücktritte, Rookies, Vertragsende),
 ## in den Wochen 2–5 je eine Transferrunde, in Woche 6 schließt das Fenster
 ## (Notfallregel, Aufstellungen).
-const PHASES: Array[Dictionary] = [
+static var PHASES: Array[Dictionary] = _named_phases([
 	{"id": "split1", "name": "Split 1", "weeks": 8, "split": 1},
-	{"id": "first_stand", "name": "First Stand", "weeks": 1, "split": 0, "tournament": "first_stand"},
+	{"id": "opener", "name": "{opener}", "weeks": 1, "split": 0, "tournament": "opener"},
 	{"id": "split2", "name": "Split 2", "weeks": 11, "split": 2},
-	{"id": "msi", "name": "MSI", "weeks": 2, "split": 0, "tournament": "msi"},
+	{"id": "mym", "name": "{mym}", "weeks": 2, "split": 0, "tournament": "mym"},
 	{"id": "split3", "name": "Split 3", "weeks": 10, "split": 3},
-	{"id": "worlds", "name": "Worlds", "weeks": 5, "split": 0, "tournament": "worlds"},
+	{"id": "worlds", "name": "{worlds}", "weeks": 5, "split": 0, "tournament": "worlds"},
 	{"id": "offseason", "name": "Offseason", "weeks": 6, "split": 0, "offseason": true},
-]
+])
 
 ## Preset „Einheitlich“ aus dem GDD, je Split (Index 0 = Split 1): Split 1 einfache
 ## Runde im Bo1, Split 2 und 3 einfache Runde im Bo3, jeweils Top 6 in Bo5-Playoffs.
@@ -86,12 +86,12 @@ class SplitRecord extends RefCounted:
 	## Qualifikation zu internationalen Turnieren (vereinfacht, solange alle Ligen
 	## einheitlich spielen).
 	var final_ranking: Array[String] = []
-	## Championship Points (LPL, LCP): dieser Split und Gesamtstand des Jahres danach
+	## Championship Points (CEL, PPC): dieser Split und Gesamtstand des Jahres danach
 	## (Kürzel -> Punkte), leer bei Ligen ohne Punkte.
 	var points: Dictionary = {}
 	var points_total: Dictionary = {}
-	## Reihenfolge für First Stand, MSI und Worlds, wenn sie von der Platzierung abweicht
-	## (Format "qualification", z. B. LPL Seed 2 nach Punkten), sonst leer.
+	## Reihenfolge für Season Opener, Mid-Year Masters und World Championship, wenn sie von der Platzierung abweicht
+	## (Format "qualification", z. B. CEL Seed 2 nach Punkten), sonst leer.
 	var qualification: Array[String] = []
 	## Die ganze Saison mit allen Spielen. Bleibt nur im laufenden Jahr erhalten,
 	## beim Jahreswechsel wird sie verworfen (siehe GDD Speicherregeln). Spielstände
@@ -134,6 +134,18 @@ class YearRecord extends RefCounted:
 	## Schnappschuss je Spieler vor der Alterung:
 	## [Gamertag, Team ("" = vereinslos), Region, Rolle, Alter, OVR, MEC, LAN, MAC, TEA, MEN].
 	var snapshot: Array = []
+
+
+## Eine dauerhaft behaltene Liga-Serie früherer Jahre (Match-Archiv).
+class ArchivedSeries extends RefCounted:
+	var year: int = 0
+	var split: int = 0
+	var league_id: String = ""
+	## Stufe, z. B. "Playoffs · Grand Final".
+	var stage: String = ""
+	var is_final: bool = false
+	## Serie mit allen Spielen; die Teams sind Platzhalter (nur Kürzel, Name, Liga).
+	var series: Season.Series = null
 
 
 ## Eine Liga in der Welt: ihre Teams (aktueller Stand), die laufende Saison und
@@ -195,6 +207,9 @@ var tournaments: Array[Tournament] = []
 var free_agents: Dictionary = {}
 ## Jahres-Chronik, ältestes Jahr zuerst (siehe YearRecord).
 var year_records: Array[YearRecord] = []
+## Liga-Serien früherer Jahre, die dauerhaft bleiben (PLAN_MATCH F9): alle Serien von „dein
+## Team“ und das Finale jedes Splits. Internationale Turniere bleiben ohnehin vollständig.
+var match_archive: Array[ArchivedSeries] = []
 ## Zahlen der kleinen Transferfenster des laufenden Jahres (Schritt V6); gehen mit der
 ## Offseason in die Chronik (YearRecord.transfers) und werden dann geleert.
 var window_stats: Dictionary = {}
@@ -262,9 +277,9 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 			continue  # Tier 2/3 kommen in einem späteren Teil
 		var wl := WorldLeague.new()
 		wl.league = def
-		# LPL mit 14 oder 16 Teams (19.12.2026): Ohne die Einstellung spielen die Teams aus
+		# CEL mit 14 oder 16 Teams (19.12.2026): Ohne die Einstellung spielen die Teams aus
 		# teams_nur_einstellung nicht mit; ihre Spieler starten vereinslos (siehe unten).
-		var sit_out: bool = not (w.settings.lpl_16_teams and def.team_count_setting > 0)
+		var sit_out: bool = not (w.settings.cel_16_teams and def.team_count_setting > 0)
 		for team: Team in teams:
 			if team.league != def.id:
 				continue
@@ -285,7 +300,7 @@ static func create(teams: Array[Team], league_defs: Array[League], game_settings
 	return w
 
 
-## Spieler der Teams, die ohne Einstellung nicht mitspielen (LPL mit 14 Teams: DDY und
+## Spieler der Teams, die ohne Einstellung nicht mitspielen (CEL mit 14 Teams: DDY und
 ## GKG), starten als Vereinslose im Pool ihrer Region, mit Markt-Werten wie alle anderen.
 ## Eigener Zufall; mit 16 Teams passiert hier nichts.
 func _bench_players(benched: Array) -> void:
@@ -384,14 +399,40 @@ func _ensure_women_start() -> void:
 ## Fester Unter-Seed für eine Liga in einem Split. FNV-1a (32 Bit) über den Text
 ## "weltseed|jahr|liga|split", auf 31 Bit gekürzt (Season rechnet seed * 1000).
 static func sub_seed(base_seed: int, for_year: int, league_id: String, split: int) -> int:
-	var key: String = "%d|%d|%s|%d" % [base_seed, for_year, league_id, split]
+	var key: String = "%d|%d|%s|%d" % [base_seed, for_year, _seed_key(league_id), split]
 	var h: int = 0x811C9DC5
 	for b: int in key.to_utf8_buffer():
 		h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
 	return h & 0x7FFFFFFF
 
 
+## Fester Zufallsschlüssel einer Liga, eines Turniers oder Fensters (Text als Hex). Die
+## Umbenennung vom 02.01.2027 ändert dadurch keine Ergebnisse: gleicher Seed, gleiche Welt.
+## Neue Ligen brauchen hier keinen Eintrag, für sie gilt die Kennung selbst.
+const SEED_KEYS: Dictionary[String, String] = {
+	"KEL": "4c434b", "CEL": "4c504c", "EPL": "4c4543", "NAPL": "4c4353", "LBR": "43424c4f4c", "PPC": "4c4350",
+	"opener": "66697273745f7374616e64", "mym": "6d7369",
+	"transfer:fenster:opener": "7472616e736665723a66656e737465723a6673",
+	"transfer:fenster:mym": "7472616e736665723a66656e737465723a6d7369",
+}
+
+
+static func _seed_key(id: String) -> String:
+	if SEED_KEYS.has(id):
+		return SEED_KEYS[id].hex_decode().get_string_from_utf8()
+	var colon: int = id.find(":")
+	if colon > 0 and SEED_KEYS.has(id.left(colon)):
+		return SEED_KEYS[id.left(colon)].hex_decode().get_string_from_utf8() + id.substr(colon)
+	return id
+
+
 # --- Kalender ---------------------------------------------------------------
+
+## Phasen mit den Namen der Turniere aus begriffe.csv ({id}).
+static func _named_phases(phases: Array[Dictionary]) -> Array[Dictionary]:
+	Terms.fill_all(phases)
+	return phases
+
 
 ## Wochen pro Jahr (Summe aller Phasen).
 static func weeks_per_year() -> int:
@@ -424,7 +465,7 @@ func week_in_phase() -> int:
 	return week - start
 
 
-## Turnier eines Jahres nach Preset-Id (z. B. "first_stand"), oder null.
+## Turnier eines Jahres nach Preset-Id (z. B. "opener"), oder null.
 func get_tournament(for_year: int, id: String) -> Tournament:
 	for t: Tournament in tournaments:
 		if t.year == for_year and t.id == id:
@@ -516,9 +557,9 @@ func advance_week(pause: bool = false) -> bool:
 				return false
 			if t.done:
 				_finish_tournament(t)
-		# Kleine Transferfenster (Schritt V6) in der letzten Woche von First Stand und MSI.
-		if week_in_phase() == int(phase["weeks"]) - 1 and (tournament_id == "first_stand" or tournament_id == "msi"):
-			_small_window("fs" if tournament_id == "first_stand" else "msi")
+		# Kleine Transferfenster (Schritt V6) in der letzten Woche vom Season Opener und Mid-Year Masters.
+		if week_in_phase() == int(phase["weeks"]) - 1 and (tournament_id == "opener" or tournament_id == "mym"):
+			_small_window(tournament_id)
 	elif phase.has("offseason"):
 		var w: int = week_in_phase()
 		var rounds: int = mini(int(MarketRules.param("transfer_runden", 4)), int(phase["weeks"]) - 2)
@@ -843,12 +884,12 @@ func advance_to_year_end() -> void:
 
 ## Format einer Liga in einem Split. Einstellung „Einheitlich“: UNIFORM_FORMATS.
 ## „Originalgetreu“ (Standard, 20.12.2026): das Format aus leagues.csv (LeagueFormats);
-## Ligen, deren Format noch geplant ist (LPL, LCP bis Schritt B), spielen einheitlich.
+## Ligen, deren Format noch geplant ist (CEL, PPC bis Schritt B), spielen einheitlich.
 func _format_for(league: League, split: int) -> Dictionary:
 	if settings != null and settings.formate == GameSettings.Formate.ORIGINALGETREU:
 		var id: String = league.format_for_split(split)
-		# LPL mit 16 Teams (Einstellung): eigene Variante "<id>_16", wenn es sie gibt.
-		if league.team_count_setting > 0 and settings.lpl_16_teams and LeagueFormats.has(id + "_16"):
+		# CEL mit 16 Teams (Einstellung): eigene Variante "<id>_16", wenn es sie gibt.
+		if league.team_count_setting > 0 and settings.cel_16_teams and LeagueFormats.has(id + "_16"):
 			id += "_16"
 		if LeagueFormats.has(id):
 			return LeagueFormats.get_format(id)
@@ -867,7 +908,7 @@ func _start_split(wl: WorldLeague, split: int) -> void:
 	}
 	if wl.format.has("stages"):
 		# Originalgetreu: Stufen nach der regulären Saison, Training einmal je Spielwoche
-		# der Phase (über die Welt), Bilanz aus dem vorigen Split (LCK Runden 3–4).
+		# der Phase (über die Welt), Bilanz aus dem vorigen Split (KEL Runden 3–4).
 		options["format"] = wl.format
 		options["worldDev"] = true
 		options["year"] = year
@@ -1031,8 +1072,8 @@ static func _final_ranking(s: Season) -> Array[String]:
 func _start_tournament(tournament_id: String) -> void:
 	var entries: Array[Tournament.Entry] = []
 	match tournament_id:
-		"msi":
-			entries = _entries_msi()
+		"mym":
+			entries = _entries_mym()
 		"worlds":
 			entries = _entries_worlds()
 		_:
@@ -1060,7 +1101,7 @@ func _set_game_bonus(s: Season) -> void:
 	s.opt["gameBonusMult"] = PlayerGenerator.param("spiel_bonus_druck", 1.5)
 
 
-## First Stand: je Liga so viele Teams, wie leagues.csv Plätze nennt, nach der
+## Season Opener: je Liga so viele Teams, wie leagues.csv Plätze nennt, nach der
 ## Platzierung des vorigen Splits. Setzliste: alle Ersten in der Reihenfolge von
 ## leagues.csv, dann alle Zweiten usw.
 func _entries_by_slots(tournament_id: String) -> Array[Tournament.Entry]:
@@ -1079,75 +1120,75 @@ func _entries_by_slots(tournament_id: String) -> Array[Tournament.Entry]:
 	return entries
 
 
-## MSI (nach Split 2): Alle Ersten und der Zweite der First-Stand-Siegerregion
+## Mid-Year Masters (nach Split 2): Alle Ersten und der Zweite der Season-Opener-Siegerregion
 ## steigen direkt in die Bracket Stage ein (Stufe 1), die übrigen Zweiten spielen
 ## das Play-In (Stufe 0). Setzliste: Erste in der Reihenfolge von leagues.csv, dann
 ## der Bonus-Zweite, dahinter der Play-In-Sieger.
-func _entries_msi() -> Array[Tournament.Entry]:
-	var bonus: WorldLeague = _msi_bonus_league()
+func _entries_mym() -> Array[Tournament.Entry]:
+	var bonus: WorldLeague = _mym_bonus_league()
 	var entries: Array[Tournament.Entry] = []
 	for wl: WorldLeague in leagues:
 		var ranking: Array[String] = _ranking(wl, 2)
-		if wl.league.slots_msi >= 1 and ranking.size() >= 1:
+		if wl.league.slots_mym >= 1 and ranking.size() >= 1:
 			entries.append(_entry(wl, ranking[0], 1, "%s 1" % wl.league.name, 1))
 	if bonus != null:
 		var ranking: Array[String] = _ranking(bonus, 2)
 		if ranking.size() >= 2:
-			entries.append(_entry(bonus, ranking[1], 2, "%s 2 (First-Stand-Bonus)" % bonus.league.name, 1))
+			entries.append(_entry(bonus, ranking[1], 2, Terms.fill("%s 2 ({opener}-Bonus)") % bonus.league.name, 1))
 	for wl: WorldLeague in leagues:
 		var ranking: Array[String] = _ranking(wl, 2)
-		if wl != bonus and wl.league.slots_msi >= 2 and ranking.size() >= 2:
+		if wl != bonus and wl.league.slots_mym >= 2 and ranking.size() >= 2:
 			entries.append(_entry(wl, ranking[1], 2, "%s 2" % wl.league.name, 0))
 	return entries
 
 
-## Liga, deren Zweiter beim MSI direkt in die Bracket Stage darf: die Region des
-## First-Stand-Siegers. Hat sie keinen zweiten MSI-Platz (z. B. CBLOL), geht der
-## Bonus an die Region des First-Stand-Finalisten (bestätigt, siehe GDD).
-## Gibt es in diesem Jahr kein First Stand (z. B. alter Spielstand), bekommt ihn die
-## erste Liga in leagues.csv mit zwei MSI-Plätzen.
-func _msi_bonus_league() -> WorldLeague:
+## Liga, deren Zweiter bei den Mid-Year Masters direkt in die Bracket Stage darf: die Region des
+## Season-Opener-Siegers. Hat sie keinen zweiten Mid-Year-Masters-Platz (z. B. LBR), geht der
+## Bonus an die Region des Season-Opener-Finalisten (bestätigt, siehe GDD).
+## Gibt es in diesem Jahr kein Season Opener (z. B. alter Spielstand), bekommt ihn die
+## erste Liga in leagues.csv mit zwei Mid-Year-Masters-Plätzen.
+func _mym_bonus_league() -> WorldLeague:
 	var regions: Array[String] = []
-	var fs: Tournament = get_tournament(year, "first_stand")
+	var fs: Tournament = get_tournament(year, "opener")
 	if fs != null and fs.done:
 		regions.append(fs.champion_region())
 		regions.append(fs.runner_up_region())
 	for region: String in regions:
 		for wl: WorldLeague in leagues:
-			if wl.league.region == region and wl.league.slots_msi >= 2:
+			if wl.league.region == region and wl.league.slots_mym >= 2:
 				return wl
 	for wl: WorldLeague in leagues:
-		if wl.league.slots_msi >= 2:
+		if wl.league.slots_mym >= 2:
 			return wl
 	return null
 
 
-## Worlds (nach Split 3): je Liga die Plätze aus leagues.csv, dazu der MSI-Sieger
+## World Championship (nach Split 3): je Liga die Plätze aus leagues.csv, dazu der Mid-Year-Masters-Sieger
 ## (fest dabei, steigt direkt in die Swiss Stage ein) und ein Zusatzplatz für die
-## Region des MSI-Finalisten. Der MSI-Sieger zählt in seiner Liga nicht mit: Ist er
+## Region des Mid-Year-Masters-Finalisten. Der Mid-Year-Masters-Sieger zählt in seiner Liga nicht mit: Ist er
 ## dort ohnehin qualifiziert, rückt der Nächste nach. Der Zusatzplatz geht an den
 ## Nächstplatzierten der Zweitregion. Wer ins Play-In muss, steht im Preset
-## ("play_in": Liga -> Platz). Setzliste: MSI-Sieger, dann alle Ersten, Zweiten,
+## ("play_in": Liga -> Platz). Setzliste: Mid-Year-Masters-Sieger, dann alle Ersten, Zweiten,
 ## Dritten in der Reihenfolge von leagues.csv, dann der Zusatzplatz.
 func _entries_worlds() -> Array[Tournament.Entry]:
 	var play_in: Dictionary = (Tournament.PRESETS["worlds"] as Dictionary).get("play_in", {})
-	var msi: Tournament = get_tournament(year, "msi")
-	var msi_winner: String = ""
+	var mym: Tournament = get_tournament(year, "mym")
+	var mym_winner: String = ""
 	var extra_league: String = ""
 	var entries: Array[Tournament.Entry] = []
-	if msi != null and msi.done:
-		msi_winner = msi.champion
-		var we: Tournament.Entry = msi.entry_of(msi_winner)
-		var re: Tournament.Entry = msi.entry_of(msi.runner_up())
+	if mym != null and mym.done:
+		mym_winner = mym.champion
+		var we: Tournament.Entry = mym.entry_of(mym_winner)
+		var re: Tournament.Entry = mym.entry_of(mym.runner_up())
 		extra_league = re.league_id if re != null else ""
 		var wl_w: WorldLeague = get_league(we.league_id) if we != null else null
 		if wl_w != null:
-			entries.append(_entry(wl_w, msi_winner, 0, "MSI-Sieger (%s)" % wl_w.league.name, 1))
+			entries.append(_entry(wl_w, mym_winner, 0, Terms.fill("{mym}-Sieger (%s)") % wl_w.league.name, 1))
 	var qualified: Dictionary = {}  # Liga-Id -> Array[String]
 	var max_slots: int = 0
 	for wl: WorldLeague in leagues:
 		var list: Array[String] = _ranking(wl, 3)
-		list.erase(msi_winner)
+		list.erase(mym_winner)
 		qualified[wl.id()] = list.slice(0, wl.league.slots_worlds)
 		max_slots = maxi(max_slots, wl.league.slots_worlds)
 	for place: int in range(1, max_slots + 1):
@@ -1160,12 +1201,12 @@ func _entries_worlds() -> Array[Tournament.Entry]:
 	var wl_extra: WorldLeague = get_league(extra_league)
 	if wl_extra != null:
 		var list: Array[String] = _ranking(wl_extra, 3)
-		list.erase(msi_winner)
+		list.erase(mym_winner)
 		var taken: Array = qualified[wl_extra.id()]
 		for short: String in list:
 			if not taken.has(short):
 				entries.append(_entry(wl_extra, short, taken.size() + 1,
-						"%s %d (MSI-Zusatzplatz)" % [wl_extra.league.name, taken.size() + 1], 1))
+						Terms.fill("%s %d ({mym}-Zusatzplatz)") % [wl_extra.league.name, taken.size() + 1], 1))
 				break
 	return entries
 
@@ -1290,7 +1331,7 @@ func _run_offseason() -> void:
 	rec.transfers["alterung_team_ovr10"] = roundi(team_delta * 10.0)
 	# Vereinslose (Schritt V6): Wer mindestens ein Jahr ohne Vertrag war, bekommt nur
 	# fa_reife_faktor der Reife und verliert Werte (PlayerGenerator.free_agent_decline).
-	# Form zurück zur Mitte (Saisonform: Reset nach Worlds), Teams und Vereinslose; Team-
+	# Form zurück zur Mitte (Saisonform: Reset nach der World Championship), Teams und Vereinslose; Team-
 	# Moral auf 0.
 	var form_rest: float = PlayerGenerator.param("form_offseason_rest", 0.0)
 	var form_center: float = float(RiftSim.DEFAULTS["formCenter"])
@@ -1493,7 +1534,7 @@ func _complete_contract(p: Player, team_short: String, region: String = "") -> v
 
 ## Jährliche Buchung je Team (Entscheidung 5): Sponsoren + Preisgeld − Gehälter −
 ## Staff (Head Coach). Preisgeld: Liga-Platz je Split (final_ranking), Platz bei
-## First Stand, MSI und Worlds. Kein Minus: Fällt das Budget unter 0, gleicht der
+## Season Opener, Mid-Year Masters und World Championship. Kein Minus: Fällt das Budget unter 0, gleicht der
 ## Vorstand bis 0 aus (Zuschuss). Rücklage-Obergrenze: Liegt das Budget danach über
 ## ruecklage_faktor (je Vorstandsprofil) × Jahresausgaben, entnimmt der Vorstand den
 ## Rest als Gewinn (Entnahme).
@@ -1602,7 +1643,7 @@ func _update_reputation() -> void:
 			var honor: String = ""
 			if i == 0:
 				honor = t.id
-				bonus += MarketRules.param("rep_bonus_%s_sieg" % ("fs" if t.id == "first_stand" else t.id), 0)
+				bonus += MarketRules.param("rep_bonus_%s_sieg" % t.id, 0)
 			elif i == 1:
 				bonus += MarketRules.param("rep_bonus_%s_finale" % t.id, 0)
 			elif i <= 3 and t.id == "worlds":
@@ -2291,8 +2332,8 @@ func _transfer_round(round_no: int) -> void:
 		"rng": RiftSim.make_rng(sub_seed(world_seed, year, "transfer:runde", round_no))})
 
 
-## Kleines Transferfenster (Schritt V6): eine Runde in der First-Stand-Woche vor Split 2
-## ("fs") und in der letzten MSI-Woche vor Split 3 ("msi"). Nur Vereinslose und
+## Kleines Transferfenster (Schritt V6): eine Runde in der Season-Opener-Woche vor Split 2
+## ("opener") und in der letzten Mid-Year-Masters-Woche vor Split 3 ("mym"). Nur Vereinslose und
 ## Ersatzspieler anderer Teams; Teams im laufenden Turnier machen nicht mit. Die Zahlen
 ## kommen in window_stats und mit der Offseason in die Chronik des Jahres.
 func _small_window(window_id: String) -> void:
@@ -2300,7 +2341,7 @@ func _small_window(window_id: String) -> void:
 		return
 	window_stats["fenster|" + window_id] = 1
 	var excluded: Dictionary = {}
-	var t: Tournament = get_tournament(year, "first_stand" if window_id == "fs" else window_id)
+	var t: Tournament = get_tournament(year, window_id)
 	if t != null:
 		for e: Tournament.Entry in t.entries:
 			excluded[e.short] = true
@@ -3033,7 +3074,7 @@ func _sign_offer(ctx: Dictionary, o: Dictionary, salary: int, offer_count: int) 
 ## Wechselliste für die Oberfläche (UI4, 12.12.2026; nur Chronik, ändert nichts an der
 ## Simulation): je Wechsel ein Eintrag "Gamertag|Rolle|von|nach|Ablöse|Gehalt|Fenster|OVR|
 ## Woche|Alter" in stats["wechsel_liste"]. von "" = vereinslos; Fenster "" = Hauptfenster,
-## "fs"/"msi" = kleine Fenster, "notfall" = Notfallregel bzw. Kader auffüllen; Woche = Woche
+## "opener"/"mym" = kleine Fenster, "notfall" = Notfallregel bzw. Kader auffüllen; Woche = Woche
 ## des Jahres (1-basiert).
 func _log_transfer(stats: Dictionary, p: Player, from_short: String, to_short: String, fee: int, salary: int,
 		window: String) -> void:
@@ -3778,9 +3819,9 @@ static func _snapshot_row(p: Player, team_short: String, region: String, games: 
 ## Welcher Split für ein Turnier qualifiziert.
 static func _qualifying_split(tournament_id: String) -> int:
 	match tournament_id:
-		"first_stand":
+		"opener":
 			return 1
-		"msi":
+		"mym":
 			return 2
 	return 3
 
@@ -3788,10 +3829,10 @@ static func _qualifying_split(tournament_id: String) -> int:
 ## Plätze einer Liga bei einem Turnier (aus leagues.csv).
 static func _slots(league: League, tournament_id: String) -> int:
 	match tournament_id:
-		"first_stand":
-			return league.slots_first_stand
-		"msi":
-			return league.slots_msi
+		"opener":
+			return league.slots_opener
+		"mym":
+			return league.slots_mym
 		"worlds":
 			return league.slots_worlds
 	return 0
@@ -3840,9 +3881,63 @@ static func _player_label(s: Season, sp: SeasonPlayer) -> String:
 	return "%s (%s)" % [sp.player.display_name(), s.team_of(sp).short()]
 
 
+## Legt die eigenen Liga-Serien und die Split-Finals eines Jahres ins Archiv.
+func archive_league_matches(of_year: int) -> void:
+	for wl: WorldLeague in leagues:
+		for r: SplitRecord in wl.records:
+			if r.year != of_year or r.season == null:
+				continue
+			var items: Array[Dictionary] = WorldQuery.competition_series(r.season)
+			# Finale = letzte Serie Meister gegen Finalist (danach können noch Regional Finals kommen)
+			var final_index: int = -1
+			for i: int in items.size():
+				var ser: Season.Series = items[i]["series"]
+				if (ser.a == r.champion and ser.b == r.runner_up) or (ser.a == r.runner_up and ser.b == r.champion):
+					final_index = i
+			for i: int in items.size():
+				var source: Season.Series = items[i]["series"]
+				var final: bool = i == final_index
+				if not final and (user_team.is_empty() or (source.a != user_team and source.b != user_team)):
+					continue
+				var entry := ArchivedSeries.new()
+				entry.year = r.year
+				entry.split = r.split
+				entry.league_id = r.league_id
+				entry.stage = items[i]["stage"]
+				entry.is_final = final
+				entry.series = _detached_series(source, r.league_id)
+				match_archive.append(entry)
+
+
+static func _detached_series(source: Season.Series, league_id: String) -> Season.Series:
+	var s := Season.Series.new()
+	s.a = source.a
+	s.b = source.b
+	s.best_of = source.best_of
+	s.wins_a = source.wins_a
+	s.wins_b = source.wins_b
+	s.winner = source.winner
+	var stubs: Array[Team] = []
+	for team: Team in [source.games[0].team_a, source.games[0].team_b]:
+		stubs.append(team_stub(team.short, team.name, league_id))
+	for g: MatchResult in source.games:
+		s.games.append(g.detached(stubs[0], stubs[1]))
+	return s
+
+
+## Team ohne Kader, nur zum Anzeigen archivierter Spiele.
+static func team_stub(short: String, team_name: String, league_id: String) -> Team:
+	var t := Team.new()
+	t.short = short
+	t.name = team_name
+	t.league = league_id
+	return t
+
+
 ## Neues Jahr: Woche 0, ganze Saisons des alten Jahres verwerfen (nur die
-## Zusammenfassung im SplitRecord bleibt). Hält Speicher und Spielstände klein.
+## Zusammenfassung im SplitRecord und das Archiv bleiben). Hält Speicher und Spielstände klein.
 func _start_new_year() -> void:
+	archive_league_matches(year)
 	year += 1
 	week = 0
 	for wl: WorldLeague in leagues:

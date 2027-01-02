@@ -9,7 +9,7 @@ extends RefCounted
 ## K.-o.-Stufe ihre Paarungen aus den Swiss-Bilanzen (siehe _swiss_ko_seeds).
 ##
 ## Ablauf:
-##   var t: Tournament = Tournament.create("first_stand", 2026, seed, teams, entries)
+##   var t: Tournament = Tournament.create("opener", 2026, seed, teams, entries)
 ##   t.advance_week(weeks_left)   # spielt die Schritte dieser Woche
 ##   while t.play_step(): pass    # oder Schritt für Schritt (Runde für Runde)
 ##
@@ -24,9 +24,9 @@ extends RefCounted
 
 ## Formate als Daten. "stages": Liste der Stufen, jede mit "type" und ihren
 ## Einstellungen (siehe BracketStage, SwissStage, GroupStage).
-const PRESETS: Dictionary = {
-	"first_stand": {
-		"id": "first_stand", "name": "First Stand",
+static var PRESETS: Dictionary = Terms.fill_all({
+	"opener": {
+		"id": "opener", "name": "{opener}",
 		"note": "Zwei Vierergruppen im Double Elimination (Bo5), die Top 2 jeder Gruppe spielen K.-o. im Bo5.",
 		"stages": [
 			{"type": "groups", "name": "Gruppenphase", "groups": 2, "separate_regions": true,
@@ -34,8 +34,8 @@ const PRESETS: Dictionary = {
 			{"type": "single_elim", "name": "K.-o.-Phase", "best_of": 5},
 		],
 	},
-	"msi": {
-		"id": "msi", "name": "MSI",
+	"mym": {
+		"id": "mym", "name": "{mym}",
 		"note": "Play-In mit 4 Teams (Double Elimination, Bo5, 1 kommt weiter), dann Bracket Stage mit 8 Teams (Double Elimination, Bo5, Grand Final).",
 		"stages": [
 			{"type": "double_elim", "name": "Play-In", "best_of": 5, "advance": 1},
@@ -43,10 +43,10 @@ const PRESETS: Dictionary = {
 		],
 	},
 	"worlds": {
-		"id": "worlds", "name": "Worlds",
+		"id": "worlds", "name": "{worlds}",
 		"note": "Play-In mit 4 Teams (Double Elimination, Bo5, 1 kommt weiter), Swiss Stage mit 16 Teams (Bo1, ab 2 Siegen oder 2 Niederlagen Bo3), K.-o. mit 8 Teams im Bo5.",
-		## Wer ins Play-In muss: Liga -> Platz (ohne den MSI-Sieger gezählt).
-		"play_in": {"CBLOL": 2, "LCS": 3, "LEC": 3, "LCP": 3},
+		## Wer ins Play-In muss: Liga -> Platz (ohne den Mid-Year-Masters-Sieger gezählt).
+		"play_in": {"LBR": 2, "NAPL": 3, "EPL": 3, "PPC": 3},
 		"stages": [
 			{"type": "double_elim", "name": "Play-In", "best_of": 5, "advance": 1},
 			{"type": "swiss", "name": "Swiss Stage", "wins": 3, "losses": 3, "best_of": 1,
@@ -54,7 +54,7 @@ const PRESETS: Dictionary = {
 			{"type": "single_elim", "name": "K.-o.-Phase", "best_of": 5, "seeding": "swiss_ko"},
 		],
 	},
-}
+})
 
 
 ## Ein Teilnehmer: Kürzel, Name, Region, Liga und wie er sich qualifiziert hat.
@@ -63,17 +63,17 @@ class Entry extends RefCounted:
 	var name: String = ""
 	var region: String = ""
 	var league_id: String = ""
-	## z. B. "LCK 1" (Platz 1 der LCK in Split 1).
+	## z. B. "KEL 1" (Platz 1 der KEL in Split 1).
 	var label: String = ""
 	## Stufe, in der das Team einsteigt (0 = erste Stufe, z. B. 1 = direkt in die
-	## Bracket Stage des MSI).
+	## Bracket Stage der Mid-Year Masters).
 	var stage: int = 0
 	## Qualifikationsplatz in der Liga (1 = Erster); 0 = über ein anderes Turnier
-	## qualifiziert (z. B. MSI-Sieger bei Worlds).
+	## qualifiziert (z. B. Mid-Year-Masters-Sieger bei der World Championship).
 	var place: int = 0
 
 
-## Preset-Id, z. B. "first_stand".
+## Preset-Id, z. B. "opener".
 var id: String = ""
 var name: String = ""
 var year: int = 0
@@ -289,7 +289,7 @@ func _stage_seeds(index: int) -> Array[String]:
 		return _swiss_ko_seeds(previous as SwissStage, index)
 	var seeds: Array[String] = direct_entries(index)
 	if config.has("from_points"):
-		# Ligaformate (LPL Regional Finals): die Besten nach Championship Points
+		# Ligaformate (CEL Regional Finals): die Besten nach Championship Points
 		return engine.points_seeds(int(config["from_points"]))
 	if config.has("take"):
 		# Ligaformate: die besten n der vorigen Stufe (z. B. Top 6 nach der Swiss Stage)

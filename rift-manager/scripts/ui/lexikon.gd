@@ -258,12 +258,12 @@ static func _add_auto_entries(free: Dictionary) -> void:
 	for league: League in Database.get_all_league_defs():
 		var id: String = "liga:" + league.id
 		var slots: PackedStringArray = []
-		if league.slots_first_stand > 0:
-			slots.append("[[first_stand|First Stand]] %d" % league.slots_first_stand)
-		if league.slots_msi > 0:
-			slots.append("[[msi|MSI]] %d" % league.slots_msi)
+		if league.slots_opener > 0:
+			slots.append(Terms.fill("[[opener|{opener}]] %d") % league.slots_opener)
+		if league.slots_mym > 0:
+			slots.append(Terms.fill("[[mym|{mym}]] %d") % league.slots_mym)
 		if league.slots_worlds > 0:
-			slots.append("[[worlds|Worlds]] %d" % league.slots_worlds)
+			slots.append(Terms.fill("[[worlds|{worlds}]] %d") % league.slots_worlds)
 		var text: String = "%s, Region %s, Tier %d mit %d Teams. Gespielt wird in drei [[split|Splits]]. Internationale Plätze: %s." % [
 				escape(league.name), escape(league.region), league.tier, league.team_count,
 				", ".join(slots) if not slots.is_empty() else "keine"]

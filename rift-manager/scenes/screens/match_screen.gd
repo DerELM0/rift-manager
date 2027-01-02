@@ -81,7 +81,7 @@ func _on_simulate_button_pressed() -> void:
 
 
 ## Zeigt eine bereits gespielte Serie an, ohne neu zu simulieren (z. B. aus der Saison).
-## season_label: Spielkontext, z. B. "LCK · Woche 3 · Spieltag 5". Ist er gesetzt,
+## season_label: Spielkontext, z. B. "KEL · Woche 3 · Spieltag 5". Ist er gesetzt,
 ## wird statt der Eingabeleiste die SeasonBar mit "Zurück zur Saison" gezeigt.
 ## ovr_a/ovr_b: Team-OVR zum Zeitpunkt des Spiels (negativ = nicht anzeigen).
 ## back_text: Beschriftung des Zurück-Buttons (z. B. "Zurück zur Welt").

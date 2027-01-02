@@ -27,7 +27,7 @@ var streak: int = 0
 ## Saisonform: Peaks und Crashouts in dieser Saison.
 var peaks: int = 0
 var crashouts: int = 0
-## Gruppe: "" (keine), "Legend"/"Rise" (LCK Phase 2) oder "Ascend"/"Nirvana" (LPL).
+## Gruppe: "" (keine), "Legend"/"Rise" (KEL Phase 2) oder "Ascend"/"Nirvana" (CEL).
 var group: String = ""
 
 var _by_player: Dictionary = {}
@@ -61,6 +61,6 @@ func record_of(player: Player) -> SeasonPlayer:
 func group_rank() -> int:
 	if group == "Nirvana":
 		return 2
-	if group == "Rise" or group == "Elder" or group == "Perseverance":
+	if group == "Rise" or group == Terms.name_of("drake_mother") or group == "Perseverance":
 		return 1
 	return 0

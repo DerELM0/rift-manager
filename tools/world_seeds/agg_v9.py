@@ -9,8 +9,8 @@ Aufruf:  python tools/world_seeds/agg_v9.py <Ordner vorher> <Ordner nachher>
 """
 import re, sys, collections, statistics as st
 
-LG = ["LCK", "LPL", "LEC", "LCS", "CBLOL", "LCP"]
-CAP = {"LCK": "Cap", "LPL": "Cap", "LEC": "Cap", "LCS": "ohne", "CBLOL": "ohne", "LCP": "ohne"}
+LG = ["KEL", "CEL", "EPL", "NAPL", "LBR", "PPC"]
+CAP = {"KEL": "Cap", "CEL": "Cap", "EPL": "Cap", "NAPL": "ohne", "LBR": "ohne", "PPC": "ohne"}
 
 
 def load(folder):

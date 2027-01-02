@@ -1,14 +1,14 @@
 extends SceneTree
-## Mess-Skript Welt-Standards (LPL 14/16, originalgetreue Formate, 19.12.2026; nur Messung).
+## Mess-Skript Welt-Standards (CEL 14/16, originalgetreue Formate, 19.12.2026; nur Messung).
 ## 10 Jahre mit den Standard-Einstellungen (GameSettings.current()), Seed aus PSEED.
 ## Ausgabe (je Zeile, Trenner |):
 ##   CHAMP|seed|jahr|liga|m1|m2|m3                Meister je Split
 ##   GAMES|seed|jahr|liga|split|teams|serien|spiele Serien und Spiele eines Splits (Saison + Playoffs)
 ##   AVG|seed|jahr|liga|teams|schnitt_ovr_starter   vor der Offseason
 ##   INTL|seed|jahr|turnier|sieger|region|finalist|region
-##   WSLOT|seed|jahr|region|plätze                  Worlds-Teilnehmer je Region (Schritt B, 20.12.2026)
+##   WSLOT|seed|jahr|region|plätze                  World-Championship-Teilnehmer je Region (Schritt B, 20.12.2026)
 ## Ausführen: python tools/checks/run_godot.py probe tools/world_seeds/fmt_probe.gd 1-20 --out <ordner>
-## Mit PUNIFORM=1: einheitliche Formate und LPL 16 (Vorher-Stand vor den Welt-Standards).
+## Mit PUNIFORM=1: einheitliche Formate und CEL 16 (Vorher-Stand vor den Welt-Standards).
 ## Auswerter: tools/world_seeds/agg_fmt.py
 
 var world: World
@@ -25,10 +25,10 @@ func _run() -> void:
 	var db: Node = root.get_node("Database")
 	var settings: GameSettings = GameSettings.current()
 	if OS.get_environment("PUNIFORM") == "1":
-		# Vorher-Stand nachstellen: einheitliche Formate, LPL mit 16 Teams
+		# Vorher-Stand nachstellen: einheitliche Formate, CEL mit 16 Teams
 		settings = settings.duplicate() as GameSettings
 		settings.formate = GameSettings.Formate.EINHEITLICH
-		settings.lpl_16_teams = true
+		settings.cel_16_teams = true
 	world = World.create(db.get_all_teams(), db.get_all_league_defs(), settings, seed)
 	var counted: Dictionary = {}
 	for w: int in 10 * World.weeks_per_year():

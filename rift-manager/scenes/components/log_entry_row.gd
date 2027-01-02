@@ -2,7 +2,7 @@ class_name LogEntryRow
 extends HBoxContainer
 ## Eine Zeile im Spielverlauf: farbiger Balken (Seite), Minute, Text.
 ## Farben kommen aus dem Theme: Balken = Schriftfarbe von "TeamALabel" bzw.
-## "TeamBLabel", wichtige Ereignisse (Baron, Elder, Nexus) nutzen "LogEmphasisLabel".
+## "TeamBLabel", wichtige Ereignisse (Titan, Drachenmutter, Base) nutzen "LogEmphasisLabel".
 
 @onready var _side_bar: ColorRect = %SideBar
 @onready var _minute_label: Label = %MinuteLabel

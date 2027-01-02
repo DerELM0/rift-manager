@@ -50,13 +50,13 @@ rep_bonus_mvp,6,Leistungs-REP: Split-MVP (Annahme)
 rep_bonus_all_pro,3,Leistungs-REP: All-Pro in einem Split (Annahme)
 rep_bonus_rookie,3,Leistungs-REP: Rookie des Splits (Annahme)
 rep_bonus_teilnahme,1,Leistungs-REP: Teilnahme an einem internationalen Turnier (Annahme)
-rep_bonus_fs_sieg,5,Leistungs-REP: Sieg First Stand (Annahme)
-rep_bonus_msi_sieg,8,Leistungs-REP: Sieg MSI (Annahme)
-rep_bonus_msi_finale,4,Leistungs-REP: Finalist MSI (Annahme)
+rep_bonus_opener_sieg,5,Leistungs-REP: Sieg Season Opener (Annahme)
+rep_bonus_mym_sieg,8,Leistungs-REP: Sieg Mid-Year Masters (Annahme)
+rep_bonus_mym_finale,4,Leistungs-REP: Finalist Mid-Year Masters (Annahme)
 rep_bonus_worlds_sieg,15,Leistungs-REP: Weltmeister (Annahme)
-rep_bonus_worlds_finale,8,Leistungs-REP: Finalist Worlds (Annahme)
-rep_bonus_worlds_halbfinale,4,Leistungs-REP: Halbfinalist Worlds (Annahme)
-rep_legende_titel,3,"Vorschlag Legendenstatus: ab so vielen großen Titeln (Liga-Splits, First Stand, MSI, Worlds; Worlds zählt doppelt)"
+rep_bonus_worlds_finale,8,Leistungs-REP: Finalist World Championship (Annahme)
+rep_bonus_worlds_halbfinale,4,Leistungs-REP: Halbfinalist World Championship (Annahme)
+rep_legende_titel,3,"Vorschlag Legendenstatus: ab so vielen großen Titeln (Liga-Splits, Season Opener, Mid-Year Masters, World Championship; World Championship zählt doppelt)"
 rep_legende_faktor,0.5,Vorschlag Legendenstatus: Reputation sinkt nur mit diesem Anteil der normalen Annäherung
 team_rep_platz_1,20,"Team-Leistungs-REP: Zuschlag für Platz 1 in einem Split (Mittel über die 3 Splits, Annahme)"
 team_rep_platz_2,12,Team-Leistungs-REP: Platz 2
@@ -149,18 +149,18 @@ star_halten_ovr,80,"Eigene Starter ab diesem OVR gelten beim Verlängern als Sta
 star_halten_abstand,3,"Ein Vereinsloser ersetzt einen auslaufenden eigenen Star nur, wenn er mindestens so viel OVR besser ist (zusätzlich zur besseren Bewertung, V8e)"
 verl_ueber_rahmen_max,0.25,"Verlängerung eigener Stars über den Rahmen (V8e): Spielraum = ueber_rahmen_anteil des Vorstands × Kontostand, höchstens dieser Anteil des eigenen Gehaltsrahmens"
 erfolg_liga_titel,0.08,"Gehaltsanstieg nach Erfolgen (V9): Forderung +8 % je Split-Titel der letzten Saison (mit Einsatz)"
-erfolg_first_stand,0.06,Gehaltsanstieg: +6 % für den First-Stand-Sieg der letzten Saison
-erfolg_msi,0.10,Gehaltsanstieg: +10 % für den MSI-Sieg der letzten Saison
-erfolg_worlds,0.15,Gehaltsanstieg: +15 % für den Worlds-Sieg der letzten Saison
+erfolg_opener,0.06,Gehaltsanstieg: +6 % für den Season-Opener-Sieg der letzten Saison
+erfolg_mym,0.10,Gehaltsanstieg: +10 % für den Mid-Year-Masters-Sieg der letzten Saison
+erfolg_worlds,0.15,Gehaltsanstieg: +15 % für den World-Championship-Sieg der letzten Saison
 erfolg_mvp,0.06,Gehaltsanstieg: +6 % je Split-MVP der letzten Saison
 erfolg_all_pro,0.02,Gehaltsanstieg: +2 % je All-Pro-Auswahl der letzten Saison
 erfolg_rep_je_punkt,0.01,Gehaltsanstieg: +1 % je Punkt Reputationszuwachs in der letzten Saison (erst ab erfolg_rep_ab)
 erfolg_rep_ab,3,"Gehaltsanstieg (V9b): Reputationszuwachs zählt erst ab +3 REP in der Saison (dann voll)"
 erfolg_max,0.5,Gehaltsanstieg: höchstens +50 % zusammen
 titelpunkte_liga,2,"Titelpunkte für das Star-Kriterium des Caps (V9): je Split-Titel"
-titelpunkte_first_stand,3,Titelpunkte: First-Stand-Sieg
-titelpunkte_msi,4,Titelpunkte: MSI-Sieg
-titelpunkte_worlds,6,Titelpunkte: Worlds-Sieg
+titelpunkte_opener,3,Titelpunkte: Season-Opener-Sieg
+titelpunkte_mym,4,Titelpunkte: Mid-Year-Masters-Sieg
+titelpunkte_worlds,6,Titelpunkte: World-Championship-Sieg
 stufe_s_rep,85,"Spieler-Stufe S für die Einzel-Obergrenze (V9, China): ab dieser Reputation oder ab stufe_s_ovr"
 stufe_s_ovr,88,Spieler-Stufe S: ab diesem OVR
 stufe_a_rep,70,Spieler-Stufe A: ab dieser Reputation oder ab stufe_a_ovr (sonst Stufe B)

@@ -57,6 +57,9 @@ func show_world(world: World) -> void:
 			continue
 		var tab := UiBuild.button("%s · %s" % [wl.league.id, wl.league.region], &"AreaTab")
 		tab.toggle_mode = true
+		tab.icon = LeagueLogo.texture_of(wl.league.id)
+		tab.add_theme_constant_override("icon_max_width", 26)
+		tab.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		tab.button_group = _league_group
 		tab.tooltip_text = "%s: %d Teams" % [wl.league.name, wl.teams.size()]
 		tab.pressed.connect(_show_league.bind(wl.league.id))
@@ -116,7 +119,15 @@ func _card(team: Team) -> Button:
 	if UiTheme.bold_font() != null:
 		name_label.add_theme_font_override("font", UiTheme.bold_font())
 	name_label.add_theme_font_size_override("font_size", 16)
-	text.add_child(name_label)
+	# Name, rechts daneben klein das Liga-Logo mit Kürzel
+	var name_row := UiBuild.hbox(6)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_row.add_child(name_label)
+	name_row.add_child(LeagueLogo.create(team.league, 20))
+	name_row.add_child(UiBuild.label(team.league, &"SmallMutedLabel"))
+	text.add_child(name_row)
 	text.add_child(UiBuild.label("Kader-OVR %s · Rang %d von %d" % [UiFormat.decimal(team.overall(), 1),
 			int(goals.get("rang", 0)), int(goals.get("teams", 0))], &"SmallMutedLabel"))
 	text.add_child(UiBuild.label("Vorstand: %s" % MarketRules.board_name(team.board), &"SmallMutedLabel"))

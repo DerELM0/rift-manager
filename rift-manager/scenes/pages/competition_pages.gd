@@ -51,7 +51,7 @@ static func _league_tile(world: World, wl: World.WorldLeague, own: bool) -> Pane
 	if own:
 		lines.append("Dein Team spielt hier")
 	var title: String = wl.league.id if wl.league.name == wl.league.id else "%s · %s" % [wl.league.id, wl.league.name]
-	return click_tile(title, lines, App.league_route(wl.id()), own)
+	return click_tile(title, lines, App.league_route(wl.id()), own, wl.id())
 
 
 static func _tournament_tile(world: World, phase: Dictionary) -> PanelContainer:
@@ -59,21 +59,33 @@ static func _tournament_tile(world: World, phase: Dictionary) -> PanelContainer:
 	var lines: Array[String] = []
 	if t == null:
 		lines.append("Noch nicht begonnen")
-		return click_tile(str(phase["name"]), lines, "", false)
+		return click_tile(str(phase["name"]), lines, "", false, str(phase["tournament"]))
 	lines.append("%d Teams" % t.entries.size())
 	lines.append(t.status_text())
-	return click_tile(str(phase["name"]), lines, "wettbewerbe/international/" + str(phase["tournament"]), false)
+	return click_tile(str(phase["name"]), lines, "wettbewerbe/international/" + str(phase["tournament"]), false,
+			str(phase["tournament"]))
 
 
 ## Kachel, die bei Klick eine Adresse öffnet (route leer = nicht klickbar, gedämpft).
-static func click_tile(title: String, lines: Array[String], route: String, highlight: bool) -> PanelContainer:
+## logo_id: Liga oder Turnier für das Logo links (leer = ohne).
+static func click_tile(title: String, lines: Array[String], route: String, highlight: bool,
+		logo_id: String = "") -> PanelContainer:
 	var box := UiBuild.vbox(4)
 	var head := UiBuild.label(title, &"SectionLabel")
 	box.add_child(head)
 	for line: String in lines:
 		box.add_child(UiBuild.label(line, &"MutedLabel", true))
-	var tile: PanelContainer = UiBuild.panel(&"Tile", box)
-	tile.custom_minimum_size = Vector2(260, 120)
+	var content: Control = box
+	if not logo_id.is_empty():
+		var row := UiBuild.hbox(14)
+		var logo := LeagueLogo.create(logo_id, 72)
+		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(logo)
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(box)
+		content = row
+	var tile: PanelContainer = UiBuild.panel(&"Tile", content)
+	tile.custom_minimum_size = Vector2(260 if logo_id.is_empty() else 340, 120)
 	if highlight:
 		UiBuild.accent_border(tile)
 	if route.is_empty():
@@ -93,7 +105,7 @@ static func click_tile(title: String, lines: Array[String], route: String, highl
 
 # --- Internationale Turniere -----------------------------------------------------
 
-## Wettbewerbe › First Stand · MSI · Worlds: Reiter je Turnier des Jahres, darunter das
+## Wettbewerbe › Internationale Turniere: Reiter je Turnier des Jahres, darunter das
 ## gewählte Turnier als Baum oder Liste. tournament_id leer = laufendes bzw. letztes.
 static func tournament(parent: Control, world: World, tournament_id: String) -> void:
 	var available: Array[Tournament] = []
@@ -116,6 +128,9 @@ static func tournament(parent: Control, world: World, tournament_id: String) -> 
 			continue
 		var t: Tournament = world.get_tournament(world.year, phase["tournament"])
 		var b := UiBuild.button(str(phase["name"]), &"SubTab")
+		b.icon = LeagueLogo.texture_of(str(phase["tournament"]))
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		b.toggle_mode = true
 		b.button_group = group
 		b.focus_mode = Control.FOCUS_NONE
@@ -141,7 +156,12 @@ static func tournament(parent: Control, world: World, tournament_id: String) -> 
 		champ.add_child(UiBuild.label("Finalist", &"MutedLabel"))
 		champ.add_child(team_link(world, chosen.runner_up()))
 		info.add_child(champ)
-	parent.add_child(UiBuild.panel(&"Tile", info))
+	var head := UiBuild.hbox(18)
+	head.add_child(LeagueLogo.create(chosen.id, 88))
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(info)
+	parent.add_child(UiBuild.panel(&"Tile", head))
 	switchable(parent, func(content: VBoxContainer, mode: String) -> void:
 		if mode == "liste":
 			_tournament_list(content, world, chosen)

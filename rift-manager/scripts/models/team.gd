@@ -5,7 +5,7 @@ extends RefCounted
 ## Kürzel (Spalte short), eindeutig. Darüber werden Spieler zugeordnet.
 var short: String = ""
 var name: String = ""
-## Liga, z. B. "LCK" oder "EMEA T3".
+## Liga, z. B. "KEL" oder "EMEA T3".
 var league: String = ""
 ## 1 = Top-Liga, 3 = unterste Stufe.
 var tier: int = 1

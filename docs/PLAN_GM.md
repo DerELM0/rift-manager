@@ -16,7 +16,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 | Bereich | Stand | Wo |
 | --- | --- | --- |
-| Welt | 6 Tier-1-Ligen, First Stand, MSI, Worlds, 43-Wochen-Jahr, Offseason mit Alterung, Rücktritten, Rookies, Comebacks; 10 Jahre stabil | `scripts/sim/world.gd` |
+| Welt | 6 Tier-1-Ligen, Season Opener, Mid-Year Masters, World Championship, 43-Wochen-Jahr, Offseason mit Alterung, Rücktritten, Rookies, Comebacks; 10 Jahre stabil | `scripts/sim/world.gd` |
 | Markt | Forderung, Nutzen U, Vorstandsprofile, Hauptfenster (4 Runden) und kleine Fenster, Pokern, Star-Angebote, Notfallregel, Marktfaktor je Region | `world.gd`, `market_rules.gd`, `market.csv`, `boards.csv` |
 | Verträge | Laufzeit 1–3 Jahre, fester Buyout, Verlängerung durch die KI, Vertragsende in der Offseason | `contract.gd`, `world.gd` |
 | Ablösen | Gebot = Buyout, unter Buyout nur bei Geldnot, 1 Ablöse-Kauf je Team und Fenster | `world.gd` (V9d) |
@@ -68,7 +68,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ### GM1 Spielstart und Rahmen
 
-**Stand 19.12.2026:** fertig, mit Einstellungs-Seite (nach der Teamwahl und im Spiel unter Menü › Einstellungen); Einzelheiten im GDD 17.23. Anforderungen im Backlog: LPL standardmäßig 14 Teams, Turnierformate standardmäßig originalgetreu.
+**Stand 19.12.2026:** fertig, mit Einstellungs-Seite (nach der Teamwahl und im Spiel unter Menü › Einstellungen); Einzelheiten im GDD 17.23. Anforderungen im Backlog: CEL standardmäßig 14 Teams, Turnierformate standardmäßig originalgetreu.
 
 - **Neues Spiel:** Region und Liga wählen → Team-Karten mit Vorstandsprofil, Budget, Kader-OVR, Erwartung („Titelkandidat“, „Playoffs“, „Mittelfeld“) → Bestätigen. Seed bleibt optional. Optional ein GM-Name.
 - **Spiel-Einstellungen (Entscheidung 19.12.2026):** Bei jedem neuen GM-Spiel kommt nach der Teamwahl eine Seite mit allen schaltbaren Einstellungen (Liste in Abschnitt 7.2). Jede wird einzeln gesetzt, keine Sammel-Stufe, jede mit Tooltip und Standard. Die Werte stehen im Spielstand; einige sind im laufenden Spiel änderbar (Hauptmenü › Einstellungen bzw. Verein), andere nur beim Start.
@@ -88,6 +88,8 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ### GM3 Verträge und Spielergespräche
 
+**Reihenfolge (01.01.2027):** Vorher kommt das Match-Erlebnis, siehe `docs/PLAN_MATCH.md`.
+
 - **Verlängern:** Angebot mit Gehalt und Laufzeit (1–3 Jahre); der Buyout ergibt sich wie heute aus Marktwert und Laufzeit (oder verhandelbar, Frage F4). Der Spieler antwortet mit U: annehmen, Gegenforderung, ablehnen. Höchstens drei Runden; jede Ablehnung senkt die Zufriedenheit leicht.
 - **Entlassen:** Vertrag auflösen mit Abfindung (Restgehalt × Anteil, Wert in CSV), Spieler wird vereinslos.
 - **Spielergespräche:** aus der Akte oder aus einer Nachricht (Wechselwunsch). Optionen: Spielzeit versprechen, Gehaltserhöhung anbieten, Wechsel erlauben (auf die Transferliste), beruhigen. Versprechen haben eine Frist; gehalten → Zufriedenheit +, gebrochen → Zufriedenheit −, Wechselwunsch sofort, und ein Gedächtnis „gebrochenes Versprechen“, das künftige Gespräche erschwert. Der Teil „Versprechen“ kommt als sechster Teil in die Zufriedenheit (6.3).
@@ -103,7 +105,7 @@ Grundlage: GDD Kapitel 2 (Spielmodi), 5 (Coach und Staff), 6.3 (Zufriedenheit), 
 
 ### GM5 Vorstand
 
-- **Ziele je Saison** aus Profil, Kader-Rang in der Liga und Budget: z. B. Liga-Platz (Split-Ziel), international (Teilnahme MSI/Worlds), Finanzen (kein Zuschuss), profilabhängig Talente einsetzen (Talentschmiede) oder Spieler der Teamsprache (Heimatverein).
+- **Ziele je Saison** aus Profil, Kader-Rang in der Liga und Budget: z. B. Liga-Platz (Split-Ziel), international (Teilnahme Mid-Year Masters/World Championship), Finanzen (kein Zuschuss), profilabhängig Talente einsetzen (Talentschmiede) oder Spieler der Teamsprache (Heimatverein).
 - **Vorstandszufriedenheit** 0–100, monatlich aus Zielen, Ergebnissen und Finanzen, mit Aufschlüsselung im Tooltip wie die Spielerzufriedenheit.
 - **Entlassung des GM:** unter einer Schwelle über mehrere Monate, frühestens nach einer Probezeit. Danach Spielende oder Angebote anderer Teams (Frage F6).
 - **Budget-Anfragen** (optional): mehr Ablöse-Budget gegen Vorstandszufriedenheit.
@@ -217,7 +219,7 @@ Gesammelt aus GDD (inkl. Backlog), PLAN_GM, PLAN_UI und `GameSettings`. Die Star
 | --- | --- | --- | --- | --- | --- | --- |
 | Welt | Tier-1-Modell (Auf- und Abstieg) | Geschlossen / Wie 2026 / Offen | Wie 2026 | nur Start | kommt später (die Welt spielt heute ohne Auf- und Abstieg) | GDD 10.4, GameSettings |
 | Welt | Turnierformate | Originalgetreu / Einheitlich | Originalgetreu | nur Start | wirkt seit 20.12.2026 | GDD 10.3, GameSettings |
-| Welt | LPL mit 14 oder 16 Teams | 14 / 16 | 14 | nur Start | wirkt seit 19.12.2026 | GDD 10.3, GameSettings |
+| Welt | CEL mit 14 oder 16 Teams | 14 / 16 | 14 | nur Start | wirkt seit 19.12.2026 | GDD 10.3, GameSettings |
 | Welt | Regionale Entwicklung | Realistisch / Gleich | Realistisch | nur Start | wirkt seit 01.01.2027 (Potential der Startspieler und Nachwuchs je Region) | GDD 9.4, GameSettings |
 | Welt | Spielerinnen | an / aus (ohne Quote) | an | nur Start | wirkt (Generator). Aus: Es entstehen keine neuen Spielerinnen; Spielerinnen aus den Standarddaten bleiben (entschieden 19.12.2026) | GDD 13, GameSettings |
 | Welt | Burnout | an / aus | an | nur Start | kommt später | GDD 9, GameSettings |

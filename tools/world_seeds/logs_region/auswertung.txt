@@ -24,7 +24,7 @@ Seeds 20, Nachspiel = echter Sieger: 200/200
   2034 KR 83.3 CN 83.9 EMEA 81.6 (-2.0) NA 80.2 (-3.4) BR 77.6 (-6.1) APAC 77.9 (-5.7)
   2035 KR 83.3 CN 83.4 EMEA 81.2 (-2.1) NA 80.1 (-3.2) BR 77.5 (-5.8) APAC 77.6 (-5.8)
 
-Bestes Team je Region zu Worlds-Beginn, Ø und Abstand zum Mittel KR/CN
+Bestes Team je Region zu Beginn der World Championship, Ø und Abstand zum Mittel KR/CN
   2026 KR 87.0 CN 86.5 EMEA 82.6 (-4.1) NA 81.8 (-5.0) BR 76.9 (-9.9) APAC 76.6 (-10.1)
   2027 KR 86.2 CN 85.6 EMEA 82.7 (-3.2) NA 83.5 (-2.3) BR 78.2 (-7.7) APAC 78.1 (-7.8)
   2028 KR 85.1 CN 85.1 EMEA 83.0 (-2.1) NA 83.9 (-1.2) BR 79.1 (-6.1) APAC 79.0 (-6.2)
@@ -35,9 +35,9 @@ Bestes Team je Region zu Worlds-Beginn, Ø und Abstand zum Mittel KR/CN
   2033 KR 85.2 CN 84.8 EMEA 82.5 (-2.5) NA 82.9 (-2.1) BR 79.6 (-5.4) APAC 79.3 (-5.7)
   2034 KR 84.6 CN 85.2 EMEA 82.9 (-2.0) NA 81.9 (-3.0) BR 79.5 (-5.4) APAC 80.0 (-4.9)
   2035 KR 84.2 CN 84.4 EMEA 82.5 (-1.8) NA 82.5 (-1.8) BR 79.4 (-4.9) APAC 80.1 (-4.2)
-Jahre, in denen das OVR-stärkste Team der Welt (Worlds-Beginn) aus dem Westen kommt: 29/200
+Jahre, in denen das OVR-stärkste Team der Welt (Beginn der World Championship) aus dem Westen kommt: 29/200
 
-Siegquote Ost (KR+CN) gegen … je Format, MSI und Worlds: Quote (Serien), Ø OVR-Vorsprung, Ø Formvorsprung
+Siegquote Ost (KR+CN) gegen … je Format, Mid-Year Masters und World Championship: Quote (Serien), Ø OVR-Vorsprung, Ø Formvorsprung
   EMEA     Bo1: 56 % (809)  OVR +2.1  Form -0.10
   EMEA     Bo3: 59 % (525)  OVR +1.5  Form -0.07
   EMEA     Bo5: 61 % (1032)  OVR +2.2  Form -0.01
@@ -48,7 +48,7 @@ Siegquote Ost (KR+CN) gegen … je Format, MSI und Worlds: Quote (Serien), Ø OV
   BR/APAC  Bo3: 73 % (529)  OVR +5.2  Form -0.32
   BR/APAC  Bo5: 80 % (891)  OVR +5.5  Form -0.15
 
-Matrix Siegquote Zeile gegen Spalte, MSI+Worlds, alle Formate (Serien)
+Matrix Siegquote Zeile gegen Spalte, Mid-Year Masters+World Championship, alle Formate (Serien)
   KR   KR – | CN 52 % (1777) | EMEA 58 % (1177) | NA 61 % (1141) | BR 75 % (461) | APAC 75 % (788)
   CN   KR 48 % (1777) | CN – | EMEA 59 % (1189) | NA 60 % (1006) | BR 70 % (360) | APAC 76 % (754)
   EMEA KR 42 % (1177) | CN 41 % (1189) | EMEA – | NA 52 % (1110) | BR 63 % (424) | APAC 71 % (814)
@@ -65,26 +65,26 @@ Logit Bo5: Wirkung je Punkt (Siegchance ~ OVR + Form; Zusatz Westteam = Vorteil,
   OVR 0.217 | Form 0.316 | Westteam +0.023 (± 0.03)
 
 Titel je Region und Turnier, mit OVR und OVR-Rang des Siegers im Feld
-  msi    KR     86 (43.0 %)  Ø OVR 84.9  Rang 1: 38, 2–3: 39, 4–5: 8, 6+: 1
-  msi    CN     58 (29.0 %)  Ø OVR 84.0  Rang 1: 20, 2–3: 22, 4–5: 15, 6+: 1
-  msi    EMEA   22 (11.0 %)  Ø OVR 82.2  Rang 1: 2, 2–3: 6, 4–5: 7, 6+: 7
-  msi    NA     28 (14.0 %)  Ø OVR 84.1  Rang 1: 10, 2–3: 11, 4–5: 4, 6+: 3
-  msi    BR      1 (0.5 %)  Ø OVR 75.7  Rang 1: 0, 2–3: 0, 4–5: 0, 6+: 1
-  msi    APAC    5 (2.5 %)  Ø OVR 81.8  Rang 1: 0, 2–3: 2, 4–5: 1, 6+: 2
+  mym    KR     86 (43.0 %)  Ø OVR 84.9  Rang 1: 38, 2–3: 39, 4–5: 8, 6+: 1
+  mym    CN     58 (29.0 %)  Ø OVR 84.0  Rang 1: 20, 2–3: 22, 4–5: 15, 6+: 1
+  mym    EMEA   22 (11.0 %)  Ø OVR 82.2  Rang 1: 2, 2–3: 6, 4–5: 7, 6+: 7
+  mym    NA     28 (14.0 %)  Ø OVR 84.1  Rang 1: 10, 2–3: 11, 4–5: 4, 6+: 3
+  mym    BR      1 (0.5 %)  Ø OVR 75.7  Rang 1: 0, 2–3: 0, 4–5: 0, 6+: 1
+  mym    APAC    5 (2.5 %)  Ø OVR 81.8  Rang 1: 0, 2–3: 2, 4–5: 1, 6+: 2
   worlds KR     84 (42.0 %)  Ø OVR 84.8  Rang 1: 36, 2–3: 25, 4–5: 13, 6+: 10
   worlds CN     62 (31.0 %)  Ø OVR 84.1  Rang 1: 12, 2–3: 18, 4–5: 17, 6+: 15
   worlds EMEA   32 (16.0 %)  Ø OVR 81.9  Rang 1: 1, 2–3: 6, 4–5: 2, 6+: 23
   worlds NA     20 (10.0 %)  Ø OVR 84.3  Rang 1: 9, 2–3: 2, 4–5: 3, 6+: 6
   worlds APAC    2 (1.0 %)  Ø OVR 81.6  Rang 1: 0, 2–3: 0, 4–5: 0, 6+: 2
-  K.-o.-Siege der Worlds-Sieger aus EMEA: 96 Serien, 3:2 in 40 %, als Außenseiter nach OVR 45 %, Ø OVR-Vorsprung +0.2, Ø Form +0.08
-  K.-o.-Siege der Worlds-Sieger aus NA: 60 Serien, 3:2 in 32 %, als Außenseiter nach OVR 28 %, Ø OVR-Vorsprung +2.1, Ø Form +0.32
-  K.-o.-Siege der Worlds-Sieger aus KR: 252 Serien, 3:2 in 34 %, als Außenseiter nach OVR 21 %, Ø OVR-Vorsprung +2.4, Ø Form +0.16
-  K.-o.-Siege der Worlds-Sieger aus CN: 186 Serien, 3:2 in 40 %, als Außenseiter nach OVR 33 %, Ø OVR-Vorsprung +1.6, Ø Form +0.12
-  Worlds-Titel 2026–2028: KR 48 % CN 33 % EMEA 13 % NA 5 % BR 0 % APAC 0 %
-  Worlds-Titel 2029–2031: KR 35 % CN 37 % EMEA 13 % NA 15 % BR 0 % APAC 0 %
-  Worlds-Titel 2032–2035: KR 42 % CN 25 % EMEA 20 % NA 10 % BR 0 % APAC 2 %
+  K.-o.-Siege der World-Championship-Sieger aus EMEA: 96 Serien, 3:2 in 40 %, als Außenseiter nach OVR 45 %, Ø OVR-Vorsprung +0.2, Ø Form +0.08
+  K.-o.-Siege der World-Championship-Sieger aus NA: 60 Serien, 3:2 in 32 %, als Außenseiter nach OVR 28 %, Ø OVR-Vorsprung +2.1, Ø Form +0.32
+  K.-o.-Siege der World-Championship-Sieger aus KR: 252 Serien, 3:2 in 34 %, als Außenseiter nach OVR 21 %, Ø OVR-Vorsprung +2.4, Ø Form +0.16
+  K.-o.-Siege der World-Championship-Sieger aus CN: 186 Serien, 3:2 in 40 %, als Außenseiter nach OVR 33 %, Ø OVR-Vorsprung +1.6, Ø Form +0.12
+  World-Championship-Titel 2026–2028: KR 48 % CN 33 % EMEA 13 % NA 5 % BR 0 % APAC 0 %
+  World-Championship-Titel 2029–2031: KR 35 % CN 37 % EMEA 13 % NA 15 % BR 0 % APAC 0 %
+  World-Championship-Titel 2032–2035: KR 42 % CN 25 % EMEA 20 % NA 10 % BR 0 % APAC 2 %
 
-Form (Spanne 3,0, OVR-Punkte), Moral und Chemistry der Top-3-Teams zu Worlds-Beginn, alle Jahre
+Form (Spanne 3,0, OVR-Punkte), Moral und Chemistry der Top-3-Teams zu Beginn der World Championship, alle Jahre
   KR    Form +0.66  Moral +0.31  Chem 85.0
   CN    Form +0.55  Moral +0.27  Chem 74.2
   EMEA  Form +0.50  Moral +0.24  Chem 75.0
@@ -145,7 +145,7 @@ Regionswechsel von Spielern ab 80 OVR je Jahr und Welt (ab 0,05)
   KR -> EMEA: 0.06
   Summe: West->West 1.50, West->Ost 1.11, Rest->Ost 0.87, Ost->Ost 0.63, Ost->Rest 0.53, West->Rest 0.39, Rest->West 0.32, Ost->West 0.24, Rest->Rest 0.08
 
-Worlds nachgespielt mit denselben Teams (Titelanteil je Szenario)
+World Championship nachgespielt mit denselben Teams (Titelanteil je Szenario)
   heute         n=1200 KR 43.1 % CN 32.1 % EMEA 12.0 % NA 10.5 % BR 0.7 % APAC 1.7 %  | KR+CN 75.2 %
   form_neutral  n=1200 KR 43.1 % CN 31.2 % EMEA 12.2 % NA 10.0 % BR 1.2 % APAC 2.3 %  | KR+CN 74.2 %
   swiss_bo3     n=1200 KR 41.8 % CN 30.6 % EMEA 11.3 % NA 12.8 % BR 1.3 % APAC 2.1 %  | KR+CN 72.4 %

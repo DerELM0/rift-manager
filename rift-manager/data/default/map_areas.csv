@@ -1,0 +1,20 @@
+id,name,text,x,y
+top_blue,Toplane (blau),in der Toplane,0.08,0.45
+top_mid,Toplane (Mitte),in der Toplane,0.15,0.15
+top_red,Toplane (rot),in der Toplane,0.45,0.08
+mid_blue,Midlane (blau),in der Midlane,0.35,0.65
+mid_mid,Midlane (Mitte),in der Midlane,0.50,0.50
+mid_red,Midlane (rot),in der Midlane,0.65,0.35
+bot_blue,Botlane (blau),in der Botlane,0.55,0.92
+bot_mid,Botlane (Mitte),in der Botlane,0.85,0.85
+bot_red,Botlane (rot),in der Botlane,0.92,0.55
+jungle_blue_top,Blauer Jungle oben,im blauen Jungle,0.25,0.45
+jungle_blue_bot,Blauer Jungle unten,im blauen Jungle,0.50,0.75
+jungle_red_top,Roter Jungle oben,im roten Jungle,0.50,0.25
+jungle_red_bot,Roter Jungle unten,im roten Jungle,0.75,0.55
+river_top,Fluss oben,im oberen Fluss,0.37,0.37
+river_bot,Fluss unten,im unteren Fluss,0.63,0.63
+titan_pit,Titan-Grube,an der Titan-Grube,0.32,0.28
+drake_pit,Drachen-Grube,an der Drachen-Grube,0.68,0.72
+base_blue,Base blau,in der blauen Base,0.08,0.92
+base_red,Base rot,in der roten Base,0.92,0.08

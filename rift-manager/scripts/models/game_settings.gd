@@ -19,7 +19,7 @@ const DEFAULT_PATH: String = "res://data/default/game_settings.tres"
 enum Tier1Modell {
 	## Kein Team verlässt Tier 1, Gastteams gelten als feste Partner.
 	GESCHLOSSEN,
-	## LCK, LPL, LEC geschlossen; LCS, CBLOL, LCP verteidigen Gastplätze (Standard).
+	## KEL, CEL, EPL geschlossen; NAPL, LBR, PPC verteidigen Gastplätze (Standard).
 	WIE_2026,
 	## In jeder Region steigt der Letzte der Tier-1-Liga ab, der Tier-2-Sieger auf.
 	OFFEN,
@@ -53,8 +53,8 @@ enum RegionaleEntwicklung {
 @export var tier1_modell: Tier1Modell = Tier1Modell.WIE_2026
 ## Formate. Standard: Originalgetreu.
 @export var formate: Formate = Formate.ORIGINALGETREU
-## LPL mit 16 statt 14 Teams (Ascend/Nirvana 8/8 wie im Web-Simulator). Standard: aus.
-@export var lpl_16_teams: bool = false
+## CEL mit 16 statt 14 Teams (Ascend/Nirvana 8/8 wie im Web-Simulator). Standard: aus.
+@export var cel_16_teams: bool = false
 ## Regionale Entwicklung. Standard: Realistisch. Wirkt nur beim Anlegen der Welt und danach fest.
 @export var regionale_entwicklung: RegionaleEntwicklung = RegionaleEntwicklung.REALISTISCH
 ## Burnout-System. Standard: an.
@@ -98,8 +98,8 @@ static func set_current(settings: GameSettings) -> void:
 
 ## Kurze Beschreibung aller Einstellungen, z. B. für die Debug-Ausgabe.
 func describe() -> String:
-	return "Tier-1-Modell %s, Formate %s, LPL mit 16 Teams %s, Regionale Entwicklung %s, Burnout %s, Draft %s, Spielerinnen %s, Verletzungen %s, Autosave %s" % [
-		Tier1Modell.keys()[tier1_modell], Formate.keys()[formate], _on_off(lpl_16_teams),
+	return Terms.fill("Tier-1-Modell %s, Formate %s, {CEL} mit 16 Teams %s, Regionale Entwicklung %s, Burnout %s, Draft %s, Spielerinnen %s, Verletzungen %s, Autosave %s") % [
+		Tier1Modell.keys()[tier1_modell], Formate.keys()[formate], _on_off(cel_16_teams),
 		RegionaleEntwicklung.keys()[regionale_entwicklung], _on_off(burnout), Draft.keys()[draft], _on_off(spielerinnen), _on_off(verletzungen), _on_off(autosave)]
 
 

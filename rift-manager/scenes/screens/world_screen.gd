@@ -14,7 +14,7 @@ extends PanelContainer
 ## Die Buttons sind im Editor verbunden (Node-Dock > Signale).
 
 ## Klick auf „Im Saison-Bildschirm zeigen“ einer Liga. dev_screens.gd zeigt daraufhin die
-## Saison im Saison-Bildschirm. label z. B. "LCK · Split 2 · 2026".
+## Saison im Saison-Bildschirm. label z. B. "KEL · Split 2 · 2026".
 signal league_opened(season: Season, label: String, format: Dictionary)
 ## Eine andere Welt ist jetzt aktiv (neu angelegt oder geladen).
 signal world_changed

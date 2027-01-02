@@ -4,9 +4,9 @@ extends RefCounted
 ## Hall of Fame (Platzhalter mit Kriterien) und die Neuigkeiten der Woche für das Portal.
 ## Alles aus der Chronik (YearRecord, SplitRecord, Turniere); nur Anzeige.
 
-const TOURNAMENT_IDS: Array[String] = ["first_stand", "msi", "worlds"]
-## Große Titel wie beim Legendenstatus (Worlds zählt dort doppelt).
-const BIG_TITLES: Array[String] = ["liga_titel", "first_stand", "msi", "worlds"]
+const TOURNAMENT_IDS: Array[String] = ["opener", "mym", "worlds"]
+## Große Titel wie beim Legendenstatus (World Championship zählt dort doppelt).
+const BIG_TITLES: Array[String] = ["liga_titel", "opener", "mym", "worlds"]
 
 
 # --- Hilfen ---------------------------------------------------------------------------
@@ -29,7 +29,7 @@ static func retired_honors(entry: Dictionary) -> Dictionary:
 	return result
 
 
-## Große Titel mit Einsatz (Split-Titel, First Stand, MSI, Worlds; ohne Gewichtung).
+## Große Titel mit Einsatz (Split-Titel, Season Opener, Mid-Year Masters, World Championship; ohne Gewichtung).
 static func big_titles(honors: Dictionary) -> int:
 	var n: int = 0
 	for key: String in BIG_TITLES:
@@ -37,7 +37,7 @@ static func big_titles(honors: Dictionary) -> int:
 	return n
 
 
-## Punkte für den Legendenstatus (Worlds doppelt), wie MarketRules.is_legend.
+## Punkte für den Legendenstatus (World Championship doppelt), wie MarketRules.is_legend.
 static func legend_points(honors: Dictionary) -> int:
 	return big_titles(honors) + int(honors.get("worlds", 0))
 
@@ -396,7 +396,7 @@ static func all_time(parent: Control, world: World) -> void:
 		if n > 0:
 			title_rows.append(_rank_row(world, name, info[name], n, honors_full(h)))
 	_rank_tile(flow, "Meiste Titel (Spieler)", title_rows, "Titel",
-			"Große Titel mit Einsatz: Split-Titel, First Stand, MSI, Worlds.")
+			Terms.fill("Große Titel mit Einsatz: Split-Titel, {opener}, {mym}, {worlds}."))
 
 	# MVPs aus den Auszeichnungen aller Splits
 	var mvps: Dictionary = {}
@@ -516,7 +516,7 @@ static func hall_of_fame(parent: Control, world: World) -> void:
 	parent.add_child(row)
 	var rules: VBoxContainer = UiBuild.tile_box(row, "Kriterien (Entwurf)", 460)
 	rules.add_child(UiBuild.label("Die Hall of Fame ist noch nicht entschieden. Bis dahin gilt als Maßstab der "
-			+ "Legendenstatus aus dem GDD: mindestens %d große Titel (Split-Titel, First Stand, MSI, Worlds; Worlds zählt "
+			+ Terms.fill("Legendenstatus aus dem GDD: mindestens %d große Titel (Split-Titel, {opener}, {mym}, {worlds}; {worlds} zählt ")
 			% int(MarketRules.param("rep_legende_titel", 3)) + "doppelt), nur mit Einsatz. Legenden verlieren "
 			+ "Reputation nur halb so schnell.", &"", true))
 	rules.add_child(UiBuild.label("Offen für die Entscheidung: Aufnahme erst nach dem Rücktritt? Weitere Kriterien wie "
@@ -550,7 +550,7 @@ static func hall_of_fame(parent: Control, world: World) -> void:
 		["points", "Punkte", 64, "right", ""],
 		["titles", "Erfolge", 440, "left", ""],
 	])
-	columns[3]["tip"] = "Punkte für den Legendenstatus: große Titel mit Einsatz, Worlds zählt doppelt."
+	columns[3]["tip"] = Terms.fill("Punkte für den Legendenstatus: große Titel mit Einsatz, {worlds} zählt doppelt.")
 	table.setup(columns, rows, "points", false)
 	cand.add_child(table)
 

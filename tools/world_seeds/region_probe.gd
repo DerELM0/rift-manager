@@ -1,18 +1,18 @@
 extends SceneTree
 ## Mess-Skript Regionsstärke (GDD 18.10, 01.01.2027; nur Messung, ändert nichts am Spiel).
-## Jahre je Seed aus PYEARS (Standard 10), Seed aus PSEED, Wiederholungen je Worlds aus PREPS (6).
+## Jahre je Seed aus PYEARS (Standard 10), Seed aus PSEED, Wiederholungen je World Championship aus PREPS (6).
 ## Ausgabe (Trenner |):
 ##   TEAM|seed|jahr|zeitpunkt|region|kürzel|ovr|form|moral|chem|importe     zeitpunkt start oder worlds
 ##   SER|seed|jahr|turnier|stufe|bo|ko|regA|regB|ovrA|ovrB|formA|formB|siegeA|siegeB|kürzelA|kürzelB
 ##   WIN|seed|jahr|turnier|region|ovr|rang (Rang nach OVR im Teilnehmerfeld)
-##   STAR|seed|jahr|region|ab80|ab85|importe80|importe85     Spieler unter Vertrag zu Worlds-Beginn
+##   STAR|seed|jahr|region|ab80|ab85|importe80|importe85     Spieler unter Vertrag zu Beginn der World Championship
 ##   IMP|seed|jahr|region|kürzel|ligaplatz_ovr|importe_starter|ovr_importe|ovr_eigene
 ##   MOVE|seed|jahr|von|nach|ovr                       Regionswechsel seit dem Vorjahr
-##   REP|seed|jahr|szenario|region|siege               Worlds nachgespielt mit denselben Teams
+##   REP|seed|jahr|szenario|region|siege               World Championship nachgespielt mit denselben Teams
 ##   CHAMP|seed|jahr|liga|m1|m2|m3                     Meister je Split
-##   TOP|seed|jahr|region|import|alter|ovr|potential|rookie  Starter der drei besten Teams zu Worlds-Beginn
+##   TOP|seed|jahr|region|import|alter|ovr|potential|rookie  Starter der drei besten Teams zu Beginn der World Championship
 ##                                                     (rookie 1 = nicht aus den Startkadern)
-##   UEB|seed|jahr|region|starter|über_pot|top3_starter|top3_über_pot   zu Worlds-Beginn
+##   UEB|seed|jahr|region|starter|über_pot|top3_starter|top3_über_pot   zu Beginn der World Championship
 ##   VERT|seed|jahr|n|mittel|p10|p50|p90|max|ab80|ab85|ab90      OVR aller Spieler unter Vertrag, Jahresbeginn
 ##   FA|seed|jahr|zeitpunkt|ab80|ab85                  Vereinslose Spieler (start = nach dem Transferfenster)
 ##   CHECK|seed|jahr|ok                                Nachspiel mit Original-Seed = echter Sieger

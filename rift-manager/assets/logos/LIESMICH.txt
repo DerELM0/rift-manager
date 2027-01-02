@@ -14,11 +14,11 @@ SVG (Standard, alle 60 Tier-1-Teams):
     python crest_gen.py            alle Wappen neu erzeugen (schreibt nach
                                    tools/crests/svg/; die Dateien dann hierher
                                    nach rift-manager/assets/logos/ kopieren)
-    python sheet.py <Liga>         Vorschaubild einer Liga, z. B. python sheet.py LCK
+    python sheet.py <Liga>         Vorschaubild einer Liga, z. B. python sheet.py KEL
                                    (braucht rsvg-convert und Pillow, liest svg/,
                                    schreibt sheet_<Liga>.png)
-  Die Teams stehen in den Listen TEAMS in lck.py, lpl.py, lec.py, lcs.py,
-  cblol.py und lcp.py (Form, Muster, Symbol, farbe, farbe2, symbolfarbe).
+  Die Teams stehen in den Listen TEAMS in kel.py, cel.py, epl.py, napl.py,
+  lbr.py und ppc.py (Form, Muster, Symbol, farbe, farbe2, symbolfarbe).
   Vorschaubilder liegen in docs/wappen/.
 - Vorlage 120 x 120. Godot rastert SVGs beim Import; hier ist die
   Skalierung 3 eingestellt (360 x 360 Pixel, Mipmaps an), damit auch die

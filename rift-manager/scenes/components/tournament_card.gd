@@ -24,7 +24,7 @@ func setup(t: Tournament) -> void:
 	_title_label.text = "%s %d" % [t.name, t.year]
 	_status_chip.text = t.status_text()
 	_format_label.text = str(t.preset.get("note", ""))
-	# Steigen manche später ein (MSI, Worlds), die Teilnehmer nach Einstiegsstufe zeigen.
+	# Steigen manche später ein (Mid-Year Masters, World Championship), die Teilnehmer nach Einstiegsstufe zeigen.
 	var configs: Array = t.preset.get("stages", [])
 	var lines: PackedStringArray = []
 	for index: int in configs.size():

@@ -1,270 +1,270 @@
 
 ===== Variante 0 (20 Seeds) =====  Nachspiel geprüft 200/200
 Titel worlds: KR 42.0 CN 31.0 EMEA 16.0 NA 10.0 BR 0.0 APAC 1.0 | KR+CN 73.0 % (n=200)
-Titel msi: KR 43.0 CN 29.0 EMEA 11.0 NA 14.0 BR 0.5 APAC 2.5 | KR+CN 72.0 % (n=200)
+Titel mym: KR 43.0 CN 29.0 EMEA 11.0 NA 14.0 BR 0.5 APAC 2.5 | KR+CN 72.0 % (n=200)
 Nachgespielt: KR 43.1 CN 32.1 EMEA 12.0 NA 10.5 BR 0.7 APAC 1.7 | KR+CN 75.2 % (± 1.5 Standardfehler)
   2026: KR 59.2 CN 36.7 EMEA 2.5 NA 1.7 BR 0.0 APAC 0.0 | KR+CN 95.8 %
   2027–2030: KR 42.1 CN 31.7 EMEA 13.3 NA 11.5 BR 0.2 APAC 1.2 | KR+CN 73.8 %
   2031–2035: KR 40.7 CN 31.5 EMEA 12.8 NA 11.5 BR 1.2 APAC 2.3 | KR+CN 72.2 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.2 (+0.0) CN 85.2 (-0.0) EMEA 81.9 (-3.3) NA 80.2 (-5.0) BR 76.1 (-9.1) APAC 75.6 (-9.6)
   2028 KR 83.8 (-0.3) CN 84.4 (+0.3) EMEA 82.0 (-2.2) NA 81.5 (-2.6) BR 77.8 (-6.3) APAC 77.3 (-6.8)
   2030 KR 84.0 (+0.1) CN 83.8 (-0.1) EMEA 81.4 (-2.5) NA 80.9 (-2.9) BR 77.9 (-6.0) APAC 77.9 (-6.0)
   2032 KR 83.8 (-0.1) CN 83.9 (+0.1) EMEA 81.4 (-2.4) NA 80.9 (-2.9) BR 78.0 (-5.8) APAC 77.3 (-6.5)
   2035 KR 83.3 (-0.1) CN 83.4 (+0.1) EMEA 81.2 (-2.1) NA 80.1 (-3.2) BR 77.5 (-5.8) APAC 77.6 (-5.8)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.1 / 79.3  +1.4
-  LPL   79.4 / 80.0 / 79.1  +0.8
-  LEC   77.5 / 77.8 / 77.5  +0.5
-  LCS   75.3 / 76.4 / 75.6  +1.5
-  CBLOL 72.5 / 73.9 / 72.6  +1.4
-  LCP   71.4 / 73.2 / 73.3  +2.2
+  KEL   78.9 / 80.1 / 79.3  +1.4
+  CEL   79.4 / 80.0 / 79.1  +0.8
+  EPL   77.5 / 77.8 / 77.5  +0.5
+  NAPL   75.3 / 76.4 / 75.6  +1.5
+  LBR 72.5 / 73.9 / 72.6  +1.4
+  PPC   71.4 / 73.2 / 73.3  +2.2
   Ziel ±2 je Welt: größte Abweichung im Mittel 3.06, Welten im Ziel 0/20
-Titelanteil des besten Teams / längste Serie: LCK 0.44/5.2, LPL 0.34/4.0, LEC 0.36/4.5, LCS 0.42/5.8, CBLOL 0.43/5.5, LCP 0.45/7.0
+Titelanteil des besten Teams / längste Serie: KEL 0.44/5.2, CEL 0.34/4.0, EPL 0.36/4.5, NAPL 0.42/5.8, LBR 0.43/5.5, PPC 0.45/7.0
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 11.32 / 5.49
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 10.92 / 5.50
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 10.92 / 5.50
 Importe je Team (Starter): KR 0.14 CN 0.41 EMEA 0.38 NA 1.91 BR 0.82 APAC 0.68
 Wechsel ab 80 OVR je Jahr: West->Ost 1.11, Rest->Ost 0.87, Ost->Rest 0.53, West->Rest 0.39, Rest->West 0.32, Ost->West 0.24
 
 ===== Variante 1 (20 Seeds) =====  Nachspiel geprüft 200/200
 Titel worlds: KR 46.5 CN 31.0 EMEA 12.5 NA 7.5 BR 1.0 APAC 1.5 | KR+CN 77.5 % (n=200)
-Titel msi: KR 49.0 CN 29.0 EMEA 10.0 NA 9.5 BR 1.0 APAC 1.5 | KR+CN 78.0 % (n=200)
+Titel mym: KR 49.0 CN 29.0 EMEA 10.0 NA 9.5 BR 1.0 APAC 1.5 | KR+CN 78.0 % (n=200)
 Nachgespielt: KR 47.0 CN 33.1 EMEA 9.0 NA 8.8 BR 0.8 APAC 1.2 | KR+CN 80.1 % (± 1.7 Standardfehler)
   2026: KR 67.5 CN 31.7 EMEA 0.8 NA 0.0 BR 0.0 APAC 0.0 | KR+CN 99.2 %
   2027–2030: KR 49.2 CN 32.3 EMEA 8.3 NA 8.8 BR 0.8 APAC 0.6 | KR+CN 81.5 %
   2031–2035: KR 41.2 CN 34.0 EMEA 11.2 NA 10.7 BR 1.0 APAC 2.0 | KR+CN 75.2 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.2 (+0.0) CN 85.1 (-0.0) EMEA 81.4 (-3.8) NA 79.1 (-6.1) BR 76.2 (-9.0) APAC 75.6 (-9.5)
   2028 KR 84.3 (-0.1) CN 84.5 (+0.1) EMEA 81.4 (-3.0) NA 80.7 (-3.7) BR 77.7 (-6.7) APAC 77.2 (-7.2)
   2030 KR 84.2 (+0.1) CN 83.9 (-0.1) EMEA 80.9 (-3.2) NA 80.7 (-3.3) BR 77.8 (-6.2) APAC 77.7 (-6.4)
   2032 KR 83.7 (-0.2) CN 84.0 (+0.2) EMEA 81.3 (-2.5) NA 79.8 (-4.0) BR 77.6 (-6.3) APAC 77.6 (-6.3)
   2035 KR 82.4 (-0.5) CN 83.5 (+0.5) EMEA 81.0 (-2.0) NA 79.7 (-3.3) BR 77.0 (-5.9) APAC 77.7 (-5.3)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.4 / 79.1  +1.6
-  LPL   79.4 / 80.3 / 79.3  +1.1
-  LEC   77.5 / 77.3 / 76.9  -0.6
-  LCS   75.3 / 75.6 / 74.9  +0.5
-  CBLOL 72.5 / 73.6 / 72.4  +1.0
-  LCP   71.4 / 73.0 / 73.1  +1.9
+  KEL   78.9 / 80.4 / 79.1  +1.6
+  CEL   79.4 / 80.3 / 79.3  +1.1
+  EPL   77.5 / 77.3 / 76.9  -0.6
+  NAPL   75.3 / 75.6 / 74.9  +0.5
+  LBR 72.5 / 73.6 / 72.4  +1.0
+  PPC   71.4 / 73.0 / 73.1  +1.9
   Ziel ±2 je Welt: größte Abweichung im Mittel 2.80, Welten im Ziel 3/20
-Titelanteil des besten Teams / längste Serie: LCK 0.41/4.8, LPL 0.30/4.5, LEC 0.31/4.3, LCS 0.45/6.0, CBLOL 0.42/5.5, LCP 0.43/5.8
+Titelanteil des besten Teams / längste Serie: KEL 0.41/4.8, CEL 0.30/4.5, EPL 0.31/4.3, NAPL 0.45/6.0, LBR 0.42/5.5, PPC 0.43/5.8
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 9.43 / 4.21
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 8.98 / 4.22
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 8.98 / 4.22
 Importe je Team (Starter): KR 0.11 CN 0.40 EMEA 0.54 NA 2.07 BR 0.77 APAC 0.62
 Wechsel ab 80 OVR je Jahr: Rest->Ost 0.95, West->Ost 0.85, Ost->Rest 0.51, Ost->West 0.34, Rest->West 0.32, West->Rest 0.23
 
 ===== Variante 2 (20 Seeds) =====  Nachspiel geprüft 196/200
 Titel worlds: KR 46.0 CN 30.0 EMEA 9.5 NA 12.5 BR 1.0 APAC 1.0 | KR+CN 76.0 % (n=200)
-Titel msi: KR 41.5 CN 28.0 EMEA 8.0 NA 20.5 BR 1.5 APAC 0.5 | KR+CN 69.5 % (n=200)
+Titel mym: KR 41.5 CN 28.0 EMEA 8.0 NA 20.5 BR 1.5 APAC 0.5 | KR+CN 69.5 % (n=200)
 Nachgespielt: KR 44.8 CN 33.0 EMEA 9.4 NA 11.6 BR 0.2 APAC 0.9 | KR+CN 77.8 % (± 1.6 Standardfehler)
   2026: KR 56.7 CN 41.7 EMEA 1.7 NA 0.0 BR 0.0 APAC 0.0 | KR+CN 98.3 %
   2027–2030: KR 50.4 CN 31.0 EMEA 7.3 NA 10.2 BR 0.2 APAC 0.8 | KR+CN 81.5 %
   2031–2035: KR 38.0 CN 32.8 EMEA 12.7 NA 15.0 BR 0.3 APAC 1.2 | KR+CN 70.8 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.3 (-0.0) CN 85.3 (+0.0) EMEA 81.4 (-3.9) NA 79.2 (-6.1) BR 76.1 (-9.1) APAC 75.6 (-9.7)
   2028 KR 84.4 (+0.0) CN 84.4 (-0.0) EMEA 81.4 (-3.0) NA 80.7 (-3.8) BR 77.7 (-6.7) APAC 77.5 (-7.0)
   2030 KR 83.8 (-0.3) CN 84.4 (+0.3) EMEA 81.3 (-2.8) NA 81.1 (-3.0) BR 77.7 (-6.3) APAC 77.8 (-6.2)
   2032 KR 83.6 (-0.2) CN 83.9 (+0.2) EMEA 81.7 (-2.0) NA 80.7 (-3.0) BR 78.1 (-5.6) APAC 77.7 (-6.0)
   2035 KR 82.8 (-0.5) CN 83.7 (+0.5) EMEA 81.3 (-2.0) NA 79.6 (-3.6) BR 77.1 (-6.2) APAC 77.3 (-6.0)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.3 / 79.3  +1.5
-  LPL   79.4 / 80.2 / 79.5  +1.2
-  LEC   77.5 / 77.4 / 77.0  -0.6
-  LCS   75.3 / 75.7 / 75.0  +0.5
-  CBLOL 72.5 / 73.7 / 73.0  +1.2
-  LCP   71.4 / 73.1 / 73.0  +1.8
+  KEL   78.9 / 80.3 / 79.3  +1.5
+  CEL   79.4 / 80.2 / 79.5  +1.2
+  EPL   77.5 / 77.4 / 77.0  -0.6
+  NAPL   75.3 / 75.7 / 75.0  +0.5
+  LBR 72.5 / 73.7 / 73.0  +1.2
+  PPC   71.4 / 73.1 / 73.0  +1.8
   Ziel ±2 je Welt: größte Abweichung im Mittel 3.00, Welten im Ziel 0/20
-Titelanteil des besten Teams / längste Serie: LCK 0.39/4.3, LPL 0.28/4.0, LEC 0.33/4.0, LCS 0.50/7.7, CBLOL 0.40/6.2, LCP 0.40/5.6
+Titelanteil des besten Teams / längste Serie: KEL 0.39/4.3, CEL 0.28/4.0, EPL 0.33/4.0, NAPL 0.50/7.7, LBR 0.40/6.2, PPC 0.40/5.6
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 9.58 / 4.08
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 9.23 / 4.08
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 9.23 / 4.08
 Importe je Team (Starter): KR 0.14 CN 0.43 EMEA 0.49 NA 2.07 BR 0.82 APAC 0.61
 Wechsel ab 80 OVR je Jahr: West->Ost 0.98, Rest->Ost 0.81, Ost->Rest 0.48, Ost->West 0.42, West->Rest 0.25, Rest->West 0.20
 
 ===== Variante 3 (10 Seeds) =====  Nachspiel geprüft 100/100
 Titel worlds: KR 48.0 CN 32.0 EMEA 11.0 NA 6.0 BR 1.0 APAC 2.0 | KR+CN 80.0 % (n=100)
-Titel msi: KR 40.0 CN 33.0 EMEA 16.0 NA 8.0 BR 2.0 APAC 1.0 | KR+CN 73.0 % (n=100)
+Titel mym: KR 40.0 CN 33.0 EMEA 16.0 NA 8.0 BR 2.0 APAC 1.0 | KR+CN 73.0 % (n=100)
 Nachgespielt: KR 48.3 CN 35.2 EMEA 9.0 NA 5.7 BR 0.7 APAC 1.2 | KR+CN 83.5 % (± 2.6 Standardfehler)
   2026: KR 60.0 CN 36.7 EMEA 3.3 NA 0.0 BR 0.0 APAC 0.0 | KR+CN 96.7 %
   2027–2030: KR 54.2 CN 32.1 EMEA 8.8 NA 3.8 BR 0.4 APAC 0.8 | KR+CN 86.2 %
   2031–2035: KR 41.3 CN 37.3 EMEA 10.3 NA 8.3 BR 1.0 APAC 1.7 | KR+CN 78.7 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.3 (+0.1) CN 85.1 (-0.1) EMEA 80.9 (-4.3) NA 78.7 (-6.5) BR 75.7 (-9.5) APAC 75.0 (-10.2)
   2028 KR 84.1 (-0.2) CN 84.5 (+0.2) EMEA 80.7 (-3.5) NA 79.5 (-4.8) BR 76.9 (-7.4) APAC 77.0 (-7.3)
   2030 KR 84.1 (-0.0) CN 84.2 (+0.0) EMEA 80.9 (-3.3) NA 79.7 (-4.4) BR 77.3 (-6.8) APAC 77.4 (-6.7)
   2032 KR 83.8 (-0.1) CN 84.0 (+0.1) EMEA 80.7 (-3.2) NA 79.5 (-4.4) BR 77.2 (-6.7) APAC 77.6 (-6.3)
   2035 KR 82.9 (-0.0) CN 83.0 (+0.0) EMEA 80.6 (-2.4) NA 78.7 (-4.2) BR 76.2 (-6.7) APAC 77.4 (-5.6)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.4 / 79.4  +1.7
-  LPL   79.4 / 80.3 / 79.4  +1.2
-  LEC   77.5 / 76.6 / 76.0  -1.6
-  LCS   75.3 / 74.5 / 73.9  -1.4
-  CBLOL 72.5 / 73.3 / 71.7  -0.9
-  LCP   71.4 / 72.5 / 72.5  +1.8
+  KEL   78.9 / 80.4 / 79.4  +1.7
+  CEL   79.4 / 80.3 / 79.4  +1.2
+  EPL   77.5 / 76.6 / 76.0  -1.6
+  NAPL   75.3 / 74.5 / 73.9  -1.4
+  LBR 72.5 / 73.3 / 71.7  -0.9
+  PPC   71.4 / 72.5 / 72.5  +1.8
   Ziel ±2 je Welt: größte Abweichung im Mittel 2.92, Welten im Ziel 0/10
-Titelanteil des besten Teams / längste Serie: LCK 0.39/5.4, LPL 0.33/4.6, LEC 0.35/4.3, LCS 0.41/5.6, CBLOL 0.44/5.8, LCP 0.41/4.4
+Titelanteil des besten Teams / längste Serie: KEL 0.39/5.4, CEL 0.33/4.6, EPL 0.35/4.3, NAPL 0.41/5.6, LBR 0.44/5.8, PPC 0.41/4.4
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 7.13 / 3.11
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 6.90 / 3.11
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 6.90 / 3.11
 Importe je Team (Starter): KR 0.10 CN 0.38 EMEA 0.69 NA 2.18 BR 0.95 APAC 0.68
 Wechsel ab 80 OVR je Jahr: West->Ost 0.78, Ost->Rest 0.73, Rest->Ost 0.73, Ost->West 0.54, Rest->West 0.22, West->Rest 0.21
 
 ===== Variante 4 (10 Seeds) =====  Nachspiel geprüft 100/100
 Titel worlds: KR 53.0 CN 32.0 EMEA 10.0 NA 5.0 BR 0.0 APAC 0.0 | KR+CN 85.0 % (n=100)
-Titel msi: KR 46.0 CN 34.0 EMEA 10.0 NA 8.0 BR 0.0 APAC 2.0 | KR+CN 80.0 % (n=100)
+Titel mym: KR 46.0 CN 34.0 EMEA 10.0 NA 8.0 BR 0.0 APAC 2.0 | KR+CN 80.0 % (n=100)
 Nachgespielt: KR 48.2 CN 36.5 EMEA 7.7 NA 7.2 BR 0.0 APAC 0.5 | KR+CN 84.7 % (± 1.4 Standardfehler)
   2026: KR 60.0 CN 35.0 EMEA 1.7 NA 3.3 BR 0.0 APAC 0.0 | KR+CN 95.0 %
   2027–2030: KR 50.8 CN 36.7 EMEA 7.5 NA 4.2 BR 0.0 APAC 0.8 | KR+CN 87.5 %
   2031–2035: KR 43.7 CN 36.7 EMEA 9.0 NA 10.3 BR 0.0 APAC 0.3 | KR+CN 80.3 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.6 (+0.1) CN 85.5 (-0.1) EMEA 80.8 (-4.7) NA 78.4 (-7.1) BR 75.6 (-9.9) APAC 74.9 (-10.6)
   2028 KR 84.3 (-0.3) CN 85.0 (+0.3) EMEA 80.5 (-4.1) NA 79.6 (-5.0) BR 76.7 (-7.9) APAC 77.4 (-7.2)
   2030 KR 84.6 (-0.1) CN 84.8 (+0.1) EMEA 80.4 (-4.3) NA 80.4 (-4.3) BR 77.0 (-7.7) APAC 77.6 (-7.1)
   2032 KR 84.0 (+0.0) CN 84.0 (-0.0) EMEA 81.0 (-3.1) NA 79.6 (-4.4) BR 77.5 (-6.5) APAC 78.4 (-5.6)
   2035 KR 83.4 (-0.2) CN 83.8 (+0.2) EMEA 80.9 (-2.7) NA 79.4 (-4.2) BR 77.4 (-6.2) APAC 77.9 (-5.7)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.9 / 80.1  +2.0
-  LPL   79.4 / 80.8 / 79.8  +1.7
-  LEC   77.5 / 76.6 / 76.7  -1.3
-  LCS   75.3 / 74.7 / 74.1  -1.2
-  CBLOL 72.5 / 73.0 / 71.6  -1.0
-  LCP   71.4 / 72.3 / 72.7  +1.9
+  KEL   78.9 / 80.9 / 80.1  +2.0
+  CEL   79.4 / 80.8 / 79.8  +1.7
+  EPL   77.5 / 76.6 / 76.7  -1.3
+  NAPL   75.3 / 74.7 / 74.1  -1.2
+  LBR 72.5 / 73.0 / 71.6  -1.0
+  PPC   71.4 / 72.3 / 72.7  +1.9
   Ziel ±2 je Welt: größte Abweichung im Mittel 2.90, Welten im Ziel 0/10
-Titelanteil des besten Teams / längste Serie: LCK 0.41/5.7, LPL 0.34/4.8, LEC 0.33/4.6, LCS 0.46/5.8, CBLOL 0.42/4.9, LCP 0.43/6.1
+Titelanteil des besten Teams / längste Serie: KEL 0.41/5.7, CEL 0.34/4.8, EPL 0.33/4.6, NAPL 0.46/5.8, LBR 0.42/4.9, PPC 0.43/6.1
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 9.86 / 4.60
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 9.48 / 4.60
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 9.48 / 4.60
 Importe je Team (Starter): KR 0.10 CN 0.40 EMEA 0.78 NA 2.31 BR 1.09 APAC 0.70
 Wechsel ab 80 OVR je Jahr: Ost->Rest 1.08, West->Ost 0.69, Rest->Ost 0.67, Ost->West 0.60, Rest->West 0.31, West->Rest 0.22
 
 ===== Variante 5 (10 Seeds) =====  Nachspiel geprüft 100/100
 Titel worlds: KR 56.0 CN 35.0 EMEA 4.0 NA 5.0 BR 0.0 APAC 0.0 | KR+CN 91.0 % (n=100)
-Titel msi: KR 43.0 CN 36.0 EMEA 12.0 NA 7.0 BR 2.0 APAC 0.0 | KR+CN 79.0 % (n=100)
+Titel mym: KR 43.0 CN 36.0 EMEA 12.0 NA 7.0 BR 2.0 APAC 0.0 | KR+CN 79.0 % (n=100)
 Nachgespielt: KR 47.0 CN 37.3 EMEA 7.7 NA 5.8 BR 1.0 APAC 1.2 | KR+CN 84.3 % (± 1.5 Standardfehler)
   2026: KR 68.3 CN 28.3 EMEA 3.3 NA 0.0 BR 0.0 APAC 0.0 | KR+CN 96.7 %
   2027–2030: KR 50.4 CN 39.6 EMEA 3.3 NA 5.4 BR 0.4 APAC 0.8 | KR+CN 90.0 %
   2031–2035: KR 40.0 CN 37.3 EMEA 12.0 NA 7.3 BR 1.7 APAC 1.7 | KR+CN 77.3 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.6 (+0.1) CN 85.4 (-0.1) EMEA 81.0 (-4.5) NA 78.5 (-7.0) BR 75.6 (-9.9) APAC 74.8 (-10.7)
   2028 KR 84.6 (-0.2) CN 85.0 (+0.2) EMEA 80.7 (-4.1) NA 79.8 (-5.0) BR 76.7 (-8.1) APAC 76.3 (-8.5)
   2030 KR 84.0 (+0.0) CN 84.0 (-0.0) EMEA 80.7 (-3.3) NA 80.2 (-3.8) BR 76.9 (-7.1) APAC 77.1 (-6.9)
   2032 KR 83.3 (-0.4) CN 84.1 (+0.4) EMEA 80.5 (-3.1) NA 79.9 (-3.7) BR 77.4 (-6.3) APAC 76.9 (-6.8)
   2035 KR 83.2 (-0.3) CN 83.8 (+0.3) EMEA 80.6 (-2.9) NA 78.8 (-4.7) BR 76.7 (-6.9) APAC 77.3 (-6.3)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.7 / 79.3  +1.8
-  LPL   79.4 / 80.2 / 79.2  +1.1
-  LEC   77.5 / 76.3 / 75.7  -1.9
-  LCS   75.3 / 74.6 / 73.5  -1.8
-  CBLOL 72.5 / 72.8 / 71.3  -1.2
-  LCP   71.4 / 71.9 / 72.0  +1.1
+  KEL   78.9 / 80.7 / 79.3  +1.8
+  CEL   79.4 / 80.2 / 79.2  +1.1
+  EPL   77.5 / 76.3 / 75.7  -1.9
+  NAPL   75.3 / 74.6 / 73.5  -1.8
+  LBR 72.5 / 72.8 / 71.3  -1.2
+  PPC   71.4 / 71.9 / 72.0  +1.1
   Ziel ±2 je Welt: größte Abweichung im Mittel 3.02, Welten im Ziel 0/10
-Titelanteil des besten Teams / längste Serie: LCK 0.42/6.0, LPL 0.31/4.5, LEC 0.36/5.0, LCS 0.50/7.4, CBLOL 0.53/7.4, LCP 0.44/5.1
+Titelanteil des besten Teams / längste Serie: KEL 0.42/6.0, CEL 0.31/4.5, EPL 0.36/5.0, NAPL 0.50/7.4, LBR 0.53/7.4, PPC 0.44/5.1
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 7.91 / 3.91
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 7.56 / 3.92
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 7.56 / 3.92
 Importe je Team (Starter): KR 0.09 CN 0.39 EMEA 0.58 NA 2.16 BR 0.94 APAC 0.63
 Wechsel ab 80 OVR je Jahr: West->Ost 0.64, Ost->Rest 0.59, Rest->Ost 0.47, Ost->West 0.44, Rest->West 0.26, West->Rest 0.14
 
 ===== Variante 6 (10 Seeds) =====  Nachspiel geprüft 100/100
 Titel worlds: KR 53.0 CN 32.0 EMEA 9.0 NA 6.0 BR 0.0 APAC 0.0 | KR+CN 85.0 % (n=100)
-Titel msi: KR 48.0 CN 34.0 EMEA 8.0 NA 6.0 BR 3.0 APAC 1.0 | KR+CN 82.0 % (n=100)
+Titel mym: KR 48.0 CN 34.0 EMEA 8.0 NA 6.0 BR 3.0 APAC 1.0 | KR+CN 82.0 % (n=100)
 Nachgespielt: KR 45.8 CN 39.8 EMEA 5.7 NA 6.5 BR 0.8 APAC 1.3 | KR+CN 85.7 % (± 2.9 Standardfehler)
   2026: KR 63.3 CN 35.0 EMEA 1.7 NA 0.0 BR 0.0 APAC 0.0 | KR+CN 98.3 %
   2027–2030: KR 49.2 CN 41.2 EMEA 3.8 NA 3.3 BR 0.8 APAC 1.7 | KR+CN 90.4 %
   2031–2035: KR 39.7 CN 39.7 EMEA 8.0 NA 10.3 BR 1.0 APAC 1.3 | KR+CN 79.3 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.6 (+0.0) CN 85.6 (-0.0) EMEA 81.3 (-4.3) NA 78.6 (-7.0) BR 75.5 (-10.1) APAC 74.7 (-10.9)
   2028 KR 84.6 (-0.1) CN 84.8 (+0.1) EMEA 81.0 (-3.7) NA 79.4 (-5.3) BR 76.3 (-8.4) APAC 76.5 (-8.1)
   2030 KR 84.0 (-0.1) CN 84.2 (+0.1) EMEA 80.9 (-3.2) NA 79.9 (-4.1) BR 76.8 (-7.3) APAC 76.8 (-7.3)
   2032 KR 83.8 (-0.1) CN 84.1 (+0.1) EMEA 80.7 (-3.2) NA 79.8 (-4.1) BR 77.5 (-6.5) APAC 77.1 (-6.9)
   2035 KR 83.3 (-0.1) CN 83.5 (+0.1) EMEA 80.5 (-2.9) NA 79.5 (-3.9) BR 76.1 (-7.3) APAC 77.0 (-6.4)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.4 / 79.9  +1.6
-  LPL   79.4 / 80.6 / 79.5  +1.3
-  LEC   77.5 / 76.9 / 76.0  -1.6
-  LCS   75.3 / 74.4 / 73.6  -1.7
-  CBLOL 72.5 / 72.9 / 70.8  -1.8
-  LCP   71.4 / 72.2 / 71.9  +1.0
+  KEL   78.9 / 80.4 / 79.9  +1.6
+  CEL   79.4 / 80.6 / 79.5  +1.3
+  EPL   77.5 / 76.9 / 76.0  -1.6
+  NAPL   75.3 / 74.4 / 73.6  -1.7
+  LBR 72.5 / 72.9 / 70.8  -1.8
+  PPC   71.4 / 72.2 / 71.9  +1.0
   Ziel ±2 je Welt: größte Abweichung im Mittel 3.10, Welten im Ziel 0/10
-Titelanteil des besten Teams / längste Serie: LCK 0.44/4.7, LPL 0.32/3.1, LEC 0.33/4.0, LCS 0.40/4.7, CBLOL 0.46/5.7, LCP 0.44/5.9
+Titelanteil des besten Teams / längste Serie: KEL 0.44/4.7, CEL 0.32/3.1, EPL 0.33/4.0, NAPL 0.40/4.7, LBR 0.46/5.7, PPC 0.44/5.9
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 8.60 / 4.20
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 8.29 / 4.20
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 8.29 / 4.20
 Importe je Team (Starter): KR 0.11 CN 0.39 EMEA 0.46 NA 2.04 BR 0.84 APAC 0.54
 Wechsel ab 80 OVR je Jahr: Ost->Rest 0.74, West->Ost 0.71, Rest->Ost 0.70, Ost->West 0.42, West->Rest 0.33, Rest->West 0.28
 
 ===== Variante 7 (20 Seeds) =====  Nachspiel geprüft 200/200
 Titel worlds: KR 42.5 CN 38.0 EMEA 8.5 NA 10.5 BR 0.0 APAC 0.5 | KR+CN 80.5 % (n=200)
-Titel msi: KR 42.0 CN 30.5 EMEA 10.0 NA 14.0 BR 0.5 APAC 3.0 | KR+CN 72.5 % (n=200)
+Titel mym: KR 42.0 CN 30.5 EMEA 10.0 NA 14.0 BR 0.5 APAC 3.0 | KR+CN 72.5 % (n=200)
 Nachgespielt: KR 45.6 CN 38.2 EMEA 7.9 NA 6.6 BR 0.2 APAC 1.5 | KR+CN 83.8 % (± 1.5 Standardfehler)
   2026: KR 65.0 CN 34.2 EMEA 0.8 NA 0.0 BR 0.0 APAC 0.0 | KR+CN 99.2 %
   2027–2030: KR 49.6 CN 36.0 EMEA 6.7 NA 5.4 BR 0.0 APAC 2.3 | KR+CN 85.6 %
   2031–2035: KR 38.5 CN 40.8 EMEA 10.3 NA 8.8 BR 0.3 APAC 1.2 | KR+CN 79.3 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.5 (+0.1) CN 85.3 (-0.1) EMEA 80.7 (-4.6) NA 78.3 (-7.1) BR 75.4 (-10.0) APAC 74.8 (-10.6)
   2028 KR 84.7 (-0.1) CN 84.8 (+0.1) EMEA 80.9 (-3.9) NA 79.5 (-5.3) BR 76.3 (-8.5) APAC 76.4 (-8.4)
   2030 KR 84.0 (-0.1) CN 84.2 (+0.1) EMEA 80.7 (-3.4) NA 79.8 (-4.3) BR 77.1 (-7.0) APAC 77.6 (-6.5)
   2032 KR 83.7 (-0.2) CN 84.1 (+0.2) EMEA 80.8 (-3.1) NA 80.4 (-3.5) BR 77.5 (-6.4) APAC 77.6 (-6.3)
   2035 KR 83.2 (-0.3) CN 83.8 (+0.3) EMEA 80.5 (-3.0) NA 79.9 (-3.6) BR 76.6 (-6.9) APAC 78.2 (-5.3)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.6 / 79.8  +1.8
-  LPL   79.4 / 80.9 / 79.8  +1.5
-  LEC   77.5 / 76.7 / 75.8  -1.7
-  LCS   75.3 / 74.4 / 74.9  -1.6
-  CBLOL 72.5 / 72.6 / 71.6  -0.9
-  LCP   71.4 / 72.6 / 73.2  +1.8
+  KEL   78.9 / 80.6 / 79.8  +1.8
+  CEL   79.4 / 80.9 / 79.8  +1.5
+  EPL   77.5 / 76.7 / 75.8  -1.7
+  NAPL   75.3 / 74.4 / 74.9  -1.6
+  LBR 72.5 / 72.6 / 71.6  -0.9
+  PPC   71.4 / 72.6 / 73.2  +1.8
   Ziel ±2 je Welt: größte Abweichung im Mittel 3.23, Welten im Ziel 0/20
-Titelanteil des besten Teams / längste Serie: LCK 0.37/4.4, LPL 0.29/3.5, LEC 0.33/4.3, LCS 0.47/6.0, CBLOL 0.43/5.0, LCP 0.48/7.2
+Titelanteil des besten Teams / längste Serie: KEL 0.37/4.4, CEL 0.29/3.5, EPL 0.33/4.3, NAPL 0.47/6.0, LBR 0.43/5.0, PPC 0.48/7.2
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 8.98 / 3.81
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 8.65 / 3.81
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 8.65 / 3.81
 Importe je Team (Starter): KR 0.10 CN 0.38 EMEA 0.85 NA 2.41 BR 1.07 APAC 0.69
 Wechsel ab 80 OVR je Jahr: Ost->Rest 0.97, Rest->Ost 0.86, Ost->West 0.68, West->Ost 0.54, West->Rest 0.29, Rest->West 0.29
 
 ===== Variante 8 (20 Seeds) =====  Nachspiel geprüft 200/200
 Titel worlds: KR 45.5 CN 39.0 EMEA 10.0 NA 4.5 BR 0.5 APAC 0.5 | KR+CN 84.5 % (n=200)
-Titel msi: KR 47.5 CN 32.5 EMEA 10.0 NA 8.0 BR 1.5 APAC 0.5 | KR+CN 80.0 % (n=200)
+Titel mym: KR 47.5 CN 32.5 EMEA 10.0 NA 8.0 BR 1.5 APAC 0.5 | KR+CN 80.0 % (n=200)
 Nachgespielt: KR 45.6 CN 38.5 EMEA 8.7 NA 5.8 BR 0.6 APAC 0.8 | KR+CN 84.1 % (± 1.3 Standardfehler)
   2026: KR 55.8 CN 40.0 EMEA 3.3 NA 0.8 BR 0.0 APAC 0.0 | KR+CN 95.8 %
   2027–2030: KR 48.1 CN 38.5 EMEA 7.7 NA 4.8 BR 0.2 APAC 0.6 | KR+CN 86.7 %
   2031–2035: KR 41.5 CN 38.2 EMEA 10.5 NA 7.7 BR 1.0 APAC 1.2 | KR+CN 79.7 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.6 (-0.0) CN 85.6 (+0.0) EMEA 81.1 (-4.5) NA 78.3 (-7.3) BR 75.3 (-10.3) APAC 74.6 (-11.0)
   2028 KR 84.7 (-0.1) CN 84.9 (+0.1) EMEA 80.9 (-3.9) NA 79.2 (-5.6) BR 76.1 (-8.7) APAC 76.0 (-8.8)
   2030 KR 84.1 (-0.1) CN 84.3 (+0.1) EMEA 80.9 (-3.4) NA 79.5 (-4.7) BR 77.0 (-7.2) APAC 76.9 (-7.3)
   2032 KR 83.9 (-0.0) CN 84.0 (+0.0) EMEA 81.1 (-2.9) NA 79.4 (-4.5) BR 76.8 (-7.1) APAC 76.8 (-7.1)
   2035 KR 83.2 (-0.2) CN 83.6 (+0.2) EMEA 81.0 (-2.4) NA 78.7 (-4.7) BR 76.0 (-7.4) APAC 76.7 (-6.7)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 80.8 / 79.9  +2.0
-  LPL   79.4 / 80.7 / 79.9  +1.5
-  LEC   77.5 / 76.8 / 76.2  -1.3
-  LCS   75.3 / 74.0 / 72.8  -2.5
-  CBLOL 72.5 / 72.2 / 71.1  -1.4
-  LCP   71.4 / 72.1 / 71.7  +1.2
+  KEL   78.9 / 80.8 / 79.9  +2.0
+  CEL   79.4 / 80.7 / 79.9  +1.5
+  EPL   77.5 / 76.8 / 76.2  -1.3
+  NAPL   75.3 / 74.0 / 72.8  -2.5
+  LBR 72.5 / 72.2 / 71.1  -1.4
+  PPC   71.4 / 72.1 / 71.7  +1.2
   Ziel ±2 je Welt: größte Abweichung im Mittel 3.48, Welten im Ziel 0/20
-Titelanteil des besten Teams / längste Serie: LCK 0.43/4.4, LPL 0.32/4.1, LEC 0.32/4.2, LCS 0.48/6.9, CBLOL 0.43/6.2, LCP 0.42/6.2
+Titelanteil des besten Teams / längste Serie: KEL 0.43/4.4, CEL 0.32/4.1, EPL 0.32/4.2, NAPL 0.48/6.9, LBR 0.43/6.2, PPC 0.42/6.2
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 9.64 / 4.31
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 9.27 / 4.29
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 9.27 / 4.29
 Importe je Team (Starter): KR 0.12 CN 0.39 EMEA 0.64 NA 2.26 BR 0.89 APAC 0.63
 Wechsel ab 80 OVR je Jahr: Ost->Rest 0.74, West->Ost 0.74, Ost->West 0.57, Rest->Ost 0.56, Rest->West 0.20, West->Rest 0.17
 
 ===== Variante 9 (10 Seeds) =====  Nachspiel geprüft 100/100
 Titel worlds: KR 43.0 CN 30.0 EMEA 13.0 NA 11.0 BR 3.0 APAC 0.0 | KR+CN 73.0 % (n=100)
-Titel msi: KR 39.0 CN 37.0 EMEA 10.0 NA 13.0 BR 1.0 APAC 0.0 | KR+CN 76.0 % (n=100)
+Titel mym: KR 39.0 CN 37.0 EMEA 10.0 NA 13.0 BR 1.0 APAC 0.0 | KR+CN 76.0 % (n=100)
 Nachgespielt: KR 40.3 CN 29.2 EMEA 13.5 NA 14.8 BR 0.8 APAC 1.3 | KR+CN 69.5 % (± 2.8 Standardfehler)
   2026: KR 63.3 CN 25.0 EMEA 6.7 NA 5.0 BR 0.0 APAC 0.0 | KR+CN 88.3 %
   2027–2030: KR 44.2 CN 30.8 EMEA 9.2 NA 14.2 BR 0.8 APAC 0.8 | KR+CN 75.0 %
   2031–2035: KR 32.7 CN 28.7 EMEA 18.3 NA 17.3 BR 1.0 APAC 2.0 | KR+CN 61.3 %
-Top-3-OVR zu Worlds-Beginn (Abstand zum Mittel KR/CN)
+Top-3-OVR zu Beginn der World Championship (Abstand zum Mittel KR/CN)
   2026 KR 85.3 (+0.1) CN 85.2 (-0.1) EMEA 82.0 (-3.2) NA 80.5 (-4.8) BR 76.6 (-8.7) APAC 75.7 (-9.5)
   2028 KR 84.3 (-0.0) CN 84.4 (+0.0) EMEA 82.5 (-1.8) NA 82.0 (-2.3) BR 78.3 (-6.0) APAC 77.9 (-6.4)
   2030 KR 83.6 (-0.2) CN 83.9 (+0.2) EMEA 81.8 (-2.0) NA 81.7 (-2.1) BR 78.2 (-5.5) APAC 78.3 (-5.4)
   2032 KR 83.2 (-0.6) CN 84.3 (+0.6) EMEA 81.8 (-2.0) NA 81.3 (-2.4) BR 78.8 (-5.0) APAC 78.4 (-5.3)
   2035 KR 83.2 (-0.2) CN 83.7 (+0.2) EMEA 81.9 (-1.6) NA 80.7 (-2.7) BR 78.4 (-5.1) APAC 77.8 (-5.7)
 Liga-Schnitt OVR der Starter, Jahresbeginn: 2026 / 2030 / 2035, größte Abweichung des Seed-Mittels vom Start
-  LCK   78.9 / 79.9 / 79.4  +1.4
-  LPL   79.4 / 80.1 / 79.4  +0.9
-  LEC   77.5 / 78.1 / 78.3  +1.1
-  LCS   75.3 / 77.9 / 77.4  +2.6
-  CBLOL 72.5 / 75.2 / 75.1  +2.7
-  LCP   71.4 / 74.2 / 74.1  +3.4
+  KEL   78.9 / 79.9 / 79.4  +1.4
+  CEL   79.4 / 80.1 / 79.4  +0.9
+  EPL   77.5 / 78.1 / 78.3  +1.1
+  NAPL   75.3 / 77.9 / 77.4  +2.6
+  LBR 72.5 / 75.2 / 75.1  +2.7
+  PPC   71.4 / 74.2 / 74.1  +3.4
   Ziel ±2 je Welt: größte Abweichung im Mittel 4.22, Welten im Ziel 0/10
-Titelanteil des besten Teams / längste Serie: LCK 0.47/5.2, LPL 0.33/4.3, LEC 0.35/5.2, LCS 0.49/6.6, CBLOL 0.37/5.8, LCP 0.41/4.9
+Titelanteil des besten Teams / längste Serie: KEL 0.47/5.2, CEL 0.33/4.3, EPL 0.35/5.2, NAPL 0.49/6.6, LBR 0.37/5.8, PPC 0.41/4.9
 Vereinslose ab 80 / ab 85 OVR je Welt (Jahresbeginn, 2027–2035): 14.78 / 6.71
-Vereinslose ab 80 / ab 85 OVR je Welt (Worlds-Beginn, 2027–2035): 14.26 / 6.74
+Vereinslose ab 80 / ab 85 OVR je Welt (Beginn der World Championship, 2027–2035): 14.26 / 6.74
 Importe je Team (Starter): KR 0.23 CN 0.49 EMEA 0.41 NA 1.77 BR 0.71 APAC 0.61
 Wechsel ab 80 OVR je Jahr: West->Ost 1.21, Rest->Ost 1.02, Ost->Rest 0.36, Ost->West 0.33, Rest->West 0.30, West->Rest 0.29

@@ -10,7 +10,7 @@ extends PanelContainer
 ## Die Buttons und Dropdowns sind im Editor verbunden (Node-Dock > Signale).
 
 ## Klick auf ein Ergebnis (Spieltag oder Playoffs). dev_screens.gd wechselt daraufhin
-## zum Match-Bildschirm. label z. B. "LCK · Woche 3 · Spieltag 5";
+## zum Match-Bildschirm. label z. B. "KEL · Woche 3 · Spieltag 5";
 ## ovr_a/ovr_b = Team-OVR zum Zeitpunkt des Spiels.
 signal series_opened(series: SeriesResult, team_a: Team, team_b: Team, label: String, ovr_a: float, ovr_b: float)
 
@@ -24,7 +24,7 @@ const TRAIT_CHIP: PackedScene = preload("res://scenes/components/trait_chip.tscn
 ## Ligen mit weniger Teams können keine Saison spielen (Top 6 in die Playoffs).
 const MIN_TEAMS: int = 6
 ## Liga, die beim Start ausgewählt ist.
-const DEFAULT_LEAGUE: String = "LCK"
+const DEFAULT_LEAGUE: String = "KEL"
 const STAT_NAMES: Array[String] = ["Mechanics", "Laning", "Macro", "Teamwork", "Mental"]
 
 @onready var _league_option: OptionButton = %LeagueOption
@@ -110,7 +110,7 @@ func forget_world_season() -> void:
 		_new_season()
 
 
-## Zeigt eine Saison aus der Welt (nur ansehen). label z. B. "LCK · Split 2 · 2026",
+## Zeigt eine Saison aus der Welt (nur ansehen). label z. B. "KEL · Split 2 · 2026",
 ## format ist der Eintrag aus World.UNIFORM_FORMATS. „Neue Saison“ verlässt die Ansicht.
 func show_world_season(season: Season, label: String, format: Dictionary) -> void:
 	_season = season
@@ -139,10 +139,10 @@ func _selected_league() -> String:
 	return _league_option.get_item_text(_league_option.selected)
 
 
-## Formate der Liga aus Season.PRESETS; unbekannte Ligen bekommen das LEC-Standardformat.
+## Formate der Liga aus Season.PRESETS; unbekannte Ligen bekommen das EPL-Standardformat.
 func _fill_formats() -> void:
 	_format_option.clear()
-	var presets: Array = Season.PRESETS.get(_selected_league(), [Season.PRESETS["LEC"][0]])
+	var presets: Array = Season.PRESETS.get(_selected_league(), [Season.PRESETS["EPL"][0]])
 	for preset: Dictionary in presets:
 		_format_option.add_item(preset["name"])
 		_format_option.set_item_metadata(_format_option.item_count - 1, preset)
@@ -255,7 +255,7 @@ func _refresh() -> void:
 
 func _refresh_progress() -> void:
 	var phase: String = ""
-	if _preset["id"] == "lck":
+	if _preset["id"] == "kel":
 		phase = " · Runden 3–4" if _season.phase == 2 else " · Runden 1–2"
 	var status: String = ""
 	if _season.done:
@@ -387,11 +387,11 @@ func _playoff_note(show_tree: bool) -> String:
 	if show_tree:
 		return "Top 6 im Bo5. Platz 1 und 2 haben ein Freilos und steigen im Halbfinale ein: Platz 1 gegen den schwächer gesetzten Viertelfinal-Sieger. Klick auf eine gespielte Paarung öffnet die Serie."
 	var note: String = "Nach der regulären Saison spielen die Top 6 im Bo5: Platz 3 gegen 6 und 4 gegen 5 im Viertelfinale, Platz 1 und 2 steigen im Halbfinale ein."
-	if _preset["id"] == "lck":
-		note += " In der LCK sind das die Legend Group und der Erste der Rise Group."
-	elif _preset["id"] == "lpl":
-		note += " In der LPL kommen alle sechs aus der Ascend Group."
-	return note
+	if _preset["id"] == "kel":
+		note += " In der {KEL} sind das die Legend Group und der Erste der Rise Group."
+	elif _preset["id"] == "cel":
+		note += " In der {CEL} kommen alle sechs aus der Ascend Group."
+	return Terms.fill(note)
 
 
 ## Gespielte Serie einer Playoff-Runde oder null.

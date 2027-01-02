@@ -1,0 +1,17 @@
+id,art,name,kurz,akkusativ,voller_name,logo
+KEL,liga,KEL,KEL,die KEL,Korea Esport League,KEL
+CEL,liga,CEL,CEL,die CEL,Chinese Esport League,CEL
+EPL,liga,EPL,EPL,die EPL,EMEA Pro League,EPL
+NAPL,liga,NAPL,NAPL,die NAPL,North American Pro League,NAPL
+LBR,liga,LBR,LBR,die LBR,Liga Brasileira,LBR
+PPC,liga,PPC,PPC,den PPC,Pacific Pro Circuit,PPC
+opener,turnier,Season Opener,Opener,den Season Opener,Season Opener,OPENER
+mym,turnier,Mid-Year Masters,MYM,die Mid-Year Masters,Mid-Year Masters,MYM
+worlds,turnier,World Championship,WC,die World Championship,World Championship,WORLDS
+rift,karte,Rift,Rift,das Rift,Rift,
+titan,objective,Titan,Titan,den Titan,Titan,
+drake,objective,Drache,Drache,den Drachen,Drache,
+drake_mother,objective,Drachenmutter,Drachenmutter,die Drachenmutter,Drachenmutter,
+guardian,objective,Wächter,Wächter,den Wächter,Wächter,
+tower,objective,Turm,Turm,den Turm,Turm,
+base,objective,Base,Base,die Base,Base,

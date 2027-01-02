@@ -55,8 +55,9 @@ func open(world: World, league_id: String, tab: String, split: int) -> String:
 
 func _add_header(tab: String) -> void:
 	var title := UiBuild.hbox(12)
+	title.add_child(LeagueLogo.create(_wl.id(), 56))
 	title.add_child(UiBuild.label(_wl.league.name, &"PageTitleLabel"))
-	var info := UiBuild.label("%s · Tier %d · %d Teams · %d" % [_wl.league.region, _wl.league.tier, _wl.teams.size(),
+	var info := UiBuild.label("%s · %s · Tier %d · %d Teams · %d" % [Terms.full_name(_wl.id()), _wl.league.region, _wl.league.tier, _wl.teams.size(),
 			_world.year], &"MutedLabel")
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.add_child(info)
@@ -211,7 +212,7 @@ func _team_link(short: String) -> Control:
 func _add_table(s: Season) -> void:
 	var box: VBoxContainer = UiBuild.tile_box(self, "Tabelle Split %d (reguläre Saison)" % _split, 0, true)
 	var table_rows: Array[SeasonTeam] = s.standings()
-	# Gruppen (z. B. LCK Cup Baron/Elder, LPL Ascend/Perseverance/Nirvana): je Gruppe eine
+	# Gruppen (z. B. KEL Cup Titan/Drachenmutter, CEL Ascend/Perseverance/Nirvana): je Gruppe eine
 	# eigene Tabelle, Platz je Gruppe gezählt. Reihenfolge der Gruppen wie in der Tabelle.
 	var groups: Array[String] = []
 	for st: SeasonTeam in table_rows:
@@ -257,8 +258,8 @@ func _add_table(s: Season) -> void:
 
 # --- Championship Points --------------------------------------------------------------
 
-## Punktetabelle des Jahres (LPL, LCP): Punkte je Split, Gesamtstand und wer über welchen
-## Weg zu den Worlds fährt. Der laufende Split zählt mit dem bisherigen Stand.
+## Punktetabelle des Jahres (CEL, PPC): Punkte je Split, Gesamtstand und wer über welchen
+## Weg zur World Championship fährt. Der laufende Split zählt mit dem bisherigen Stand.
 func _add_points() -> void:
 	var box: VBoxContainer = UiBuild.tile_box(self, "Championship Points %d" % _world.year, 0, true)
 	if not ChampionshipPoints.has_league(_wl.id()):
@@ -281,7 +282,7 @@ func _add_points() -> void:
 	var worlds: Tournament = _world.get_tournament(_world.year, "worlds")
 	var rec3: World.SplitRecord = _wl.record_for(_world.year, 3)
 	if rec3 != null and not rec3.qualification.is_empty():
-		# Weg zu den Worlds nach Format (vor und während der Worlds gleich)
+		# Weg zur World Championship nach Format (vor und während der World Championship gleich)
 		var ways: Dictionary = {"platz1": "Meister", "platz2": "Finalist", "cp": "Punkte",
 				"stufe1": "Regional Finals", "stufe2": "Regional Finals 2."}
 		var rules: Array = rec3.format.get("qualification", [])
@@ -318,17 +319,18 @@ func _add_points() -> void:
 		["s2", "Split 2", 64, "right", ""],
 		["s3", "Split 3", 64, "right", ""],
 		["total", "Gesamt", 64, "right", ""],
-		["worlds", "Worlds", 220, "left", ""],
+		["worlds", Terms.name_of("worlds"), 220, "left", ""],
 	]), rows, "place", true)
 	box.add_child(table)
 	var text: String = "Punkte gibt es für die Platzierung in jedem Split"
-	if _wl.id() == "LCP":
-		text += ", in Split 1 und 2 auch für den Tabellenplatz und die Map-Bilanz (Split 2 doppelt; ein negativer Stand wird danach auf 0 gesetzt), in Split 3 für die Bilanz in der Swiss Stage. Worlds: Platz 1 und 2 der Playoffs in Split 3, dazu der Punktbeste."
+	if _wl.id() == "PPC":
+		text += ", in Split 1 und 2 auch für den Tabellenplatz und die Map-Bilanz (Split 2 doppelt; ein negativer Stand wird danach auf 0 gesetzt), in Split 3 für die Bilanz in der Swiss Stage. {worlds}: Platz 1 und 2 der Playoffs in Split 3, dazu der Punktbeste."
 	else:
-		text += " (Split 3 ohne den Meister, der als Seed 1 fährt). Worlds: Seed 1 der Sieger des Grand Final in Split 3, Seed 2 der Punktbeste, Seed 3 der Sieger der Regional Finals (die nächsten vier nach Punkten), ein Zusatzplatz aus dem MSI geht an den Zweiten der Regional Finals."
+		text += " (Split 3 ohne den Meister, der als Seed 1 fährt). {worlds}: Seed 1 der Sieger des Grand Final in Split 3, Seed 2 der Punktbeste, Seed 3 der Sieger der Regional Finals (die nächsten vier nach Punkten), ein Zusatzplatz aus den {mym} geht an den Zweiten der Regional Finals."
 	if worlds_label.is_empty():
-		text += " Die Spalte Worlds füllt sich, sobald Split 3 gespielt ist."
+		text += " Die Spalte {worlds} füllt sich, sobald Split 3 gespielt ist."
 	text += " Gleichstand: bessere Platzierung im letzten Split. Punktetabellen in championship_points.csv."
+	text = Terms.fill(text)
 	box.add_child(UiBuild.label(text, &"SmallMutedLabel", true))
 
 
@@ -364,7 +366,7 @@ func _playoff_tree(content: VBoxContainer, s: Season, label: String) -> void:
 
 
 ## Originalgetreue Formate: je Stufe (Play-In, Playoffs, Swiss) ein Turnierbaum wie bei
-## First Stand, MSI und Worlds (BracketView), oder als Liste.
+## Season Opener, Mid-Year Masters und World Championship (BracketView), oder als Liste.
 func _format_stages(s: Season, label: String) -> void:
 	if s.bracket == null:
 		var names: PackedStringArray = []

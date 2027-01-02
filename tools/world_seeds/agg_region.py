@@ -28,7 +28,7 @@ for when in ("start", "worlds"):
         v = {r: top(y, when, r) for r in REG}
         e = (v["Korea"] + v["China"]) / 2
         print(f"  {y} " + " ".join(f"{KURZ[r]} {v[r]:.1f}" + (f" ({v[r]-e:+.1f})" if r not in EAST else "") for r in REG))
-print("\nBestes Team je Region zu Worlds-Beginn, Ø und Abstand zum Mittel KR/CN")
+print("\nBestes Team je Region zu Beginn der World Championship, Ø und Abstand zum Mittel KR/CN")
 for y in years:
     v = {r: top(y, "worlds", r, 1) for r in REG}
     e = (v["Korea"] + v["China"]) / 2
@@ -39,7 +39,7 @@ for s in seeds:
         b = {r: max(t[0] for t in T[(s, y, "worlds", r)]) for r in REG}
         tot += 1
         n += max(b, key=b.get) in WEST
-print(f"Jahre, in denen das OVR-stärkste Team der Welt (Worlds-Beginn) aus dem Westen kommt: {n}/{tot}")
+print(f"Jahre, in denen das OVR-stärkste Team der Welt (Beginn der World Championship) aus dem Westen kommt: {n}/{tot}")
 
 # 2. Siegquoten
 S = []
@@ -49,12 +49,12 @@ for r in D["SER"]:
                   fa=float(fa), fb=float(fb), wa=int(wa), wb=int(wb), a=a, b=b, win=int(wa) > int(wb)))
 def grp(r):
     return "Ost" if r in EAST else "EMEA" if r == "EMEA" else "NA" if r == "Nordamerika" else "BR/APAC"
-print("\nSiegquote Ost (KR+CN) gegen … je Format, MSI und Worlds: Quote (Serien), Ø OVR-Vorsprung, Ø Formvorsprung")
+print("\nSiegquote Ost (KR+CN) gegen … je Format, Mid-Year Masters und World Championship: Quote (Serien), Ø OVR-Vorsprung, Ø Formvorsprung")
 for g in ("EMEA", "NA", "BR/APAC"):
     for bo in (1, 3, 5):
         w, go, gf = [], [], []
         for m in S:
-            if m["t"] == "first_stand" or m["bo"] != bo:
+            if m["t"] == "opener" or m["bo"] != bo:
                 continue
             x, yy = grp(m["ra"]), grp(m["rb"])
             if {x, yy} != {"Ost", g}:
@@ -62,11 +62,11 @@ for g in ("EMEA", "NA", "BR/APAC"):
             sg = 1 if x == "Ost" else -1
             w.append(m["win"] == (sg == 1)); go.append(sg * (m["oa"] - m["ob"])); gf.append(sg * (m["fa"] - m["fb"]))
         print(f"  {g:8} Bo{bo}: {100*mean(w):.0f} % ({len(w)})  OVR {mean(go):+.1f}  Form {mean(gf):+.2f}")
-print("\nMatrix Siegquote Zeile gegen Spalte, MSI+Worlds, alle Formate (Serien)")
+print("\nMatrix Siegquote Zeile gegen Spalte, Mid-Year Masters+World Championship, alle Formate (Serien)")
 for r in REG:
     row = []
     for q in REG:
-        w = [m["win"] == (m["ra"] == r) for m in S if m["t"] != "first_stand" and {m["ra"], m["rb"]} == {r, q} and r != q]
+        w = [m["win"] == (m["ra"] == r) for m in S if m["t"] != "opener" and {m["ra"], m["rb"]} == {r, q} and r != q]
         row.append(f"{KURZ[q]} {100*mean(w):.0f} % ({len(w)})" if w else f"{KURZ[q]} –")
     print(f"  {KURZ[r]:4} " + " | ".join(row))
 print("\nSiegquote des nach OVR stärkeren Teams nach Abstand (alle Turniere)")
@@ -104,7 +104,7 @@ print(f"  OVR {w[0]:.3f} | Form {w[1]:.3f} | Westteam {w[2]:+.3f} (± {se[2]:.2f
 
 # 3. Westliche Titel
 print("\nTitel je Region und Turnier, mit OVR und OVR-Rang des Siegers im Feld")
-for t in ("msi", "worlds"):
+for t in ("mym", "worlds"):
     rows = [r for r in D["WIN"] if r[2] == t]
     for reg in REG:
         v = [(float(r[4]), int(r[5])) for r in rows if r[3] == reg]
@@ -125,16 +125,16 @@ for reg in ("EMEA", "Nordamerika", "Korea", "China"):
             sg = 1 if m["a"] == me else -1
             gaps.append(sg * (m["oa"] - m["ob"])); form.append(sg * (m["fa"] - m["fb"])); tot += 1
             close += abs(m["wa"] - m["wb"]) == 1; under += gaps[-1] < 0
-    print(f"  K.-o.-Siege der Worlds-Sieger aus {KURZ[reg]}: {tot} Serien, 3:2 in {100*close/max(1,tot):.0f} %, als Außenseiter nach OVR {100*under/max(1,tot):.0f} %, Ø OVR-Vorsprung {mean(gaps):+.1f}, Ø Form {mean(form):+.2f}")
+    print(f"  K.-o.-Siege der World-Championship-Sieger aus {KURZ[reg]}: {tot} Serien, 3:2 in {100*close/max(1,tot):.0f} %, als Außenseiter nach OVR {100*under/max(1,tot):.0f} %, Ø OVR-Vorsprung {mean(gaps):+.1f}, Ø Form {mean(form):+.2f}")
 per = collections.defaultdict(collections.Counter)
 for (s, y), r in champ.items():
     per["2026–2028" if y < 2029 else "2029–2031" if y < 2032 else "2032–2035"][r] += 1
 for k in sorted(per):
     c = per[k]; n = sum(c.values())
-    print(f"  Worlds-Titel {k}: " + " ".join(f"{KURZ[r]} {100*c[r]/n:.0f} %" for r in REG))
+    print(f"  World-Championship-Titel {k}: " + " ".join(f"{KURZ[r]} {100*c[r]/n:.0f} %" for r in REG))
 
 # 4. Form und Importe
-print("\nForm (Spanne 3,0, OVR-Punkte), Moral und Chemistry der Top-3-Teams zu Worlds-Beginn, alle Jahre")
+print("\nForm (Spanne 3,0, OVR-Punkte), Moral und Chemistry der Top-3-Teams zu Beginn der World Championship, alle Jahre")
 for r in REG:
     print(f"  {KURZ[r]:5} Form {mean([top(y,'worlds',r,3,1) for y in years]):+.2f}  Moral {mean([top(y,'worlds',r,3,2) for y in years]):+.2f}  Chem {mean([top(y,'worlds',r,3,3) for y in years]):.1f}")
 I = collections.defaultdict(list)
@@ -161,7 +161,7 @@ N = collections.Counter()
 for (a, b), n in M.items(): N[(g(a), g(b))] += n
 print("  Summe: " + ", ".join(f"{a}->{b} {n/k:.2f}" for (a, b), n in N.most_common()))
 
-# 5. Nachgespielte Worlds
+# 5. Nachgespielte World Championship
 print("\nWorlds nachgespielt mit denselben Teams (Titelanteil je Szenario)")
 R = collections.defaultdict(collections.Counter)
 for s, y, sc, reg, n in D["REP"]: R[sc][reg] += int(n)

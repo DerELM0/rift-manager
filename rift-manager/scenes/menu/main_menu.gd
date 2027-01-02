@@ -90,7 +90,7 @@ func _build() -> void:
 	left.custom_minimum_size = Vector2(400, 0)
 	row.add_child(left)
 	left.add_child(UiBuild.label("RIFT MANAGER", &"HeroTitleLabel"))
-	left.add_child(UiBuild.label("LoL-Esport-Manager · Fanprojekt, nicht kommerziell", &"MutedLabel"))
+	left.add_child(UiBuild.label("Esport-Manager · Fanprojekt, nicht kommerziell", &"MutedLabel"))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 36)
 	left.add_child(gap)
