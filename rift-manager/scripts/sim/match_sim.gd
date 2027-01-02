@@ -236,7 +236,7 @@ func _run(team_a: Team, team_b: Team, opt: Dictionary, seed_value: int) -> Match
 			for x: PreparedPlayer in assists:
 				x.assists += 1
 			_pay_kill(killer, assists)
-			var minute: int = _rng.int_range(3, 13)
+			var minute: int = _free_minute(kill_events, _rng.int_range(3, 13), killer, victim)
 			kill_events.append({"min": minute, "win_a": win_a, "killer": killer, "victim": victim, "lane": lane,
 					"assists": assists})
 
@@ -585,6 +585,26 @@ func _lane_players(team: PreparedTeam, lane: String) -> Array[PreparedPlayer]:
 	return [team.by("ADC"), team.by("SUP")]
 
 
+## Minute eines Laning-Kills: die gewürfelte oder die nächste, in der das Opfer schon wieder
+## auf der Karte ist (zwei Tode mindestens 2 Minuten auseinander, sonst nie dieselbe Minute)
+## und der Killer nicht gerade selbst gefallen ist. Braucht keinen Zufall.
+func _free_minute(kill_events: Array, wanted: int, killer: PreparedPlayer, victim: PreparedPlayer) -> int:
+	for gap: int in [2, 1]:
+		for distance: int in 11:
+			for m: int in [wanted + distance, wanted - distance]:
+				if m < 3 or m > 13:
+					continue
+				var free: bool = true
+				for e: Dictionary in kill_events:
+					if e["victim"] == victim and absi(e["min"] - m) < gap:
+						free = false
+					elif e["min"] == m and (e["victim"] == killer or e["killer"] == victim):
+						free = false
+				if free:
+					return m
+	return wanted
+
+
 # --- Midgame und Teamfights -------------------------------------------------
 
 ## Macro-Wert des Teams: gewichteter Macro-Schnitt + Shotcaller + Coach-Taktik.
@@ -638,13 +658,18 @@ func _fight_value(team: PreparedTeam, side: String, tm: int) -> float:
 
 ## Kills in einem Teamfight (doKills im Original).
 func _do_fight_kills(winners: PreparedTeam, losers: PreparedTeam, n: int, minute: int, side: String) -> void:
+	# Jeder fällt höchstens einmal je Fight (02.01.2027); n ist nie größer als 5
+	var standing: Array[PreparedPlayer] = losers.ps.duplicate()
+	var weights: Array[float] = _victim_weights(losers, "teamfight")
 	for _i: int in n:
 		var kw: Array[float] = []
 		for x: PreparedPlayer in winners.ps:
 			var mec: float = maxf(1.0, x.s[0])
 			kw.append(mec * mec)
 		var killer: PreparedPlayer = _rng.weighted(winners.ps, kw)
-		var victim: PreparedPlayer = _rng.weighted(losers.ps, _victim_weights(losers, "teamfight"))
+		var victim: PreparedPlayer = _rng.weighted(standing, weights)
+		weights.remove_at(standing.find(victim))
+		standing.erase(victim)
 		killer.kills += 1
 		victim.deaths += 1
 		var assists: Array[PreparedPlayer] = []

@@ -330,7 +330,16 @@ func _print_name_check() -> void:
 		for id: String in Terms.ids(art):
 			if LeagueLogo.texture_of(id) == null:
 				missing.append("Logo fehlt: " + id)
-	print("Namen und Logos der Ligen und Turniere vollständig  [%s]%s" % ["OK" if missing.is_empty() else "ABWEICHUNG",
+	# Godot zeichnet <text> in SVGs nicht, Schrift muss als Pfad drinstehen (tools/crests/textpath.py)
+	var svg_files: Array[String] = []
+	_collect_text_files("res://assets", svg_files)
+	var svg_count: int = 0
+	for path: String in svg_files:
+		if path.get_extension() == "svg":
+			svg_count += 1
+			if FileAccess.get_file_as_string(path).contains("<text"):
+				missing.append("SVG mit <text>: " + path.get_file())
+	print("Namen und Logos der Ligen und Turniere vollständig, %d SVGs ohne <text>  [%s]%s" % [svg_count, "OK" if missing.is_empty() else "ABWEICHUNG",
 			"" if missing.is_empty() else " " + ", ".join(missing)])
 
 
@@ -384,9 +393,9 @@ func _print_season_check() -> void:
 	var dts_chem_before: float = Database.get_team("DTS").chemistry
 
 	var checks: Array = [
-		["KEL", "kel", 1, "Tabelle BYN 21-5, DTS 20-6, BMB 16-10 | Meister DTS | MVP Onyx | Wochen 14 | Crest OVR 79.96, Form 66.04"],
-		["EPL", "single3", 7, "Tabelle NRD 8-1, ALB 7-2, FJH 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 74.81"],
-		["CEL", "cel", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Zongzi | Wochen 7 | Taishan OVR 76.91, Form 70.87"],
+		["KEL", "kel", 1, "Tabelle BYN 21-5, DTS 18-8, ALS 15-11 | Meister DTS | MVP Zeph | Wochen 14 | Crest OVR 79.97, Form 69.73"],
+		["EPL", "single3", 7, "Tabelle NRD 8-1, FJH 6-3, ALB 6-3 | Meister ALB | MVP Hailstorm | Wochen 5 | Kettle OVR 80.55, Form 73.51"],
+		["CEL", "cel", 42, "Tabelle LTD 11-3, HPT 10-4, KER 8-6 | Meister TCW | MVP Lotus | Wochen 7 | Taishan OVR 76.91, Form 69.74"],
 	]
 	for check: Array in checks:
 		var season: Season = Season.create(Database.get_teams_in_league(check[0]),
@@ -801,12 +810,14 @@ func _print_world_check() -> World:
 		# CEL-Teams hat eigene Sollwerte (UNIFORM_WANT, _print_uniform_check).
 		# 01.01.2027 neu (alle): Regionale Entwicklung „realistisch“ (A Mittelweg, regions.csv) und
 		# Potential als weiche Obergrenze (generator.csv pot_ueber_*).
+		# 02.01.2027 neu (CEL, EPL, LBR, PPC, Turniere, drei Saisons, „Einheitlich“): Im Teamfight fällt
+		# jeder höchstens einmal. Sieger, Kills und Gold eines Spiels bleiben, Tode und Noten ändern sich.
 		"KEL": "S1 DTS, S2 DTS, S3 BYN",
-		"CEL": "S1 HPT, S2 LTD, S3 HPT",
-		"EPL": "S1 HUS, S2 ALB, S3 ALB",
+		"CEL": "S1 LTD, S2 LTD, S3 HPT",
+		"EPL": "S1 HUS, S2 ALB, S3 TOR",
 		"NAPL": "S1 BAB, S2 COLA, S3 BAB",
-		"LBR": "S1 COPA, S2 SBD, S3 TAI",
-		"PPC": "S1 NMK, S2 PHO, S3 PHO",
+		"LBR": "S1 COPA, S2 MTA, S3 TAI",
+		"PPC": "S1 NKG, S2 NMK, S3 NKG",
 	}
 	var database_before: String = _database_fingerprint()
 
@@ -865,17 +876,17 @@ func _print_world_check() -> World:
 				_verdict(got, want)])
 	var fs: Tournament = at_once.get_tournament(World.START_YEAR, "opener")
 	var fs_got: String = _opener_text(fs) if fs != null else "(kein Season Opener)"
-	var fs_want: String = "Teilnehmer DTS (KEL 1), HPT (CEL 1), HUS (EPL 1), BAB (NAPL 1), COPA (LBR 1), NMK (PPC 1), GSS (KEL 2), LTD (CEL 2) | Gruppe A HPT, BAB, COPA, GSS -> GSS, HPT | Gruppe B DTS, HUS, NMK, LTD -> DTS, LTD | K.-o. GSS 1:3 LTD, DTS 3:0 HPT, LTD 3:1 DTS | Sieger LTD (China)"
+	var fs_want: String = "Teilnehmer DTS (KEL 1), LTD (CEL 1), HUS (EPL 1), BAB (NAPL 1), COPA (LBR 1), NKG (PPC 1), BYN (KEL 2), HPT (CEL 2) | Gruppe A LTD, BAB, COPA, BYN -> BYN, LTD | Gruppe B DTS, HUS, NKG, HPT -> DTS, NKG | K.-o. BYN 3:0 NKG, DTS 3:2 LTD, BYN 1:3 DTS | Sieger DTS (Korea)"
 	print("Welt Seed 1, Season Opener %d: %s  [%s]" % [World.START_YEAR, fs_got,
 			_verdict(fs_got, fs_want)])
 	var mym: Tournament = at_once.get_tournament(World.START_YEAR, "mym")
 	var mym_got: String = _mym_text(mym) if mym != null else "(keine Mid-Year Masters)"
-	var mym_want: String = "Direkt DTS, LTD, ALB, COLA, SBD, PHO, HPT (CEL 2 (Season-Opener-Bonus)) | Play-In BYN, TOR, BAB, NMK -> BYN | Sieger DTS (Korea), Finalist LTD (China)"
+	var mym_want: String = "Direkt DTS, LTD, ALB, COLA, MTA, NMK, BYN (KEL 2 (Season-Opener-Bonus)) | Play-In HPT, TOR, BAB, PHO -> HPT | Sieger BYN (Korea), Finalist DTS (Korea)"
 	print("Welt Seed 1, Mid-Year Masters %d: %s  [%s]" % [World.START_YEAR, mym_got,
 			_verdict(mym_got, mym_want)])
 	var worlds: Tournament = at_once.get_tournament(World.START_YEAR, "worlds")
 	var worlds_got: String = _worlds_text(worlds) if worlds != null else "(keine World Championship)"
-	var worlds_want: String = "Mid-Year-Masters-Sieger DTS | Play-In CRC, LUM, GGG, NMK -> GGG | Zusatzplatz PDL (China) | Swiss weiter DTS, ALB, BAB, LTD, COLA, BYN, KCF, PDL | Viertelfinale DTS-PDL, LTD-COLA, ALB-BYN, BAB-KCF | Sieger BYN (Korea), Finalist LTD (China), Halbfinalisten DTS, KCF"
+	var worlds_want: String = "Mid-Year-Masters-Sieger BYN | Play-In CRC, LUM, COLA, PHO -> PHO | Zusatzplatz CMC (Korea) | Swiss weiter LTD, GSS, DTS, HPT, BPS, BYN, TAI, TQP | Viertelfinale LTD-BYN, HPT-BPS, GSS-TQP, DTS-TAI | Sieger DTS (Korea), Finalist HPT (China), Halbfinalisten LTD, TQP"
 	print("Welt Seed 1, World Championship %d: %s  [%s]" % [World.START_YEAR, worlds_got,
 			_verdict(worlds_got, worlds_want)])
 	if worlds != null and worlds.stages.size() > 1 and worlds.stages[1] is SwissStage:
@@ -992,14 +1003,14 @@ var _format_check_line: String = "Originalgetreue Formate: nicht geprüft  [ABWE
 ## Werte von vor den Welt-Standards, seitdem neu (Regionale Entwicklung, Potential-Obergrenze).
 const UNIFORM_WANT: Dictionary = {
 	"KEL": "S1 DTS, S2 BYN, S3 DTS",
-	"CEL": "S1 HPT, S2 HPT, S3 TQP",
-	"EPL": "S1 BPS, S2 ALB, S3 ALB",
+	"CEL": "S1 HPT, S2 TQP, S3 TQP",
+	"EPL": "S1 BPS, S2 ALB, S3 FJH",
 	"NAPL": "S1 COLA, S2 COLA, S3 BAB",
 	"LBR": "S1 TAI, S2 ONC, S3 TAI",
 	"PPC": "S1 PHO, S2 NMK, S3 PHO",
 	"opener": "Teilnehmer DTS (KEL 1), HPT (CEL 1), BPS (EPL 1), COLA (NAPL 1), TAI (LBR 1), PHO (PPC 1), HSH (KEL 2), PTE (CEL 2) | Gruppe A HPT, COLA, TAI, HSH -> HPT, COLA | Gruppe B DTS, BPS, PHO, PTE -> BPS, DTS | K.-o. HPT 2:3 DTS, BPS 3:2 COLA, DTS 3:1 BPS | Sieger DTS (Korea)",
-	"mym": "Direkt BYN, HPT, ALB, COLA, ONC, NMK, DTS (KEL 2 (Season-Opener-Bonus)) | Play-In TQP, BPS, C7, HLB -> TQP | Sieger BYN (Korea), Finalist ALB (EMEA)",
-	"worlds": "Mid-Year-Masters-Sieger BYN | Play-In CPV, LUM, GGG, PSS -> PSS | Zusatzplatz OWL (EMEA) | Swiss weiter DTS, KCF, TAI, BPS, LTD, BYN, TQP, COLA | Viertelfinale DTS-COLA, BPS-LTD, KCF-TQP, TAI-BYN | Sieger BYN (Korea), Finalist DTS (Korea), Halbfinalisten LTD, TQP",
+	"mym": "Direkt BYN, TQP, ALB, COLA, ONC, NMK, DTS (KEL 2 (Season-Opener-Bonus)) | Play-In LTD, TOR, C7, HLB -> TOR | Sieger BYN (Korea), Finalist DTS (Korea)",
+	"worlds": "Mid-Year-Masters-Sieger BYN | Play-In CPV, BPS, GGG, NMK -> GGG | Zusatzplatz GSS (Korea) | Swiss weiter TQP, HPT, BYN, FJH, ALB, DTS, COLA, GSS | Viertelfinale TQP-DTS, FJH-ALB, HPT-GSS, BYN-COLA | Sieger TQP (China), Finalist GSS (Korea), Halbfinalisten FJH, COLA",
 }
 
 ## CEL mit 14 oder 16 Teams (19.12.2026): Standard 14, DDY und GKG spielen nicht, ihre
@@ -1650,6 +1661,7 @@ func _print_save_check(reference: World) -> void:
 	var label_old: String = _captures.keys()[-1]
 	var old_world: World = WorldSave.from_json(_captures[label_old]["json"]).world
 	_print_event_check(old_world)
+	_print_show_check(old_world)
 	# Alter Stand aus der Zeit vor dem eigenen Universum (Format 25): alte Namen und Kennungen,
 	# Spiele mit fertigem Text statt Ereignissen
 	for g: MatchResult in _all_games(old_world):
@@ -1701,6 +1713,166 @@ func _all_games(world: World) -> Array[MatchResult]:
 	for item: Dictionary in items:
 		result.append_array((item["series"] as Season.Series).games)
 	return result
+
+
+## Ablaufplan und Kommentare der Übertragung (M1, PLAN_MATCH 9).
+func _print_show_check(world: World) -> void:
+	var problems: PackedStringArray = Commentary.problems()
+	print("Kommentare: %d Zeilen für %d Anlässe, je Anlass eine ohne Bedingung, Platzhalter und Bedingungen bekannt  [%s]" % [
+			Commentary.count(), Commentary.OCCASIONS.size(), "OK" if problems.is_empty() else "ABWEICHUNG " + ", ".join(problems)])
+
+	var before: String = WorldSave.world_json(world)
+	var list: Array[Season.Series] = []
+	for wl: World.WorldLeague in world.leagues:
+		for r: World.SplitRecord in wl.records:
+			for item: Dictionary in WorldQuery.competition_series(r.season):
+				list.append(item["series"])
+	for t: Tournament in world.tournaments:
+		for item: Dictionary in WorldQuery.competition_series(t.engine, t):
+			list.append(item["series"])
+	var bad: Dictionary = {}
+	var maps: int = 0
+	var seconds: float = 0.0
+	var highlights: float = 0.0
+	var lines: int = 0
+	var doubles: int = 0
+	# Schnelle Prüfung: jede vierte Serie, volle Prüfung: alle
+	for i: int in range(0, list.size(), 1 if full_check else 4):
+		var ctx: Dictionary = MatchShow.context_for(world, list[i]) if i % 40 == 0 else {}
+		var shows: Array[MatchShow] = MatchShow.for_series(list[i], ctx)
+		if shows.size() != list[i].games.size():
+			bad["Map fehlt"] = int(bad.get("Map fehlt", 0)) + 1
+		doubles += _double_lines(shows)
+		for g: int in shows.size():
+			maps += 1
+			seconds += shows[g].duration
+			highlights += shows[g].highlight_duration
+			lines += shows[g].beats.size()
+			var problem: String = _show_problem(shows[g], list[i].games[g])
+			if not problem.is_empty():
+				bad[problem] = int(bad.get(problem, 0)) + 1
+		if i % 40 == 0:
+			var again: Array[MatchShow] = MatchShow.for_series(list[i], MatchShow.context_for(world, list[i]))
+			for g: int in shows.size():
+				if again[g].to_text() != shows[g].to_text():
+					bad["nicht gleich"] = int(bad.get("nicht gleich", 0)) + 1
+	# Bo5 zwischen starken Teams, damit auch die häufigsten Anlässe ausgereizt werden
+	var bo5: int = 0
+	var bo5_maps: int = 0
+	var silent: int = 0
+	var seconds_seen: Dictionary = {}
+	var clocks: int = 0
+	var tier1: Array[Team] = Database.get_all_teams().filter(func(t: Team) -> bool: return t.tier == 1)
+	for i: int in 400 if full_check else 120:
+		var a: Team = tier1[i % tier1.size()]
+		var b: Team = tier1[(i * 7 + 3) % tier1.size()]
+		if a == b:
+			continue
+		var ser := Season.Series.new()
+		ser.a = a.short
+		ser.b = b.short
+		ser.best_of = 5
+		ser.games = MatchSim.simulate_series(a, b, 5, {}, 1000 + i).games
+		if ser.games.size() < 5:
+			continue
+		var shows: Array[MatchShow] = MatchShow.for_series(ser)
+		bo5 += 1
+		doubles += _double_lines(shows)
+		for g: int in shows.size():
+			bo5_maps += 1
+			silent += shows[g].silent_kills
+			var problem: String = _show_problem(shows[g], ser.games[g])
+			if not problem.is_empty():
+				bad[problem] = int(bad.get(problem, 0)) + 1
+			for bt: MatchShow.Beat in shows[g].beats:
+				if bt.clock >= 180 and not bt.events.is_empty():
+					clocks += 1
+					seconds_seen[bt.clock % 60] = int(seconds_seen.get(bt.clock % 60, 0)) + 1
+	print("Keine Zeile doppelt in einer Serie: %d volle Bo5 und alle Serien oben, dabei %.2f Kills je Map ohne eigene Zeile  [%s]" % [
+			bo5, float(silent) / maxi(1, bo5_maps), "OK" if doubles == 0 and bo5 > 20 else "ABWEICHUNG, %d doppelt" % doubles])
+	var busiest: float = 100.0 * int(seconds_seen.values().max()) / maxi(1, clocks)
+	print("Spieluhr gestreut: häufigste Sekunde bei %.1f %% der Ereignisse (Grenze 5 %%)  [%s]" % [busiest, "OK" if busiest <= 5.0 else "ABWEICHUNG"])
+	var n: float = maxi(1, maps)
+	print("Übertragung: %d Maps, im Schnitt %d s, Highlights %d s, %.1f Zeilen; gleiches Match = gleiche Übertragung, letzter Stand = Ergebnis, Gold und Kills nie vor dem Ereignis, Dauer im Zielbereich, Ganks nur mit Jungler, kein doppelter Tod im Teamfight, im Laning mindestens 60 s dazwischen  [%s]" % [
+			maps, roundi(seconds / n), roundi(highlights / n), lines / n, "OK" if maps > 500 and bad.is_empty() else "ABWEICHUNG " + str(bad)])
+	print("Ansehen ändert nichts: Welt vor und nach den Übertragungen gleich  [%s]" % (
+			"OK" if WorldSave.world_json(world) == before else "ABWEICHUNG"))
+
+
+## Wie viele Zeilen in den Maps einer Serie mehrfach vorkommen.
+func _double_lines(shows: Array[MatchShow]) -> int:
+	var seen: Dictionary = {}
+	var doubles: int = 0
+	for show: MatchShow in shows:
+		for b: MatchShow.Beat in show.beats:
+			doubles += 1 if seen.has(b.template) else 0
+			seen[b.template] = true
+	return doubles
+
+
+## Was an einer Übertragung nicht stimmt ("" = alles gut). Zählt unabhängig vom Ablaufplan mit.
+func _show_problem(show: MatchShow, game: MatchResult) -> String:
+	var seen: Dictionary = {}
+	var kills: Dictionary = {"A": 0, "B": 0}
+	var last: MatchShow.Beat = null
+	var lane_deaths: Dictionary = {}
+	var fight_deaths: Dictionary = {}
+	for b: MatchShow.Beat in show.beats:
+		if b.text.is_empty() or b.text.contains("{"):
+			return "Text " + b.occasion
+		if last != null and (b.clock < last.clock or b.second <= last.second):
+			return "Reihenfolge"
+		var kill_gold: int = 0
+		var closing: MatchEvent = null
+		for i: int in b.events:
+			var e: MatchEvent = game.events[i]
+			if seen.has(i) or b.clock < e.minute * 60:
+				return "Ereignis doppelt oder zu früh"
+			seen[i] = true
+			if e.kind == MatchEvent.Kind.KILL:
+				var who: String = e.side + str(e.victim)
+				if e.minute < 14:
+					if b.clock - int(lane_deaths.get(who, -99)) < 60:
+						return "Tod im Laning zu schnell"
+					lane_deaths[who] = b.clock
+					if (b.occasion == "gank" and e.killer != 1) or (b.occasion == "gank_hilfe" and not e.assist_roles().has(1)):
+						return "Gank ohne Jungler"
+				if e.group > 0:
+					if fight_deaths.has([e.group, who]):
+						return "Doppelter Tod im Kampf"
+					fight_deaths[[e.group, who]] = true
+				kills[e.side] += 1
+				kill_gold += MatchEvent.KILL_GOLD if e.side == "A" else -MatchEvent.KILL_GOLD
+			else:
+				closing = e
+		if b.kills != kills:
+			return "Kills vor dem Ereignis"
+		if closing != null and closing.minute >= 14 and b.gold_diff != closing.gold_diff:
+			return "Gold am Ereignis"
+		# Nach dem Laning ändert sich der Abstand nur durch Ereignisse
+		if closing == null and last != null and last.clock >= 14 * 60 and b.gold_diff != last.gold_diff + kill_gold:
+			return "Gold vor dem Ereignis"
+		if last != null and (b.gold["A"] < last.gold["A"] - 900 or b.gold["B"] < last.gold["B"] - 900):
+			return "Gold sinkt"
+		last = b
+	if seen.size() != game.events.size():
+		return "Ereignis fehlt"
+	if last.gold != {"A": int(game.team_gold["A"]), "B": int(game.team_gold["B"])} or int(last.towers[game.winner]) < 5:
+		return "Endstand Gold oder Türme"
+	for side: String in ["A", "B"]:
+		if last.kills[side] != int(game.kills[side]) or last.drakes[side] != int(game.drakes[side]):
+			return "Endstand Kills oder Drachen"
+		for r: int in 5:
+			var p: MatchResult.PlayerRating = game.ratings[side][r]
+			if last.kda[side][r] != [p.kills, p.deaths, p.assists]:
+				return "Endstand Spieler"
+	if show.duration < 180.0 or show.duration > 240.0:
+		return "Dauer"
+	if show.highlight_duration < MatchShow.HIGHLIGHT_MIN or show.highlight_duration > MatchShow.HIGHLIGHT_MAX:
+		return "Dauer Highlights"
+	if show.beats.size() < MatchShow.LINES_MIN or show.beats.size() > MatchShow.LINES_MAX:
+		return "Zeilenzahl"
+	return ""
 
 
 ## Match-Ereignisse (M0): aus den Ereignissen gezählt = Endstatistik, für alle Spiele des

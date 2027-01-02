@@ -1,6 +1,6 @@
 # Plan: Match-Erlebnis (M0–M6)
 
-Stand: 02.01.2027 · Entscheidungen in Abschnitt 7 · M0 fertig, als Nächstes M1 · kommt vor GM3
+Stand: 02.01.2027 · Entscheidungen in Abschnitt 7 · M0 fertig, M1 fertig (Namen der Sprecher offen), als Nächstes M2 · kommt vor GM3
 
 Grundlage: GDD Kapitel 8 (Match-Simulation), 15 (Oberfläche), 11.6 (Historie) und Backlog 18.15. Vorbild für den Aufbau sind `docs/PLAN_UI.md` und `docs/PLAN_GM.md`.
 
@@ -78,7 +78,7 @@ Das reicht für Spannung. Es fehlt nur die Erzählung.
 
 1. **Die Goldkurve verrät das Ergebnis.** Das Gold eines Fights steht in 86 % der Fälle schon mindestens eine Minute vor dem Fight in der Kurve, weil die Simulation die Lücke seit dem letzten Ereignis mit dem neuen Wert auffüllt. Live muss das Gold genau beim Ereignis springen.
 2. **Zu wenige Türme.** Eine Base kann fallen, ohne dass vorher Türme gefallen sind.
-3. **Doppelte Tode.** In einem Teamfight kann derselbe Spieler rechnerisch zweimal sterben, im Laning zweimal in derselben Minute.
+3. **Doppelte Tode.** In einem Teamfight kann derselbe Spieler rechnerisch zweimal sterben, im Laning zweimal in derselben Minute. **Behoben 02.01.2027** in der Simulation (GDD 17.29).
 4. **„Comeback-Fight“ ist zu häufig** (1,9 je Spiel), weil schon 1 Gold Rückstand zählt. Für Highlights braucht es eine Schwelle.
 
 ### 1.4 Was es in der Oberfläche schon gibt
@@ -133,21 +133,21 @@ Macht aus den Ereignissen eine Übertragung: eine Liste aus Zeitpunkt, Spielminu
 - **Teamfights werden erzählt:** Aufbau → erster Kill → weitere Kills einzeln → Mehrfachkills (Double bis Penta), Ace → Objective → Goldstand. Bisher war das eine Zeile.
 - **Gold springt erst beim Ereignis** (löst Stolperstelle 1). Die Kurve nach dem Match nutzt denselben Verlauf.
 - **Türme aus dem Base-Druck** (löst 2): In der Simulation zählt ein Fight +1, mit Titan +2, mit Drachenmutter +3 Druck, bei 4 fällt die Base. Die Anzeige macht daraus gefallene Gebäude. Nur Darstellung, ohne zusätzliches Gold (F8).
-- **Doppelte Tode** (löst 3) werden zeitlich getrennt erzählt („kommt zurück und fällt noch einmal“). Ace heißt nur, wenn wirklich fünf verschiedene Spieler gefallen sind.
+- **Doppelte Tode** (löst 3) gibt es in einem Kampf nicht mehr. Fällt jemand in zwei Kämpfen kurz nacheinander, wird das höchstens einmal je Map erwähnt. Ace heißt nur, wenn wirklich fünf verschiedene Spieler gefallen sind.
 - **Highlights** (löst 4): First Blood, Mehrfachkills ab Triple, Titan, Drachenmutter, Fights ab 4 Kills, Führungswechsel nach Minute 20, Comeback ab 3.000 Gold Rückstand, Throw, Base.
 
 ### 3.4 Kommentare (`data/default/commentary.csv`)
 
 | Spalte | Beispiel |
 | --- | --- |
-| anlass | `kill_lane`, `gank`, `titan`, `throw`, `ruhe`, `serie_matchball` |
-| bedingung | `erster_kill`, `rueckstand>=5000`, `playoffs`, `serie=2:2`, `minute>=35` |
-| sprecher | Kommentator oder Experte (F4) |
+| anlass | `kill_lane`, `gank`, `titan`, `throw`, `ruhe`, `map_start` (Liste in `Commentary.OCCASIONS`) |
+| bedingung | `playoffs`, `rueckstand>=6000`, `serie=1:0`, `minute>=35`; mehrere mit `;` (Liste in `Commentary.CONDITIONS`) |
+| sprecher | Kommentator oder Experte (F4), oder eine Person aus `casters.csv` |
 | gewicht | wie oft die Zeile vorkommt |
 | text | „{killer} erwischt {opfer} {ort}! First Blood für {team}!“ |
 
 - Passende Zeile mit den meisten erfüllten Bedingungen bevorzugt; dieselbe Zeile kommt in einer Serie nicht zweimal, solange es andere gibt.
-- Start mit rund 300 Zeilen für etwa 30 Anlässe. Grund: Ein Topteam spielt rund 170–200 Maps im Jahr, Wiederholungen fallen schnell auf.
+- Geplant waren rund 300 Zeilen für etwa 30 Anlässe, es sind 534 für 39 (Abschnitt 8, M1). Grund: Ein Topteam spielt rund 170–200 Maps im Jahr, Wiederholungen fallen schnell auf.
 - **Kontext aus der Welt** macht es persönlich: Siegesserie, letztes Duell, Formtief, Matchball, Rivalen in der Tabelle, Traits wie Clutch Player, Rookie.
 - Sätze ohne Pronomen und ohne Artikel vor Teamnamen, damit sie für alle Spielerinnen, Spieler und Teams stimmen.
 
@@ -182,7 +182,7 @@ Ausbau des Vor-Spiel-Bildschirms; die Aufstellung bleibt dort änderbar.
 ├──────────────┬────────────────────────────────┬──────────────────┤
 │ TOP  3/1/4   │ 27:02 Beide Teams am Titan …    │   TOP  1/3/2    │
 │ JGL  2/2/7   │ 27:09 Crest erwischt Hotkey!    │   JGL  2/2/5    │
-│ MID  4/1/3   │ 27:14 BARON für DTS!            │   MID  3/2/2    │
+│ MID  4/1/3   │ 27:14 TITAN für DTS!            │   MID  3/2/2    │
 │ ADC  3/2/5   │                                 │   ADC  3/3/3    │
 │ SUP  0/3/9   │ (große Momente größer, Farbe)   │   SUP  0/2/6    │
 ├──────────────┴────────────────────────────────┴──────────────────┤
@@ -195,7 +195,7 @@ Ausbau des Vor-Spiel-Bildschirms; die Aufstellung bleibt dort änderbar.
 - K/D/A und Anzeigetafel laufen live mit. Noten erscheinen erst nach dem Match.
 - Der Goldgraph zeigt nur die bisherige Zeit; die Achse reicht fest bis 30 Minuten und wächst dann mit, damit sie die Spieldauer nicht verrät.
 - Tastatur: Leertaste = Pause, 1/2/4 = Tempo, Ende = zum Ende.
-- **Effekte** (unter 1 Sekunde): Aufleuchten in Teamfarbe, Einblendung „BARON“, „PENTAKILL“, leichtes Zittern der Anzeigetafel. Schalter „Effekte reduzieren“.
+- **Effekte** (unter 1 Sekunde): Aufleuchten in Teamfarbe, Einblendung „TITAN“, „PENTAKILL“, leichtes Zittern der Anzeigetafel. Schalter „Effekte reduzieren“.
 - **Zwischen den Maps:** Serienstand, bester Spieler der Map, Goldkurve klein, ein Kommentar („Matchball DTS“), dann „Nächste Map“.
 
 ### 4.3 Nach dem Match
@@ -277,7 +277,7 @@ Nicht geeignet trotz passendem Namen: „Spell Sounds Starter Pack“ (CC-BY-SA/
 | F1 | Dauer einer Map bei 1x | Rund 3–4 Minuten. Ein Bo3 mit drei Maps dauert etwa 9–12, ein volles Bo5 etwa 15–20 Minuten |
 | F2 | Länge der Highlights | 60–90 Sekunden je Map |
 | F3 | Kommentarzeilen je Map | 45–60, bei 1x also etwa alle 4–5 Sekunden eine |
-| F4 | Wer kommentiert | Zwei: Kommentator und Experte |
+| F4 | Wer kommentiert | Zwei: Kommentator und Experte, mit Namen und Persönlichkeit (`casters.csv`, Namen noch offen) |
 | F5 | Noten | 1–10 mit einer Nachkommastelle, überall in der Oberfläche. Intern bleibt 0–100 |
 | F6 | Eigene Spiele | „Live“ ist vorausgewählt, „Nur Ergebnis“ steht daneben |
 | F7 | Siegchance | Zeigen, auf 5 % gerundet, mit Tooltip. Während des Matches keine laufende Siegchance |
@@ -285,7 +285,7 @@ Nicht geeignet trotz passendem Namen: „Spell Sounds Starter Pack“ (CC-BY-SA/
 | F9 | Spiele behalten | Eigene Spiele und Liga-Finals bleiben dauerhaft gespeichert |
 | F10 | Eingriffe zwischen den Maps | Später, jetzt nicht bauen |
 | F11 | Karte | Eigene Karte nach dem Drei-Lane-Prinzip, später eigene Champions (entwirft der User extern). Keine Riot-Inhalte |
-| F12 | Ton der Kommentare | Begeistert, aber sachlich verständlich. Zuerst 20 Beispielzeilen zum Gegenlesen, mit den neuen Namen |
+| F12 | Ton der Kommentare | Begeistert, aber sachlich verständlich. 20 Beispielzeilen gelesen und freigegeben (02.01.2027). Kommentator laut und emotional, Experte trocken und analytisch. Nichts über die Zukunft oder den Ausgang |
 | F13 | Sounds | Claude legt eine geprüfte Liste vor, der User gibt sie frei und lädt Freesound-Dateien selbst |
 
 Dazu: **eigenes Universum** mit eigenen Namen für Ligen, Turniere und Spielbegriffe (GDD 1). Ereignisse speichern nur Kennungen (`titan`, `drake`, `drake_mother`, `guardian`, `tower`, `base`), die Anzeigenamen stehen in `data/default/begriffe.csv`.
@@ -315,6 +315,21 @@ Dafür liegt jedes Spiel als kurzer Code im Spielstand. Der Textverlauf wird nic
 ### M1 Ablaufplan und Kommentare
 
 `MatchShow` und `commentary.csv`. Als Zwischenergebnis lasse ich ein Beispiel-Match als Text ausgeben, damit du Tempo und Ton beurteilen kannst, bevor ein Bildschirm entsteht.
+
+**Stand 02.01.2027: gebaut, Ton freigegeben. Offen sind nur die Namen der beiden Sprecher.**
+
+- **Code:** `scripts/sim/match_show.gd` (Ablaufplan) und `scripts/sim/commentary.gd` (Zeilen laden, prüfen, auswählen). `MatchShow.for_series(series, MatchShow.context_for(world, series))` liefert die Übertragungen aller Maps.
+- **Zum Lesen:** `docs/match/beispiel_bo3_eng.md`, `docs/match/beispiel_2zu0_klar.md` und `docs/match/sprecher_vorschlag.md`.
+- **Sammlung:** 534 Zeilen für 39 Anlässe. Geplant waren rund 300; für ein Bo5 ohne Wiederholung reicht das nicht, weil dort z. B. bis zu 31 Lane-Kills, 28 Gegenschläge und 22 ruhige Momente im Laning eine eigene Zeile brauchen.
+- **Keine Wiederholung in einer Serie:** Ist ein Anlass verbraucht, hilft ein verwandter. Sonst entfällt der Moment, ein Kill steht dann nur auf der Anzeigetafel (unter 0,1 je Map im Bo5).
+- **Keine Zukunft:** Zeilen kennen nur, was bisher geschah. Eine Liste verbotener Wendungen (`Commentary.FORBIDDEN`) wird geprüft; „das war es“ geht erst, wenn die Base gefallen ist. Die Liste findet nur bekannte Wendungen, neue Zeilen also trotzdem gegenlesen.
+- **Ganks** nennen immer den Jungler: als Killer (`gank`) oder als Vorbereiter (`gank_hilfe`). Roamende Mid-Laner und Supports gibt es in der Simulation nur als Wert, nicht als Kill, deshalb kommen sie nicht vor.
+- **Hintergrundwissen** (`hintergrund`): letztes Duell, Bilanz und Spitzenreiter, Spitzenspiel, Sieges- und Pleitenserien, Duell der Stars, häufig Spieler der Map, Rookie (bis 19), Routinier (ab 29), Traits, bester Spieler der vorigen Map. Jeder Fakt einmal je Serie, nur mit dem Stand vor der Serie.
+- **Spieler der Map** nach Art der Leistung: ohne Tod, viele Kills (ab 6), Teamplayer (ab 8 Assists und dreimal so viele wie Kills), sonst rundum. Tank und Frontline später.
+- **Spieluhr:** Sekunden sind gestreut und fest je Spiel. Die Simulation kennt weiter nur Minuten.
+- **Volle Maps:** Hat eine Map zu viele Kämpfe für 60 Zeilen, werden die unwichtigsten in einem Satz erzählt.
+- **Offen:** Formtief einzelner Spieler, Tank/Frontline beim Spieler der Map, eigene Wendungen je Person.
+- **Alte Spiele** (Spielstände bis Format 25) haben keine Ereignisse und damit keine Übertragung.
 
 ### M2 Live-Bildschirm
 

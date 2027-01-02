@@ -1,0 +1,535 @@
+anlass,bedingung,sprecher,gewicht,text
+begruessung,,Kommentator,1,"Willkommen auf dem {rift}! {team_a} gegen {team_b}, Best of {bestof}. Die Ränge sind voll, es kann losgehen!"
+begruessung,,Kommentator,1,"Hallo und herzlich willkommen! Heute treffen {team_a} und {team_b} aufeinander, Best of {bestof}. Mit dabei: {experte}!"
+begruessung,,Kommentator,1,"Die Lichter gehen an, die Headsets sitzen! {team_a} gegen {team_b}, und ich habe richtig Lust darauf!"
+begruessung,playoffs,Kommentator,1,"Playoff-Zeit auf dem {rift}! {team_a} gegen {team_b}, und ab jetzt zählt jede Map!"
+begruessung,playoffs,Kommentator,1,"Hört euch diese Halle an! Playoffs, Best of {bestof}, {team_a} gegen {team_b}!"
+begruessung,international,Kommentator,1,"Internationale Bühne, volle Halle: {team_a} trifft auf {team_b}!"
+begruessung,international,Kommentator,1,"Zwei Teams, eine große Bühne! {team_a} gegen {team_b}, Best of {bestof}!"
+vorgeschichte,,Experte,1,Auf dem Papier schreibt sich so ein Duell leicht. Gespielt wird es zum Glück auf dem {rift}.
+vorgeschichte,,Experte,1,"Achtet auf die Jungler. Wer früh die richtigen Lanes besucht, bestimmt das Tempo."
+vorgeschichte,,Experte,1,Zwei gut vorbereitete Teams. Der Unterschied liegt meistens in den Details.
+hintergrund,thema=revanche,Experte,1,Das letzte Duell ging mit {letztes_ergebnis} an {letzter_sieger}. {letzter_verlierer} hat da noch etwas offen.
+hintergrund,thema=revanche,Experte,1,Diese Begegnung gab es in diesem Jahr schon: {letztes_ergebnis} für {letzter_sieger}. Vergessen hat das bei {letzter_verlierer} niemand.
+hintergrund,thema=siegesserie,Experte,1,{serien_team} kommt mit {siegesserie} Siegen in Folge. So viel Selbstvertrauen sieht man auf dem {rift} sofort.
+hintergrund,thema=siegesserie,Experte,1,{siegesserie} Serien am Stück gewonnen: {serien_team} ist gerade sehr schwer aus dem Tritt zu bringen.
+hintergrund,thema=pleitenserie,Experte,1,{pleiten_team} hat zuletzt {pleitenserie} Serien in Folge verloren. Ein früher Kill täte den Nerven gut.
+hintergrund,thema=pleitenserie,Experte,1,"{pleitenserie} Niederlagen nacheinander für {pleiten_team}. Das nimmt man mit auf die Bühne, ob man will oder nicht."
+hintergrund,thema=spitzenspiel,Experte,1,Das hier ist ein Spitzenspiel. Beide Teams gehören in diesem Split zu den besten der Liga.
+hintergrund,thema=spitzenspiel,Experte,1,Zwei Teams von ganz oben in der Tabelle. Viel besser wird ein Spieltag nicht besetzt.
+hintergrund,thema=spitze,Experte,1,Kein Team hat in diesem Split mehr Serien gewonnen als {spitzenteam}. Das ist die Messlatte.
+hintergrund,thema=spitze,Experte,1,"{spitzenteam} steht ganz oben in der Tabelle. Verdient, wenn man die letzten Wochen gesehen hat."
+hintergrund,thema=bilanz,Experte,1,"Ein Blick auf die Tabelle: {team_a} steht bei {bilanz_a} Serien, {team_b} bei {bilanz_b}."
+hintergrund,thema=bilanz,Experte,1,"Die Bilanz bisher: {bilanz_a} für {team_a}, {bilanz_b} für {team_b}. Zahlen lügen selten."
+hintergrund,thema=stars,Experte,1,Schaut auf das Duell {rolle}: {star_a} gegen {star_b}. Stärker ist heute keine Position besetzt.
+hintergrund,thema=stars,Experte,1,"{star_a} gegen {star_b}, das ist das Duell {rolle}, für das man eine Karte kauft."
+hintergrund,thema=mvp,Experte,1,{spieler} war in diesem Jahr schon {mvp_zahl}-mal Spieler der Map. Das ist kein Zufall mehr.
+hintergrund,thema=mvp,Experte,1,{mvp_zahl}-mal Spieler der Map in diesem Jahr: {spieler} trägt bei {spieler_team} eine Menge.
+hintergrund,thema=vorige_map,Experte,1,Den stärksten Auftritt der vorigen Map hatte {spieler}. {spieler_team} kann davon gern mehr gebrauchen.
+hintergrund,thema=vorige_map,Experte,1,"Die vorige Map hat {spieler} geprägt. Bei {spieler_team} weiß man, um wen man das Spiel aufbaut."
+hintergrund,thema=rookie,Experte,1,{spieler} ist erst {alter} und steht schon auf dieser Bühne. Von Lampenfieber keine Spur.
+hintergrund,thema=rookie,Experte,1,"Mit {alter} Jahren gehört {spieler} zu den Jüngsten hier. Die Mechanik stimmt, der Rest ist Erfahrung."
+hintergrund,thema=rookie,Kommentator,1,Erst {alter} Jahre alt! {spieler} gehört zu den spannendsten Talenten bei {spieler_team}!
+hintergrund,thema=veteran,Experte,1,{spieler} ist {alter} und hat so ziemlich jede Situation schon einmal gesehen. So etwas beruhigt ein Team.
+hintergrund,thema=veteran,Experte,1,{alter} Jahre alt und immer noch Stammspieler: {spieler} macht vieles mit dem Kopf.
+hintergrund,thema=trait;trait:Clutch Player,Experte,1,"Wenn es eng wird, spielt {spieler} am besten. Solche Nerven kann man nicht trainieren."
+hintergrund,thema=trait;trait:Choker,Experte,1,"Über {spieler} sagt man, dass der Druck manchmal mitspielt. Ein gutes Umfeld hilft da viel."
+hintergrund,thema=trait;trait:Lane Bully,Experte,1,"{spieler} ist für harte Lanes bekannt. Wer dagegen farmen will, zahlt für jede Welle."
+hintergrund,thema=trait;trait:Late-Game-Monster,Experte,1,"{spieler} gehört zu den Spielern, die mit jeder Minute besser werden. Zeit ist hier eine Waffe."
+hintergrund,thema=trait;trait:Early-Game-Spezialist,Experte,1,Die ersten Minuten gehören {spieler}. Da sitzt fast jeder Handgriff.
+hintergrund,thema=trait;trait:Carry,Experte,1,Bei {spieler_team} läuft viel über {spieler}. Mit Gold in der Tasche ist das eine Hausnummer.
+hintergrund,thema=trait;trait:Teamplayer,Experte,1,"{spieler} macht die Mitspieler besser. In der Statistik steht das nirgends, im Spiel sieht man es."
+hintergrund,thema=trait;trait:Roamer,Experte,1,{spieler} ist selten lange an einem Ort. Die anderen Lanes müssen ständig mit Besuch rechnen.
+hintergrund,thema=trait;trait:Shotcaller,Experte,1,"Die Ansagen bei {spieler_team} kommen von {spieler}. Ein Team, eine Stimme."
+hintergrund,thema=trait;trait:Vision Master,Experte,1,{spieler} leuchtet die Karte aus wie kaum jemand sonst. Gute Sicht ist langweilig und gewinnt Spiele.
+hintergrund,thema=trait;trait:Engage Caller,Experte,1,"Wenn bei {spieler_team} ein Kampf beginnt, hat ihn meistens {spieler} angesagt."
+hintergrund,thema=trait;trait:Mentor,Experte,1,{spieler} nimmt bei {spieler_team} die Jüngeren an die Hand. Davon hat ein Kader lange etwas.
+hintergrund,thema=trait;trait:Tilt-Proof,Experte,1,Rückschläge prallen an {spieler} einfach ab. Beneidenswert.
+hintergrund,thema=trait;trait:Hot-Headed,Experte,1,Bei {spieler} kocht es manchmal über. An guten Tagen heißt das Leidenschaft.
+hintergrund,thema=trait;trait:Bühnentier,Kommentator,1,"Große Bühne, große Leistung: {spieler} liebt genau diese Momente!"
+hintergrund,thema=trait;trait:Risikoarm,Experte,1,"{spieler} geht selten ein Risiko ein. Unspektakulär, aber sehr unangenehm für den Gegner."
+hintergrund,thema=trait;trait:Invader,Experte,1,{spieler} fühlt sich im Jungle des Gegners wie zu Hause. Höflich ist das nicht.
+hintergrund,thema=trait;trait:Weak-Side-Spezialist,Experte,1,{spieler} kommt auch ohne Hilfe zurecht. Das schenkt {spieler_team} Platz auf der anderen Seite der Karte.
+hintergrund,thema=trait;trait:Egoist,Experte,1,"{spieler} nimmt sich gern, was da ist. Mit Kills verzeiht das jedes Team."
+hintergrund,thema=trait;trait:Grinder,Experte,1,Kaum jemand trainiert so viel wie {spieler}. Das sieht man in den kleinen Dingen.
+hintergrund,thema=trait;trait:Perfektionist,Experte,1,{spieler} schaut sich jeden eigenen Fehler dreimal an. Viele sind es ohnehin nicht.
+hintergrund,thema=trait;trait:Fan Favorite,Kommentator,1,Hört ihr das? Für {spieler} wird es in jeder Halle laut!
+hintergrund,thema=trait;trait:Arrogant,Experte,1,An Selbstbewusstsein fehlt es {spieler} nicht. Die Leistungen geben dem oft recht.
+hintergrund,thema=trait;trait:One-Trick,Experte,1,{spieler} hat ein Lieblingswerkzeug. Im Draft weiß das jeder.
+hintergrund,thema=trait;trait:Meta-Chaser,Experte,1,{spieler} lernt neue starke Champions schneller als andere. Im Draft ist das viel wert.
+map_start,,Kommentator,1,Weiter geht es mit Map {map}! In der Serie steht es {serie}.
+map_start,,Kommentator,1,"Map {map}, {serie} in der Serie! Die Finger sind warm, die Halle auch!"
+map_start,serie=1:0,Kommentator,1,Map {map}! {fuehrt_serie} führt 1:0 und hat sichtlich Spaß daran.
+map_start,serie=1:1,Kommentator,1,"Map {map}! {serie} steht es, und beide Teams brennen!"
+map_start,matchball,Kommentator,1,"Map {map}, und {fuehrt_serie} hat Matchball! {muss_serie} braucht jetzt eine Antwort."
+map_start,matchball,Kommentator,1,Matchball für {fuehrt_serie}! Für {muss_serie} geht es in Map {map} um alles!
+map_start,entscheidung,Kommentator,1,Alles auf Anfang: {serie} in der Serie. Diese Map entscheidet!
+map_start,entscheidung,Kommentator,1,"Mehr Spannung geht nicht. {serie}, letzte Map, alles oder nichts!"
+map_analyse,,Experte,1,"Die vorige Map ist abgehakt. Interessant ist, wer den Draft besser angepasst hat."
+map_analyse,,Experte,1,"Zwischen den Maps wird viel geredet. Am besten redet, wer nur über zwei Dinge spricht."
+map_analyse,,Experte,1,"Gleiche Gegner, neue Map. Viel Zeit zum Nachdenken bleibt da nicht."
+map_analyse,,Experte,1,"Kurze Pause, frischer Draft. Beide Coaches hatten alle Hände voll zu tun."
+map_analyse,matchball,Experte,1,"{muss_serie} darf sich keinen Fehlstart leisten. Ruhig durch das Laning, dann über die Teamfights."
+map_analyse,entscheidung,Experte,1,"Jetzt zählen Nerven mehr als Mechanik. Beides zu haben, schadet auch nicht."
+draft,,Experte,1,"{team_a} setzt auf {arch_a}, {team_b} auf {arch_b}. Zwei klare Pläne."
+draft,,Experte,1,"Im Draft: {arch_a} für {team_a}, {arch_b} für {team_b}."
+draft,,Experte,1,"{team_b} geht mit {arch_b} ins Spiel, {team_a} antwortet mit {arch_a}."
+draft,,Experte,1,{arch_a} gegen {arch_b}. Da prallen zwei Ideen von diesem Spiel aufeinander.
+draft,,Experte,1,"{team_a} hat {arch_a} gewählt, {team_b} lieber {arch_b}. Beides kann man vertreten."
+draft,gleicher_plan,Experte,1,"Beide Teams setzen auf {arch_a}. Da zählt, wer den Plan sauberer spielt."
+draft,gleicher_plan,Experte,1,"Zweimal {arch_a} im Draft. Überraschen kann hier niemand mehr, jetzt zählt die Ausführung."
+draft,gleicher_plan,Experte,1,{arch_a} gegen {arch_a}: gleicher Plan auf beiden Seiten.
+draft,gleicher_plan,Experte,1,Hier wie dort {arch_a}. Die Analysten haben wohl dieselben Videos geschaut.
+draft,gleicher_plan,Experte,1,Der Draft ist ein Spiegel: {arch_a} auf beiden Seiten.
+ruhe_laning,,Experte,1,Noch tasten sich beide Seiten ab. Jeder kleine Vorteil in den Lanes zählt.
+ruhe_laning,,Experte,1,Auf allen drei Lanes wird um jede Welle gekämpft.
+ruhe_laning,,Kommentator,1,"Kurze Atempause auf dem {rift}, beide Teams farmen."
+ruhe_laning,,Experte,1,Die Jungler sind unterwegs. Auf den Lanes steht gerade niemand gern weit vorn.
+ruhe_laning,,Experte,1,Viel Respekt auf beiden Seiten. Niemand will den ersten großen Fehler machen.
+ruhe_laning,,Kommentator,1,"Die Wellen laufen, die Blicke gehen zur Karte. Wer wagt etwas?"
+ruhe_laning,,Experte,1,Farmen sieht langweilig aus. Nach zehn Minuten macht es den halben Goldstand aus.
+ruhe_laning,,Kommentator,1,"Da zuckt jemand! Nein, doch nur ein Schritt zurück. Diese Anspannung!"
+ruhe_laning,,Experte,1,"Beide Supports sichern gerade die Flüsse ab. Unsichtbare Arbeit, aber wichtige."
+ruhe_laning,,Kommentator,1,"Es ist ruhig hier oben, {experte}, aber mein Puls sagt etwas anderes!"
+ruhe_laning,,Experte,1,"In den Lanes wird gerade um Zentimeter gespielt. Wer vorn steht, bekommt die Farm."
+ruhe_laning,,Kommentator,1,"Ganz konzentrierte Gesichter auf beiden Seiten. Kein Lächeln, kein Blinzeln!"
+ruhe_laning,,Experte,1,"Man sieht, dass beide Teams ihre Hausaufgaben gemacht haben. Einfache Kills verschenkt hier keiner."
+ruhe_laning,,Experte,1,"Kleine Trades, kleine Vorteile. In der Summe macht das den Unterschied."
+ruhe_laning,,Kommentator,1,"Beide Seiten beschnuppern sich noch, aber die Krallen sind schon draußen!"
+ruhe_laning,,Experte,1,"Die Wellenkontrolle stimmt auf beiden Seiten. Ein Satz, den nur Fachleute schön finden."
+ruhe_laning,,Experte,1,Saubere Wege der Jungler auf beiden Seiten. Verlaufen hat sich hier niemand.
+ruhe_laning,,Kommentator,1,"Da fliegen die ersten Fähigkeiten! Viel Rauch, noch kein Feuer!"
+ruhe_laning,,Experte,1,"Gute Spieler erkennt man im Laning daran, was sie nicht tun."
+ruhe_laning,,Kommentator,1,"Die Fans singen schon, und auf den Lanes wird gelauert!"
+ruhe_laning,,Kommentator,1,Jeder Schlagabtausch zählt! Schaut auf die Lebensbalken!
+ruhe_laning,kills>=6,Experte,1,Für ein Laning ist das ungewöhnlich blutig. Da will niemand zurückstecken.
+ruhe_laning,kills>=6,Kommentator,1,"{stand} nach Kills, und wir sind noch im Laning! Wahnsinn!"
+ruhe_laning,kills=0,Experte,1,Noch kein Kill. Beide Teams spielen das sehr diszipliniert.
+ruhe_laning,kills=0,Kommentator,1,Immer noch kein Kill! Diese Ruhe hält doch kein Mensch aus!
+ruhe_laning,kills=0,Experte,1,"Null Kills bisher. Die Zuschauer leiden, die Coaches nicken."
+ruhe_laning,kills=0,Kommentator,1,Alle leben noch! Die Halle wartet auf den ersten Kill!
+ruhe_laning,kills=0,Experte,1,"Kein Kill, kaum Fehler. Schönes Spiel, sagt der Kenner."
+first_blood,,Kommentator,1,First Blood! {killer} erwischt {opfer} {ort}. Was für ein Auftakt für {team}!
+first_blood,,Kommentator,1,"Da ist das First Blood! {killer} schlägt {ort} zu, {opfer} ist raus."
+first_blood,,Kommentator,1,Der erste Kill des Spiels geht an {killer}! {opfer} zahlt {ort} den Preis.
+first_blood,,Kommentator,1,"Die Halle ist wach! First Blood für {killer}, und {opfer} schaut auf einen grauen Bildschirm!"
+first_blood,,Kommentator,1,"Erstes Blut {ort}! {killer} gegen {opfer}, und {team} jubelt!"
+first_blood,,Kommentator,1,Und da fällt der erste Kill! {killer} holt sich {opfer}!
+first_blood,gank,Kommentator,1,"First Blood durch den Gank! {killer} taucht {ort} auf, {opfer} sieht es zu spät."
+kill_lane,,Kommentator,1,{killer} erwischt {opfer} {ort}!
+kill_lane,,Kommentator,1,"Solider Trade, und dann setzt {killer} nach. {opfer} fällt {ort}!"
+kill_lane,,Kommentator,1,"Kill {ort}: {killer} gegen {opfer}, und das geht klar an {killer}."
+kill_lane,,Kommentator,1,"{opfer} steht einen Schritt zu weit vorn, und {killer} bestraft das sofort."
+kill_lane,,Kommentator,1,Zack! {killer} holt sich {opfer} {ort}.
+kill_lane,,Kommentator,1,{killer} findet die Lücke. {opfer} muss zurück in die {base}.
+kill_lane,,Kommentator,1,Schöner Zug von {killer}! Für {opfer} gibt es {ort} kein Entkommen.
+kill_lane,,Kommentator,1,"Es kracht {ort}, und {killer} behält die Oberhand. Kill für {team}!"
+kill_lane,,Kommentator,1,"{opfer} versucht es noch mit dem Rückzug, aber {killer} lässt nicht locker."
+kill_lane,,Kommentator,1,"Oh, das war knapp! {killer} überlebt hauchdünn, {opfer} nicht!"
+kill_lane,,Kommentator,1,"{killer} geht rein, ohne zu zögern! {opfer} ist {ort} geschlagen."
+kill_lane,,Kommentator,1,"Ein Fehler, ein Kill! {killer} nimmt das Geschenk von {opfer} dankend an."
+kill_lane,,Kommentator,1,Was für ein Duell {ort}! Am Ende steht nur noch {killer}!
+kill_lane,,Kommentator,1,{opfer} wollte noch eine Welle mitnehmen. {killer} hatte etwas dagegen!
+kill_lane,,Kommentator,1,Blitzsauber gespielt! {killer} schaltet {opfer} {ort} aus.
+kill_lane,,Kommentator,1,"{killer} wartet, wartet, und dann geht alles ganz schnell! {opfer} ist weg."
+kill_lane,,Kommentator,1,Kill für {killer}! {ort} hat jetzt {team} das Sagen.
+kill_lane,,Kommentator,1,Da bleibt {opfer} keine Zeit zum Reagieren. Starker Auftritt von {killer}!
+kill_lane,,Kommentator,1,"{killer} trifft, {killer} trifft noch einmal, und {opfer} liegt am Boden!"
+kill_lane,,Kommentator,1,Bitter für {opfer}! {killer} hat {ort} jeden Schritt vorausgesehen.
+kill_lane,,Kommentator,1,"Der nächste Name auf der Anzeigetafel: {opfer}, erledigt von {killer}."
+kill_lane,,Kommentator,1,{killer} dreht das Duell! Eben war {opfer} noch im Vorteil!
+kill_lane,,Kommentator,1,"Mutig von {opfer}, aber {killer} ist einfach besser im Bild. Kill {ort}!"
+kill_lane,,Kommentator,1,Und weg ist {opfer}! {killer} holt den Kill für {team}.
+kill_lane,,Kommentator,1,{killer} lässt {opfer} {ort} keinen Zentimeter Platz. Kill!
+kill_lane,,Kommentator,1,"Da war die Falle, und {opfer} tappt hinein. {killer} macht den Kill."
+kill_lane,,Kommentator,1,"Ein kurzer Schlagabtausch {ort}, dann liegt {opfer}. Punkt für {killer}!"
+kill_lane,,Kommentator,1,{killer} spielt das eiskalt zu Ende. {opfer} ist raus.
+kill_lane,,Kommentator,1,Die Halle raunt! {killer} schnappt sich {opfer} {ort}!
+kill_lane,,Kommentator,1,"{opfer} zögert einen Moment, {killer} nicht. Kill für {team}!"
+kill_lane,,Kommentator,1,"Da fliegt {ort} alles durcheinander, und {killer} hat das bessere Ende."
+kill_lane,,Kommentator,1,"Solche Kills liebt das Publikum! {killer} gegen {opfer}, keine Chance!"
+kill_lane,,Kommentator,1,"{killer} macht Druck, {opfer} gibt nach. Ein Kill {ort}!"
+kill_lane,,Kommentator,1,Autsch! Das hat gesessen! {opfer} fällt gegen {killer}.
+kill_lane,,Kommentator,1,{opfer} ist fast entkommen! Fast! {killer} trifft im letzten Augenblick.
+kill_lane,killer_kills>=3,Kommentator,1,"Schon wieder {killer}! Kill Nummer {killer_kills}, und {opfer} findet {ort} einfach kein Mittel."
+kill_lane,killer_kills>=3,Kommentator,1,{killer} dominiert das Laning. {killer_kills} Kills vor Minute 14!
+kill_lane,killer_kills>=3,Kommentator,1,Kill Nummer {killer_kills} für {killer}! Irgendjemand muss da mal Hilfe rufen!
+kill_lane,opfer_tode>=3,Kommentator,1,"Ganz bittere Phase für {opfer}. Tod Nummer {opfer_tode}, diesmal durch {killer}."
+kill_lane,opfer_tode>=3,Kommentator,1,"{opfer} kann einem leidtun! Schon der {opfer_tode}. Tod, und {killer} jubelt."
+kill_lane,rookie,Kommentator,1,"Erst {killer}, dann lange nichts! Was für ein Kill von diesem jungen Talent, {opfer} ist raus!"
+kill_lane,trait:Lane Bully,Kommentator,1,"So kennt man {killer}! {ort} wird es ungemütlich, und {opfer} bezahlt dafür."
+kill_lane,trait:Early-Game-Spezialist,Kommentator,1,"Frühes Spiel, {killer} ist da! {opfer} fällt {ort}."
+kill_lane,,Kommentator,1,Ganz fein gemacht von {killer}! {opfer} muss das {ort} mit ansehen.
+kill_lane,,Kommentator,1,{opfer} kommt einen Schritt zu spät weg. Kill {ort} für {killer}!
+gank,,Kommentator,1,"Gank {ort}! {killer} kommt aus dem Jungle, und für {opfer} ist es zu spät."
+gank,,Kommentator,1,{killer} schleicht sich an und schlägt {ort} zu. {opfer} hat das nicht kommen sehen!
+gank,,Kommentator,1,Der Jungle meldet sich: {killer} holt {opfer} {ort}.
+gank,,Kommentator,1,Perfektes Timing von {killer}! Der Gank {ort} sitzt.
+gank,,Kommentator,1,"Überraschung {ort}! {killer} springt aus dem Busch, {opfer} ist verloren!"
+gank,,Kommentator,1,{killer} besucht die Lane und nimmt {opfer} gleich mit!
+gank,,Kommentator,1,"Da war er, der Gank! {killer} erledigt {opfer} {ort}."
+gank,,Kommentator,1,"Niemand hat {killer} auf der Karte gesehen, {opfer} am allerwenigsten!"
+gank_hilfe,,Kommentator,1,"{ganker} kommt aus dem Jungle zu Hilfe, und {killer} holt sich {opfer}!"
+gank_hilfe,,Kommentator,1,"Zu zweit geht es leichter! {ganker} eröffnet, {killer} vollendet gegen {opfer}."
+gank_hilfe,,Kommentator,1,"Gank {ort}! {ganker} hält {opfer} fest, {killer} macht den Kill."
+gank_hilfe,,Kommentator,1,"Starkes Zusammenspiel {ort}: {ganker} mit dem Gank, {killer} mit dem Kill!"
+gank_hilfe,,Kommentator,1,{opfer} sieht {ganker} kommen und kommt trotzdem nicht weg. Kill für {killer}!
+gank_hilfe,,Kommentator,1,"{ganker} taucht {ort} auf, und plötzlich ist {opfer} umzingelt. {killer} schlägt zu!"
+gank_hilfe,,Kommentator,1,Besuch aus dem Jungle! {ganker} und {killer} nehmen {opfer} in die Zange.
+gank_hilfe,,Kommentator,1,"{killer} lockt, {ganker} kommt, {opfer} fällt. Wie aus dem Lehrbuch!"
+gank_hilfe,,Kommentator,1,"Da hilft auch kein Rückzug mehr! {ganker} schneidet den Weg ab, {killer} holt {opfer}."
+gank_hilfe,,Kommentator,1,"Der Jungle hat {ort} seine Finger im Spiel: {ganker} bereitet vor, {killer} trifft {opfer}."
+gank_hilfe,,Kommentator,1,{ganker} hat sich die Lane genau ausgesucht! {killer} dankt und schaltet {opfer} aus.
+gank_hilfe,,Kommentator,1,{ganker} ist genau im richtigen Moment zur Stelle! {killer} erwischt {opfer}.
+laning_ende,,Kommentator,1,"14 Minuten sind um, das Laning ist geschafft. {fuehrer} führt mit {vorsprung} Gold."
+laning_ende,,Kommentator,1,Ende der Laning-Phase: {vorsprung} Gold Vorsprung für {fuehrer}.
+laning_ende,,Kommentator,1,Die Lanes lösen sich auf! {fuehrer} nimmt {vorsprung} Gold Vorsprung mit.
+laning_ende,,Kommentator,1,Das war das Laning! Auf der Anzeige stehen {vorsprung} Gold mehr für {fuehrer}.
+laning_ende,,Kommentator,1,"14 Minuten, {stand} nach Kills, und {fuehrer} liegt mit {vorsprung} Gold vorn!"
+laning_ende,vorsprung>=3000,Kommentator,1,Was für ein Laning von {fuehrer}! {vorsprung} Gold Vorsprung nach 14 Minuten.
+laning_ende,vorsprung>=3000,Kommentator,1,"{fuehrer} hat diese Lanes überrollt! {vorsprung} Gold, meine Güte!"
+laning_ende,vorsprung<1000,Kommentator,1,"14 Minuten gespielt, und fast nichts trennt die Teams. Nur {vorsprung} Gold Vorsprung für {fuehrer}."
+laning_ende,vorsprung<1000,Kommentator,1,"Enger geht ein Laning kaum! {vorsprung} Gold, mehr trennt beide Teams nicht!"
+laning_analyse,,Experte,1,"Ein Polster, mehr noch nicht. Jetzt geht es um {guardian}, Drachen und Türme."
+laning_analyse,,Experte,1,"Ab jetzt wird gemeinsam gespielt. Wer besser rotiert, holt die Objectives."
+laning_analyse,,Experte,1,Mit dem Gold kommen die ersten großen Items. {fuehrer} bestimmt jetzt das Tempo.
+laning_analyse,,Experte,1,"Die Lanes sind Geschichte, jetzt zählt die Karte. Hier trennen sich gute von sehr guten Teams."
+laning_analyse,,Experte,1,Ordentliches Laning auf beiden Seiten. {fuehrer} hat es nur etwas ordentlicher gemacht.
+laning_analyse,vorsprung>=3000,Experte,1,{verfolger} muss die Kämpfe jetzt meiden und auf einen Fehler warten. Offen dagegenhalten geht gerade nicht.
+laning_analyse,vorsprung>=3000,Experte,1,So ein Rückstand hat meistens mehr als einen Grund. Bei {verfolger} kam einiges zusammen.
+laning_analyse,vorsprung<1000,Experte,1,Völlig offen. In so einem Spiel wiegt schon der erste {drake} schwer.
+waechter,,Kommentator,1,{team} sichert sich {guardian_akk}! Das macht Druck auf die Türme.
+waechter,,Kommentator,1,Der {guardian} geht an {team}!
+waechter,,Kommentator,1,{team} ist zuerst am {guardian} und nimmt ihn mit.
+waechter,,Kommentator,1,Da ist der {guardian} für {team}! Schnell und sauber gelöst.
+waechter,,Kommentator,1,{guardian} gesichert! {team} ist hier einen Schritt schneller als {gegner}.
+waechter,,Experte,1,Der {guardian} für {team}. Ein kleines Ziel mit großer Wirkung auf die Türme.
+drache,,Kommentator,1,Der {drake} geht an {team}!
+drache,,Kommentator,1,{team} räumt die Grube frei und holt {drake_akk}.
+drache,,Kommentator,1,{drake} für {team}! {gegner} schaut nur von weitem zu.
+drache,,Kommentator,1,"Gute Vorbereitung, freie Grube: {team} sichert {drake_akk}."
+drache,,Kommentator,1,Da fällt der {drake}! Und der Jubel gehört {team}!
+drache,,Kommentator,1,{team} ist als Erstes an der Grube und nimmt {drake_akk} mit.
+drache,,Kommentator,1,{gegner} kommt zu spät! Der {drake} gehört {team}.
+drache,,Experte,1,"{team} nimmt {drake_akk} mit. Kein Risiko, guter Ertrag."
+drache,drachen>=2,Kommentator,1,Auch der zweite {drake} geht an {team}!
+drache,drachen>=2,Kommentator,1,Zweiter {drake} für {team}. Das macht sich in jedem Teamfight bemerkbar.
+drache,drachen>=2,Experte,1,Zwei Drachen auf dem Konto von {team}. So baut man sich in Ruhe einen Vorteil auf.
+drache,,Kommentator,1,Da ist das Ding! {drake} für {team}!
+drache,,Experte,1,"Der {drake} geht an {team}. Wer zuerst dort steht, muss seltener kämpfen."
+drache,,Kommentator,1,{team} lässt sich Zeit und bekommt ihn trotzdem: {drake} gesichert!
+drache,,Kommentator,1,Kein Widerstand in der Grube! {team} holt {drake_akk}!
+turm,,Kommentator,1,Der Turm fällt! {team} macht {ort} die Karte auf.
+turm,,Kommentator,1,{team} nimmt den Turm {ort} mit. Schritt für Schritt Richtung {base}!
+turm,,Kommentator,1,"Rotation von {team}, und der Turm {ort} ist weg."
+turm,,Kommentator,1,Da bröckelt die Verteidigung: {team} holt den Turm {ort}.
+turm,,Kommentator,1,Turm für {team}! Ein Stück weniger Deckung für {gegner}.
+turm,,Kommentator,1,Da kracht es im Gemäuer! {team} reißt den Turm {ort} ein!
+turm,,Kommentator,1,"{gegner} kommt nicht schnell genug zurück, und der Turm {ort} gehört {team}."
+turm,,Kommentator,1,"Steine fallen, Fans springen auf! Turm für {team}!"
+turm,,Experte,1,"Turm {ort} für {team}. Ohne Kampf ist das die beste Art, Gold zu verdienen."
+turm,,Experte,1,{team} tauscht klug die Seiten und bekommt den Turm {ort}. Saubere Rotation.
+turm,,Kommentator,1,Der Turm {ort} hält nicht stand! {team} räumt weiter auf!
+scharmuetzel,,Kommentator,1,"Kleines Scharmützel {ort}, und {killer} erwischt {opfer}!"
+scharmuetzel,,Kommentator,1,{killer} stellt {opfer} {ort}. Damit ist der Weg frei für {team}.
+scharmuetzel,,Kommentator,1,{opfer} will stören und läuft {killer} direkt in die Arme.
+scharmuetzel,,Kommentator,1,Beide Teams treffen {ort} aufeinander. {killer} schaltet {opfer} aus!
+scharmuetzel,,Kommentator,1,Ohne {opfer} ist {gegner} auf der Karte in Unterzahl. Der Kill geht an {killer}.
+scharmuetzel,,Kommentator,1,Erwischt! {killer} findet {opfer} ganz allein {ort}.
+scharmuetzel,,Kommentator,1,"Ein Geplänkel {ort}, und schon liegt {opfer} am Boden! Stark von {killer}!"
+scharmuetzel,,Kommentator,1,"{killer} jagt {opfer} {ort}, und die Jagd ist erfolgreich!"
+scharmuetzel,,Kommentator,1,Da stimmt die Absprache bei {team}! {killer} schnappt sich {opfer}.
+scharmuetzel,,Kommentator,1,{opfer} schaut einmal zu oft um die Ecke. {killer} steht schon da!
+scharmuetzel,,Kommentator,1,Gerangel {ort}! {killer} setzt den entscheidenden Treffer gegen {opfer}.
+scharmuetzel,,Kommentator,1,"{killer} kommt von der Seite, {opfer} hat keine Antwort. Kill {ort}!"
+scharmuetzel,,Kommentator,1,"Kurz gezögert, schon verloren: {opfer} fällt gegen {killer}."
+scharmuetzel,,Kommentator,1,"{team} macht Druck {ort}, {killer} macht den Kill. {opfer} ist raus."
+scharmuetzel,,Kommentator,1,Hinterhalt {ort}! {opfer} sieht nur noch {killer} und dann nichts mehr.
+scharmuetzel,,Kommentator,1,{killer} räumt den Weg frei! {opfer} war die letzte Hürde vor dem Objective.
+scharmuetzel,,Kommentator,1,Und weg! {killer} nimmt {opfer} {ort} aus dem Spiel.
+scharmuetzel,,Experte,1,{opfer} ohne Sicht und ohne Hilfe unterwegs. {killer} sagt danke.
+ruhe,,Experte,1,"Gerade passiert wenig, aber das täuscht. Beide Teams kämpfen um die Sicht auf der Karte."
+ruhe,,Experte,1,"Geduld ist hier Arbeit. Ein falscher Schritt, und {gegner_ruhe} ist zur Stelle."
+ruhe,,Kommentator,1,Beide Teams sortieren sich neu. Die Spannung in der Halle ist greifbar.
+ruhe,,Experte,1,"Wer jetzt allein unterwegs ist, lebt gefährlich."
+ruhe,,Kommentator,1,"Kurz durchatmen, {experte}! Mir zittern die Hände!"
+ruhe,,Experte,1,"Die Seitenlanes schieben, in der Mitte wird gewartet. Schach mit mehr Explosionen."
+ruhe,,Kommentator,1,Niemand zeigt sich! Beide Teams lauern im Dunkeln!
+ruhe,,Experte,1,"Viel Bewegung ohne Ball, würde man beim Fußball sagen."
+ruhe,vorsprung<1500,Experte,1,Nur {vorsprung} Gold Unterschied. Auf diesem Niveau ist das nichts.
+ruhe,vorsprung<1500,Kommentator,1,"Enger geht es kaum! {stand} nach Kills, und niemand will den ersten Fehler machen."
+ruhe,vorsprung>=5000,Experte,1,{vorsprung} Gold Vorsprung für {fuehrer}. {verfolger} braucht einen perfekten Teamfight.
+ruhe,vorsprung>=5000,Kommentator,1,{fuehrer} zieht die Schlinge enger. {verfolger} kommt kaum noch aus der eigenen Hälfte.
+ruhe,,Experte,1,Ein paar Sekunden Stille. In den Headsets ist es jetzt vermutlich am lautesten.
+ruhe,,Kommentator,1,Alle Augen auf die Mitte der Karte! Beide Teams tänzeln hin und her!
+ruhe,,Experte,1,Die Supports stellen die Sicht neu auf. Ohne Licht geht hier niemand weiter.
+ruhe,,Kommentator,1,Diese Stille vor dem Sturm! Ich halte das kaum aus!
+ruhe,,Experte,1,Beide Teams holen sich noch schnell die Farm an den Seiten. Gold schläft nicht.
+ruhe,,Kommentator,1,"Ein Vorstoß, ein Rückzug! Beide Teams testen sich aus!"
+ruhe,,Kommentator,1,Was für ein Katz-und-Maus-Spiel! Keiner gibt etwas preis!
+ruhe,,Experte,1,Beide Teams warten auf einen Fehler des anderen. Auch das ist ein Plan.
+ruhe,minute>=35,Experte,1,Nach 35 Minuten sind die Todeszeiten lang. Jeder Fehler ist jetzt teuer.
+ruhe,minute>=35,Kommentator,1,Über 35 Minuten gespielt! Hier will wirklich niemand nachgeben.
+aufbau,,Kommentator,1,Beide Teams ziehen sich {ort} zusammen. Spürt ihr das Knistern?
+aufbau,,Kommentator,1,Da braut sich etwas zusammen {ort}. Wer macht den ersten Schritt?
+aufbau,,Kommentator,1,Alle zehn sind da. Der Teamfight liegt in der Luft!
+aufbau,,Kommentator,1,Die Teams stehen sich {ort} gegenüber. Niemand will weichen.
+aufbau,,Kommentator,1,Jetzt wird es ernst {ort}!
+aufbau,,Kommentator,1,Fünf gegen fünf {ort}! Die Halle hält den Atem an!
+aufbau,,Kommentator,1,"Schritt vor, Schritt zurück. Beide Teams suchen {ort} die Lücke."
+aufbau,,Kommentator,1,Die ersten Fähigkeiten fliegen {ort}! Noch trifft niemand.
+aufbau,,Kommentator,1,Seht euch diese Aufstellung an! Alles drängt sich {ort}!
+aufbau,,Kommentator,1,"Keiner geht, keiner blinzelt. {ort} stehen sich zehn Spieler gegenüber!"
+aufbau,,Kommentator,1,Die ganze Halle schaut hin! {ort} macht sich jeder bereit!
+aufbau,,Kommentator,1,Wer traut sich? {team_a} und {team_b} belauern sich {ort}.
+aufbau,,Experte,1,"Beide Teams stehen {ort} bereit. Jetzt zählt, wer zuerst das richtige Ziel findet."
+aufbau,,Experte,1,"Die Formation stimmt auf beiden Seiten. Wer hier die Geduld verliert, lädt den Gegner ein."
+aufbau,,Kommentator,1,Die Spannung steigt und steigt! {ort} geht es nicht vor und nicht zurück!
+aufbau,,Kommentator,1,Da kommen sie! Beide Teams marschieren geschlossen auf!
+aufbau,objective=titan,Kommentator,1,"Beide Teams schleichen um {titan_akk}. Wer jetzt blinzelt, hat ein Problem!"
+aufbau,objective=titan,Kommentator,1,Alle Augen auf die {titan}-Grube. Hier geht es um richtig viel!
+aufbau,objective=titan,Kommentator,1,"Der {titan} brüllt, und beide Teams wollen ihn haben!"
+aufbau,objective=titan,Experte,1,Am {titan} entscheidet oft die bessere Sicht. Beide Teams haben alles ausgeleuchtet.
+aufbau,objective=titan,Kommentator,1,Sie stehen am {titan}! Wer traut sich hinein?
+aufbau,objective=drake_mother,Kommentator,1,Die {drake_mother} ist da! Größer wird eine Bühne nicht!
+aufbau,objective=drake_mother,Kommentator,1,Um die {drake_mother} führt kein Weg herum. Beide Teams gehen {ort} in Stellung.
+aufbau,objective=drake_mother,Experte,1,Die {drake_mother} will niemand dem Gegner überlassen. Deshalb stehen jetzt alle hier.
+fight_erster,,Kommentator,1,"Und los geht es! {killer} macht den Anfang, {opfer} fällt sofort!"
+fight_erster,,Kommentator,1,Der Kampf ist eröffnet! {killer} erwischt {opfer}!
+fight_erster,,Kommentator,1,{opfer} wird als Erstes gestellt. Kill für {killer}!
+fight_erster,,Kommentator,1,"Engage! {killer} schaltet {opfer} aus, plötzlich ist {team} in Überzahl!"
+fight_erster,,Kommentator,1,"Blitzschnell! {opfer} ist weg, bevor der Kampf richtig beginnt. Stark von {killer}!"
+fight_erster,,Kommentator,1,Jetzt knallt es! {killer} springt hinein und holt {opfer}!
+fight_erster,,Kommentator,1,Da ist der erste Kill! {opfer} fällt gegen {killer}!
+fight_erster,,Kommentator,1,"Rein da! {killer} fackelt nicht lange, {opfer} ist raus!"
+fight_erster,,Kommentator,1,Der erste Treffer sitzt! {killer} nimmt {opfer} aus dem Kampf.
+fight_erster,,Kommentator,1,Und {opfer} ist erwischt! {killer} gibt das Startsignal für {team}!
+fight_erster,,Kommentator,1,"Alle stürzen sich hinein! Zuerst fällt {opfer}, Kill für {killer}!"
+fight_erster,,Kommentator,1,{killer} findet das perfekte Ziel! {opfer} liegt sofort!
+fight_erster,,Kommentator,1,Der Teamfight beginnt mit einem Paukenschlag! {killer} holt {opfer}!
+fight_erster,,Kommentator,1,"{opfer} steht ungünstig, und {killer} sieht es sofort!"
+fight_erster,,Kommentator,1,"Sprung, Treffer, Kill! {killer} erledigt {opfer}!"
+fight_erster,,Kommentator,1,Kein Zögern bei {team}! {killer} eröffnet mit dem Kill an {opfer}!
+fight_erster,trait:Engage Caller,Kommentator,1,Diesen Einstieg hat {killer} schon oft gezeigt! {opfer} ist weg!
+fight_kill,,Kommentator,1,{killer} holt {opfer}!
+fight_kill,,Kommentator,1,{opfer} fällt! {killer} räumt auf.
+fight_kill,,Kommentator,1,Und der Nächste: {opfer} ist raus.
+fight_kill,,Kommentator,1,"{killer} setzt nach, {opfer} hat keine Chance!"
+fight_kill,,Kommentator,1,Auch {opfer} geht zu Boden!
+fight_kill,,Kommentator,1,"{killer} mittendrin, und {opfer} ist weg!"
+fight_kill,,Kommentator,1,Kill für {killer}! {team} drückt weiter.
+fight_kill,,Kommentator,1,"{opfer} sucht den Ausweg, {killer} macht die Tür zu."
+fight_kill,,Kommentator,1,{killer} trifft alles! {opfer} muss gehen.
+fight_kill,,Kommentator,1,Das reicht auch für {opfer}. Stark gespielt von {killer}!
+fight_kill,,Kommentator,1,"{opfer} hält lange durch, aber {killer} hat den längeren Atem."
+fight_kill,,Kommentator,1,"{team} lässt nicht locker, {killer} erledigt {opfer}!"
+fight_kill,,Kommentator,1,Und noch einer! {opfer} fällt gegen {killer}!
+fight_kill,,Kommentator,1,{killer} ist überall! Jetzt erwischt es {opfer}!
+fight_kill,,Kommentator,1,"{opfer} läuft, {killer} läuft schneller!"
+fight_kill,,Kommentator,1,Mittendrin im Getümmel: {killer} schaltet {opfer} aus.
+fight_kill,,Kommentator,1,Da fällt auch {opfer}! Was für ein Kampf!
+fight_kill,,Kommentator,1,"{killer} mit dem nächsten Treffer, {opfer} ist Geschichte!"
+fight_kill,,Kommentator,1,Keine Gnade von {killer}! {opfer} ist raus!
+fight_kill,,Kommentator,1,"Ein Schlag, und {opfer} liegt! {killer} ist heiß gelaufen!"
+fight_kill,,Kommentator,1,{opfer} wehrt sich tapfer. {killer} ist trotzdem zu stark.
+fight_kill,,Kommentator,1,Weiter geht das! {killer} holt sich {opfer}!
+fight_kill,,Kommentator,1,Wer hält {killer} auf? {opfer} jedenfalls nicht!
+fight_kill,,Kommentator,1,"{team} macht das gemeinsam gegen {opfer}, den Kill nimmt {killer}!"
+fight_kill,,Kommentator,1,"Zack, {opfer} weg! {killer} macht kurzen Prozess!"
+fight_kill,,Kommentator,1,"{opfer} ist umzingelt, {killer} macht den Kill!"
+fight_kill,,Kommentator,1,Für {opfer} ist der Kampf aus! {killer} trifft genau!
+fight_kill,,Kommentator,1,"{killer} sieht die Lücke, {opfer} sieht den grauen Bildschirm!"
+fight_gegenkill,,Kommentator,1,Aber {team} schlägt zurück! {killer} nimmt {opfer} mit.
+fight_gegenkill,,Kommentator,1,Die Antwort kommt sofort: {killer} erwischt {opfer}!
+fight_gegenkill,,Kommentator,1,Nicht ohne Gegenwehr! {opfer} fällt gegen {killer}.
+fight_gegenkill,,Kommentator,1,"Und jetzt {killer}! Der Ausgleich im Kampf, {opfer} ist weg!"
+fight_gegenkill,,Kommentator,1,"{opfer} wagt sich zu weit vor, {killer} sagt danke."
+fight_gegenkill,,Kommentator,1,Auf der anderen Seite fällt {opfer}! Kill für {killer}.
+fight_gegenkill,,Kommentator,1,Was für ein Hin und Her! {killer} holt {opfer}!
+fight_gegenkill,,Kommentator,1,{team} gibt nicht nach! {killer} erledigt {opfer}!
+fight_gegenkill,,Kommentator,1,"Moment, das ist noch offen! {killer} schnappt sich {opfer}!"
+fight_gegenkill,,Kommentator,1,"Auge um Auge! {opfer} fällt, {killer} jubelt!"
+fight_gegenkill,,Kommentator,1,"{killer} schlägt zurück, und {opfer} ist dran!"
+fight_gegenkill,,Kommentator,1,"Da ist die Antwort von {team}! {killer} gegen {opfer}, Kill!"
+fight_gegenkill,,Kommentator,1,Niemand gibt klein bei! Jetzt trifft {killer} gegen {opfer}!
+fight_gegenkill,,Kommentator,1,"Ein Kill hier, ein Kill da! {opfer} fällt gegen {killer}."
+fight_gegenkill,,Kommentator,1,{killer} hält dagegen und holt {opfer} aus dem Kampf!
+fight_gegenkill,,Kommentator,1,"{opfer} freut sich zu früh, {killer} steht noch!"
+fight_gegenkill,,Kommentator,1,Der Kampf schwankt! {killer} erwischt {opfer}!
+fight_gegenkill,,Kommentator,1,{team} lebt noch! {killer} nimmt {opfer} heraus!
+fight_gegenkill,,Kommentator,1,Nichts da! {killer} kontert gegen {opfer}!
+fight_gegenkill,,Kommentator,1,"Und wieder andersherum! {opfer} ist raus, Kill für {killer}."
+fight_gegenkill,,Kommentator,1,Den nimmt {killer} noch mit! {opfer} liegt!
+fight_gegenkill,,Kommentator,1,Verrückt! Mitten im Rückzug dreht {killer} um und holt {opfer}!
+doppelter_tod,,Kommentator,1,"Kaum zurück auf der Karte, schon wieder weg: {killer} erwischt {opfer} auch in diesem Kampf!"
+doppelter_tod,,Kommentator,1,"Der Bildschirm war gerade erst wieder bunt! {opfer} fällt auch hier, Kill für {killer}!"
+doppelter_tod,,Kommentator,1,{opfer} ist gerade erst wieder da und fällt erneut! Wie bitter!
+doppelter_tod,,Kommentator,1,"Schon im letzten Kampf gefallen, jetzt wieder: {opfer} findet gegen {killer} kein Mittel."
+doppelter_tod,,Kommentator,1,"Wieder trifft es {opfer}! Zwei Kämpfe, zwei Tode, und diesmal jubelt {killer}."
+multikill,,Kommentator,1,{mehrfach} für {killer}! {opfer} ist auch noch fällig!
+multikill,,Kommentator,1,"{opfer} fällt, das ist der {mehrfach} für {killer}!"
+multikill,,Kommentator,1,{killer} ist nicht zu stoppen! {mehrfach}!
+multikill,,Kommentator,1,"{mehrfach}! Ja, was ist denn hier los? {killer} zerlegt auch {opfer}!"
+multikill,,Kommentator,1,"Noch einer! {mehrfach} für {killer}, und {opfer} schaut ungläubig!"
+multikill,,Kommentator,1,{killer} hat noch nicht genug! Mit {opfer} ist der {mehrfach} perfekt!
+multikill,mehrfach=2,Kommentator,1,"{mehrfach}! {killer} holt erst einen, dann auch noch {opfer}."
+multikill,mehrfach=2,Kommentator,1,Zwei auf einen Streich! {killer} erledigt auch {opfer}!
+multikill,mehrfach=2,Kommentator,1,"Erst der eine, dann {opfer}! {mehrfach} für {killer}!"
+multikill,mehrfach=2,Kommentator,1,{killer} legt nach! {opfer} ist Nummer zwei!
+multikill,mehrfach=3,Kommentator,1,"{mehrfach}! Die Halle steht, {killer} nimmt den ganzen Kampf auseinander!"
+multikill,mehrfach=3,Kommentator,1,Drei! Drei Kills für {killer}! Hört ihr dieses Publikum?
+multikill,mehrfach=3,Kommentator,1,{mehrfach}! {killer} spielt hier sein eigenes Spiel!
+multikill,mehrfach=4,Kommentator,1,{mehrfach}!!! {killer} räumt fast im Alleingang auf!
+multikill,mehrfach=4,Kommentator,1,Vier Kills! VIER! {killer} fegt über das {rift}!
+multikill,mehrfach=5,Kommentator,1,PENTAKILL! {killer} holt sie alle! Das ganze Publikum ist auf den Beinen!
+multikill,mehrfach=5,Kommentator,1,"Das ist er, das ist der PENTAKILL! {killer} schreibt Geschichte!"
+multikill,trait:Carry,Kommentator,1,{mehrfach}! Genau dafür bekommt {killer} das Gold! {opfer} ist raus!
+multikill,rookie,Kommentator,1,"{mehrfach}! Dieses junge Talent heißt {killer}, merkt euch den Namen!"
+ace,,Kommentator,1,"ACE! Alle fünf von {gegner} sind raus, das {rift} gehört {team}!"
+ace,,Kommentator,1,Und das ist das Ace! Von {gegner} steht niemand mehr.
+ace,,Kommentator,1,Komplett ausgelöscht! Ace für {team}!
+ace,,Kommentator,1,Alle weg! Ace! {team} hat den ganzen Kampf abgeräumt!
+ace,,Kommentator,1,"Fünf Namen, alle grau! Das ist das Ace für {team}!"
+ace,,Kommentator,1,ACE! Die Bank von {team} springt auf!
+ace,,Kommentator,1,Niemand übrig! {team} feiert das Ace!
+ace,,Experte,1,Ace für {team}. Deutlicher kann man einen Kampf nicht gewinnen.
+ace,,Kommentator,1,Da bleibt keiner stehen! Ace gegen {gegner}!
+ace,,Kommentator,1,Das Ace! {team} fegt {gegner} von der Karte!
+fight_kurz,,Kommentator,1,"Kurzer, harter Schlagabtausch {ort}. {kampf} nach Kills, und der Platz gehört {team}!"
+fight_kurz,,Kommentator,1,"Es geht ganz schnell {ort}: {kampf} nach Kills, {team} setzt sich durch."
+fight_kurz,kampf_plus,Kommentator,1,"Kampf {ort}! {kampf} nach Kills, und {team} behält die Oberhand."
+fight_kurz,,Kommentator,1,Plötzlich kracht es {ort}! {team} geht mit {kampf} aus dem Kampf.
+fight_kurz,,Kommentator,1,"Da war der Kampf, und da ist er auch schon wieder aus! {kampf}, {team} bleibt stehen."
+fight_kurz,,Kommentator,1,{team} gewinnt das Gerangel {ort}. {kampf} nach Kills!
+fight_kurz,,Kommentator,1,"Alles geht durcheinander {ort}, und am Ende hat {team} den Platz. {kampf} nach Kills."
+fight_kurz,kampf_plus,Experte,1,"Kurzer Kampf {ort}, {kampf} nach Kills. {team} war einfach besser aufgestellt."
+fight_kurz,kampf_knapp,Kommentator,1,"Wildes Durcheinander {ort}! {kampf} nach Kills, aber den Raum gewinnt {team}."
+fight_kurz,kampf_knapp,Kommentator,1,"Da schenken sich beide nichts. {kampf} nach Kills, {team} bleibt am Ende stehen."
+fight_kurz,kampf_knapp,Kommentator,1,"So ein enger Kampf {ort}! {kampf}, und {team} hat hauchdünn die Nase vorn."
+fight_kurz,kampf_minus,Kommentator,1,"Mehr Kills hat {gegner}, aber {team} nutzt den freien Raum {ort}!"
+fight_kurz,kampf_minus,Kommentator,1,"{gegner} gewinnt die Duelle, {team} gewinnt den Platz auf der Karte."
+fight_kurz,kampf_minus,Experte,1,"{kampf} nach Kills aus Sicht von {team}, und trotzdem ein guter Kampf. Das Objective zählt mehr."
+fight_kurz,,Kommentator,1,"Was für ein Tempo {ort}! {kampf} nach Kills, {team} steht am Ende besser da."
+fight_kurz,kampf_plus,Kommentator,1,"Rein, raus, {kampf}! {team} macht {ort} das Rennen!"
+fight_kurz,,Kommentator,1,"Ein Kampf wie ein Gewitter {ort}! {kampf} nach Kills, {team} hat den Platz."
+fight_kurz,,Experte,1,"{kampf} nach Kills {ort}. {team} hat den Kampf dort geführt, wo es selbst wollte."
+fight_kurz,kampf_plus,Kommentator,1,"{gegner} weicht zurück! {kampf} nach Kills, {team} setzt sich {ort} durch."
+titan,,Kommentator,1,Der {titan} fällt! Mit diesem Buff drückt {team} auf jede Lane.
+titan,,Kommentator,1,{titan} für {team}! Das ist der Lohn für diesen Kampf.
+titan,,Kommentator,1,{team} dreht sofort zum {titan} um und bekommt ihn!
+titan,,Kommentator,1,Und der {titan} geht an {team}! Jetzt rollt der Angriff.
+titan,,Kommentator,1,Da liegt der Riese! {team} holt {titan_akk}!
+titan,,Kommentator,1,{titan}! {titan} für {team}! Die Halle bebt!
+titan,,Kommentator,1,"{gegner} kann nur zusehen, wie {team} {titan_akk} legt!"
+titan,,Kommentator,1,Der dickste Brocken der Karte gehört {team}! {titan} gesichert!
+titan,,Experte,1,"{titan} für {team}. Kampf gewinnen, Objective nehmen, so einfach klingt das."
+titan,,Experte,1,{team} nimmt {titan_akk} ohne Umwege. Genau in dieser Reihenfolge macht man das.
+titan,,Kommentator,1,"Keine Diskussion, {titan} für {team}!"
+titan,,Kommentator,1,"Da fällt er, der {titan}! {team} liegt sich fast schon in den Armen!"
+titan,,Kommentator,1,{titan} gelegt! {team} greift sich den großen Buff!
+drachenmutter,,Kommentator,1,Die {drake_mother} geht an {team}! Was für ein Moment!
+drachenmutter,,Kommentator,1,{team} holt die {drake_mother}! Hört euch diese Halle an!
+drachenmutter,,Kommentator,1,{drake_mother} gesichert! {team} glüht förmlich vor Kraft!
+drachenmutter,,Kommentator,1,Da fällt die {drake_mother}! Riesiger Jubel bei {team}!
+drachenmutter,,Experte,1,Die {drake_mother} für {team}. Einen stärkeren Buff gibt es auf dem {rift} nicht.
+drachenmutter,,Kommentator,1,"Unfassbar! Die {drake_mother} gehört {team}, und {gegner} schlägt die Hände vors Gesicht!"
+fight_turm,,Kommentator,1,"Kampf gewonnen, Turm gefallen: {team} nutzt die Lücke {ort}."
+fight_turm,,Kommentator,1,{team} geht als Sieger aus dem Kampf und nimmt gleich den Turm mit.
+fight_turm,,Kommentator,1,Und daraus wird ein Turm für {team}!
+fight_turm,,Kommentator,1,"{gegner} muss zurück, und {team} holt sich {ort} den Turm."
+fight_turm,,Kommentator,1,"Gewonnener Teamfight, freie Bahn: Der nächste Turm gehört {team}."
+fight_turm,,Kommentator,1,"Keine Verteidiger, kein Turm! {team} greift {ort} zu!"
+fight_turm,,Kommentator,1,{team} macht aus dem Kampf einen Turm {ort}. Stark!
+fight_turm,,Kommentator,1,Und der Turm {ort} fällt gleich hinterher!
+fight_turm,,Kommentator,1,Da steht niemand mehr im Weg! {team} reißt den Turm {ort} nieder.
+fight_turm,,Experte,1,"{team} nimmt den Turm {ort} mit und geht wieder. Mehr war nicht drin, mehr musste nicht sein."
+fight_turm,,Experte,1,"Kampf, Turm, Rückzug. {team} macht das sehr abgeklärt."
+fight_turm,,Kommentator,1,"Der Lohn für diesen Kampf steht {ort}, oder besser: stand! Turm für {team}!"
+fight_turm,,Kommentator,1,"{team} lässt sich nicht bitten: Kampf gewonnen, Turm {ort} gewonnen!"
+fight_turm,,Kommentator,1,Jetzt zahlt {gegner} für diesen Kampf! Der Turm {ort} ist weg!
+fight_turm,,Kommentator,1,Und schon wackelt der Turm {ort}! Wackelt und fällt! Stark von {team}!
+fight_turm,,Experte,1,"Gewonnener Kampf, {team} nimmt den Turm {ort}. Die einfachen Dinge richtig gemacht."
+fight_turm,,Kommentator,1,{team} rennt weiter und holt den Turm {ort}!
+tuerme_fallen,,Kommentator,1,Jetzt fallen die Türme! {team} steht schon bei {tuerme}.
+tuerme_fallen,,Kommentator,1,{team} drückt mit dem Buff nach vorn. {gegner} verliert Turm um Turm!
+tuerme_fallen,,Experte,1,Genau dafür holt man den Buff. {team} steht jetzt bei {tuerme} Türmen.
+tuerme_fallen,,Kommentator,1,Der Druck ist zu groß. Die Verteidigung von {gegner} gibt nach!
+tuerme_fallen,,Kommentator,1,"Ein Turm, noch ein Turm! {team} marschiert!"
+tuerme_fallen,,Experte,1,"{tuerme} Türme für {team}. Der Buff macht die Arbeit, das Team muss nur danebenstehen."
+tuerme_fallen,,Kommentator,1,"Überall brennt es! {gegner} weiß nicht, wo zuerst verteidigt werden soll!"
+tuerme_fallen,,Kommentator,1,{team} macht aus dem Buff sofort Türme! {tuerme} sind es jetzt!
+tuerme_fallen,,Experte,1,"{gegner} gibt Türme gegen Zeit. Ein schlechter Kurs, aber gerade der einzige."
+fight_analyse,,Experte,1,"Sauber gespielt von {team}. Erst das Ziel ausgeschaltet, dann den Raum genutzt."
+fight_analyse,,Experte,1,{gegner} stand zu weit auseinander. Das nutzt {team} auf diesem Niveau sofort aus.
+fight_analyse,,Experte,1,"Genau so gewinnt man Teamfights: gemeinsam rein, gemeinsam raus."
+fight_analyse,,Experte,1,"{team} hatte den besseren Winkel, und {gegner} hatte ein Problem."
+fight_analyse,held_kills>=2,Experte,1,"{held} war in diesem Kampf überall. {held_kills} Kills, und alle kamen im richtigen Moment."
+fight_analyse,held_kills>=2,Experte,1,Schaut euch {held} an: {held_kills} Kills in einem einzigen Kampf.
+fight_analyse,held_kills>=2,Experte,1,{held_kills} Kills für {held}. {gegner} hat den falschen Spieler in Ruhe gelassen.
+fight_analyse,druck;trait:Clutch Player,Experte,1,"Wenn es zählt, ist {held} da. Genau dafür ist dieser Name bekannt."
+fight_analyse,trait:Late-Game-Monster;minute>=30,Experte,1,"Je länger das Spiel, desto stärker {held}. Das war eben gut zu sehen."
+fight_analyse,trait:Carry,Experte,1,{held} hatte Platz und Gold. Mehr braucht ein Carry nicht.
+fight_analyse,rookie,Experte,1,{held} spielt das wie ein alter Hase. Der Ausweis sagt etwas anderes.
+comeback,,Experte,1,Mit {rueckstand} Gold hinten und trotzdem diesen Kampf gewonnen! {team} ist wieder im Spiel.
+comeback,,Experte,1,"{rueckstand} Gold Rückstand, und {team} gewinnt den Kampf. Gold allein kämpft eben nicht."
+comeback,,Kommentator,1,"{team} lebt! Trotz {rueckstand} Gold Rückstand geht dieser Kampf an das Team, das schon abgeschrieben war!"
+comeback,,Kommentator,1,"Wo kommt das denn her? {rueckstand} Gold hinten, und {team} schlägt zu!"
+comeback,,Kommentator,1,Die Fans von {team} trauen ihren Augen nicht! {rueckstand} Gold Rückstand und dann so etwas!
+comeback,,Experte,1,{gegner} hatte {rueckstand} Gold mehr und den schlechteren Plan. Das kommt vor.
+comeback,rueckstand>=6000,Experte,1,"{rueckstand} Gold hinten, und dann so ein Kampf! Das ist Comeback-Stoff."
+comeback,rueckstand>=6000,Kommentator,1,"{rueckstand} Gold Rückstand, und {team} steht auf! Gänsehaut!"
+throw,,Experte,1,Das darf nicht passieren! {gegner} hatte alles im Griff und schenkt den Vorsprung her.
+throw,,Kommentator,1,"Was macht {gegner} denn da? Ein klarer Vorsprung, und dann dieser Kampf!"
+throw,,Experte,1,"Zu gierig, zu früh, zu weit vorn. {gegner} bringt {team} zurück ins Spiel."
+throw,,Kommentator,1,"Nein, nein, nein! {gegner} wirft diesen Kampf einfach weg!"
+throw,,Experte,1,"Das nennt man einen Throw. {gegner} kennt das Wort, {team} bedankt sich."
+fuehrungswechsel,,Kommentator,1,Führungswechsel! {team} liegt jetzt mit {vorsprung} Gold vorn.
+fuehrungswechsel,,Experte,1,Und damit kippt das Gold: {team} führt jetzt mit {vorsprung}.
+fuehrungswechsel,,Experte,1,"Jetzt hat {team} die Nase vorn. {vorsprung} Gold Vorsprung, das Momentum ist da."
+fuehrungswechsel,,Kommentator,1,"Gedreht! {team} führt, {vorsprung} Gold Vorsprung!"
+fuehrungswechsel,,Kommentator,1,Die Führung wechselt die Seite! {team} ist vorn!
+fuehrungswechsel,,Experte,1,{vorsprung} Gold für {team}. Eben stand hier noch der andere Name.
+fuehrungswechsel,,Kommentator,1,"Auf und ab, hin und her! Jetzt führt {team} mit {vorsprung} Gold!"
+endsturm,,Kommentator,1,Jetzt ist der Weg frei! {team} stürmt auf die {base}!
+endsturm,,Kommentator,1,"Niemand mehr da, der verteidigen kann! {team} marschiert durch!"
+endsturm,,Kommentator,1,{team} will es jetzt wissen und drückt in die {base}!
+endsturm,,Kommentator,1,Die Tore stehen offen! {team} rennt los!
+endsturm,,Kommentator,1,Alles nach vorn! {team} steht in der {base} von {gegner}!
+endsturm,minute>=35,Kommentator,1,Nach {minute} Minuten ist die Tür offen! {team} rennt auf die {base} zu!
+endsturm,minute>=35,Kommentator,1,"{minute} Minuten Arbeit, und jetzt steht {team} vor der {base}!"
+base,,Kommentator,1,Die {base} fällt! {team} gewinnt Map {map} nach {minute} Minuten!
+base,,Kommentator,1,"Aus, vorbei! {team} zerstört die {base} und holt sich Map {map}!"
+base,,Kommentator,1,Da explodiert die {base}! Map {map} geht an {team}!
+base,,Kommentator,1,Jaaa! Die {base} ist gefallen! Map {map} gehört {team}!
+base,,Kommentator,1,Die Arme gehen hoch bei {team}! Map {map} ist gewonnen!
+base,,Kommentator,1,Das war es für {gegner} in dieser Map! {team} legt die {base} in Schutt und Asche!
+base,knapp_gewonnen,Kommentator,1,"Was für ein Kampf bis zur letzten Sekunde! Die {base} fällt, {team} gewinnt Map {map}!"
+base,knapp_gewonnen,Kommentator,1,"{minute} Minuten Nervenkrieg, und {team} hat das bessere Ende! Map {map} ist durch!"
+fazit,,Experte,0.15,Spieler der Map ist für mich {mvp} mit {mvp_kda}.
+fazit,,Experte,0.15,"Der stärkste Auftritt auf dem {rift} kam heute von {mvp}. {mvp_kda}, sehr ordentlich."
+fazit,mvp_art=fehlerfrei,Experte,1,"{mvp} ist kein einziges Mal gefallen. {mvp_kda}, das nenne ich fehlerfrei."
+fazit,mvp_art=fehlerfrei,Experte,1,{mvp_kda} für {mvp}. Die Null in der Mitte ist der schönste Teil daran.
+fazit,mvp_art=fehlerfrei,Experte,1,"Kein Tod, kaum ein Fehler: {mvp} war die Ruhe selbst."
+fazit,mvp_art=fehlerfrei,Kommentator,1,"{mvp} war heute unantastbar! {mvp_kda}, kein einziger Tod!"
+fazit,mvp_art=fehlerfrei,Experte,1,"Wer nie stirbt, ist immer da. {mvp} hat das mit {mvp_kda} vorgemacht."
+fazit,mvp_art=killer,Experte,1,{mvp_kills} Kills für {mvp}. {gegner} hat in der ganzen Map kein Gegenmittel gefunden.
+fazit,mvp_art=killer,Experte,1,"Spieler der Map: {mvp} mit {mvp_kda}. Wo es gekracht hat, war dieser Name nicht weit."
+fazit,mvp_art=killer,Kommentator,1,{mvp_kills} Kills! {mvp} war heute eine Naturgewalt!
+fazit,mvp_art=killer,Experte,1,"{mvp} hat getroffen, was zu treffen war. {mvp_kda}, da braucht es wenig Erklärung."
+fazit,mvp_art=teamplayer,Experte,1,"{mvp} macht nicht die Schlagzeilen, sondern die Räume. {mvp_assists} Assists sprechen für sich."
+fazit,mvp_art=teamplayer,Experte,1,{mvp_assists} Assists für {mvp}. An fast jedem guten Moment von {team} war dieser Spieler beteiligt.
+fazit,mvp_art=teamplayer,Experte,1,"Mein Spieler der Map ist {mvp}. {mvp_kda} sieht nach Nebenrolle aus, war aber die Hauptrolle."
+fazit,mvp_art=teamplayer,Experte,1,{mvp} hat die Kills anderen überlassen und die Kämpfe trotzdem gelenkt. {mvp_assists} Assists.
+fazit,mvp_art=rundum,Experte,1,"{mvp} war heute an allem ein bisschen beteiligt. {mvp_kda}, ein rundes Spiel."
+fazit,mvp_art=rundum,Experte,1,"Kein Spektakel, viel Qualität: {mvp} mit {mvp_kda} ist mein Spieler der Map."
+fazit,mvp_art=rundum,Experte,1,"{mvp_kda} für {mvp}. Solide klingt langweilig, gewinnt aber Maps."
+zwischenstand,,Kommentator,1,In der Serie steht es jetzt {serie}. Bleibt dran!
+zwischenstand,,Kommentator,1,"{serie} in der Serie! Holt euch etwas zu trinken, ihr habt es euch verdient!"
+zwischenstand,,Kommentator,1,"Damit lautet der Stand {serie}. {experte}, mir fehlen die Worte!"
+zwischenstand,ausgleich,Kommentator,1,"Ausgleich! {serie} in der Serie, und jetzt ist alles wieder offen."
+zwischenstand,ausgleich,Kommentator,1,"{team} gleicht aus! {serie}, was für eine Serie!"
+zwischenstand,,Experte,1,{serie} nach Maps. Beide Coaches haben jetzt Gesprächsbedarf.
+serie_ende,,Kommentator,1,Das war es! {team} gewinnt die Serie mit {serie}. Danke fürs Zuschauen!
+serie_ende,,Kommentator,1,"{serie}! {team} gewinnt, und die Halle feiert! Das war {kommentator}, zusammen mit {experte}!"
+serie_ende,entscheidung,Kommentator,1,Über die volle Distanz! {team} gewinnt das Duell mit {serie}. Was für eine Serie!
+serie_ende,zu_null,Kommentator,1,Glatte Sache: {serie} für {team}. Heute war kein Kraut dagegen gewachsen.
